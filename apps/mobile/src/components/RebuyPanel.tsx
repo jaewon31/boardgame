@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MAX_REBUY_CHIPS, rebuyLimit, DEFAULT_SETTINGS, type LobbyRoom } from '@boardgame/shared';
 import { ActionButton } from './ActionButton';
 
@@ -42,26 +41,6 @@ export function RebuyForm({ stack, pending, amount, connected, limit = MAX_REBUY
       <View style={styles.grow}><ActionButton compact title={host ? '칩 추가하기' : '요청 보내기'} disabled={!connected || value === null} onPress={() => { if (value !== null) onSubmit(value); }} /></View>
     </View>
   </View>;
-}
-
-interface ButtonProps { room: LobbyRoom; playerId: string | null; connected: boolean; onRequest: (amount: number) => void }
-/** Opens the request form in a modal so the keyboard never covers the table's action buttons. */
-export function RebuyButton({ room, playerId, connected, onRequest }: ButtonProps) {
-  const [open, setOpen] = useState(false);
-  const [amount, setAmount] = useState('');
-  const me = room.players.find(p => p.id === playerId);
-  const pending = room.rebuyRequests?.some(r => r.playerId === playerId);
-  if (!me || !rebuySupported(room) || pending) return null;
-  return <>
-    <ActionButton compact secondary title={room.hostId === playerId ? '칩 추가' : '칩 추가 요청'} disabled={!connected} onPress={() => { setAmount(''); setOpen(true); }} />
-    <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-      <KeyboardAvoidingView enabled={Platform.OS !== 'web'} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
-        <RebuyForm stack={me.stack ?? 0} pending={me.pendingChips ?? 0} amount={amount} connected={connected} onChange={setAmount}
-          limit={roomRebuyLimit(room)} host={room.hostId === playerId}
-          onClose={() => setOpen(false)} onSubmit={value => { setOpen(false); onRequest(value); }} />
-      </KeyboardAvoidingView>
-    </Modal>
-  </>;
 }
 
 interface PanelProps { room: LobbyRoom; playerId: string | null; connected: boolean; compact?: boolean;
@@ -108,7 +87,6 @@ const styles = StyleSheet.create({
   requestText: { color: '#FAF6E9', fontSize: 13, lineHeight: 19 },
   actions: { flexDirection: 'row', gap: 8 },
   grow: { flex: 1 },
-  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000B', paddingHorizontal: 16 },
   form: { width: '100%', maxWidth: 480, backgroundColor: '#14271F', padding: 16, borderRadius: 22, gap: 10 },
   title: { color: '#FAF6E9', fontSize: 17, fontWeight: '700' },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },

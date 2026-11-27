@@ -45,7 +45,7 @@ export function useRoom(accountId: string | null) {
     revealRiver: (handId: string) => current()?.revealRiver(handId),
     revealCards: (handId: string) => current()?.revealCards(handId),
     resetChips: () => current()?.resetChips(),
-    requestSeat: (seat: number) => current()?.requestSeat(seat),
+    requestSeat: (seat: number, extraChips?: number) => current()?.requestSeat(seat, extraChips),
     cancelSeatRequest: () => current()?.cancelSeatRequest(),
     resolveSeatRequest: (requestId: string, approve: boolean) => current()?.resolveSeatRequest(requestId, approve),
     standUp: () => current()?.standUp(),

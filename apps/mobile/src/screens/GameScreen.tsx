@@ -5,13 +5,16 @@ import { bettingPresets, chipLabel } from '../services/betting';
 import { DEFAULT_SETTINGS } from '@boardgame/shared';
 import { RoomRecords } from '../components/RoomRecords';
 import { RiverSqueeze } from '../components/RiverSqueeze';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Alert } from '../services/platformUI';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LobbyRoom, PokerAction } from '@boardgame/shared';
 import { PokerTable } from '../components/PokerTable';
 import { ActionButton } from '../components/ActionButton';
+import { SideMenuButton, SideMenuDrawer } from '../components/SideMenu';
+import { ParticipationBanner } from '../components/ParticipationBanner';
+import { BuyInSheet } from '../components/BuyInSheet';
 
 interface Props {
   audio: GameAudio;
@@ -19,11 +22,19 @@ interface Props {
   onRevealRiver: (handId: string) => void;
   onLeave: () => void; onReset: () => void; onReveal: (handId: string) => void;
   onAct: (action: PokerAction, amount?: number) => void;
-  /** Seat selection / host approval strip (spectators and the host with pending requests). */
-  seatPanel?: ReactNode;
+  /** Seat and chip commands (the server decides; these only send requests). */
+  onRequestSeat: (seat: number, extraChips?: number) => void;
+  onCancelSeat: () => void;
+  onResolveSeat: (requestId: string, approve: boolean) => void;
+  onStandUp?: () => void;
+  onRequestRebuy?: (amount: number) => void;
+  onCancelRebuy?: () => void;
+  onResolveRebuy?: (requestId: string, approve: boolean) => void;
 }
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
-export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onReveal, onRevealRiver, seatPanel }: Props) {
+export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onReveal, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy }: Props) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [pickSeat, setPickSeat] = useState<number | null>(null);
   const hand = room.holdem!;
   const insets = useSafeAreaInsets();
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -57,10 +68,10 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   const status = !connected ? '연결 복구 중…' : done ? ended ? '경기 종료' : room.nextHandAt ? `${nextSeconds}초 후 다음 판` : '접속 중인 플레이어 2명 대기' : runout ? runout.phase === 'squeezing' ? `${squeezeName}님 리버 째기 · ${runoutSeconds}초` : `${nextLabel} · ${runoutSeconds}초` : legal ? '● 내 차례' : actor ? `${actor.nickname}님 차례 · ${seconds}초` : '관전 중';
   function leave() { onLeave(); }
   return <View testID="web-game" style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-    <View testID="web-game-header" style={styles.header}><View><Text style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind}</Text><Text style={styles.title}>홀덤 #{hand.number} · {streets[hand.street]}</Text></View><RoomRecords room={room} /><Pressable android_disableSound accessibilityRole="button" onPress={leave} style={styles.link}><Text style={styles.text}>나가기 ↗</Text></Pressable></View>
+    <View testID="web-game-header" style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><View style={styles.grow}><Text style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind}</Text><Text style={styles.title}>홀덤 #{hand.number} · {streets[hand.street]}</Text></View><RoomRecords room={room} /><Pressable android_disableSound accessibilityRole="button" onPress={leave} style={styles.link}><Text style={styles.text}>나가기 ↗</Text></Pressable></View>
     <View testID="web-game-ribbon" style={styles.ribbon}><Text numberOfLines={1} style={[styles.gold, { flex: 1 }]}>{status}</Text><SoundSettings audio={audio} /><Pressable android_disableSound accessibilityRole="button" accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} style={styles.unit}><Text style={styles.gold}>{inBB ? 'BB' : '칩'} ⇄</Text></Pressable></View>
     <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height?old:{width,height}); }}>
-      {size.width > 0 && size.height > 0 && <PokerTable presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onReveal={onReveal} />}
+      {size.width > 0 && size.height > 0 && <PokerTable presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onReveal={onReveal} onPickSeat={setPickSeat} />}
     </View>
     <View testID="web-game-footer" style={styles.footer}>
       {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={() => Alert.alert('게임 오류', error)}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={styles.error}>{error}</Text></Pressable>}
@@ -72,9 +83,9 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         </View>
       </> : done ? <>
         <Text numberOfLines={1} style={styles.text}>{ended ? '칩이 남은 플레이어가 승리했어요.' : me?.stack === 0 ? '칩을 모두 잃었어요. 다음 판부터 관전합니다.' : hand.canReveal ? '내 패 공개는 선택 · 공개 버튼으로 친구에게 보여주세요.' : '칩이 남은 플레이어끼리 자동으로 계속해요.'}</Text>
-        <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><ActionButton compact title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', onPress: onReset }])} /></View>}</View>
+        <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><ActionButton compact title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', onPress: onReset }])} /></View>}</View>
       </> : null}
-      {seatPanel}
+      <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />
     </View>
     {runout?.phase === 'squeezing' && runout.playerId === playerId && runout.card && <RiverSqueeze key={hand.id} card={runout.card} deadline={runout.deadline} connected={connected} onReveal={() => onRevealRiver(hand.id)} />}
     <Modal visible={panel !== null} transparent animationType="fade" onRequestClose={() => setPanel(null)}>
@@ -95,6 +106,9 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
       </KeyboardAvoidingView>
     </Modal>
     <HandReviewButton room={room} />
+    <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
+    <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
+      onLeave={leave} onStandUp={onStandUp} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />
   </View>;
 }
 const styles = StyleSheet.create({

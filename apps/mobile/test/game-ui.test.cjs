@@ -20,6 +20,10 @@ function compile(file, imports) {
   return exports;
 }
 const betting = compile('apps/mobile/src/services/betting.ts', {});
+// FT-FEAT-008 physical-seat table helpers. These rooms carry no seatCount, so the dealt-player table is drawn.
+const physicalSeatStubs = { '../services/participation': { canPickSeat: () => false, handRunning: () => false, legacySeats: () => true, viewerSeat: () => null },
+  '../services/tableLayout': {}, './TableSeat': { TableSeat: 'TableSeat', seatInfo: () => ({}) },
+  '../services/handStatus': compile('apps/mobile/src/services/handStatus.ts', {}) };
 function harness({ legal = {}, connected = true, error = null } = {}) {
   const states = [], actions = [], alerts = [];
   let cursor = 0, nodes = [];
@@ -38,6 +42,9 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
     '../components/SoundSettings': { SoundSettings: 'SoundSettings' }, '../components/HandReview': { HandReviewButton: 'HandReviewButton' },
     '../components/RoomRecords': { RoomRecords: 'RoomRecords' }, '../components/RiverSqueeze': { RiverSqueeze: 'RiverSqueeze' },
     '../components/PokerTable': { PokerTable: 'PokerTable' }, '../components/ActionButton': { ActionButton: 'ActionButton' },
+    // FT-FEAT-008 left menu, participation strip and buy-in sheet (rendered as opaque elements here).
+    '../components/SideMenu': { SideMenuButton: 'SideMenuButton', SideMenuDrawer: 'SideMenuDrawer' },
+    '../components/ParticipationBanner': { ParticipationBanner: 'ParticipationBanner' }, '../components/BuyInSheet': { BuyInSheet: 'BuyInSheet' },
   });
   function render() {
     cursor = 0; nodes = [];
@@ -120,7 +127,7 @@ test('pot stays above the board and player/bet/winner labels have no enclosing b
   const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', {
     'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', Pressable: 'Pressable', StyleSheet: { create: x => x } },
     './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' },
-    '../services/betting': betting,
+    '../services/betting': betting, ...physicalSeatStubs,
   });
   for (const won of [false, true]) {
     const players = ['me', 'friend'].map(id => ({ id, nickname: id, stack: 950, roundBet: 40, cards: ['14s', '13h'] }));

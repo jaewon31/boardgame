@@ -173,7 +173,7 @@ test('two friends join the same private room; leave transfers host and never lea
   assert.equal(state.room.hostId, created.playerId);
   assert.equal(JSON.stringify(state).includes(created.token), false);
   assert.equal(JSON.stringify(joined).includes(created.token), false);
-  assert.deepEqual(Object.keys(joined.room.players[0]).sort(), ['connected', 'id', 'nickname', 'pendingChips', 'seat', 'seatHeldUntil', 'stack', 'standingUp']);
+  assert.deepEqual(Object.keys(joined.room.players[0]).sort(), ['connected', 'id', 'net', 'nickname', 'paidIn', 'pendingChips', 'seat', 'seatHeldUntil', 'stack', 'standingUp']);
   a.send({ type: 'leave' });
   const remaining = await b.next('room', m => m.type === 'room' && m.room.players.length === 1);
   if (remaining.type === 'room') assert.equal(remaining.room.hostId, joined.playerId);

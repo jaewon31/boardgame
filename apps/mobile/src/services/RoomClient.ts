@@ -214,7 +214,8 @@ export class RoomClient {
   revealCards(handId: string) { this.gameCommand({ type: 'revealCards', handId }); }
   resetChips() { const hand = this.state.room?.holdem; if (hand) this.gameCommand({ type: 'resetChips', handId: hand.id }); }
   // Seat selection: the server assigns seats; these only send the request/decision.
-  requestSeat(seat: number) { this.gameCommand({ type: 'requestSeat', seat }); }
+  /** `extraChips`: buy-in above the chips already held, granted by the server only together with the seat. */
+  requestSeat(seat: number, extraChips?: number) { this.gameCommand(extraChips ? { type: 'requestSeat', seat, extraChips, clientRequestId: requestUuid() } : { type: 'requestSeat', seat }); }
   cancelSeatRequest() { this.gameCommand({ type: 'cancelSeatRequest' }); }
   resolveSeatRequest(requestId: string, approve: boolean) { this.gameCommand({ type: 'resolveSeatRequest', requestId, approve }); }
   /** Stand up (spectate). The server releases the seat after the current hand and keeps the chips. */

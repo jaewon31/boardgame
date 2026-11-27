@@ -21,10 +21,18 @@ export interface RebuyMember {
   stack: number;
   /** Approved chips waiting for the member's current hand to settle. */
   pendingRebuy?: number;
+  /** Chips handed to the member so far (buy-in + applied rebuys); undefined = unknown, left untouched. */
+  paidIn?: number;
   /** Last decision on this member's rebuy request (shown only to them). */
   rebuyNotice?: RebuyNotice;
 }
-export interface RebuyRequest { id: string; playerId: string; amount: number; requestedAt: number }
+export interface RebuyRequest { id: string; playerId: string; amount: number; requestedAt: number;
+  /**
+   * Buy-in chips sent together with a seat request (FT-FEAT-008). Still an ordinary rebuy with the
+   * same limit, but decided only through that seat request: granted only if the seat is taken,
+   * dropped (never granted) if the seat request is rejected, cancelled, refused or disappears.
+   */
+  seatRequestId?: string }
 /** Audit trail of approved grants (server-side; bounded). */
 export interface RebuyGrant { requestId: string; playerId: string; amount: number; approvedAt: number; appliedAt?: number }
 export interface RebuyRoom {
@@ -36,6 +44,8 @@ export interface RebuyRoom {
   rebuySeen: string[];
 }
 const MAX_SEEN = 200;
+/** The only place chips are added to a balance: stack and paid-in total move together. */
+const credit = (member: RebuyMember, amount: number) => { member.stack += amount; if (member.paidIn !== undefined) member.paidIn += amount; };
 const remember = (room: RebuyRoom, id: string) => { room.rebuySeen = [id, ...room.rebuySeen.filter(x => x !== id)].slice(0, MAX_SEEN); };
 /** Idempotency key: a client UUID (the same format the host uses to decide), otherwise a fresh server id. */
 const requestKey = (clientRequestId?: string) => clientRequestId && /^[a-f0-9-]{36}$/.test(clientRequestId) ? clientRequestId : randomUUID();
@@ -46,6 +56,14 @@ const refuse = (code: ErrorCode, message: string, changed = false): RebuyResult 
 export const validRebuyAmount = (amount: unknown): amount is number =>
   typeof amount === 'number' && Number.isSafeInteger(amount) && amount > 0 && amount <= MAX_REBUY;
 
+/** The checks requestRebuy/grantHostRebuy apply, without changing anything (used before a seat + buy-in request). */
+export function checkRebuy(room: RebuyRoom, member: RebuyMember, amount: number, limit: number): RebuyResult {
+  if (!validRebuyAmount(amount)) return refuse('REBUY_REQUEST_INVALID', `추가 칩은 1 이상 ${MAX_REBUY.toLocaleString()} 이하의 정수로 입력해 주세요.`);
+  if (amount > limit) return refuse('REBUY_REQUEST_INVALID', overLimit(amount, limit));
+  if (room.hostId !== member.id && room.rebuyRequests.some(r => r.playerId === member.id)) return refuse('REBUY_REQUEST_INVALID', '이미 칩 추가 승인을 기다리고 있어요. 요청을 취소한 뒤 다시 보내 주세요.');
+  if (member.stack + (member.pendingRebuy ?? 0) + amount > Number.MAX_SAFE_INTEGER) return refuse('REBUY_REQUEST_INVALID', '칩 수량이 너무 커서 추가할 수 없어요.');
+  return { ok: true };
+}
 /** Queue a request for the host. `limit` is the room's per-request maximum (settings.maxRebuy). */
 export function requestRebuy(room: RebuyRoom, member: RebuyMember, amount: number, limit: number, now = Date.now(), clientRequestId?: string): RebuyResult {
   if (!validRebuyAmount(amount)) return refuse('REBUY_REQUEST_INVALID', `추가 칩은 1 이상 ${MAX_REBUY.toLocaleString()} 이하의 정수로 입력해 주세요.`);
@@ -75,7 +93,7 @@ export function grantHostRebuy(room: RebuyRoom, host: RebuyMember, amount: numbe
   const grant: RebuyGrant = { requestId: id, playerId: host.id, amount, approvedAt: now };
   room.rebuyLog = [grant, ...room.rebuyLog].slice(0, MAX_LOG);
   if (inHand(host)) host.pendingRebuy = (host.pendingRebuy ?? 0) + amount;
-  else { host.stack += amount; grant.appliedAt = now; }
+  else { credit(host, amount); grant.appliedAt = now; }
   host.rebuyNotice = { requestId: id, amount, approved: true, applied: grant.appliedAt !== undefined, at: now };
   return { ok: true };
 }
@@ -98,10 +116,12 @@ export function cancelRebuyRequest(room: RebuyRoom, member: RebuyMember): RebuyR
  * still dealt into an unfinished hand; then the grant waits in pendingRebuy.
  */
 export function resolveRebuyRequest(room: RebuyRoom, decider: RebuyMember, requestId: string, approve: boolean,
-  inHand: (member: RebuyMember) => boolean, now = Date.now(), limit = MAX_REBUY): RebuyResult {
+  inHand: (member: RebuyMember) => boolean, now = Date.now(), limit = MAX_REBUY, viaSeat = false): RebuyResult {
   if (room.hostId !== decider.id) return refuse('REBUY_REQUEST_INVALID', '방장만 칩 추가 요청을 승인하거나 거절할 수 있어요.');
   const request = room.rebuyRequests.find(r => r.id === requestId);
   if (!request) return refuse('REBUY_REQUEST_INVALID', '이미 처리됐거나 취소된 요청이에요.');
+  // A buy-in attached to a seat request is decided only together with that seat.
+  if (request.seatRequestId && !viaSeat) return refuse('REBUY_REQUEST_INVALID', '착석 요청과 함께 승인하거나 거절해 주세요.');
   room.rebuyRequests = room.rebuyRequests.filter(r => r !== request);
   const requester = room.players.find(p => p.id === request.playerId);
   if (!requester) return refuse('REBUY_REQUEST_INVALID', '요청한 친구가 방을 나갔어요.', true);
@@ -117,7 +137,7 @@ export function resolveRebuyRequest(room: RebuyRoom, decider: RebuyMember, reque
     const grant: RebuyGrant = { requestId: request.id, playerId: requester.id, amount: request.amount, approvedAt: now };
     room.rebuyLog = [grant, ...room.rebuyLog].slice(0, MAX_LOG);
     if (inHand(requester)) requester.pendingRebuy = (requester.pendingRebuy ?? 0) + request.amount;
-    else { requester.stack += request.amount; grant.appliedAt = now; }
+    else { credit(requester, request.amount); grant.appliedAt = now; }
   }
   requester.rebuyNotice = { requestId: request.id, amount: request.amount, approved: approve, applied: approve && !requester.pendingRebuy, at: now };
   return { ok: true };
@@ -127,13 +147,24 @@ export function applyPendingRebuys(room: RebuyRoom, inHand: (member: RebuyMember
   let changed = false;
   for (const member of room.players) {
     if (!member.pendingRebuy || inHand(member)) continue;
-    member.stack += member.pendingRebuy;
+    credit(member, member.pendingRebuy);
     member.pendingRebuy = undefined;
     for (const grant of room.rebuyLog) if (grant.playerId === member.id && grant.appliedAt === undefined) grant.appliedAt = now;
     if (member.rebuyNotice?.approved) member.rebuyNotice = { ...member.rebuyNotice, applied: true };
     changed = true;
   }
   return changed;
+}
+/**
+ * Buy-in chips whose seat request no longer exists (cancelled, refused, member gone, restored without
+ * it) are dropped without any grant; the requester is told they were not added.
+ */
+export function dropOrphanRebuys(room: RebuyRoom, liveSeatRequestIds: Set<string>, now = Date.now()) {
+  for (const r of room.rebuyRequests.filter(q => q.seatRequestId && !liveSeatRequestIds.has(q.seatRequestId))) {
+    const member = room.players.find(p => p.id === r.playerId);
+    if (member) member.rebuyNotice = { requestId: r.id, amount: r.amount, approved: false, applied: false, at: now };
+  }
+  room.rebuyRequests = room.rebuyRequests.filter(q => !q.seatRequestId || liveSeatRequestIds.has(q.seatRequestId));
 }
 export function dropMemberRebuys(room: RebuyRoom, memberId: string) {
   room.rebuyRequests = room.rebuyRequests.filter(r => r.playerId !== memberId);
@@ -152,7 +183,8 @@ export function restoreRebuys(room: RebuyRoom, saved: { rebuyRequests?: unknown;
     if (!r || typeof r.id !== 'string' || typeof r.playerId !== 'string' || seen.has(r.playerId) || !validRebuyAmount(r.amount)
       || !room.players.some(p => p.id === r.playerId)) continue;
     seen.add(r.playerId);
-    room.rebuyRequests.push({ id: r.id, playerId: r.playerId, amount: r.amount, requestedAt: Number.isFinite(r.requestedAt) ? r.requestedAt! : Date.now() });
+    room.rebuyRequests.push({ id: r.id, playerId: r.playerId, amount: r.amount, requestedAt: Number.isFinite(r.requestedAt) ? r.requestedAt! : Date.now(),
+      ...(typeof r.seatRequestId === 'string' ? { seatRequestId: r.seatRequestId } : {}) });
     if (!room.rebuySeen.includes(r.id)) room.rebuySeen.push(r.id);
   }
   room.rebuyLog = (Array.isArray(saved.rebuyLog) ? saved.rebuyLog as Partial<RebuyGrant>[] : [])

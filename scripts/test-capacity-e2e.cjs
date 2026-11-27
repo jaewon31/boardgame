@@ -1,5 +1,5 @@
 // Isolated loopback browser E2E. Reuses the existing fixture bundler and memory server.
-const {bundle,startServer,state,until,seatButton}=require('./test-seat-e2e.cjs');
+const {bundle,startServer,state,until,seatButton,sit,inMenu}=require('./test-seat-e2e.cjs');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'.qa-web/capacity-e2e');
 const {chromium}=require(process.env.PLAYWRIGHT_PATH || path.join(root,'.qa-web/node_modules/playwright'));
@@ -29,12 +29,12 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH || path.join(root,'.qa-web/
     const first=await until(host,s=>!!s.code,'create');
     check('server receives selected ten',await host.evaluate(()=>window.e2e.room.room.maxPlayers===10));
     check('ten physical seat buttons',await host.getByRole('button',{name:/^\d+번 자리/}).count()===10);
-    await seatButton(host,10).click();await until(host,s=>s.seats['방장']===9,'host seat ten');
+    await sit(host,10);await until(host,s=>s.seats['방장']===9,'host seat ten');
     for(let i=1;i<21;i++){
       const p=pages[i];await p.evaluate(([code,nickname])=>window.e2e.enter({type:'join',code,nickname}),[first.code,'P'+i]);
       if(i===20){await until(p,s=>!!s.error,'21st denied');check('21st member rejected',!(await state(p)).code);break;}
       await until(p,s=>!!s.code,'join '+i);
-      if(i<10){await seatButton(p,i).click();await until(host,s=>s.requests.some(r=>r.nickname==='P'+i),'request');await host.getByRole('button',{name:'승인',exact:true}).click();await until(p,s=>s.seats['P'+i]===i-1,'approved');}
+      if(i<10){await sit(p,i);await until(host,s=>s.requests.some(r=>r.nickname==='P'+i),'request');await inMenu(host,()=>host.getByRole('button',{name:'승인',exact:true}).click());await until(p,s=>s.seats['P'+i]===i-1,'approved');}
     }
     const full=await state(host);check('20 members and ten unique occupied seats',Object.keys(full.seats).length===20&&new Set(Object.values(full.seats).filter(v=>v!==null)).size===10);
     check('11th player remains spectator',full.seats.P10===null);
@@ -53,7 +53,10 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH || path.join(root,'.qa-web/
       await host.getByTestId('web-hero').scrollIntoViewIfNeeded();
       const hero=await host.getByTestId('web-hero').boundingBox();
       check('own cards reachable '+w,hero&&hero.y>=0&&hero.y+hero.height<=h);
-      await host.getByRole('button',{name:'자리에서 일어나기',exact:true}).scrollIntoViewIfNeeded();
+      // Seat controls now live in the left menu: the toggle stays on screen and opens them.
+      const toggle=await host.getByTestId('side-menu-toggle').boundingBox();
+      check('menu reachable '+w,toggle&&toggle.y>=0&&toggle.y+toggle.height<=h);
+      await inMenu(host,async()=>check('stand-up in menu '+w,await host.getByRole('button',{name:'자리에서 일어나기',exact:true}).isVisible()));
       await host.screenshot({path:path.join(out,'game-'+w+'.png')});
     }
     await pages[5].reload();const back=await until(pages[5],s=>s.status==='connected'&&s.seats.P5===4,'reload');

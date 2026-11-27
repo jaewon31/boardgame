@@ -26,6 +26,10 @@ export interface LobbyPlayer {
   standingUp?: boolean;
   /** Approved rebuy chips that will be added when this player's current hand ends. */
   pendingChips?: number;
+  /** Chips handed to this player in the room since the last chip reset (buy-in + rebuys). null = unknown (older saved room). Absent from older servers. */
+  paidIn?: number | null;
+  /** Net result at the last hand boundary: settled stack − paidIn. null = unknown. Absent from older servers. */
+  net?: number | null;
 }
 
 /** A pending rebuy (extra chips) request. The host decides; the server alone grants chips. */
@@ -64,6 +68,8 @@ export interface SeatRequestView {
   /** Requester's current chip balance (kept with the member, not the seat). Display only. */
   stack: number;
   requestedAt: number;
+  /** Buy-in chips requested with this seat (granted only with the seat). Absent = none / older servers. */
+  extraChips?: number;
 }
 /** The viewer's most recent seat decision, so a rejection survives refresh. */
 export interface SeatNotice { requestId: string; seat: number; approved: boolean; at: number }
@@ -94,6 +100,8 @@ export interface LobbyRoom {
   rebuyRequests?: RebuyRequestView[];
   rebuyNotice?: RebuyNotice | null;
   seatRestore?: SeatRestoreNotice | null;
+  /** Seat of each player dealt into `holdem`, kept until the next hand (also for players who left mid-hand). Absent on older servers. */
+  handSeats?: Record<string, number>;
 }
 
 export type EntryRequest =
@@ -111,9 +119,10 @@ export type ClientMessage = EntryRequest
   | { type: 'revealRiver'; handId: string }
   | { type: 'resetChips'; handId: string }
   // Seat selection (everyone, host included, picks a seat). The host's own pick is immediate;
-  // others wait for host approval. Seat requests never carry chips: rebuy (policy C) will be a
-  // separate request with its own approval, so either can be approved without the other.
-  | { type: 'requestSeat'; seat: number }
+  // others wait for host approval. A seat never grants chips itself. `extraChips` (FT-FEAT-008) asks
+  // for a buy-in above the chips already held: the server queues it as an ordinary rebuy (same limit)
+  // attached to this seat request, granted only if the seat is taken and dropped otherwise.
+  | { type: 'requestSeat'; seat: number; extraChips?: number; clientRequestId?: string }
   | { type: 'cancelSeatRequest' }
   | { type: 'resolveSeatRequest'; requestId: string; approve: boolean }
   // Leave the seat but stay in the room as a spectator. Takes effect after the current hand;

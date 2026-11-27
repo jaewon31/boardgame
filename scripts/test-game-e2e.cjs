@@ -11,6 +11,16 @@ const root = path.resolve(__dirname, '..'), out = path.join(root, '.qa-web/game-
 const load = (env, fallback) => require(process.env[env] ?? path.join(root, '.qa-web/node_modules', fallback));
 const { build } = load('ESBUILD_PATH', 'esbuild');
 const { chromium } = load('PLAYWRIGHT_PATH', 'playwright');
+// FT-FEAT-008 UI: a seat touch opens the buy-in sheet; host approvals live in the left menu.
+const sit = async (page, n) => {
+  await page.getByRole('button', { name: new RegExp(`^${n}번 자리 빈자리`) }).click();
+  await page.getByTestId('buy-in-sheet').waitFor();
+  await page.getByRole('button', { name: /^(바로 앉기|착석 요청 보내기)$/ }).click();
+};
+const inMenu = async (page, fn) => {
+  await page.getByTestId('side-menu-toggle').click(); await page.getByTestId('side-menu').waitFor();
+  try { await fn(); } finally { await page.getByRole('button', { name: '메뉴 닫기', exact: true }).click(); }
+};
 const USERS = ['A', 'B', 'C', 'D'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -167,11 +177,11 @@ function summarize(report) {
     }
     // Seats through the real UI: the host picks seat 1 directly; each guest requests seat i+1 and the host approves.
     const mySeat = page => page.evaluate(() => window.e2e.room.room?.players.find(p => p.id === window.e2e.room.playerId)?.seat ?? null);
-    await pages[0].getByRole('button', { name: /^1번 자리 빈자리/ }).click();
+    await sit(pages[0], 1);
     await pages[0].waitForFunction(() => window.e2e.room.room?.players.find(p => p.id === window.e2e.room.playerId)?.seat === 0);
     for (const [i, page] of pages.entries()) if (i) {
-      await page.getByRole('button', { name: new RegExp(`^${i + 1}번 자리 빈자리`) }).click();
-      await pages[0].getByRole('button', { name: '승인', exact: true }).click();
+      await sit(page, i + 1);
+      await inMenu(pages[0], async () => { await pages[0].getByRole('button', { name: '승인', exact: true }).waitFor(); await pages[0].getByRole('button', { name: '승인', exact: true }).click(); });
       await page.waitForFunction(s => window.e2e.room.room?.players.find(p => p.id === window.e2e.room.playerId)?.seat === s, i);
       if (await mySeat(page) !== i) throw new Error('seat approval failed for ' + USERS[i]);
     }

@@ -23,7 +23,7 @@ const native = { View: 'View', Text: 'Text', TextInput: 'TextInput', Modal: 'Mod
 const ActionButton = props => jsx('ActionButton', props);
 // Real shared settings helpers (rebuyLimit, defaults) compiled the same way.
 const shared = compile('packages/shared/src/settings.ts', {});
-const { RebuyPanel, RebuyForm, RebuyButton, parseRebuyAmount, roomRebuyLimit } = compile('apps/mobile/src/components/RebuyPanel.tsx', {
+const { RebuyPanel, RebuyForm, parseRebuyAmount, roomRebuyLimit } = compile('apps/mobile/src/components/RebuyPanel.tsx', {
   react: { useState: v => [v, () => {}] }, 'react-native': native, './ActionButton': { ActionButton }, '@boardgame/shared': shared,
 });
 const text = node => node == null || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props.children) : String(node);
@@ -92,12 +92,9 @@ test('requester sees waiting, applied, held-until-hand-end and rejected states, 
   assert.equal(RebuyPanel({ room: room(), playerId: 'g', connected: true, onCancel() {}, onResolve() {} }), null, 'idle: nothing');
 });
 
-test('request button: hidden while a request is pending and on older servers', () => {
-  const visible = RebuyButton({ room: room(), playerId: 'g', connected: true, onRequest() {} });
-  assert.ok(visible);
-  assert.equal(RebuyButton({ room: room({ rebuyRequests: [request] }), playerId: 'g', connected: true, onRequest() {} }), null);
+// The chip request button moved to the left menu: its visibility checks live in table-seating.test.cjs ([RebuyButton]).
+test('older servers: no rebuy panel', () => {
   const legacy = room(); delete legacy.rebuyRequests;
-  assert.equal(RebuyButton({ room: legacy, playerId: 'g', connected: true, onRequest() {} }), null);
   assert.equal(RebuyPanel({ room: legacy, playerId: 'h', connected: true, onCancel() {}, onResolve() {} }), null);
 });
 

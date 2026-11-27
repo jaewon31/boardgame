@@ -4,16 +4,20 @@ import { chipLabel } from '../services/betting';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { HandPlayer, HoldemView, LobbyRoom } from '@boardgame/shared';
 import { PlayingCard } from './PokerCards';
+import { canPickSeat, handRunning, legacySeats, viewerSeat } from '../services/participation';
+import { ringSlots, rowTops, seatRing } from '../services/tableLayout';
+import { seatInfo, TableSeat } from './TableSeat';
+import { handPlayerStatus, handSeatOf, showContribution } from '../services/handStatus';
 
 function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole }: { hideHole?: boolean; holeMotion?: CardMotion; inBB: boolean; player: HandPlayer; hand: HoldemView; room: LobbyRoom; seconds: number }) {
   const active = player.id === hand.actorId;
   const winner = hand.payouts.some(p => p.playerId === player.id && p.amount > 0);
-  const connected = room.players.some(p => p.id === player.id && p.connected);
   return <View style={[styles.seat, player.folded && styles.folded]}>
     {winner && <WinnerGlow key={hand.id} />}
     <View testID="web-seat-head" style={styles.seatHead}><Text style={[styles.avatar, active && styles.active, winner && styles.winner]}>{player.nickname.slice(0, 1).toUpperCase()}</Text><View style={styles.seatInfo}><Text testID="web-seat-name" accessibilityLabel={player.nickname} numberOfLines={1} style={styles.name}>{player.nickname}</Text><Text style={styles.stack}>{chipLabel(player.stack, hand.bigBlind, inBB)}</Text></View></View>
     <View style={styles.cards}>{[0, 1].map(i => <PlayingCard key={i} card={hideHole ? undefined : player.cards?.[i]} width={24} motion={holeMotion} />)}</View>
-    <Text numberOfLines={1} style={[styles.seatStatus, winner && styles.winnerLabel]}>{winner ? '★ WINNER' : player.folded ? '폴드' : !connected ? '연결 끊김' : active ? `${seconds}초 · 생각 중` : player.allIn ? 'ALL IN' : '대기'}</Text>
+    <Text numberOfLines={1} style={[styles.seatStatus, winner && styles.winnerLabel]}>{handPlayerStatus(player, hand, room, seconds)}</Text>
+    {showContribution(player, room) && <Text numberOfLines={1} style={styles.seatStatus}>팟 기여 {chipLabel(player.totalBet, hand.bigBlind, inBB)}</Text>}
     <View style={styles.badges}>{player.id === hand.dealerId && <Text style={styles.badge}>D</Text>}{player.id === hand.smallBlindId && <Text style={styles.badge}>SB</Text>}{player.id === hand.bigBlindId && <Text style={styles.badge}>BB</Text>}</View>
     {active && <View style={styles.track}><View style={[styles.timer, { width: `${Math.min(100, seconds / (room.settings?.turnSeconds ?? 30) * 100)}%` }]} /></View>}
   </View>;
@@ -33,10 +37,17 @@ const positions = (count: number): [number, number][] => {
     default: return [[0, 1], [0, 0], [.5, 0], [1, 0], [1, 1]];
   }
 };
-export function PokerTable({ room, playerId, seconds, inBB = false, connected, onReveal, width, height, presentation }: {
+type TableProps = {
   presentation?: CardPresentationState; room: LobbyRoom; playerId: string | null; seconds: number; inBB?: boolean; connected: boolean; width: number; height: number;
   onReveal: (handId: string) => void;
-}) {
+  /** Empty physical seat pressed (opens the buy-in sheet). */
+  onPickSeat?: (seat: number) => void;
+};
+export function PokerTable(props: TableProps) {
+  // Servers with fixed seats: draw every physical seat. Older servers: the dealt players only.
+  return props.room.seatCount !== undefined && !legacySeats(props.room) ? <PhysicalTable {...props} /> : <DealtTable {...props} />;
+}
+function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal, width, height, presentation }: TableProps) {
   const hand = room.holdem!;
   const visual = presentation?.handId === hand.id ? presentation : undefined;
   const index = hand.players.findIndex(p => p.id === playerId);
@@ -79,6 +90,63 @@ export function PokerTable({ room, playerId, seconds, inBB = false, connected, o
     </View>}
   </View>;
   return dense ? <ScrollView testID="table-seat-scroll" style={{width, height:viewportHeight}}>{table}</ScrollView> : table;
+}
+const FULL_ROW = 128, EMPTY_ROW = 56, EMPTY_WIDTH = 58, HISTORY_TOGGLE = 32;
+/** All physical seats around the felt; the viewer's own seat is the hero area at the bottom centre. */
+function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onReveal, onPickSeat, width, height: viewportHeight, presentation }: TableProps) {
+  const hand = room.holdem!;
+  const visual = presentation?.handId === hand.id ? presentation : undefined;
+  const handBySeat = new Map<number, HandPlayer>();
+  // Hand participants keep their hand seat until the hand ends, even after leaving the room.
+  for (const p of hand.players) { const seat = handSeatOf(room, p.id); if (seat !== undefined && !handBySeat.has(seat)) handBySeat.set(seat, p); }
+  // The viewer's seat goes to the bottom, unless a player from this hand still occupies it there.
+  const own = viewerSeat(room, playerId);
+  const mine = own !== null && handBySeat.has(own) && handBySeat.get(own)!.id !== playerId ? null : own;
+  const me = hand.players.find(p => p.id === playerId);
+  const winners = hand.payouts.filter(p => p.amount > 0);
+  const myWin = winners.find(p => p.playerId === playerId);
+  const winnerNames = winners.map(p => hand.players.find(player => player.id === p.playerId)?.nickname ?? '플레이어').join(' · ');
+  const slots = ringSlots(seatRing(room.seatCount!, mine));
+  const heroHeight = me ? (hand.canReveal ? 140 : 116) : mine !== null ? 56 : 0;
+  const { tops, needed } = rowTops(slots, seat => handBySeat.has(seat), FULL_ROW, EMPTY_ROW, viewportHeight - heroHeight - 12);
+  const height = Math.max(viewportHeight, needed + heroHeight + 12);
+  const fieldHeight = height - heroHeight;
+  const landscape = Platform.OS === 'web' && viewportHeight < 360 && width > 400;
+  const compact = fieldHeight < 290;
+  const seatWidth = Platform.OS === 'web' ? Math.min(112, Math.floor(width / 3) - 8) : width < 350 ? 76 : 86;
+  const side = slots.some(s => (s.x === 0 || s.x === 1) && handBySeat.has(s.seat)) ? seatWidth : EMPTY_WIDTH;
+  const cardWidth = Math.max(19, Math.min(landscape ? 30 : 44, (width - 54) / 5, (width - side * 2 - 24) / 5));
+  const pickable = !!onPickSeat && canPickSeat(room, playerId, connected);
+  const blink = handRunning(room);
+  const table = <View style={[styles.arena, { height, width }]}>
+    <View style={[styles.rail, { bottom: heroHeight + 10, top: 30 }]}><View style={styles.felt}><View style={styles.innerLine} /><Text style={[styles.feltBrand, compact && { opacity: 0 }]}>TEXAS HOLD’EM</Text></View></View>
+    {slots.map(slot => {
+      const dealt = handBySeat.get(slot.seat);
+      const info = seatInfo(room, slot.seat, playerId);
+      const w = dealt || info.occupied || info.reserved ? seatWidth : EMPTY_WIDTH;
+      // Touchable seat buttons on the right edge stay clear of the hand-history toggle (36 px at the screen edge; the table has a 12 px margin).
+      const left = !dealt && slot.x === 1 ? width - w - HISTORY_TOGGLE : slot.x * (width - w);
+      const style = { width: w, left, top: 6 + tops[slot.row] };
+      if (dealt) return <View key={slot.seat} testID="web-seat" accessibilityLabel={`${dealt.nickname} 자리`} style={[styles.position, style]}><Seat player={dealt} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} />{dealt.roundBet > 0 && <Text numberOfLines={1} style={styles.betChip}>● {chipLabel(dealt.roundBet, hand.bigBlind, inBB)}</Text>}</View>;
+      return <View key={slot.seat} style={[styles.position, style]}><TableSeat info={info} pickable={pickable} blink={blink} width={w} stack={room.players.find(p => p.seat === slot.seat)?.stack} onPress={seat => onPickSeat?.(seat)} /></View>;
+    })}
+    <View testID="web-community" style={[styles.community, { top: landscape ? 100 : Math.max(100, (fieldHeight - 96) / 2), gap: compact ? 1 : 5 }]}>
+      <Text style={styles.pot}>POT  {chipLabel(hand.pot, hand.bigBlind, inBB)}</Text>
+      <View style={styles.board}>{Array.from({ length: 5 }, (_, i) => <PlayingCard key={`${hand.id}-${i}`} card={i < (visual?.boardCount ?? hand.board.length) ? hand.board[i] : undefined} width={cardWidth} motion={visual?.board[i]} />)}</View>
+      <Text accessibilityLiveRegion="polite" numberOfLines={2} style={winners.length ? styles.winnerSummary : styles.blinds}>{winners.length ? `★ ${winnerNames} 승리` : `BLINDS ${hand.smallBlind} / ${hand.bigBlind}`}</Text>
+    </View>
+    {me && <View testID="web-hero" style={[styles.hero, { top: fieldHeight + 3 }]}>
+      {myWin && <WinnerGlow key={hand.id} />}
+      <View style={styles.heroHeader}><Text style={styles.heroName}>{me.nickname} <Text style={myWin ? styles.heroWinLabel : styles.you}>{myWin ? '★ WINNER' : 'YOU'}</Text> {me.id === hand.dealerId ? 'Ⓓ' : ''}</Text><Text style={styles.heroStack}>{chipLabel(me.stack, hand.bigBlind, inBB)}</Text></View>
+      {<View style={styles.heroCards}>{[0, 1].map(i => <View key={i} style={{ transform: [{ rotate: i === 0 ? '-7deg' : '7deg' }] }}><PlayingCard card={visual?.holePending ? undefined : me.cards?.[i]} width={landscape ? 34 : 44} motion={visual?.hole} /></View>)}</View>}
+      {hand.canReveal && <Pressable accessibilityRole="button" disabled={!connected} onPress={() => onReveal(hand.id)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={styles.heroStatus}>내 패 모두에게 공개</Text></Pressable>}
+      {!hand.canReveal && <Text style={[styles.heroStatus, myWin && styles.gold]}>{myWin ? `지급 ${chipLabel(myWin.amount, hand.bigBlind, inBB)} · ${myWin.handName}` : me.folded ? '이번 판 폴드' : hand.street === 'complete' ? me.revealed ? '모두에게 공개된 패' : '나만 볼 수 있는 패' : `${hand.actorId === me.id ? `내 차례 · ${seconds}초` : '나만 볼 수 있는 패'}  ·  베팅 ${chipLabel(me.roundBet, hand.bigBlind, inBB)}`}</Text>}
+    </View>}
+    {!me && mine !== null && <View testID="web-hero-waiting" style={[styles.position, { width: seatWidth, left: (width - seatWidth) / 2, top: fieldHeight + 4 }]}>
+      <TableSeat info={seatInfo(room, mine, playerId)} pickable={false} width={seatWidth} stack={room.players.find(p => p.id === playerId)?.stack} onPress={() => {}} />
+    </View>}
+  </View>;
+  return height > viewportHeight ? <ScrollView testID="table-seat-scroll" style={{ width, height: viewportHeight }}>{table}</ScrollView> : table;
 }
 const styles = StyleSheet.create({
   winnerLabel: { color: '#D6FF94', fontSize: 11, fontWeight: '700', letterSpacing: .5 },

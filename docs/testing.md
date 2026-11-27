@@ -203,3 +203,39 @@ capacity.test.ts: 정원 2~10·기본 6·잘못된 값 거부, 10번 자리 선�
 신규 E2E는 기존 좌석 E2E의 bundle/startServer를 재사용하며 127.0.0.1·임의 테스트 토큰·메모리 로비만 사용한다. 실제 HomeScreen 정원 선택·좌석 승인·입장 제한·게임 표시·재접속·정산 검증. 375×667·390×844·1366×768의 좌석 겹침과 본인 카드 접근 확인. 공용 fixture는 앱과 같은 useWebLayout을 적용한다. 결과는 .qa-web/capacity-e2e/ 및 ft007-*.log, 기존 결과는 seat-e2e/·game-e2e/에 기록(Git 무시).
 
 첫 개발 타입 검사 실패(PokerTable 반환문 누락)는 수정 후 통과. 최종 테스트 실패 0. 실기기·네이티브 빌드·실제 청취·실사용 DB 사본·배포·구 서버 역방향 복구는 검증하지 않았다. 상세 [인계](ai/HANDOFF.md#2026-11-27-kst--codex--구현ft-feat-007).
+
+## 2026-11-27 FT-FEAT-008 좌석·방 관리 UX (2단계)
+
+Claude Code. 사용자 PC Cowork VM Node 22.23.5(타입·단위) + 클라우드 작업 공간 Linux Node 24.22.3·Chrome headless(단위·브라우저 E2E) / feature/seat-management / `a91e6c5` + 미커밋 수정. 모든 자동화는 127.0.0.1·메모리 로비·테스트 토큰. 운영/실사용 환경 접속 없음. Windows Node 24는 미실행.
+
+| 명령 | 결과 |
+| --- | --- |
+| 워크스페이스별 `tsc --noEmit` | shared·server·mobile 오류 0 (Node 22·24) |
+| `npm test` (서버) | 312/312 (신규 `profit.test.ts` 7개, Node 22·24) |
+| 모바일 `node --test test/*.test.cjs` | 81/81 (신규 `seat-ux.test.cjs` 7개, Node 22·24) |
+| `node scripts/test-table-ux-e2e.cjs` (신규) | 38/38 |
+| `node scripts/test-seat-e2e.cjs` | 29/29 (새 UI 경로로 조작만 변경, 검사 항목 동일) |
+| `node scripts/test-capacity-e2e.cjs` | 26/26 (기존 20 + 화면 크기별 메뉴 접근 6) |
+| `node scripts/test-game-e2e.cjs` | 4인 7핸드, 결과 순서 16/16 |
+
+`test-table-ux-e2e.cjs`: 게임 전 테이블·10석 표시, 착석 정원 3 경계와 관전 상태, 빈자리 터치 → 바이인 시트(추가 칩) → 착석+칩 요청, 방장 메뉴 배지(강제 팝업 없음)·승인 패널, 방장 승인 두 번 탭 시 1회만 착석, 방장 본인 착석·추가 칩 즉시 지급, 핸드 중 순위표 불변·핸드 후 `net = stack − paidIn`·합계 0·내림차순 표시, 게임 중 빈자리 깜빡임(불투명도 변화 측정), 거절·재요청·다음 핸드 대기, 일어서기 후 순수익 유지, 끊김 시 좌석 보존 표시·재접속 복구, 메뉴 토글·복기 토글·액션 바 비중첩과 패널 사용 후 액션, 메뉴 초대 공유·코드 복사, 콘솔 오류 0, 로컬 외 접속 0. 결과·스크린샷은 `.qa-web/table-ux-e2e/`(Git 무시).
+
+기존 E2E 3종은 좌석 버튼 클릭 뒤 바이인 시트 확인, 승인·일어서기·칩 추가를 왼쪽 메뉴에서 하도록 조작 도우미(`sit`·`inMenu`)만 추가했다. 검사(assert) 항목은 그대로다. 초대 링크 공유는 웹 빌드가 https 초대 링크만 만들기 때문에 loopback http에서는 "공유 창을 열지 못했어요" 안내가 정상 결과다(기존 대기실 동작과 동일). 실기기·네이티브(Animated 깜빡임 포함)·Windows Node 24는 미검증. 상세 [인계](ai/HANDOFF.md).
+
+### 2026-11-27 FT-FEAT-008 보완 후 재검증
+
+클라우드 Linux Node 24.22.3 + Chrome headless(전부) / 사용자 PC VM Node 22.23.5(타입·서버·모바일). Windows Node 24는 이 세션에서 실행할 수 없어 `.qa-web/claude-ft008/run-windows-checks-ft008.cmd`(Git 무시)를 준비했다. 결과는 같은 폴더의 `windows-results-ft008.txt`에 남는다(미실행).
+
+| 명령 | 결과 |
+| --- | --- |
+| `tsc --noEmit` ×3 | 오류 0 (Node 22·24) |
+| 서버 `node --test test/*.test.ts` | 323/323 (신규 `buyin.test.ts` 8·`hand-seats.test.ts` 3, Node 22·24) |
+| 모바일 `node --test test/*.test.cjs` | 86/86 (`seat-panel.test.cjs` 13개 → `table-seating.test.cjs` 18개로 이전·확장, Node 22·24) |
+| `node scripts/test-capacity-e2e.cjs` | 26/26 |
+| `node scripts/test-seat-e2e.cjs` | 29/29 |
+| `node scripts/test-table-ux-e2e.cjs` | 43/43 |
+| `node scripts/test-game-e2e.cjs` | 4인 7핸드, 결과 순서 16/16 |
+
+- `buyin.test.ts`: 착석+바이인을 한 요청·한 줄로 처리, 승인 시 1회만 지급(재승인 거부·재접속 후 잔액 동일·방 칩 합계), 거절·취소·퇴장 시 미지급, 한도 초과·잘못된 값·대기 중 리바이·정원 초과는 사전 검사로 아무 요청도 남기지 않음, 방장 즉시 착석·칩과 한도 초과 시 미착석, 보유 칩 재착석(+추가)과 핸드 중 승인(즉시 지급·다음 핸드부터 딜), 연결된 리바이의 직접 승인 거부와 고아 정리, 재시작 후 연결 유지·1회 지급·착석 요청 없는 저장본의 칩 미지급.
+- `hand-seats.test.ts`: 명시적 퇴장(폴드·좌석·팟 기여 유지, 다음 핸드에서 정리), 올인 후 퇴장(자격 유지·정산 후 칩 3000 보존), 연결 끊김·일어서기(멤버와 좌석 유지), `handSeats` 저장·복구와 이전 저장본 대체 복구.
+- `test-table-ux-e2e.cjs` 추가 검사: 바이인 요청 1건·배지 1건·방장 한 줄 승인·별도 칩 승인 버튼 없음, 거절 시 칩 미지급, 두 번 승인 시 1회 지급, 핸드 중 퇴장한 플레이어가 핸드 끝까지 좌석·"퇴장" 표시, 다음 핸드에서 정리.

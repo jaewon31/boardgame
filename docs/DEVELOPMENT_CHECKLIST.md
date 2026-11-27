@@ -236,7 +236,7 @@
 | [ ] | FT-FEAT-005 | 리바이 C안(희망 수량 요청 → 방장 승인, 기존 칩 + 승인 칩) | P1 | IMPLEMENTED | Claude Code | FT-FEAT-004 |
 | [ ] | FT-FEAT-006 | 게임 중 착석 시 다음 핸드부터 참여(자리 해제·재착석 포함) | P1 | IMPLEMENTED | Claude Code | FT-FEAT-004 |
 | [ ] | FT-FEAT-007 | 최대 인원 확장(착석 2~10·입장 20·고정 10석) | P1 | IMPLEMENTED | Codex | 사용자 확정(2026-11-27) |
-| [ ] | FT-FEAT-008 | 좌측 슬라이드·테이블 착석·승인·초대·대기·칩 증감 순위표 | P2 | BACKLOG | 미지정 | FT-FEAT-007·별도 지시 |
+| [ ] | FT-FEAT-008 | 좌측 슬라이드·테이블 착석·승인·초대·대기·칩 증감 순위표 | P2 | IMPLEMENTED | Claude Code | FT-FEAT-007·사용자 지시(2026-11-27) |
 | [ ] | FT-FEAT-009 | 서버 관리 폴드·무조건 콜 사전 예약 | P2 | BACKLOG | 미지정 | FT-FEAT-008·별도 지시 |
 | [ ] | FT-FEAT-010 | 현재 족보·공개 정보 승률·상세 게임 정보 | P2 | BACKLOG | 미지정 | FT-FEAT-009·별도 지시 |
 | [ ] | FT-FEAT-011 | 복기 개선·핸드 북마크 | P2 | BACKLOG | 미지정 | FT-FEAT-010·별도 지시 |
@@ -441,6 +441,7 @@
 - P1 · BACKLOG · 선행 FT-UI-003~007
 - 완료 조건: 기존 viewport 목록(`docs/web-phase4-viewports.json`) + 실기기(iPhone·Android) 세로/가로, Safari 주소창 변화에서 잘림 없음
 - 검증 방법: 자동 viewport 캡처 + 실기기 체크리스트
+- 변경 이력(2026-11-27 12:30, 사용자 지시): FT-FEAT-008에서 나온 UI 문제를 이 항목·통합 검증(FT-TEST-013)으로 이관 — ① 우측 복기 버튼과 빈자리 겹침(현재 오른쪽 빈자리 버튼 32px 안쪽 임시 배치) ② 좌우 패널 동시 조작·배치(복기 패널이 열려 있으면 ☰ 버튼이 가려짐) ③ 작은 화면 세로 스크롤 ④ 모바일 빈자리 깜빡임 애니메이션 ⑤ 메뉴 스크롤·키보드 ⑥ HTTPS 환경 초대 공유 실기기 검증
 - 변경 이력(2026-11-27, 사용자 지시): FT-FEAT-007의 10인 최소 배치는 작은 화면(예: 375×667)에서 대기실·테이블 영역을 세로 스크롤로 보여 준다. 스크롤 없이 10석과 액션·본인 카드를 한 화면에 담는 것은 이 항목(최종 UI 리뉴얼 단계, 로드맵 7단계)의 해결 대상으로 둔다.
 
 ---
@@ -641,6 +642,7 @@
 - 검증 결과(2026-11-27 Windows Node 24.19.0·Chrome 157): 타입 검사 통과 · 서버 305/305(신규 capacity 28개 포함) · 모바일 74/74(신규 2개 포함) · 최대 인원 E2E 20/20 · 기존 좌석 E2E 29/29 · 기존 4인 E2E 7핸드(결과 순서 16/16) 통과. 명령·격리·파일·호환성·한계는 [인계](ai/HANDOFF.md#2026-11-27-kst--codex--구현ft-feat-007)와 [검증 절차](testing.md#2026-11-27-ft-feat-007-최대-인원-확장).
 - 미검증: 실기기·다중 네트워크·실제 서비스 저장본(미접근), 원격 배포 및 새 저장본의 구 서버 역방향 복구. 실기기는 FT-TEST-013. 커밋/배포 없음. 기존 SQL SHA-256 불변.
 - 구현 선택: 승인 대기 요청도 착석 정원에 포함(취소/거절 시 반환), 연결 끊김 보존 좌석·참여자는 기존 정책대로 정원을 점유. 6/10 고정 좌석 저장본의 좌석 ID를 재배치하지 않으며 정원 필드 누락은 6으로 복구. 입장 20명은 별도. 좁은 화면은 테이블/대기실 스크롤로 10인 최소 배치 제공.
+- 관련 커밋: `a91e6c5` feat: expand poker tables to ten seats (2026-11-27, Claude Code 독립 검수 후 로컬 커밋, push 없음)
 - 변경 이력: 2026-11-27 사용자 확정으로 목표 인원 확인 필요 해소. 아래 7B 및 [정책](decisions.md#2026-11-27-확정-개발-계획과-정책-사용자-지시) 참조. 2단계 이후 구현은 별도 지시 전 금지.
 - 검수(2026-11-27, Claude Code · 독립 검수): diff 검토(6/10 좌석 복구 분기, 착석 정원 = 착석자 + 승인 대기 요청, 입장 20명 분리, 같은 계정 재접속이 입장 정원 검사보다 앞에 있음, 승인 시 정원 재검사) 이상 없음. 재실행: 사용자 PC VM Node 22.23.5 — tsc shared·server·mobile 0, 서버 305/305, 모바일 74/74 / 클라우드 Linux Node 24.22.3 — 서버 305/305, 모바일 74/74, 인원 E2E 20/20, 좌석 E2E 29/29, 4인 E2E 7핸드(결과 순서 16/16). Chrome headless, 127.0.0.1, 외부 접속 없음
 - 배포·롤백 정책(2026-11-27 사용자 지시): 새 10석 저장 형식은 이전 서버로의 역방향 복구를 지원하지 않음 → 롤백은 방 0개일 때 또는 배포 직전 SQLite 백업 복원. 실사용·운영 배포 전 SQLite 백업과 격리 복구 검증 필수([반복 배포 절차](deployment-workflow.md) 7.1). 작은 화면 세로 스크롤은 FT-UI-008(최종 UI 리뉴얼)로 이관
@@ -664,11 +666,20 @@
 | 11 | 정식 출시 준비 | FT-FEAT-013 |
 
 ### FT-FEAT-008 · 좌측 슬라이드·테이블 착석·승인·초대·대기·칩 증감 순위표
-- 우선순위: P2 · 상태: BACKLOG · 담당: 미지정 · 선행: FT-FEAT-007 및 별도 착수 지시
-- 관련 파일/모듈: GameScreen/SeatPanel/로비·누적 지급 기록
-- 구현 범위: 기존 승인·리바이·칩 보존 유지, 좌측 메뉴와 순수익(현재 칩−누적 지급 칩)의 핸드 종료 갱신, 우측 복기 패널 유지
-- 완료 조건·검증 방법: 메뉴 동작, 승인 상태 동기화, 지급·리바이·재접속별 순수익 검증
-- 검증 결과: 미착수 · 관련 커밋: 없음 · 보고서/정책: [결정 기록](decisions.md)
+- 우선순위: P2 · 상태: IMPLEMENTED · 담당: Claude Code · 시작 2026-11-27 KST · 브랜치 feature/seat-management / 기준 `a91e6c5`(1단계 커밋)
+- 선행: FT-FEAT-007(커밋 `a91e6c5`), 사용자 2단계 착수 지시(2026-11-27)
+- 관련 파일: 서버 `apps/server/src/{lobby,rebuy}.ts`, 공통 `packages/shared/src/index.ts`, 웹 `apps/mobile/src/components/{TableSeat,TableSeatMap,BuyInSheet,SideMenu,ApprovalPanel,ProfitBoard,ParticipationBanner}.tsx`(신규)·`PokerTable.tsx`, `apps/mobile/src/services/{participation,profit,tableLayout}.ts`(신규), `apps/mobile/src/screens/{GameScreen,LobbyScreen}.tsx`, `apps/mobile/App.tsx`, 테스트 `apps/server/test/profit.test.ts`(신규)·`lobby.test.ts`, `apps/mobile/test/seat-ux.test.cjs`(신규)·`game-ui.test.cjs`·`card-animation.test.cjs`·`browser/game-e2e-fixture.jsx`, `scripts/test-table-ux-e2e.cjs`(신규)·`test-seat-e2e.cjs`·`test-capacity-e2e.cjs`·`test-game-e2e.cjs`
+- 구현 범위: ① 게임 전에도 테이블 표시, 좌석 번호 목록 → 테이블 직접 터치, 물리 좌석 10개 항상 표시(정원과 구분), 게임 중 착석 가능한 빈자리 깜빡임, 좌석 터치 → 바이인 시트(보유 칩 + 선택 추가 칩) → 착석 요청(+리바이 요청), 승인 후 다음 핸드부터, 방장 즉시 ② 왼쪽 슬라이드 메뉴(방 나가기·칩 추가(리바이)·일어서기·초대 링크 공유/코드 복사·칩 증감 순위표·방장 승인 요청), 분산된 일어서기·칩 추가 버튼 제거, 우측 복기 패널 유지 ③ 순위표: 서버 `paidIn`(첫 바이인+반영된 리바이)과 핸드 종료 기준 `net`, 양수/음수/0/집계 불가 구분, 내림차순, 일어서기·재착석·퇴장 후 재입장 유지, 칩 초기화 시 0부터 ④ 방장 메뉴 배지(강제 팝업 없음)·승인 패널, 기존 승인 권한·중복 방지 유지 ⑤ 참여 상태(착석 가능·승인 대기·거절·다음 핸드 대기·관전·일어서기 예약·재접속·좌석 보존/복구) 표시 ⑥ 좌석·메뉴·승인·순위표를 독립 컴포넌트로, 상태 계산은 순수 함수(`services/`)로 분리
+- 범위 밖(변경 안 함): 게임 규칙·칩 정산(`hand.ts`), 좌석·리바이 승인 규칙, 3단계 예약 액션·레이즈, 최종 디자인·에셋·애니메이션, Supabase·DB 스키마·배포
+- 완료 조건: 위 ①~⑥ 자동 검증 + 실기기 확인(FT-TEST-013)
+- 검증 결과(2026-11-27, 상세 [테스트](testing.md#2026-11-27-ft-feat-008-좌석방-관리-ux-2단계)): tsc 3개 0 · 서버 312/312 · 모바일 81/81 (VM Node 22·클라우드 Node 24) · 신규 테이블 UX E2E 38/38 · 좌석 E2E 29/29 · 인원 E2E 26/26 · 4인 E2E 7핸드 16/16(클라우드 Node 24, Chrome headless, loopback). 사용자 PC 작업본 파일 해시가 E2E 실행본과 일치함을 확인
+- 기존 테스트 변경(정책·UI 변경 반영): `lobby.test.ts` 공개 필드 목록에 `net`·`paidIn` 추가 1줄 / `game-ui.test.cjs`·`card-animation.test.cjs` 가짜 import 목록에 새 컴포넌트·서비스 추가(assertion 불변) / E2E 3종은 착석·승인·일어서기·칩 추가 조작 경로만 새 UI로(assertion 불변)
+- 미검증: 실기기·모바일 브라우저·네이티브(깜빡임 Animated, 메뉴 스크롤·키보드), Windows Node 24 재실행, 실제 서비스 저장본, 배포
+- ~~확인 필요: 구 저장본 순수익 "집계 불가" 처리, `SeatPanel`·`RebuyButton` 정리 여부~~ → 2026-11-27 12:30 사용자 결정(승인·정리 지시)
+- 변경 이력 2026-11-27 12:30 KST(사용자 보완 지시): ① 착석+바이인 한 번에 요청·방장 한 화면 승인(서버는 착석·리바이 분리 유지, 연결된 리바이는 착석 성공 시에만 지급, 거절·취소·퇴장·승인 실패·고아 시 미지급) ② 칩 초기화 전 순위표 초기화 안내(새 경기 준비·칩 초기화 설정) ③ `SeatPanel`·`RebuyButton` 검증을 `table-seating.test.cjs`로 이전 후 제거 ④ 핸드 중 퇴장·연결 끊김·일어서기·올인 후 끊김 참가자를 핸드 좌석(`handSeats`)에 상태·팟 기여와 함께 핸드 종료까지 표시(규칙 변경 없음) ⑤ UI 문제 6건 FT-UI-008·통합 검증으로 이관. 결정 [decisions.md](decisions.md) "2단계 보완 결정"
+- 검증 결과 2(2026-11-27 보완 후, 상세 [테스트](testing.md)): tsc 3개 0 · 서버 323/323(신규 `buyin` 8·`hand-seats` 3) · 모바일 86/86(`seat-panel` 13 → `table-seating` 18) — VM Node 22·클라우드 Node 24 / 인원 E2E 26/26 · 좌석 E2E 29/29 · 테이블 UX E2E 43/43 · 4인 E2E 7핸드 16/16(클라우드 Node 24). 사용자 작업본 파일 해시 = 검증본(인원 E2E 스크립트 끝 줄바꿈만 다름). Windows Node 24는 실행 불가(스크립트 준비, 미실행)
+- 추가 변경 파일: 서버 `apps/server/test/{buyin,hand-seats}.test.ts`(신규), 웹 `apps/mobile/src/services/handStatus.ts`(신규)·`services/RoomClient.ts`·`hooks/useRoom.ts`·`components/{RebuyPanel,RoomSettingsEditor}.tsx`, 테스트 `apps/mobile/test/table-seating.test.cjs`(신규)·`rebuy-panel.test.cjs`, 삭제 `apps/mobile/src/components/SeatPanel.tsx`·`apps/mobile/test/seat-panel.test.cjs`
+- 관련 커밋: `feat: improve table seating and room management UX`(2026-11-27, 로컬 커밋·push 없음) · 결정 [decisions.md](decisions.md)
 
 ### FT-FEAT-009 · 서버 관리 폴드·무조건 콜 사전 예약
 - 우선순위: P2 · 상태: BACKLOG · 담당: 미지정 · 선행: FT-FEAT-008 및 별도 착수 지시
@@ -718,6 +729,9 @@
 
 | 일시 (KST) | 작업자 | 내용 | 커밋 |
 | --- | --- | --- | --- |
+| 2026-11-27 | Claude Code | FT-FEAT-008 보완: 착석+바이인 한 요청·한 화면 승인(착석 성공 시에만 지급), 칩 초기화 순위표 안내, SeatPanel·RebuyButton 테스트 이전 후 제거, 핸드 중 퇴장 참가자 표시(`handSeats`), UI 문제 FT-UI-008 이관. 서버 323·모바일 86·인원 26·좌석 29·테이블 UX 43·4인 7핸드 통과 | `feat: improve table seating and room management UX` |
+| 2026-11-27 | Claude Code | FT-FEAT-008 2단계 구현(IMPLEMENTED): 테이블 직접 착석·바이인 시트·빈자리 깜빡임, 왼쪽 메뉴(나가기·칩 추가·일어서기·초대·순위표·승인), 서버 `paidIn`/`net`, 참여 상태. 서버 312·모바일 81·테이블 UX E2E 38·좌석 E2E 29·인원 E2E 26·4인 7핸드 통과. 커밋·push 없음 | 없음 |
+| 2026-11-27 | Claude Code | FT-FEAT-007 독립 검수(diff·재실행 Node 22/24)·배포/롤백 제약과 FT-UI-008 이관 기록 후 1단계만 커밋 | `a91e6c5` |
 | 2026-11-27 | Codex | 전체 11단계 로드맵·확정 기능/디자인 정책 반영, FT-FEAT-007 구현·격리 검증 완료(IMPLEMENTED). 서버 305·모바일 74·인원 E2E 20·좌석 E2E 29·4인 7핸드 통과. 실기기는 FT-TEST-013, 2단계 대기 | 없음 |
 | 2026-11-26 11:40 | Claude Code(클라우드 세션 + 사용자 PC Windows·VM) | 배포 환경 정리 마무리: Windows 최종 자동화 테스트, 미커밋 문서 목적별 커밋·push, Cloudflare 간접 검증 명시, FT-TEST-012→FT-TEST-013 이관(FT-FEAT-007 등록), 배포 worktree 정리 | 마무리 문서 커밋 |
 | 2026-11-26 11:15 | Claude Code | FT-OPS-011 검증 완료: `48fa536` push, Railway·Pages 운영/실사용 배포 ID 무변화, `feature/seat-management` 자동 빌드 건너뜀(`ce80ecf0` Idle·404·체크 없음) | `48fa536`(push), 기록 미커밋 |

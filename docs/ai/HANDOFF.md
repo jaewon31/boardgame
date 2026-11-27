@@ -4,9 +4,11 @@
 
 ## 1. 기준점
 
-갱신: 2026-11-27 KST · 작성: Codex · FT-FEAT-007 구현·로컬 검증 완료
+갱신: 2026-11-27 KST · 작성: Claude Code · FT-FEAT-007 커밋(`a91e6c5`) · FT-FEAT-008 보완 후 커밋(`feat: improve table seating and room management UX`)
 
-현재 기준: Desktop/boardgame, feature/seat-management, HEAD d8deebb. 시작 시 추적 파일 변경 없음, 미추적 supabase/migrations/007_friend_stats_permission.sql만 존재(보존). 아래 과거 표는 이력이며 현재 기준은 이 문단과 2절 최신 기록이다.
+현재 기준: Desktop/boardgame, feature/seat-management, HEAD = `feat: improve table seating and room management UX`(부모 `a91e6c5`, 둘 다 로컬 커밋·push 없음, 해시는 `git log -2`). 작업본에 남은 것은 기존 미추적 supabase/migrations/007_friend_stats_permission.sql(보존, SHA-256 89CCBA7A…3C49 불변)뿐이다. 아래 과거 표는 이력이며 현재 기준은 이 문단과 2절 최신 기록이다.
+
+(이전 기준: 2026-11-27 Codex · HEAD d8deebb · FT-FEAT-007 구현·로컬 검증 완료)
 
 > **실사용 테스트 환경 고정(2026-11-25 23:21 KST 사용자 결정)**: 웹 `https://fix-multiplayer-stability.friends-table-staging.pages.dev` + Railway `friends-table-mp-test`/`boardgame-server-test` + 기존 테스트 Supabase + 기존 Volume `/data`·SQLite 경로. 이후 모든 실사용 테스트 배포는 이 환경을 재사용하고 계정·친구·전적을 보존한다. DB 초기화·Volume 삭제·Supabase 변경·URL 변경 금지, 자동화 테스트는 실데이터와 격리. 상세 [체크리스트](../DEVELOPMENT_CHECKLIST.md) 1.7절, [decisions.md](../decisions.md).
 
@@ -26,6 +28,9 @@
 | 백업 | `C:\Users\jwseo\Desktop\boardgame-backups\20261122-020217\` — `repo-all.bundle`(전체 ref), `uncommitted.patch`, `worktree/`(미커밋·미추적 파일 원본 + CLAUDE.md), `status.txt`, `HEAD.txt`, `branches.txt`. 검증: bundle verify, 클론 후 HEAD 일치, 패치 역적용 check, 파일별 바이트 비교 모두 통과. 무시 파일(.env.local, SQLite 등)은 백업에 포함하지 않음 |
 
 ## 2. 현재 상태와 진행 중 작업
+
+- **2026-11-27 12:30~ Claude Code: FT-FEAT-008 보완·커밋(IMPLEMENTED, 실기기 미검증)**. 사용자 결정 반영: 착석+바이인 한 번에 요청·방장 한 화면 승인(서버 분리 유지, 착석 성공 시에만 칩 지급), 순수익 "집계 불가"·칩 초기화 정책 승인과 초기화 전 안내, `SeatPanel`·`RebuyButton` 테스트 이전 후 제거, 핸드 중 퇴장 참가자 표시(`handSeats`), UI 문제 6건 FT-UI-008 이관. 결과: tsc 0 · 서버 323/323 · 모바일 86/86 · 인원 E2E 26/26 · 좌석 E2E 29/29 · 테이블 UX E2E 43/43 · 4인 E2E 7핸드 16/16. Windows Node 24는 미실행(`.qa-web/claude-ft008/run-windows-checks-ft008.cmd` 준비). 3단계 미착수. 결정은 [decisions.md](../decisions.md) "2단계 보완 결정".
+- **2026-11-27 Claude Code: FT-FEAT-008 2단계(좌석·방 관리 UX) 구현·자동 검증 완료(IMPLEMENTED, 미커밋)** — 위 보완으로 갱신됨. 테이블 직접 착석(게임 전 테이블·10석·빈자리 깜빡임·바이인 시트), 왼쪽 메뉴(나가기·칩 추가·일어서기·초대·순위표·방장 승인), 서버 `paidIn`/`net` 순위표, 참여 상태 안내. 결과: tsc 0 · 서버 312/312 · 모바일 81/81 · 테이블 UX E2E 38/38 · 좌석 E2E 29/29 · 인원 E2E 26/26 · 4인 E2E 7핸드 16/16. 결정·해석은 [결정 기록](../decisions.md) "2단계 구현 결정", 항목 [체크리스트 FT-FEAT-008](../DEVELOPMENT_CHECKLIST.md). 3단계는 별도 지시 전 착수 금지. 커밋·push·배포 없음.
 
 - **2026-11-27 Claude Code: FT-FEAT-007 독립 검수·1단계 커밋**. Codex 변경을 diff로 검토하고 재실행(VM Node 22: tsc 0·서버 305/305·모바일 74/74, 클라우드 Node 24: 서버 305/305·모바일 74/74·인원 E2E 20/20·좌석 E2E 29/29·4인 E2E 7핸드 16/16). 배포·롤백 제약(새 10석 저장본은 이전 서버로 역방향 복구 불가, 배포 전 SQLite 백업·격리 복구 검증 필수)을 [반복 배포 절차](../deployment-workflow.md) 7.1에 기록, 작은 화면 세로 스크롤은 FT-UI-008로 이관. 1단계만 `feat: expand poker tables to ten seats`로 로컬 커밋(미추적 SQL 제외, push·배포 없음). 이어서 2단계(FT-FEAT-008) 착수.
 
@@ -249,8 +254,8 @@
 
 ## 4. 다음 작업자에게
 
-1. git status --short --branch로 1절 최신 기준점(feature/seat-management, d8deebb) 및 2절 최신 기록과 대조한다.
-2. FT-FEAT-007 결과를 검토하고 사용자 지시를 기다린다. 2단계 구현을 자동 시작하지 않는다. 게임 규칙·프로토콜을 바꾸는 수정은 관측 결과와 사용자 승인 후에 한다.
+1. git status --short --branch로 1절 최신 기준점(feature/seat-management, FT-FEAT-008 커밋, 미추적 SQL만) 및 2절 최신 기록과 대조한다.
+2. 사용자 지시를 기다린다. 3단계(예약 액션·레이즈)를 자동 시작하지 않는다. Windows Node 24 재실행(`.qa-web/claude-ft008/run-windows-checks-ft008.cmd`)과 실기기 검증(FT-TEST-013)이 남아 있다. 게임 규칙·프로토콜을 바꾸는 수정은 관측 결과와 사용자 승인 후에 한다.
 3. push·Cloudflare/Railway 설정 변경·배포·DB 변경은 사용자 승인 없이 하지 않는다. 원격은 읽기 전용 확인만 기본 허용된다. 테스트 환경 배포는 [반복 배포 절차](../deployment-workflow.md)를 따르고 실행 직전 승인을 받는다. 운영 변경·push·리소스 삭제는 각각 별도 승인이다.
 4. 상대 AI의 이전 변경은 이 문서의 서술을 믿지 말고 diff와 테스트로 독립 검증한다.
 
@@ -337,3 +342,22 @@
 - 클라이언트: apps/mobile/src/screens/HomeScreen.tsx, apps/mobile/src/screens/LobbyScreen.tsx, apps/mobile/src/components/SeatPanel.tsx, apps/mobile/src/components/PokerTable.tsx.
 - 검증: apps/server/test/capacity.test.ts(신규), apps/server/test/lobby.test.ts, apps/server/test/seats.test.ts, apps/mobile/test/seat-panel.test.cjs, apps/mobile/test/browser/game-e2e-fixture.jsx, scripts/test-capacity-e2e.cjs(신규), scripts/test-seat-e2e.cjs.
 - 문서: AGENTS.md, docs/DEVELOPMENT_CHECKLIST.md, docs/decisions.md, docs/ai/HANDOFF.md, docs/PROJECT_STATUS.md, docs/architecture.md, docs/testing.md.
+
+### 2026-11-27 KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 검수(FT-FEAT-007) + 구현(FT-FEAT-008)
+
+- 브랜치/HEAD/dirty: feature/seat-management / 시작 `d8deebb`(FT-FEAT-007 미커밋 20+3 파일, 미추적 SQL) → `a91e6c5` 커밋 후 FT-FEAT-008 미커밋 변경. push 없음
+- 한 일: ① Codex FT-FEAT-007 diff 독립 검수(6/10 좌석 복구 분기, 정원 = 착석+승인 대기, 입장 20 분리, 재접속 경로가 입장 정원 검사 앞, 승인 시 정원 재검사) → 이상 없음. 배포·롤백 제약을 `docs/deployment-workflow.md` 7.1(신규)·decisions·체크리스트에 기록, 작은 화면 스크롤을 FT-UI-008로 이관, 1단계만 커밋 `a91e6c5`(미추적 SQL 제외) ② FT-FEAT-008 구현 — 서버: `Member.paidIn`, 장부·체크포인트 보존, 리바이 반영 시점에만 가산(`rebuy.ts` `credit`), 칩 초기화 시 리셋, 스냅샷 `paidIn`·`net`(핸드 진행 중엔 핸드 시작 칩 기준), 구 저장본은 `null`. 웹: 신규 컴포넌트 7개·서비스 3개, `PokerTable` 물리 좌석 경로(구 서버는 기존 경로), `GameScreen`·`LobbyScreen`·`App.tsx`·E2E fixture 연결. 변경 파일 목록은 체크리스트 FT-FEAT-008
+- 실행한 테스트: VM Node 22.23.5 — tsc 3개 0, 서버 305→312/312, 모바일 74→81/81. 클라우드 Linux Node 24.22.3 + Chrome headless — 1단계 재실행(서버 305·모바일 74·인원 E2E 20·좌석 E2E 29·4인 7핸드) 후 2단계 최종(서버 312·모바일 81·테이블 UX E2E 38·좌석 E2E 29·인원 E2E 26·4인 7핸드 16/16). 사용자 작업본에 패치 적용 후 VM 재실행과 파일 SHA-256 대조(1개 스크립트 마지막 줄 줄바꿈만 다름, 내용 동일)
+- 검증 방식 메모: VM은 Windows `node_modules` 정션을 읽지 못해 `~/ft/repo` 사본에서 워크스페이스 링크만 재생성. 브라우저 E2E는 Playwright·esbuild가 있는 클라우드 작업 공간에서 실행(`ESBUILD_PATH`·`PLAYWRIGHT_PATH`·`CHROME_PATH`). 묶음 파일은 `.qa-web/claude-ft008/`(Git 무시). 처음 Node 24 서버 실행에서 7건 실패는 `supabase/` SQL 파일을 묶음에서 빠뜨린 탓(복사 후 305/305)
+- 미실행·미검증: Windows Node 24, 실기기·모바일 브라우저·네이티브(Animated 깜빡임, 메뉴 스크롤·키보드), 실제 서비스 저장본, 배포. 웹 초대 링크 공유는 loopback http에서 https 전용 안내가 나오는 것까지만 확인
+- 검수 요청 사항: `netResult`의 핸드 중 기준(`startingStacks`), `paidIn` 가산 지점이 칩이 늘어나는 모든 경로인지(입장·장부 복구·리바이 3곳·초기화 2곳), 바이인 시트가 좌석/리바이 요청을 분리 전송하는 해석, `PhysicalTable` 좌석 배치(퇴장한 핸드 참가자는 좌석 정보가 없어 그리지 않음 — 승자 요약 문구에는 표시)
+- 승인 대기: FT-FEAT-008 커밋, 구 저장본 순수익 "집계 불가" 처리 확인, 화면에서 빠진 `SeatPanel`·`RebuyButton` 정리 여부, 3단계 착수
+
+### 2026-11-27 12:30~ KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 구현(FT-FEAT-008 보완) + 커밋
+
+- 브랜치/HEAD/dirty: feature/seat-management / 시작 `a91e6c5` + FT-FEAT-008 미커밋 → 2단계만 커밋 `feat: improve table seating and room management UX`. push 없음. 미추적 SQL 불변
+- 한 일: ① 서버 `requestSeat.extraChips` → 사전 검사(`checkRebuy`) 후 착석 요청 + 연결된 리바이(`seatRequestId`). 착석 승인 처리 안에서만 연결된 리바이를 결정하고(`resolveRebuyRequest(..., viaSeat)`), 승인 실패·거절·취소·퇴장·복구 누락 시 `dropOrphanRebuys`로 미지급 취소. 방장은 착석과 칩이 즉시 반영. 스냅샷에서 연결된 리바이는 착석 요청의 `extraChips`로 보이고 별도 리바이 목록에서는 빠짐 ② `handSeats`(핸드 시작 좌석) 저장·스냅샷·복구 ③ 웹: 바이인 금액 시트(보유~보유+한도, 프리셋), 승인 패널 한 줄, 참여 상태 문구, 메뉴 칩 추가 숨김 조건, 칩 초기화 안내(새 경기 준비·설정 편집기 `existingRoom`), `handStatus.ts`·`PokerTable` 핸드 좌석 우선 표시 ④ `SeatPanel.tsx`·`seat-panel.test.cjs` 삭제, `RebuyButton` 제거, 검증 조건은 `table-seating.test.cjs`로 이전 ⑤ E2E 3종 조작 경로 갱신 및 테이블 UX E2E 확장
+- 실행한 테스트: 클라우드 Node 24 — tsc 0, 서버 323/323, 모바일 86/86, 인원 26/26, 좌석 29/29, 테이블 UX 43/43, 4인 7핸드 16/16. VM Node 22(사용자 작업본 반영 후) — tsc 0, 서버 323/323, 모바일 86/86. 작업본과 검증본의 파일 해시 대조
+- 미실행·미검증: Windows Node 24(스크립트만 준비), 실기기·모바일·네이티브, 배포, 실제 서비스 저장본. FT-UI-008로 넘긴 UI 6건
+- 검수 요청 사항: 연결된 리바이가 지급될 수 있는 경로가 착석 승인 성공 하나뿐인지(`lobby.ts` 좌석 처리 블록, `broadcast`의 고아 정리), `extraChips`의 사전 검사와 방장 경로, `handSeats` 복구 대체 동작, 이전된 테스트 13+1건이 원래 조건을 유지하는지(`table-seating.test.cjs` 각 테스트 이름의 [원래 테스트])
+- 승인 대기: push, 3단계 착수, Windows 테스트 실행 결과 확인

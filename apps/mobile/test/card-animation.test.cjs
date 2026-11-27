@@ -9,6 +9,11 @@ test('rendered table gives all players identical hole motion and hides pending b
   if(id==='./WinnerGlow')return {WinnerGlow:'WinnerGlow'};
   if(id==='./PokerCards')return {PlayingCard:'PlayingCard'};
   if(id==='../services/betting')return {chipLabel:v=>String(v)};
+  // FT-FEAT-008 physical-seat helpers; this room has no seatCount, so the dealt-player table is drawn.
+  if(id==='../services/participation')return {canPickSeat:()=>false,handRunning:()=>false,legacySeats:()=>true,viewerSeat:()=>null};
+  if(id==='../services/tableLayout')return {};
+  if(id==='./TableSeat')return {TableSeat:'TableSeat',seatInfo:()=>({})};
+  if(id==='../services/handStatus')return compile('apps/mobile/src/services/handStatus.ts',()=>{throw Error('no imports');});
   throw Error(id);
  });
  const players=['a','b','c'].map(id=>({id,nickname:id,stack:100,roundBet:0,cards:['As','Kh']}));

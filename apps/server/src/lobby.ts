@@ -13,7 +13,7 @@ import { createHash, createHmac, randomBytes, randomInt, randomUUID } from 'node
 import type { Server, IncomingMessage } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { ClientMessage, ErrorCode, GameId, LobbyRoom, RebuyNotice, SeatNotice, SeatRestoreNotice, ServerMessage } from '@boardgame/shared';
-import { applyPendingRebuys, cancelRebuyRequest, dropMemberRebuys, grantHostRebuy, rebuyRequestView, requestRebuy, resolveRebuyRequest, restoreRebuys, revalidateRebuys, type RebuyGrant, type RebuyRequest } from './rebuy.ts';
+import { applyPendingRebuys, cancelRebuyRequest, checkRebuy, dropMemberRebuys, dropOrphanRebuys, grantHostRebuy, rebuyRequestView, requestRebuy, resolveRebuyRequest, restoreRebuys, revalidateRebuys, type RebuyGrant, type RebuyRequest } from './rebuy.ts';
 import { rebuyLimit } from '@boardgame/shared';
 import { createSeatEvents, type SeatEventSink } from './seatEvents.ts';
 import { SEAT_COUNT, cancelSeatRequest, dropMemberRequests, freeSeat, releaseSeat, requestSeat, resolveSeatRequest, restoreSeats, seatRequestView, seatedMembers, standUp, takeSeat, type SeatRequest } from './seating.ts';
@@ -39,6 +39,12 @@ interface Member {
   seatHold?: ReturnType<typeof setTimeout>;
   /** Approved rebuy chips held until this member's current hand settles (rebuy.ts). */
   pendingRebuy?: number;
+  /**
+   * Chips handed to this member in this room since the last chip reset: the first buy-in plus every
+   * applied rebuy. Net result = settled stack − paidIn. Undefined = unknown (restored from a checkpoint
+   * written before this field existed); never guessed.
+   */
+  paidIn?: number;
   rebuyNotice?: RebuyNotice;
   /** Seat came back after a reconnect inside the hold; shown to this member until the next hand. */
   seatRestore?: SeatRestoreNotice;
@@ -55,7 +61,8 @@ interface Member {
  * replaced by a new login). The server is the only writer. An entry is consumed once on rejoin
  * (no double restore) and ignored after a settings change or chip reset (settingsRevision).
  */
-interface ChipLedgerEntry { playerId: string; stack: number; settingsRevision: number; savedAt: number; /** Approved rebuy not yet applied when the member left. */ extra?: number }
+interface ChipLedgerEntry { playerId: string; stack: number; settingsRevision: number; savedAt: number; /** Approved rebuy not yet applied when the member left. */ extra?: number;
+  /** The member's paidIn when it left; absent = unknown. */ paidIn?: number }
 interface Room {
   maxPlayers: number;
   seatRequests: SeatRequest[];
@@ -84,6 +91,8 @@ interface Room {
   scoredHandId?: string;
   startingStacks?: Record<string, number>;
   handAccounts?: Record<string,string>;
+  /** Seat of every player dealt into the current hand, kept until the next hand (a player who left mid-hand stays drawn). */
+  handSeats?: Record<string, number>;
 
   code: string;
   game: GameId;
@@ -105,7 +114,7 @@ export interface LobbyCheckpoint {
     code: string; game: GameId; hostId: string; nextSeat: number; dealerSeat: number; handNumber: number;
     players: Array<{loginId?: string; accountId?: string; id: string; nickname: string; token: string; stack: number; seat: number | null; expiresAt?: number;
       seatedBefore?: boolean; seatNotice?: SeatNotice; seatHeldUntil?: number; standPending?: 'voluntary' | 'expired';
-      pendingRebuy?: number; rebuyNotice?: RebuyNotice; seatRestore?: SeatRestoreNotice}>;
+      pendingRebuy?: number; rebuyNotice?: RebuyNotice; seatRestore?: SeatRestoreNotice; paidIn?: number}>;
     /** 6 and 10 are fixed layouts; absent = legacy auto-seat checkpoint. */
     seatLayout?: 6 | 10;
     maxPlayers?: number;
@@ -123,6 +132,7 @@ export interface LobbyCheckpoint {
     scoredHandId?: string;
     startingStacks?: Record<string, number>;
     handAccounts?: Record<string,string>;
+    handSeats?: Record<string, number>;
     hand?: ReturnType<HoldemHand['checkpoint']>;
   }>;
 }
@@ -183,6 +193,20 @@ function settingsCopy(s: RoomSettings): RoomSettings {
   return { startingChips:s.startingChips, smallBlind:s.smallBlind, bigBlind:s.bigBlind, turnSeconds:s.turnSeconds, ...(s.maxRebuy !== undefined ? { maxRebuy: s.maxRebuy } : {}) };
 }
 
+/** Hand seats from a checkpoint; older checkpoints fall back to the current seats of the members still here. */
+function restoreHandSeats(room: { hand?: HoldemHand; players: Array<{ id: string; seat: number | null }> }, saved: unknown): Record<string, number> | undefined {
+  if (!room.hand) return undefined;
+  const seats: Record<string, number> = {};
+  const given = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved as Record<string, unknown> : {};
+  for (const p of room.hand.players) {
+    const value = given[p.id];
+    if (Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) < SEAT_COUNT) { seats[p.id] = value as number; continue; }
+    const seat = room.players.find(m => m.id === p.id)?.seat;
+    if (seat !== null && seat !== undefined) seats[p.id] = seat;
+  }
+  return seats;
+}
+const validPaidIn = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 function restoreLedger(value: unknown): Record<string, ChipLedgerEntry> {
   const ledger: Record<string, ChipLedgerEntry> = Object.create(null);
   if (!value || typeof value !== 'object' || Array.isArray(value)) return ledger;
@@ -190,7 +214,8 @@ function restoreLedger(value: unknown): Record<string, ChipLedgerEntry> {
     if (!e || typeof e.playerId !== 'string' || !Number.isSafeInteger(e.stack) || e.stack! < 0
       || !Number.isSafeInteger(e.settingsRevision) || !Number.isFinite(e.savedAt)) continue;
     ledger[accountId] = { playerId: e.playerId, stack: e.stack!, settingsRevision: e.settingsRevision!, savedAt: e.savedAt!,
-      ...(Number.isSafeInteger(e.extra) && e.extra! > 0 ? { extra: e.extra } : {}) };
+      ...(Number.isSafeInteger(e.extra) && e.extra! > 0 ? { extra: e.extra } : {}),
+      ...(validPaidIn(e.paidIn) ? { paidIn: e.paidIn } : {}) };
   }
   return ledger;
 }
@@ -215,7 +240,9 @@ function parseMessage(raw: string): ClientMessage | null {
   }
   // Seat requests carry no chip amount: rebuy will be its own message and approval (policy C).
   if (v.type === 'requestSeat' && Number.isSafeInteger(v.seat) && Number(v.seat) >= 0 && Number(v.seat) < SEAT_COUNT && v.rebuyAmount === undefined) {
-    return { type: 'requestSeat', seat: Number(v.seat) };
+    if (v.extraChips !== undefined && typeof v.extraChips !== 'number') return null; // range/limit are checked by rebuy.ts
+    return { type: 'requestSeat', seat: Number(v.seat), ...(v.extraChips !== undefined ? { extraChips: v.extraChips as number } : {}),
+      ...(typeof v.clientRequestId === 'string' && v.clientRequestId.length <= 64 ? { clientRequestId: v.clientRequestId } : {}) };
   }
   if (v.type === 'cancelSeatRequest') return { type: 'cancelSeatRequest' };
   if (v.type === 'standUp') return { type: 'standUp' };
@@ -378,19 +405,36 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       code: room.code, game: room.game, hostId: room.hostId, maxPlayers: room.maxPlayers, seatCount: SEAT_COUNT, maxMembers: MAX_ROOM_MEMBERS,
       settingsRevision: room.settingsRevision, settings: room.settings, todayResults: room.daily.date === today() ? room.daily : {date:today(), players:[]},
       players: room.players.map(p => ({ id: p.id, nickname: p.nickname, connected: !!p.socket, seat: p.seat, stack: p.stack,
-        seatHeldUntil: !p.socket && p.seatHeldUntil !== undefined ? p.seatHeldUntil : null, standingUp: !!p.standPending, pendingChips: p.pendingRebuy ?? 0 })),
+        seatHeldUntil: !p.socket && p.seatHeldUntil !== undefined ? p.seatHeldUntil : null, standingUp: !!p.standPending, pendingChips: p.pendingRebuy ?? 0,
+        paidIn: p.paidIn ?? null, net: netResult(room, p) })),
       // Everyone sees which seats are reserved and by whom (nickname/chips are public); only the host may decide.
-      seatRequests: room.seatRequests.map(r => seatRequestView(room, r)),
+      seatRequests: room.seatRequests.map(r => { const chips = room.rebuyRequests.find(q => q.seatRequestId === r.id);
+        return chips ? { ...seatRequestView(room, r), extraChips: chips.amount } : seatRequestView(room, r); }),
+      // Seat of each player dealt into the hand on screen (public, like the seats themselves).
+      ...(room.hand ? { handSeats: { ...(room.handSeats ?? {}) } } : {}),
       seatNotice: room.players.find(p => p.id === viewer)?.seatNotice ?? null,
       // Rebuy requests are visible to everyone (chips are public at the table); only the host decides.
-      rebuyRequests: room.rebuyRequests.filter(r => r.playerId !== room.hostId || viewer === room.hostId).map(r => rebuyRequestView(room, r)),
+      // Buy-in chips attached to a seat request are shown with that seat request, not as a separate rebuy.
+      rebuyRequests: room.rebuyRequests.filter(r => !r.seatRequestId && (r.playerId !== room.hostId || viewer === room.hostId)).map(r => rebuyRequestView(room, r)),
       rebuyNotice: room.players.find(p => p.id === viewer)?.rebuyNotice ?? null,
       seatRestore: room.players.find(p => p.id === viewer)?.seatRestore ?? null,
     };
   }
+  /**
+   * Net chips at the last hand boundary: a member dealt into an unfinished hand is measured with the
+   * stack it started that hand with, so the ranking only moves when a hand ends. Rebuys add to both
+   * stack and paidIn, so they never change the result. null = paidIn unknown (older checkpoint).
+   */
+  function netResult(room: Room, member: Member): number | null {
+    if (member.paidIn === undefined) return null;
+    const inHand = !!room.hand && !room.hand.complete && room.hand.players.some(p => p.id === member.id);
+    const settled = inHand ? room.startingStacks?.[member.id] : member.stack;
+    return settled === undefined ? null : settled - member.paidIn;
+  }
   const seated = (room: Room) => seatedMembers(room.players);
   function broadcast(room: Room) {
     const startedAt = timing.enabled ? timing.now() : 0;
+    dropOrphanRebuys(room, new Set(room.seatRequests.map(r => r.id)));
     if (!persist()) return;
     const persistedAt = timing.enabled ? timing.now() : 0;
     let recipients = 0;
@@ -412,6 +456,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     let dealerIndex = players.findIndex(p => p.seat! > room.dealerSeat);
     if (dealerIndex < 0) dealerIndex = 0;
     room.startingStacks = Object.fromEntries(players.map(p => [p.id, p.stack]));
+    room.handSeats = Object.fromEntries(players.map(p => [p.id, p.seat!]));
     room.handAccounts=Object.fromEntries(players.filter(p=>p.accountId).map(p=>[p.id,p.accountId!]));
     room.hand = new HoldemHand(players.map(p => ({ id: p.id, nickname: p.nickname, stack: p.stack })),
       { dealerIndex, number: ++room.handNumber, turnMs: options.turnMs ?? room.settings.turnSeconds * 1000, smallBlind: room.settings.smallBlind, bigBlind: room.settings.bigBlind, runoutMs: options.runoutMs, riverSqueezeMs: options.riverSqueezeMs, deck: options.deck?.() });
@@ -666,7 +711,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     if (handPlayer && room.settledHandId !== room.hand!.id) member.stack = handPlayer.stack;
     // The balance outlives the membership: the same account rejoining this room gets it back once.
     if (member.accountId) room.chipLedger[member.accountId] = { playerId: member.id, stack: member.stack, settingsRevision: room.chipRevision, savedAt: Date.now(),
-      ...(member.pendingRebuy ? { extra: member.pendingRebuy } : {}) };
+      ...(member.pendingRebuy ? { extra: member.pendingRebuy } : {}), ...(member.paidIn !== undefined ? { paidIn: member.paidIn } : {}) };
     else expectChips(room, -(member.stack + (member.pendingRebuy ?? 0))); // no account, no kept balance: these chips leave the room
     dropMemberRebuys(room, member.id);
     recordResult(room);
@@ -801,7 +846,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         const room = membership.room;
         if (room.hand) { fail('GAME_ERROR', '새 경기 준비 후 대기실에서 설정을 바꿔 주세요.', input.requestId); return; }
         if (input.expectedRevision !== room.settingsRevision) { fail('GAME_ERROR', '설정 버전이 바뀌었어요. 최신 앱에서 편집기를 다시 열고 확인해 주세요.', input.requestId); return; }
-        const previous = room.settings, stacks = room.players.map(p => p.stack), chipRevision = room.chipRevision;
+        const previous = room.settings, stacks = room.players.map(p => p.stack), paid = room.players.map(p => p.paidIn), chipRevision = room.chipRevision;
         const requests = room.rebuyRequests, notices = room.players.map(p => p.rebuyNotice);
         // An older client sends no maxRebuy: keep the room's current limit.
         const next = settingsCopy({ ...input.settings, maxRebuy: input.settings.maxRebuy ?? previous.maxRebuy });
@@ -810,7 +855,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         room.settingsRevision++;
         room.settings = next;
         const chipExpected = room.chipExpected;
-        if (!limitOnly) { room.players.forEach(p => { p.stack = room.settings.startingChips; }); room.chipRevision++; room.chipExpected = roomChips(room); }
+        // A chip reset starts a new game: everyone's paid-in chips restart at the new buy-in.
+        if (!limitOnly) { room.players.forEach(p => { p.stack = room.settings.startingChips; p.paidIn = room.settings.startingChips; }); room.chipRevision++; room.chipExpected = roomChips(room); }
         revalidateRebuys(room, rebuyLimit(room.settings));
         if (!persist()) {
           room.settingsRevision--;
@@ -818,7 +864,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           room.chipRevision = chipRevision;
           room.chipExpected = chipExpected;
           room.rebuyRequests = requests;
-          room.players.forEach((p, i) => { p.stack = stacks[i]; p.rebuyNotice = notices[i]; });
+          room.players.forEach((p, i) => { p.stack = stacks[i]; p.paidIn = paid[i]; p.rebuyNotice = notices[i]; });
           return;
         }
         if (!limitOnly) seatLog.emit('chip_audit', room.code, { phase: 'baseline', reason: 'settings_reset', expected: room.chipExpected });
@@ -832,10 +878,38 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         const { room, member } = membership;
         // Seat decisions only: no chips move here (rebuy is a separate flow, see seating.ts).
         const seatBefore = member.seat;
+        const inHand = (m: object) => inCurrentHand(room, m as Member);
+        const limit = rebuyLimit(room.settings), topGrant = room.rebuyLog[0];
+        // Seat + buy-in: every chip check runs before anything changes, so a refused buy-in leaves no seat request.
+        if (input.type === 'requestSeat' && input.extraChips !== undefined) {
+          const checked = checkRebuy(room, member, input.extraChips, limit);
+          if (!checked.ok) { fail(checked.code, checked.message); return; }
+        }
+        const linked = input.type === 'resolveSeatRequest' ? room.rebuyRequests.find(r => r.seatRequestId === input.requestId) : undefined;
         const result = input.type === 'standUp' ? standUp(member, inCurrentHand(room, member))
           : input.type === 'requestSeat' ? requestSeat(room, member, input.seat)
           : input.type === 'cancelSeatRequest' ? cancelSeatRequest(room, member)
           : resolveSeatRequest(room, member, input.requestId, input.approve);
+        if (result.ok && input.type === 'requestSeat' && input.extraChips !== undefined) {
+          if (room.hostId === member.id) grantHostRebuy(room, member, input.extraChips, limit, inHand, Date.now(), input.clientRequestId); // host: seated at once, chips at once
+          else {
+            const seatRequest = room.seatRequests.find(r => r.playerId === member.id);
+            const queued = requestRebuy(room, member, input.extraChips, limit, Date.now(), input.clientRequestId);
+            const chips = room.rebuyRequests.find(r => r.playerId === member.id && !r.seatRequestId);
+            if (!queued.ok || !seatRequest) { cancelSeatRequest(room, member); if (chips) room.rebuyRequests = room.rebuyRequests.filter(r => r !== chips); fail(queued.ok ? 'SEAT_REQUEST_INVALID' : queued.code, queued.ok ? '착석 요청을 만들지 못했어요.' : queued.message); broadcast(room); return; }
+            if (chips) chips.seatRequestId = seatRequest.id;
+          }
+        }
+        // The buy-in attached to a decided seat request: granted only when the seat was actually taken.
+        if (linked && room.rebuyRequests.includes(linked) && room.hostId === member.id) {
+          if (result.ok) resolveRebuyRequest(room, member, linked.id, input.type === 'resolveSeatRequest' && input.approve, inHand, Date.now(), limit, true);
+          else if (result.changed) dropOrphanRebuys(room, new Set(room.seatRequests.map(r => r.id)));
+        }
+        const granted = room.rebuyLog[0] !== topGrant ? room.rebuyLog[0] : undefined;
+        if (granted) {
+          expectChips(room, granted.amount);
+          seatLog.emit('rebuy', room.code, { phase: input.type === 'requestSeat' ? 'host_granted' : 'approved', accountRef: seatLog.accountRef(room.players.find(p => p.id === granted.playerId)?.accountId), amount: granted.amount, held: granted.appliedAt === undefined });
+        }
         if (!result.ok) { if (result.changed) broadcast(room); fail(result.code, result.message); return; }
         if (input.type === 'standUp' && member.seat === null) seatLog.emit('seat_released', room.code, { accountRef: seatLog.accountRef(member.accountId), seat: seatBefore, reason: 'voluntary', stack: member.stack });
         scheduleNextHand(room);
@@ -895,7 +969,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
             if (room.hand && !room.hand.complete) throw new Error('현재 판이 끝난 후 진행해 주세요.');
             if (input.type === 'resetChips') {
               if (!room.hand || room.hand.id !== input.handId) throw new Error('이미 초기화되었어요.');
-              room.players.forEach(p => { p.stack = room.settings.startingChips; });
+              room.players.forEach(p => { p.stack = room.settings.startingChips; p.paidIn = room.settings.startingChips; });
               room.chipRevision++;
               room.hand = undefined;
               rebaseChips(room, 'chip_reset');
@@ -1004,7 +1078,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         // Same account coming back to this room: its kept balance (and player id) return once, unseated.
         const kept = accountId ? takeLedger(room, accountId) : undefined;
         member = { accountId, loginId, id: kept?.playerId ?? randomUUID(), nickname: input.nickname, token: randomBytes(32).toString('hex'),
-          stack: kept?.stack ?? room.settings.startingChips, seat: null, ...(kept ? { seatedBefore: true } : {}), ...(kept?.extra ? { pendingRebuy: kept.extra } : {}), socket };
+          stack: kept?.stack ?? room.settings.startingChips, seat: null, ...(kept ? { seatedBefore: true } : {}), ...(kept?.extra ? { pendingRebuy: kept.extra } : {}),
+          // First buy-in, or the kept total of a returning account (unknown stays unknown).
+          ...(kept ? (kept.paidIn !== undefined ? { paidIn: kept.paidIn } : {}) : { paidIn: room.settings.startingChips }), socket };
         if (seat !== null) takeSeat(room, member, seat);
         room.players.push(member);
         if (!room.hostId) room.hostId = member.id;
@@ -1049,11 +1125,11 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     return { version: 1, savedAt: Date.now(), rooms: [...rooms.values()].map(room => ({
       code: room.code, game: room.game, hostId: room.hostId, nextSeat: room.nextSeat,
       dealerSeat: room.dealerSeat, handNumber: room.handNumber,
-      reviews: room.reviews, settingsRevision: room.settingsRevision, settings: room.settings, daily: room.daily, scoredHandId: room.scoredHandId, startingStacks: room.startingStacks, handAccounts:room.handAccounts,
+      reviews: room.reviews, settingsRevision: room.settingsRevision, settings: room.settings, daily: room.daily, scoredHandId: room.scoredHandId, startingStacks: room.startingStacks, handAccounts:room.handAccounts, handSeats: room.handSeats,
       seatLayout: 10 as const, maxPlayers: room.maxPlayers, seatRequests: room.seatRequests, chipLedger: room.chipLedger, rebuyRequests: room.rebuyRequests, rebuyLog: room.rebuyLog, rebuySeen: room.rebuySeen, chipRevision: room.chipRevision, chipExpected: room.chipExpected,
       players: room.players.map(p => ({loginId:p.loginId, accountId:p.accountId, id:p.id, nickname:p.nickname, token:p.token, stack:p.stack, seat:p.seat, expiresAt:p.expiresAt,
         seatedBefore:p.seatedBefore, seatNotice:p.seatNotice, seatHeldUntil:p.seatHeldUntil, standPending:p.standPending,
-        pendingRebuy:p.pendingRebuy, rebuyNotice:p.rebuyNotice, seatRestore:p.seatRestore})),
+        pendingRebuy:p.pendingRebuy, rebuyNotice:p.rebuyNotice, seatRestore:p.seatRestore, paidIn:p.paidIn})),
       hand: room.hand?.checkpoint(),
     })) };
   }
@@ -1096,7 +1172,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           settingsRevision: r.settingsRevision ?? 0,
           settings: settingsCopy(r.settings && validRoomSettings(r.settings) ? r.settings : DEFAULT_SETTINGS),
           reviews:r.reviews ?? [], daily:r.daily ?? {date:today(), players:[]}, scoredHandId:r.scoredHandId, startingStacks:r.startingStacks, handAccounts:r.handAccounts,
-          players:r.players.map(p => ({...p})), seatRequests: [], chipLedger: restoreLedger(r.chipLedger), rebuyRequests: [], rebuyLog: [], rebuySeen: [],
+          players:r.players.map(p => { const { paidIn, ...rest } = p; return validPaidIn(paidIn) ? { ...rest, paidIn } : rest; }), seatRequests: [], chipLedger: restoreLedger(r.chipLedger), rebuyRequests: [], rebuyLog: [], rebuySeen: [],
           // Older checkpoints kept balances against settingsRevision; that value is the starting chip revision.
           chipRevision: Number.isSafeInteger(r.chipRevision) ? r.chipRevision! : r.settingsRevision ?? 0,
           // Older checkpoints have no audit baseline: it is set at the first settled hand after restart.
@@ -1105,6 +1181,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         room.dealerSeat = restoreSeats(room, r, room.dealerSeat);
         if (seatedMembers(room.players).length > room.maxPlayers) throw new Error('Seated capacity exceeded in checkpoint');
         restoreRebuys(room, r);
+        dropOrphanRebuys(room, new Set(room.seatRequests.map(q => q.id)));
+        room.handSeats = restoreHandSeats(room, r.handSeats);
         // Member stacks in the checkpoint already contain a finished hand's result (and any rebuy after it).
         if (room.hand?.complete) room.settledHandId = room.hand.id;
         // Grace timers are not carried over a restart: everyone is offline, and the 30-second recovery

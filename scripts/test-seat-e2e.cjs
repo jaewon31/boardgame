@@ -75,7 +75,7 @@ const state = page => page.evaluate(() => {
     connected: Object.fromEntries((room?.players ?? []).map(p => [p.nickname, p.connected])),
     pending: Object.fromEntries((room?.players ?? []).map(p => [p.nickname, p.pendingChips ?? 0])),
     rebuys: (room?.rebuyRequests ?? []).map(q => ({ nickname: q.nickname, amount: q.amount, expected: q.expectedStack, id: q.id })),
-    rebuyNotice: room?.rebuyNotice ?? null, restore: room?.seatRestore ?? null, requests: (room?.seatRequests ?? []).map(q => ({ nickname: q.nickname, seat: q.seat, id: q.id })),
+    rebuyNotice: room?.rebuyNotice ?? null, restore: room?.seatRestore ?? null, requests: (room?.seatRequests ?? []).map(q => ({ nickname: q.nickname, seat: q.seat, id: q.id, extra: q.extraChips ?? 0 })),
     notice: room?.seatNotice ?? null, hand: h ? { id: h.id, number: h.number, revision: h.revision, street: h.street, actorId: h.actorId, legal: !!h.legal, players: h.players.map(p => p.nickname), dealt: h.players.filter(p => p.cards?.length === 2).map(p => p.nickname) } : null };
 });
 const until = async (page, predicate, what, ms = 8000) => {
@@ -83,8 +83,20 @@ const until = async (page, predicate, what, ms = 8000) => {
   for (;;) { const s = await state(page); if (predicate(s)) return s; if (Date.now() > end) throw new Error('timeout: ' + what + ' ' + JSON.stringify(s)); await sleep(40); }
 };
 const seatButton = (page, n, label = '빈자리') => page.getByRole('button', { name: new RegExp(`^${n}번 자리 ${label}`) });
+// FT-FEAT-008: a seat touch opens the buy-in sheet; the confirm button sends the seat request.
+// `amount` = total buy-in (held chips + extra); omitted = sit with the chips already held.
+const sit = async (page, n, amount) => {
+  await seatButton(page, n).click();
+  await page.getByTestId('buy-in-sheet').waitFor();
+  if (amount) await page.getByLabel('바이인 금액').fill(String(amount));
+  await page.getByRole('button', { name: /^(바로 앉기|착석 요청 보내기)$/ }).click();
+};
+// Stand-up, chips, invites, approvals and the ranking moved to the left menu.
+const openMenu = async page => { if (!(await page.getByTestId('side-menu').count())) await page.getByTestId('side-menu-toggle').click(); await page.getByTestId('side-menu').waitFor(); };
+const closeMenu = async page => { if (await page.getByTestId('side-menu').count()) await page.getByRole('button', { name: '메뉴 닫기', exact: true }).click(); };
+const inMenu = async (page, fn) => { await openMenu(page); try { return await fn(); } finally { await closeMenu(page); } };
 
-module.exports = { bundle, startServer, state, until, seatButton };
+module.exports = { bundle, startServer, state, until, seatButton, sit, openMenu, closeMenu, inMenu };
 
 if (require.main === module) (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -112,7 +124,7 @@ if (require.main === module) (async () => {
     let a = await until(A, s => !!s.code, 'room created');
     check('host starts unseated', a.seats[NAMES.A] === null, a.seats);
     await shot('A', 'host-empty-seats', '방장 입장 직후: 10개 좌석 모두 빈자리, 방장도 직접 선택');
-    await seatButton(A, 1).click();
+    await sit(A, 1);
     a = await until(A, s => s.seats[NAMES.A] === 0, 'host seated');
     check('host seat is immediate (no request)', a.requests.length === 0, a);
     for (const u of ['B', 'C', 'D']) {
@@ -121,11 +133,13 @@ if (require.main === module) (async () => {
     }
     await shot('B', 'guest-joined', '일반 플레이어 입장: 방장은 1번 자리, 나머지 빈자리 선택 가능');
     // 2. Guest request → host sees requester, seat and chips → reject.
-    await seatButton(B, 3).click();
+    await sit(B, 3);
     await until(A, s => s.requests.length === 1 && s.requests[0].seat === 2, 'host sees B request');
     await shot('B', 'guest-pending', '민수: 3번 자리 요청 후 방장 승인 대기');
-    await shot('A', 'host-request', '방장 화면: 요청자·좌석 번호·보유 칩과 승인/거절 버튼');
+    await openMenu(A);
+    await shot('A', 'host-request', '방장 화면(왼쪽 메뉴): 요청자·좌석 번호·보유 칩과 승인/거절 버튼');
     await A.getByRole('button', { name: '거절', exact: true }).click();
+    await closeMenu(A);
     const rejected = await until(B, s => s.notice?.approved === false, 'B rejected');
     check('rejection releases the seat', rejected.requests.length === 0 && rejected.seats[NAMES.B] === null, rejected);
     await shot('B', 'guest-rejected', '거절 후: 요청 해제, 거절 안내 표시');
@@ -141,15 +155,15 @@ if (require.main === module) (async () => {
     check('simultaneous request: one pending, other refused', a.requests.length === 1 && /요청한 자리|앉은 자리/.test(loser.error), { winner, error: loser.error });
     check('reserved seat is disabled on the other screen', await seatButton(loserPage, 4, `${winner} 요청 중`).isDisabled(), winner);
     await shot(winner === NAMES.B ? 'C' : 'B', 'race-loser', '같은 4번 자리 동시 요청: 늦은 쪽은 거부 안내, 자리는 요청 중으로 잠김');
-    await A.getByRole('button', { name: '승인', exact: true }).click();
+    await inMenu(A, () => A.getByRole('button', { name: '승인', exact: true }).click());
     await until(A, s => s.seats[winner] === 3, 'race winner approved');
-    await seatButton(loserPage, 5).click();
+    await sit(loserPage, 5);
     await until(A, s => s.requests.length === 1, 'loser re-request');
-    await A.getByRole('button', { name: '승인', exact: true }).click();
+    await inMenu(A, () => A.getByRole('button', { name: '승인', exact: true }).click());
     a = await until(A, s => s.seats[NAMES.B] !== null && s.seats[NAMES.C] !== null, 'B and C seated');
     await shot('A', 'host-three-seated', '방장 화면: 승인된 3명 착석');
     // 4. Refresh while waiting: D requests, then D and the host both reload.
-    await seatButton(D, 6).click();
+    await sit(D, 6);
     await until(A, s => s.requests.some(q => q.nickname === NAMES.D), 'D request');
     await D.reload(); await D.waitForFunction(() => !!window.e2e);
     const dBack = await until(D, s => s.status === 'connected' && s.requests.some(q => q.nickname === NAMES.D && q.seat === 5), 'D pending after reload');
@@ -163,9 +177,9 @@ if (require.main === module) (async () => {
     let hand = (await until(A, s => !!s.hand, 'hand 1')).hand;
     check('pending player not dealt into hand 1', !hand.players.includes(NAMES.D), hand.players);
     await until(D, s => !!s.hand, 'D sees game');
-    await shot('A', 'game-host-approval', '게임 중 방장 화면: 하단에 대기 중인 착석 요청');
+    await shot('A', 'game-host-approval', '게임 중 방장 화면: 메뉴 버튼의 승인 요청 배지(강제 팝업 없음)');
     await shot('D', 'game-spectator-pending', '게임 중 대기자 화면: 승인되면 다음 판부터 참여 안내');
-    await A.getByRole('button', { name: '승인', exact: true }).click();
+    await inMenu(A, () => A.getByRole('button', { name: '승인', exact: true }).click());
     const during = await until(D, s => s.seats[NAMES.D] === 5, 'D approved mid-hand');
     check('approval mid-hand does not change the running hand', during.hand?.id === hand.id && !during.hand.players.includes(NAMES.D), during.hand);
     // Fold everyone out of hand 1 through the real buttons.
@@ -188,7 +202,7 @@ if (require.main === module) (async () => {
     check('reconnect within the hold restores seat and chips without approval', cBack.seats[NAMES.C] === away.seats[NAMES.C] && cBack.stacks[NAMES.C] === away.stacks[NAMES.C] && cBack.requests.length === 0 && cBack.held[NAMES.C] === null, cBack);
     // 7. FT-FEAT-004: B stands up with the real button during hand 2 → seat kept until the hand ends, then spectator with chips.
     hand = (await state(A)).hand;
-    await B.getByRole('button', { name: '자리에서 일어나기' }).click();
+    await inMenu(B, () => B.getByRole('button', { name: '자리에서 일어나기' }).click());
     const marked = await until(A, s => s.standing[NAMES.B], 'B standing up');
     check('stand-up waits for the running hand', marked.seats[NAMES.B] !== null && marked.hand?.id === hand.id, { seat: marked.seats[NAMES.B], hand: marked.hand?.id === hand.id });
     await shot('B', 'stand-up-pending', '게임 중 일어나기: 이번 판이 끝나면 자리 해제, 칩은 보관 안내');
@@ -204,10 +218,10 @@ if (require.main === module) (async () => {
     const third = await until(A, s => s.hand && s.hand.number === 3, 'hand 3', 15000);
     check('spectator is not dealt into the next hand', !third.hand.players.includes(NAMES.B) && third.stacks[NAMES.B] === settledStack, third.hand.players);
     await shot('B', 'spectator-balance', '관전자: 보유 칩 표시, 빈자리를 눌러 재착석 요청');
-    await seatButton(B, 2).click();
+    await sit(B, 2);
     const resit = await until(A, s => s.requests.some(q => q.nickname === NAMES.B), 'B re-seat request');
     check('re-seat needs host approval again', resit.seats[NAMES.B] === null, resit.requests);
-    await A.getByRole('button', { name: '승인', exact: true }).click();
+    await inMenu(A, () => A.getByRole('button', { name: '승인', exact: true }).click());
     const reseated = await until(B, s => s.seats[NAMES.B] === 1, 'B re-seated');
     check('approval keeps the balance (no chips granted)', reseated.stacks[NAMES.B] === settledStack && !(reseated.hand?.players ?? []).includes(NAMES.B), { stack: reseated.stacks[NAMES.B] });
     // 8. FT-FEAT-005: rebuy through the real form while dealt in → held until the hand ends, then added once.
@@ -222,22 +236,25 @@ if (require.main === module) (async () => {
     const sum = s => Object.values(s.stacks).reduce((a, b) => a + (b ?? 0), 0);
     let cur = await until(A, s => s.hand && s.hand.street !== 'complete' && s.hand.players.includes(NAMES.C), 'a hand with C dealt in', 20000);
     const rebuyHand = cur.hand.id;
-    await C.getByRole('button', { name: '칩 추가 요청' }).click();
-    await C.getByLabel('추가 요청 칩').fill('500');
-    await sleep(600); // let the modal fade-in finish before the screenshot
-    await shot('C', 'rebuy-form', '칩 추가 요청 입력: 보유 칩·추가 요청 칩·승인 후 예상 칩');
-    await C.getByRole('button', { name: '요청 보내기' }).click();
+    await inMenu(C, async () => {
+      await C.getByRole('button', { name: '칩 추가 요청' }).click();
+      await C.getByLabel('추가 요청 칩').fill('500');
+      await shot('C', 'rebuy-form', '칩 추가 요청 입력(왼쪽 메뉴): 보유 칩·추가 요청 칩·승인 후 예상 칩');
+      await C.getByRole('button', { name: '요청 보내기' }).click();
+    });
     const asked = await until(A, s => s.rebuys.length === 1, 'host sees rebuy');
     check('host sees requester, amount and expected balance', asked.rebuys[0].nickname === NAMES.C && asked.rebuys[0].amount === 500 && asked.rebuys[0].expected === asked.stacks[NAMES.C] + 500, asked.rebuys);
-    await shot('A', 'rebuy-host-approval', '방장 화면: 요청자·보유 칩·요청 수량·승인 후 예상 칩, 승인/거절');
     const stackBefore = asked.stacks[NAMES.C];
+    await openMenu(A);
+    await shot('A', 'rebuy-host-approval', '방장 화면(왼쪽 메뉴): 요청자·보유 칩·요청 수량·승인 후 예상 칩, 승인/거절');
     await A.getByRole('button', { name: '칩 지급 승인' }).click();
+    await closeMenu(A);
     const held = await until(C, s => s.rebuyNotice?.approved === true, 'C approved');
     if (held.hand?.id === rebuyHand && held.hand.street !== 'complete') {
       check('grant held while dealt into the running hand', held.pending[NAMES.C] === 500 && held.stacks[NAMES.C] === stackBefore, { pending: held.pending[NAMES.C], stack: held.stacks[NAMES.C] });
       await shot('C', 'rebuy-held', '게임 중 승인: 이번 판이 끝나면 반영 안내');
     }
-    await A.getByRole('button', { name: '칩 지급 승인' }).click({ timeout: 500 }).catch(() => {}); // a stale second tap does nothing
+    await inMenu(A, () => A.getByRole('button', { name: '칩 지급 승인' }).click({ timeout: 500 }).catch(() => {})); // a stale second tap does nothing
     await playHand(rebuyHand);
     const applied = await until(C, s => s.pending[NAMES.C] === 0 && s.rebuyNotice?.applied, 'grant applied after the hand', 15000);
     const grants = 500;
@@ -246,15 +263,19 @@ if (require.main === module) (async () => {
     const potNow = await A.evaluate(() => window.e2e.room.room.holdem?.pot ?? 0);
     check('chips total = start + grants, granted once', sum(afterRebuy) + potNow === 4000 + grants, { sum: sum(afterRebuy), pot: potNow });
     // Rejected request leaves chips unchanged.
-    await D.getByRole('button', { name: '칩 추가 요청' }).click();
-    await D.getByLabel('추가 요청 칩').fill('100');
-    await D.getByRole('button', { name: '요청 보내기' }).click();
+    await inMenu(D, async () => {
+      await D.getByRole('button', { name: '칩 추가 요청' }).click();
+      await D.getByLabel('추가 요청 칩').fill('100');
+      await D.getByRole('button', { name: '요청 보내기' }).click();
+    });
     await until(A, s => s.rebuys.length === 1, 'host sees D rebuy');
     const dStack = (await state(D)).stacks[NAMES.D];
-    await A.getByRole('button', { name: '거절', exact: true }).last().click();
+    await inMenu(A, () => A.getByRole('button', { name: '거절', exact: true }).last().click());
     const rej = await until(D, s => s.rebuyNotice?.approved === false, 'D rejected');
     check('rejected rebuy keeps chips', rej.pending[NAMES.D] === 0 && (rej.stacks[NAMES.D] === dStack || rej.hand?.players.includes(NAMES.D)), { stack: rej.stacks[NAMES.D], before: dStack });
-    await shot('D', 'rebuy-rejected', '칩 추가 거절 안내: 보유 칩 그대로');
+    await openMenu(D);
+    await shot('D', 'rebuy-rejected', '칩 추가 거절 안내(왼쪽 메뉴): 보유 칩 그대로');
+    await closeMenu(D);
     void applied;
     // 9. FT-FEAT-003: the same account on another device takes the seat back; the old tab is signed out.
     const bBefore = await state(B);
@@ -295,11 +316,12 @@ if (require.main === module) (async () => {
     check('reconnect after auto-play keeps the seat', backAgain.seats[NAMES[target]] !== null, backAgain.seats);
     // 11. Host's own rebuy through the real form: no approval, never listed for others.
     const hostBefore = await state(A);
-    await A.getByRole('button', { name: '칩 추가', exact: true }).click();
-    await A.getByLabel('추가 요청 칩').fill('300');
-    await sleep(600);
-    await shot('A', 'host-rebuy-form', '방장 칩 추가: 승인 없이 바로 추가(게임 중이면 판 종료 후)');
-    await A.getByRole('button', { name: '칩 추가하기' }).click();
+    await inMenu(A, async () => {
+      await A.getByRole('button', { name: '칩 추가', exact: true }).click();
+      await A.getByLabel('추가 요청 칩').fill('300');
+      await shot('A', 'host-rebuy-form', '방장 칩 추가(왼쪽 메뉴): 승인 없이 바로 추가(게임 중이면 판 종료 후)');
+      await A.getByRole('button', { name: '칩 추가하기' }).click();
+    });
     const hostAfter = await until(A, s => s.rebuyNotice?.approved === true && s.rebuyNotice.amount === 300, 'host rebuy recorded');
     const others = await state(pages.C);
     check('host rebuy needs no approval and is not listed for others', others.rebuys.length === 0 && hostAfter.rebuys.length === 0
