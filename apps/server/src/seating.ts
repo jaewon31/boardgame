@@ -1,3 +1,4 @@
+import { TABLE_SEAT_COUNT, DEFAULT_MAX_PLAYERS } from '@boardgame/shared';
 import { randomUUID } from 'node:crypto';
 import type { ErrorCode, SeatNotice, SeatRequestView } from '@boardgame/shared';
 
@@ -11,7 +12,7 @@ import type { ErrorCode, SeatNotice, SeatRequestView } from '@boardgame/shared';
  *  - each decision is single-use within its own queue (no double seat / no double grant);
  *  - a re-seat can be approved with the existing balance while a rebuy is still pending or rejected.
  */
-export const SEAT_COUNT = 6;
+export const SEAT_COUNT = TABLE_SEAT_COUNT;
 
 export interface SeatMember {
   id: string;
@@ -43,6 +44,7 @@ export interface SeatRequest {
   requestedAt: number;
 }
 export interface SeatRoom {
+  maxPlayers?: number;
   hostId: string;
   players: SeatMember[];
   seatRequests: SeatRequest[];
@@ -56,6 +58,7 @@ export const seatedMembers = <T extends SeatMember>(players: T[]) => players.fil
 export const seatOccupied = (room: SeatRoom, seat: number) => room.players.some(p => p.seat === seat);
 export const seatReserved = (room: SeatRoom, seat: number) => room.seatRequests.some(r => r.seat === seat);
 export function freeSeat(room: SeatRoom): number | null {
+  if (seatedMembers(room.players).length + room.seatRequests.length >= (room.maxPlayers ?? DEFAULT_MAX_PLAYERS)) return null;
   for (let seat = 0; seat < SEAT_COUNT; seat++) if (!seatOccupied(room, seat) && !seatReserved(room, seat)) return seat;
   return null;
 }
@@ -71,6 +74,7 @@ export function requestSeat(room: SeatRoom, member: SeatMember, seat: number, no
   if (room.seatRequests.some(r => r.playerId === member.id)) return refuse('SEAT_REQUEST_INVALID', '이미 착석 승인을 기다리고 있어요. 요청을 취소한 뒤 다시 선택해 주세요.');
   if (seatOccupied(room, seat)) return refuse('SEAT_UNAVAILABLE', '이미 다른 친구가 앉은 자리예요. 다른 빈자리를 선택해 주세요.');
   if (seatReserved(room, seat)) return refuse('SEAT_UNAVAILABLE', '다른 친구가 먼저 요청한 자리예요. 다른 빈자리를 선택해 주세요.');
+  if (seatedMembers(room.players).length + room.seatRequests.length >= (room.maxPlayers ?? DEFAULT_MAX_PLAYERS)) return refuse('SEAT_UNAVAILABLE', '착석 정원이 찼거나 승인 대기 중이에요.');
   member.seatNotice = undefined;
   if (room.hostId === member.id) takeSeat(room, member, seat);
   else room.seatRequests.push({ id: randomUUID(), playerId: member.id, seat, kind: member.seatedBefore ? 'resit' : 'sit', stack: member.stack, requestedAt: now });
@@ -92,7 +96,7 @@ export function resolveSeatRequest(room: SeatRoom, decider: SeatMember, requestI
   room.seatRequests = room.seatRequests.filter(r => r !== request);
   const requester = room.players.find(p => p.id === request.playerId);
   if (!requester) return refuse('SEAT_REQUEST_INVALID', '요청한 친구가 방을 나갔어요.', true);
-  if (approve && (requester.seat !== null || seatOccupied(room, request.seat))) {
+  if (approve && (requester.seat !== null || seatOccupied(room, request.seat) || seatedMembers(room.players).length >= (room.maxPlayers ?? DEFAULT_MAX_PLAYERS))) {
     requester.seatNotice = { requestId: request.id, seat: request.seat, approved: false, at: now };
     return refuse('SEAT_UNAVAILABLE', '이미 다른 친구가 앉은 자리라 승인할 수 없어요.', true);
   }
@@ -135,7 +139,7 @@ export function seatRequestView(room: SeatRoom, r: SeatRequest): SeatRequestView
  * that no longer fit are dropped. Returns the dealer seat to use.
  */
 export function restoreSeats(room: SeatRoom, saved: { seatLayout?: number; seatRequests?: unknown }, dealerSeat: number): number {
-  if (saved.seatLayout !== SEAT_COUNT) {
+  if (saved.seatLayout === undefined) {
     const order = [...room.players].sort((a, b) => Number(a.seat) - Number(b.seat));
     let dealer = -1;
     order.forEach((member, seat) => {
@@ -147,6 +151,7 @@ export function restoreSeats(room: SeatRoom, saved: { seatLayout?: number; seatR
     room.seatRequests = [];
     return dealer;
   }
+  if (saved.seatLayout !== 6 && saved.seatLayout !== SEAT_COUNT) throw new Error('Unsupported seat layout');
   const used = new Set<number>();
   for (const member of room.players) {
     const seat = member.seat;

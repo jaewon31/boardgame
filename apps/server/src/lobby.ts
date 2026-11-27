@@ -2,7 +2,7 @@ import { monitorEventLoopDelay } from 'node:perf_hooks';
 import type { AccountResult } from './FriendStatsStore.ts';
 import { saveReview, reviewFor } from './holdem/review.ts';
 import type { SavedReview } from './holdem/review.ts';
-import { DEFAULT_SETTINGS, validRoomSettings, safeCloseReason, logRecord } from '@boardgame/shared';
+import { DEFAULT_SETTINGS, validRoomSettings, safeCloseReason, logRecord, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from '@boardgame/shared';
 import type { RoomSettings, DailyResult, Card } from '@boardgame/shared';
 import { clientIp } from './network.ts';
 import { allowedOrigin } from './origins.ts';
@@ -26,7 +26,7 @@ interface Member {
   token: string;
   /** Chip balance. Owned by the member, not the seat, so it survives seat changes (future stand-up/rebuy). */
   stack: number;
-  /** Fixed table seat 0..maxPlayers-1; null = in the room but not seated (not dealt in). */
+  /** Fixed table seat 0..SEAT_COUNT-1; null = in the room but not seated (not dealt in). */
   seat: number | null;
   /** Held a seat in this room before; a later request is a re-seat ('resit'). */
   seatedBefore?: boolean;
@@ -57,6 +57,7 @@ interface Member {
  */
 interface ChipLedgerEntry { playerId: string; stack: number; settingsRevision: number; savedAt: number; /** Approved rebuy not yet applied when the member left. */ extra?: number }
 interface Room {
+  maxPlayers: number;
   seatRequests: SeatRequest[];
   /** accountId -> balance kept for a departed member of this room. */
   chipLedger: Record<string, ChipLedgerEntry>;
@@ -105,8 +106,9 @@ export interface LobbyCheckpoint {
     players: Array<{loginId?: string; accountId?: string; id: string; nickname: string; token: string; stack: number; seat: number | null; expiresAt?: number;
       seatedBefore?: boolean; seatNotice?: SeatNotice; seatHeldUntil?: number; standPending?: 'voluntary' | 'expired';
       pendingRebuy?: number; rebuyNotice?: RebuyNotice; seatRestore?: SeatRestoreNotice}>;
-    /** 6 = fixed 0..5 seat layout with nullable seats. Absent = legacy auto-seat checkpoint. */
-    seatLayout?: 6;
+    /** 6 and 10 are fixed layouts; absent = legacy auto-seat checkpoint. */
+    seatLayout?: 6 | 10;
+    maxPlayers?: number;
     seatRequests?: SeatRequest[];
     chipLedger?: Record<string, ChipLedgerEntry>;
     rebuyRequests?: RebuyRequest[];
@@ -175,7 +177,6 @@ interface LobbyOptions {
 }
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const maxPlayers = SEAT_COUNT;
 // Room records use a consistent calendar day for this Korean-language app.
 const today = () => new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 function settingsCopy(s: RoomSettings): RoomSettings {
@@ -240,7 +241,8 @@ function parseMessage(raw: string): ClientMessage | null {
   if ([...nickname].length < 1 || [...nickname].length > 12 || /[\p{Cc}\p{Cf}]/u.test(nickname)) return null;
   if (v.type === 'create' && (v.game === 'holdem' || v.game === 'seotda')) {
     if (v.settings !== undefined && !validRoomSettings(v.settings)) return null;
-    return { type: 'create', nickname, game: v.game, settings: settingsCopy(v.settings ?? DEFAULT_SETTINGS) };
+    if (v.maxPlayers !== undefined && !validMaxPlayers(v.maxPlayers)) return null;
+    return { type: 'create', nickname, game: v.game, maxPlayers: v.maxPlayers ?? DEFAULT_MAX_PLAYERS, settings: settingsCopy(v.settings ?? DEFAULT_SETTINGS) };
   }
   if (v.type === 'join' && typeof v.code === 'string' && v.code.length <= 16) {
     const code = v.code.trim().toUpperCase();
@@ -373,7 +375,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       ...(room.hand ? { holdem: room.hand.viewFor(viewer, true) } : {}),
       handReviews: (room.reviews ?? []).map(r=>reviewFor(r,viewer)),
       nextHandAt: room.nextHandAt ?? null, fundedPlayers: room.players.filter(p => p.seat !== null && p.stack > 0).length,
-      code: room.code, game: room.game, hostId: room.hostId, maxPlayers,
+      code: room.code, game: room.game, hostId: room.hostId, maxPlayers: room.maxPlayers, seatCount: SEAT_COUNT, maxMembers: MAX_ROOM_MEMBERS,
       settingsRevision: room.settingsRevision, settings: room.settings, todayResults: room.daily.date === today() ? room.daily : {date:today(), players:[]},
       players: room.players.map(p => ({ id: p.id, nickname: p.nickname, connected: !!p.socket, seat: p.seat, stack: p.stack,
         seatHeldUntil: !p.socket && p.seatHeldUntil !== undefined ? p.seatHeldUntil : null, standingUp: !!p.standPending, pendingChips: p.pendingRebuy ?? 0 })),
@@ -985,18 +987,18 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           if (rooms.size >= (options.maxRooms ?? 1000)) { fail('SERVER_FULL', '서버가 혼잡해요. 잠시 후 다시 시도해 주세요.'); return; }
           let code: string;
           do { code = Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join(''); } while (rooms.has(code));
-          room = { code, game: input.game, hostId: '', players: [], seatRequests: [], chipLedger: Object.create(null), rebuyRequests: [], rebuyLog: [], rebuySeen: [], chipRevision: 0, chipExpected: 0, nextSeat: 0, dealerSeat: -1, handNumber: 0, settingsRevision: 0, settings: settingsCopy(input.settings ?? DEFAULT_SETTINGS), daily: {date:today(), players:[]} };
+          room = { code, maxPlayers: input.maxPlayers ?? DEFAULT_MAX_PLAYERS, game: input.game, hostId: '', players: [], seatRequests: [], chipLedger: Object.create(null), rebuyRequests: [], rebuyLog: [], rebuySeen: [], chipRevision: 0, chipExpected: 0, nextSeat: 0, dealerSeat: -1, handNumber: 0, settingsRevision: 0, settings: settingsCopy(input.settings ?? DEFAULT_SETTINGS), daily: {date:today(), players:[]} };
           rooms.set(code, room);
         } else {
           const existing = rooms.get(input.code);
           if (!existing) { fail('ROOM_NOT_FOUND', '초대 코드를 확인해 주세요. 방이 없거나 닫혔어요.'); return; }
           room = existing;
         }
-        if (room.players.length >= maxPlayers) { fail('ROOM_FULL', '방이 가득 찼어요. 최대 6명까지 입장할 수 있어요.'); return; }
+        if (room.players.length >= MAX_ROOM_MEMBERS) { fail('ROOM_FULL', '방이 가득 찼어요. 최대 20명까지 입장할 수 있어요.'); return; }
         if (room.players.some(p => p.nickname.toLowerCase() === input.nickname.toLowerCase())) {
           fail('NICKNAME_TAKEN', '이 방에서 사용 중인 닉네임이에요. 다른 이름을 입력해 주세요.'); return;
         }
-        // Everyone, the host included, joins unseated and picks one of the six seats. The host's own
+        // Everyone, the host included, joins unseated and picks one of the ten seats. The host's own
         // pick is immediate; other players need the host's approval. Legacy autoSeat seats on join.
         const seat = options.autoSeat ? freeSeat(room) : null;
         // Same account coming back to this room: its kept balance (and player id) return once, unseated.
@@ -1048,7 +1050,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       code: room.code, game: room.game, hostId: room.hostId, nextSeat: room.nextSeat,
       dealerSeat: room.dealerSeat, handNumber: room.handNumber,
       reviews: room.reviews, settingsRevision: room.settingsRevision, settings: room.settings, daily: room.daily, scoredHandId: room.scoredHandId, startingStacks: room.startingStacks, handAccounts:room.handAccounts,
-      seatLayout: 6 as const, seatRequests: room.seatRequests, chipLedger: room.chipLedger, rebuyRequests: room.rebuyRequests, rebuyLog: room.rebuyLog, rebuySeen: room.rebuySeen, chipRevision: room.chipRevision, chipExpected: room.chipExpected,
+      seatLayout: 10 as const, maxPlayers: room.maxPlayers, seatRequests: room.seatRequests, chipLedger: room.chipLedger, rebuyRequests: room.rebuyRequests, rebuyLog: room.rebuyLog, rebuySeen: room.rebuySeen, chipRevision: room.chipRevision, chipExpected: room.chipExpected,
       players: room.players.map(p => ({loginId:p.loginId, accountId:p.accountId, id:p.id, nickname:p.nickname, token:p.token, stack:p.stack, seat:p.seat, expiresAt:p.expiresAt,
         seatedBefore:p.seatedBefore, seatNotice:p.seatNotice, seatHeldUntil:p.seatHeldUntil, standPending:p.standPending,
         pendingRebuy:p.pendingRebuy, rebuyNotice:p.rebuyNotice, seatRestore:p.seatRestore})),
@@ -1087,7 +1089,10 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       // Abandoned rooms are not resurrected indefinitely after a long outage.
       if (now - saved.savedAt < 24 * 60 * 60 * 1000) for (const r of saved.rooms) {
         if (!/^[A-Z2-9]{8}$/.test(r.code) || r.game !== 'holdem' || !Array.isArray(r.players)) throw new Error('Invalid room checkpoint');
-        const room: Room = { code:r.code, game:r.game, hostId:r.hostId, nextSeat:r.nextSeat, dealerSeat:r.dealerSeat, handNumber:r.handNumber,
+        if (r.maxPlayers !== undefined && !validMaxPlayers(r.maxPlayers)) throw new Error('Invalid room capacity checkpoint');
+        if (r.players.length > MAX_ROOM_MEMBERS || new Set(r.players.map(p => p.id)).size !== r.players.length
+          || new Set(r.players.filter(p => p.accountId).map(p => p.accountId)).size !== r.players.filter(p => p.accountId).length) throw new Error('Invalid room membership checkpoint');
+        const room: Room = { maxPlayers: r.maxPlayers ?? DEFAULT_MAX_PLAYERS, code:r.code, game:r.game, hostId:r.hostId, nextSeat:r.nextSeat, dealerSeat:r.dealerSeat, handNumber:r.handNumber,
           settingsRevision: r.settingsRevision ?? 0,
           settings: settingsCopy(r.settings && validRoomSettings(r.settings) ? r.settings : DEFAULT_SETTINGS),
           reviews:r.reviews ?? [], daily:r.daily ?? {date:today(), players:[]}, scoredHandId:r.scoredHandId, startingStacks:r.startingStacks, handAccounts:r.handAccounts,
@@ -1098,6 +1103,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           chipExpected: Number.isSafeInteger(r.chipExpected) ? r.chipExpected : undefined,
           hand:r.hand ? HoldemHand.restore(r.hand) : undefined, recoveryUntil:now+(options.recoveryMs ?? 30_000) };
         room.dealerSeat = restoreSeats(room, r, room.dealerSeat);
+        if (seatedMembers(room.players).length > room.maxPlayers) throw new Error('Seated capacity exceeded in checkpoint');
         restoreRebuys(room, r);
         // Member stacks in the checkpoint already contain a finished hand's result (and any rebuy after it).
         if (room.hand?.complete) room.settledHandId = room.hand.id;

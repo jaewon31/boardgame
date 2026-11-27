@@ -37,10 +37,10 @@ export const authClient = { auth: { getSession: async () => ({ data: { session: 
   return result.outputFiles[0].text;
 }
 
-async function startServer(js) {
+async function startServer(js, users = USERS, timing = {}) {
   const { createAppServer } = await import(pathToFileURL(path.join(root, 'apps/server/src/http.ts')).href);
   const { attachLobby } = await import(pathToFileURL(path.join(root, 'apps/server/src/lobby.ts')).href);
-  const identities = new Map(USERS.map((u, i) => [u, { token: 'e2e-' + crypto.randomBytes(24).toString('hex'), accountId: `00000000-0000-4000-8000-00000000000${i + 1}`, sessionId: `00000000-0000-4000-9000-00000000000${i + 1}` }]));
+  const identities = new Map(users.map((u, i) => [u, { token: 'e2e-' + crypto.randomBytes(24).toString('hex'), accountId: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, sessionId: `00000000-0000-4000-9000-${String(i + 1).padStart(12, '0')}` }]));
   // "B2" = the same account as B signing in on another device (new session).
   identities.set('B2', { token: 'e2e-' + crypto.randomBytes(24).toString('hex'), accountId: identities.get('B').accountId, sessionId: '00000000-0000-4000-9000-000000000005' });
   const byToken = new Map([...identities.values()].map(v => [v.token, v]));
@@ -60,7 +60,7 @@ async function startServer(js) {
   await new Promise(r => server.listen(0, HOST, r));
   origin = `http://${HOST}:${server.address().port}`;
   // Production seat path (no autoSeat). Short next-hand window keeps the run fast.
-  const lobby = attachLobby(server, { allowedOrigins: [origin], diagnostic: () => {}, nextHandMs: 3000,
+  const lobby = attachLobby(server, { allowedOrigins: [origin], diagnostic: () => {}, nextHandMs: 3000, ...timing,
     authorize: async token => { const id = byToken.get(token); return id ? { accountId: id.accountId, sessionId: id.sessionId } : null; } });
   return { origin, close: () => { lobby.close(); server.close(); } };
 }
@@ -84,7 +84,9 @@ const until = async (page, predicate, what, ms = 8000) => {
 };
 const seatButton = (page, n, label = '빈자리') => page.getByRole('button', { name: new RegExp(`^${n}번 자리 ${label}`) });
 
-(async () => {
+module.exports = { bundle, startServer, state, until, seatButton };
+
+if (require.main === module) (async () => {
   fs.mkdirSync(out, { recursive: true });
   const js = await bundle();
   const srv = await startServer(js);
@@ -109,7 +111,7 @@ const seatButton = (page, n, label = '빈자리') => page.getByRole('button', { 
     await A.evaluate(n => window.e2e.enter({ type: 'create', nickname: n, game: 'holdem' }), NAMES.A);
     let a = await until(A, s => !!s.code, 'room created');
     check('host starts unseated', a.seats[NAMES.A] === null, a.seats);
-    await shot('A', 'host-empty-seats', '방장 입장 직후: 6개 좌석 모두 빈자리, 방장도 직접 선택');
+    await shot('A', 'host-empty-seats', '방장 입장 직후: 10개 좌석 모두 빈자리, 방장도 직접 선택');
     await seatButton(A, 1).click();
     a = await until(A, s => s.seats[NAMES.A] === 0, 'host seated');
     check('host seat is immediate (no request)', a.requests.length === 0, a);

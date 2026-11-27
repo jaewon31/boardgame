@@ -1,3 +1,4 @@
+import { TABLE_SEAT_COUNT } from '@boardgame/shared';
 import { randomUUID } from 'node:crypto';
 import type { Card, HoldemView, LegalActions, PokerAction } from '@boardgame/shared';
 import { evaluate, newDeck, shuffledDeck } from './cards.ts';
@@ -56,8 +57,8 @@ export class HoldemHand {
   private pots: HoldemView['pots'] = [];
 
   constructor(seeds: PlayerSeed[], options: Options = {}) {
-    if (seeds.length < 2 || seeds.length > 6 || new Set(seeds.map(p => p.id)).size !== seeds.length
-      || seeds.some(p => !Number.isSafeInteger(p.stack) || p.stack <= 0 || p.stack > 1_000_000)) throw new Error('칩이 있는 참가자 2~6명이 필요합니다.');
+    if (seeds.length < 2 || seeds.length > TABLE_SEAT_COUNT || new Set(seeds.map(p => p.id)).size !== seeds.length
+      || seeds.some(p => !Number.isSafeInteger(p.stack) || p.stack <= 0 || p.stack > 1_000_000)) throw new Error('칩이 있는 참가자 2~10명이 필요합니다.');
     this.smallBlind = options.smallBlind ?? 10;
     this.bigBlind = options.bigBlind ?? 20;
     if (!Number.isSafeInteger(this.smallBlind) || !Number.isSafeInteger(this.bigBlind) || this.smallBlind < 1 || this.bigBlind <= this.smallBlind || this.bigBlind > 10000) throw new Error('Invalid blinds');
@@ -90,7 +91,7 @@ export class HoldemHand {
     return structuredClone({ initialStacks:this.initialStacks, reviewEvents: this.reviewEvents, version: 1 as const, id: this.id, number: this.number, players: this.players, dealerIndex: this.dealerIndex, smallBlindIndex: this.smallBlindIndex, bigBlindIndex: this.bigBlindIndex, smallBlind: this.smallBlind, bigBlind: this.bigBlind, deck: this.deck, turnMs: this.turnMs, runoutMs: this.runoutMs, riverSqueezeMs: this.riverSqueezeMs, runout: this.runout, board: this.board, currentBet: this.currentBet, fullRaise: this.fullRaise, street: this.street, actorIndex: this.actorIndex, showdown: this.showdown, revision: this.revision, deadline: this.deadline, lastEvent: this.lastEvent, payouts: this.payouts, refunds: this.refunds, pots: this.pots, revealed: [...this.revealed] });
   }
   static restore(saved: ReturnType<HoldemHand['checkpoint']>) {
-    if (saved.version !== 1 || !Array.isArray(saved.players) || saved.players.length < 2 || saved.players.length > 6
+    if (saved.version !== 1 || !Array.isArray(saved.players) || saved.players.length < 2 || saved.players.length > TABLE_SEAT_COUNT
       || !Array.isArray(saved.deck) || !Array.isArray(saved.board) || !Array.isArray(saved.revealed)
       || !Number.isSafeInteger(saved.revision) || typeof saved.id !== 'string') throw new Error('Invalid hand checkpoint');
     const hand = Object.create(HoldemHand.prototype) as HoldemHand;

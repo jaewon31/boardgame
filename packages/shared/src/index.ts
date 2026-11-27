@@ -1,3 +1,4 @@
+export { TABLE_SEAT_COUNT, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from './capacity.ts';
 import type { RoomSettings } from './settings.ts';
 export { DEFAULT_SETTINGS, validRoomSettings, SETTINGS_HELP, MAX_REBUY_CHIPS, rebuyLimit } from './settings.ts';
 export type { RoomSettings } from './settings.ts';
@@ -15,7 +16,7 @@ export interface LobbyPlayer {
   id: string;
   nickname: string;
   connected: boolean;
-  /** Fixed table seat 0..maxPlayers-1, or null when in the room but not seated. Absent from older servers. */
+  /** Fixed table seat 0..seatCount-1, or null when in the room but not seated. Absent from older servers. */
   seat?: number | null;
   /** Server-owned chip balance in this room (kept while unseated). Absent from older servers. */
   stack?: number;
@@ -79,7 +80,11 @@ export interface LobbyRoom {
   code: string;
   game: GameId;
   hostId: string;
+  /** Seated player capacity, independent of physical positions and membership. */
   maxPlayers: number;
+  /** Absent on older servers (use maxPlayers for their physical layout). */
+  seatCount?: number;
+  maxMembers?: number;
   holdem?: HoldemView;
   nextHandAt?: number | null;
   fundedPlayers?: number;
@@ -92,7 +97,7 @@ export interface LobbyRoom {
 }
 
 export type EntryRequest =
-  | { type: 'create'; nickname: string; game: GameId; settings?: RoomSettings }
+  | { type: 'create'; nickname: string; game: GameId; settings?: RoomSettings; maxPlayers?: number }
   | { type: 'join'; nickname: string; code: string };
 
 export type ClientMessage = EntryRequest

@@ -1,7 +1,7 @@
 import type { CardPresentationState, CardMotion } from '../services/cardPresentation';
 import { WinnerGlow } from './WinnerGlow';
 import { chipLabel } from '../services/betting';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { HandPlayer, HoldemView, LobbyRoom } from '@boardgame/shared';
 import { PlayingCard } from './PokerCards';
 
@@ -19,6 +19,12 @@ function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole }: { hid
   </View>;
 }
 const positions = (count: number): [number, number][] => {
+  if (count >= 6) {
+    const sides = Math.floor((count - 1) / 2);
+    const top = count % 2 === 0 ? [[1 / 3, 0], [2 / 3, 0]] : [[.5, 0]];
+    return [...Array.from({length:sides}, (_, i) => [0, 1 - i / sides]), ...top,
+      ...Array.from({length:sides}, (_, i) => [1, (i + 1) / sides])] as [number, number][];
+  }
   switch (count) {
     case 1: return [[.5, 0]];
     case 2: return [[0, 0], [1, 0]];
@@ -41,18 +47,22 @@ export function PokerTable({ room, playerId, seconds, inBB = false, connected, o
   // Preserve clockwise server seat order while rotating the local player to the bottom.
   const ordered = index >= 0 ? [...hand.players.slice(index + 1), ...hand.players.slice(0, index)] : hand.players;
   const slots = positions(ordered.length);
+  const viewportHeight = height;
+  const dense = ordered.length >= 6;
+  // Keep controls outside the scroll area; preserve readable seat sizes on small screens.
+  if (dense) height = Math.max(height, (Math.floor((ordered.length - 1) / 2) + 1) * 130 + (me ? 150 : 0));
   const landscape = Platform.OS === 'web' && height < 360 && width > 400;
   const heroHeight = me ? (hand.canReveal ? 140 : 116) : 0;
   const fieldHeight = height - heroHeight;
   const compact = fieldHeight < 290;
   const seatWidth = Platform.OS === 'web' ? Math.min(112, Math.floor(width / 3) - 8) : width < 350 ? 76 : 86;
-  const cardWidth = Math.max(19, Math.min(landscape ? 30 : 44, (width - 54) / 5));
-  return <View style={[styles.arena, { height, width }]}>
+  const cardWidth = Math.max(19, Math.min(landscape ? 30 : 44, (width - 54) / 5, dense ? (width - seatWidth * 2 - 24) / 5 : 44));
+  const table = <View style={[styles.arena, { height, width }]}>
     <View style={[styles.rail, { bottom: heroHeight + 10, top: 30 }]}><View style={styles.felt}><View style={styles.innerLine} /><Text style={[styles.feltBrand, compact && { opacity: 0 }]}>TEXAS HOLD’EM</Text></View></View>
     {ordered.map((p, i) => {
-      // A spectator can see six seats; use the bottom seat for the sixth participant.
+      // Each participant has a distinct clockwise position, including spectators viewing all ten.
       const [x, y] = slots[i] ?? [.5, 1];
-      return <View key={p.id} testID="web-seat" accessibilityLabel={`${p.nickname} 자리`} style={[styles.position, { width: seatWidth, left: x * (width - seatWidth), top: 6 + y * Math.max(0, fieldHeight - 100) }]}><Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} />{p.roundBet > 0 && <Text numberOfLines={1} style={styles.betChip}>● {chipLabel(p.roundBet, hand.bigBlind, inBB)}</Text>}</View>;
+      return <View key={p.id} testID="web-seat" accessibilityLabel={`${p.nickname} 자리`} style={[styles.position, { width: seatWidth, left: x * (width - seatWidth), top: 6 + y * Math.max(0, fieldHeight - (dense ? 130 : 100)) }]}><Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} />{p.roundBet > 0 && <Text numberOfLines={1} style={styles.betChip}>● {chipLabel(p.roundBet, hand.bigBlind, inBB)}</Text>}</View>;
     })}
     <View testID="web-community" style={[styles.community, { top: landscape ? 100 : Math.max(100, (fieldHeight - 96) / 2), gap: compact ? 1 : 5 }]}>
 
@@ -68,6 +78,7 @@ export function PokerTable({ room, playerId, seconds, inBB = false, connected, o
       {!hand.canReveal && <Text style={[styles.heroStatus, myWin && styles.gold]}>{myWin ? `지급 ${chipLabel(myWin.amount, hand.bigBlind, inBB)} · ${myWin.handName}` : me.folded ? '이번 판 폴드' : hand.street === 'complete' ? me.revealed ? '모두에게 공개된 패' : '나만 볼 수 있는 패' : `${hand.actorId === me.id ? `내 차례 · ${seconds}초` : '나만 볼 수 있는 패'}  ·  베팅 ${chipLabel(me.roundBet, hand.bigBlind, inBB)}`}</Text>}
     </View>}
   </View>;
+  return dense ? <ScrollView testID="table-seat-scroll" style={{width, height:viewportHeight}}>{table}</ScrollView> : table;
 }
 const styles = StyleSheet.create({
   winnerLabel: { color: '#D6FF94', fontSize: 11, fontWeight: '700', letterSpacing: .5 },

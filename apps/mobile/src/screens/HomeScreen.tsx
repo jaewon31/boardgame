@@ -1,5 +1,5 @@
 import type { RoomPhase } from '../services/roomView';
-import { DEFAULT_SETTINGS, type RoomSettings } from '@boardgame/shared';
+import { DEFAULT_SETTINGS, DEFAULT_MAX_PLAYERS, TABLE_SEAT_COUNT, type RoomSettings } from '@boardgame/shared';
 import { RoomSettingsEditor, settingsLabel } from '../components/RoomSettingsEditor';
 import type { EntryRequest, GameId, LobbyRoom } from '@boardgame/shared';
 import { useEffect, useState } from 'react';
@@ -11,6 +11,7 @@ interface Props { phase: RoomPhase; notice?: 'room-closed' | 'membership-ended';
 
 export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom, playerId, onReturn, onLeave, onRetry, connected, onEnter, busy, error, onCancel, invite, accountName, onAccount, onFriends }: Props) {
   const [settings, setSettings] = useState<RoomSettings>({...DEFAULT_SETTINGS});
+  const [maxPlayers, setMaxPlayers] = useState(DEFAULT_MAX_PLAYERS);
   const [editing, setEditing] = useState(false);
   useEffect(() => { if (invite) { setCode(invite.code); setMode('join'); setValidation(null); } }, [invite?.code]);
   const [game, setGame] = useState<GameId>('holdem');
@@ -35,7 +36,7 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
     }
     setValidation(null);
     Keyboard.dismiss();
-    onEnter(mode === 'create' ? { type: 'create', nickname: name, game, settings } : { type: 'join', nickname: name, code: code.trim().toUpperCase() });
+    onEnter(mode === 'create' ? { type: 'create', nickname: name, game, settings, maxPlayers } : { type: 'join', nickname: name, code: code.trim().toUpperCase() });
   }
   return (
     <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-page" style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -47,7 +48,7 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
         {activeRoom ? <View style={styles.activeRoom}>
           <Text style={styles.selection}>참여 중인 방 · {activeRoom.hostId === playerId ? '방장' : '참여자'}</Text>
           <Text style={styles.gameName}>{activeRoom.game === 'holdem' ? '텍사스 홀덤' : '섯다'} · {activeRoom.code}</Text>
-          <Text style={styles.label}>참여 인원: {activeRoom.players.length}/{activeRoom.maxPlayers}명</Text>
+          <Text style={styles.label}>참여 인원: {activeRoom.players.length}/{activeRoom.maxMembers ?? activeRoom.maxPlayers}명 · 착석 정원 {activeRoom.maxPlayers}명</Text>
           <Text style={styles.selection}>{settingsLabel(activeRoom.settings ?? DEFAULT_SETTINGS)}</Text>
           {!connected && <Text style={styles.hint}>연결 확인 중 · 마지막으로 확인한 방 정보입니다.</Text>}
           {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
@@ -84,6 +85,11 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
 
               </Pressable>
             ))}
+          </View>
+          <View style={{flexDirection:'row', alignItems:'center', justifyContent:'space-between'}}>
+            <Pressable accessibilityRole="button" accessibilityLabel="착석 정원 줄이기" disabled={busy || maxPlayers <= 2} onPress={() => setMaxPlayers(n => n - 1)} style={{minWidth:44,minHeight:44,justifyContent:'center',alignItems:'center'}}><Text style={styles.gameName}>−</Text></Pressable>
+            <Text accessibilityLiveRegion="polite" style={styles.label}>착석 정원 {maxPlayers}명 · 입장 최대 20명</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="착석 정원 늘리기" disabled={busy || maxPlayers >= TABLE_SEAT_COUNT} onPress={() => setMaxPlayers(n => n + 1)} style={{minWidth:44,minHeight:44,justifyContent:'center',alignItems:'center'}}><Text style={styles.gameName}>＋</Text></Pressable>
           </View>
           <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{Keyboard.dismiss();setEditing(true);}} style={styles.settings}><Text style={styles.selection}>⚙ 방 설정 ›  {settingsLabel(settings)}</Text></Pressable>
         </> : <>

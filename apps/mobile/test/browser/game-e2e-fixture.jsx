@@ -3,6 +3,8 @@
 // 127.0.0.1 next to a local game server. Everything below is the real web app code path:
 // useRoom (RoomClient/WebSocket) → useGameAudio (SoundEvents/CardPresentation/AudioScheduler/expo-audio)
 // → LobbyScreen/GameScreen, wired the same way as App.tsx.
+import { useWebLayout } from '../../src/services/useWebLayout';
+import HomeScreen from '../../src/screens/HomeScreen';
 import { createRoot } from 'react-dom/client';
 import { useEffect } from 'react';
 import { View } from 'react-native';
@@ -18,6 +20,7 @@ import { RebuyButton, RebuyPanel } from '../../src/components/RebuyPanel';
 const identity = window.__friendsTableE2E;
 
 function E2EApp() {
+  useWebLayout();
   const room = useRoom(identity?.accountId ?? null);
   const audio = useGameAudio(room.room?.holdem ?? null, room.playerId, room.status === 'connected', room.room?.nextHandAt);
   // Read-only view for the test driver plus the same commands the app's buttons call.
@@ -40,7 +43,7 @@ function E2EApp() {
   if (room.room) return <LobbyScreen room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}
     onLeave={room.leave} onHome={() => {}} onRetry={room.refresh} onStart={room.startHand} onSettings={room.updateSettings}
     onRequestSeat={seats.onRequest} onCancelSeat={seats.onCancel} onResolveSeat={seats.onResolve} onStandUp={seats.onStandUp} onRequestRebuy={rebuys.onRequest} onCancelRebuy={rebuys.onCancel} onResolveRebuy={rebuys.onResolve} />;
-  return <div data-testid="e2e-idle">{room.status}</div>;
+  return <HomeScreen phase="NO_ROOM" onEnter={room.enter} busy={false} error={room.error} accountName="방장" />;
 }
 
 createRoot(document.getElementById('root')).render(<SafeAreaProvider><E2EApp /><WebDialogs /></SafeAreaProvider>);

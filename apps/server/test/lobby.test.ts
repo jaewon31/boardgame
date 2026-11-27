@@ -215,12 +215,12 @@ test('server validates names and games and disallows duplicate names and repeate
   assert.equal(duplicate.type === 'error' && duplicate.code, 'NICKNAME_TAKEN');
 });
 
-test('six seats enforced including disconnected reserved seats', async t => {
+test('twenty room members enforced including disconnected reserved members', async t => {
   const app = await setup(t);
   const host = await app.connect();
   const created = await host.create();
   let guest: Peer | undefined;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 19; i++) {
     guest = await app.connect();
     guest.send({ type: 'join', code: created.room.code, nickname: `친구${i}` });
     await guest.next('joined');

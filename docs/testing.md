@@ -184,3 +184,22 @@ node --test apps/server/test/friend-comparison.test.ts apps/server/test/friend-s
 ## 2026-11-18 P2 RPC 설치 후 재실행
 
 [검증 보고서](p2-rpc-verification-2026-11-18.md): TypeScript PASS, 서버 178/178 PASS, 모바일 50/50 PASS, 웹 export PASS, 기존 P1 및 P2 Playwright PASS, diff check PASS. 이번 실행 실패 0. friend-comparison.test.ts에 본인-친구 허용 및 본인-비친구 거부(기존/두 대상 API) assertion을 추가했다. 운영 ACL은 사용자 확인이며 실제 JWT 검증을 통과한 것으로 간주하지 않는다. 운영 current_account_session 호출은 쓰기를 일으킬 수 있어 미실행했다.
+
+## 2026-11-27 FT-FEAT-007 최대 인원 확장
+
+Windows Node 24.19.0, Chrome 157.0.8103.80 / feature/seat-management / d8deebb + 미커밋 수정. 모든 자동화는 로컬 loopback·임시/메모리 DB·가짜 인증. 운영/실사용 환경에 접속하지 않는다.
+
+| 명령 | 최종 결과 |
+| --- | --- |
+| npm.cmd run typecheck | shared·server·mobile 통과 |
+| npm.cmd test | 서버 305/305 (capacity.test.ts 신규 28개 포함) |
+| npm.cmd run test --workspace=@boardgame/mobile | 74/74 |
+| node scripts/test-capacity-e2e.cjs | 20/20, 21개 독립 브라우저 컨텍스트, 10인 1핸드 |
+| node scripts/test-seat-e2e.cjs | 29/29 |
+| node scripts/test-game-e2e.cjs | 4인 7핸드 통과, 결과 순서 16/16, 늦은 액션음 0/168 |
+
+capacity.test.ts: 정원 2~10·기본 6·잘못된 값 거부, 10번 자리 선택, 승인 슬롯 제한·취소/거절·방장 우회 거부, 20인 입장·21번째 거부·가득 찬 방 재접속, 리바이, 구 6석 합성 fixture를 임시 SQLite에 저장/재기동, 새 10석 복구, 중복 좌석·멤버 검증, 10명 전원의 턴·블라인드·딜러 순환, 불균등 올인·다중 사이드팟·칩 보존·핸드 복구.
+
+신규 E2E는 기존 좌석 E2E의 bundle/startServer를 재사용하며 127.0.0.1·임의 테스트 토큰·메모리 로비만 사용한다. 실제 HomeScreen 정원 선택·좌석 승인·입장 제한·게임 표시·재접속·정산 검증. 375×667·390×844·1366×768의 좌석 겹침과 본인 카드 접근 확인. 공용 fixture는 앱과 같은 useWebLayout을 적용한다. 결과는 .qa-web/capacity-e2e/ 및 ft007-*.log, 기존 결과는 seat-e2e/·game-e2e/에 기록(Git 무시).
+
+첫 개발 타입 검사 실패(PokerTable 반환문 누락)는 수정 후 통과. 최종 테스트 실패 0. 실기기·네이티브 빌드·실제 청취·실사용 DB 사본·배포·구 서버 역방향 복구는 검증하지 않았다. 상세 [인계](ai/HANDOFF.md#2026-11-27-kst--codex--구현ft-feat-007).

@@ -4,7 +4,9 @@
 
 ## 1. 기준점
 
-갱신: 2026-11-22 22:57 KST (테스트 환경 재사용 정책 반영) · 작성: Claude Code
+갱신: 2026-11-27 KST · 작성: Codex · FT-FEAT-007 구현·로컬 검증 완료
+
+현재 기준: Desktop/boardgame, feature/seat-management, HEAD d8deebb. 시작 시 추적 파일 변경 없음, 미추적 supabase/migrations/007_friend_stats_permission.sql만 존재(보존). 아래 과거 표는 이력이며 현재 기준은 이 문단과 2절 최신 기록이다.
 
 > **실사용 테스트 환경 고정(2026-11-25 23:21 KST 사용자 결정)**: 웹 `https://fix-multiplayer-stability.friends-table-staging.pages.dev` + Railway `friends-table-mp-test`/`boardgame-server-test` + 기존 테스트 Supabase + 기존 Volume `/data`·SQLite 경로. 이후 모든 실사용 테스트 배포는 이 환경을 재사용하고 계정·친구·전적을 보존한다. DB 초기화·Volume 삭제·Supabase 변경·URL 변경 금지, 자동화 테스트는 실데이터와 격리. 상세 [체크리스트](../DEVELOPMENT_CHECKLIST.md) 1.7절, [decisions.md](../decisions.md).
 
@@ -24,6 +26,14 @@
 | 백업 | `C:\Users\jwseo\Desktop\boardgame-backups\20261122-020217\` — `repo-all.bundle`(전체 ref), `uncommitted.patch`, `worktree/`(미커밋·미추적 파일 원본 + CLAUDE.md), `status.txt`, `HEAD.txt`, `branches.txt`. 검증: bundle verify, 클론 후 HEAD 일치, 패치 역적용 check, 파일별 바이트 비교 모두 통과. 무시 파일(.env.local, SQLite 등)은 백업에 포함하지 않음 |
 
 ## 2. 현재 상태와 진행 중 작업
+
+- **2026-11-27 Claude Code: FT-FEAT-007 독립 검수·1단계 커밋**. Codex 변경을 diff로 검토하고 재실행(VM Node 22: tsc 0·서버 305/305·모바일 74/74, 클라우드 Node 24: 서버 305/305·모바일 74/74·인원 E2E 20/20·좌석 E2E 29/29·4인 E2E 7핸드 16/16). 배포·롤백 제약(새 10석 저장본은 이전 서버로 역방향 복구 불가, 배포 전 SQLite 백업·격리 복구 검증 필수)을 [반복 배포 절차](../deployment-workflow.md) 7.1에 기록, 작은 화면 세로 스크롤은 FT-UI-008로 이관. 1단계만 `feat: expand poker tables to ten seats`로 로컬 커밋(미추적 SQL 제외, push·배포 없음). 이어서 2단계(FT-FEAT-008) 착수.
+
+- **2026-11-27 Codex: FT-FEAT-007 최대 인원 확장 구현·로컬 검증 완료(IMPLEMENTED)**. 최신 전체 로드맵은 [체크리스트 7B](../DEVELOPMENT_CHECKLIST.md#7b-2026-11-27-확정-전체-개발-로드맵), 확정 정책·디자인 방향은 [결정 기록](../decisions.md#2026-11-27-확정-개발-계획과-정책-사용자-지시).
+  - 순서: ①10인/20인 및 저장 호환 → ②직접 착석·좌측 슬라이드·순위표·승인/초대/대기 → ③예약 액션·세로 레이즈·BB/칩 → ④족보·공개 승률·턴/액션/팟/승리 정보 → ⑤카드 공개·래빗·채팅/이모티콘·복기/북마크 → ⑥에셋·디자인 시스템 → ⑦모바일 세로형 UI 리뉴얼 → ⑧칩/올인/승리 애니메이션·사운드 → ⑨10인 통합 실기기 → ⑩GTO·분석·수익화 → ⑪정식 출시. 고정 출시일 없음.
+  - 결과: 타입 검사 통과 · 서버 305/305(신규 capacity 28개 포함) · 모바일 74/74(신규 2개 포함) · 최대 인원 E2E 20/20 · 기존 좌석 E2E 29/29 · 기존 4인 E2E 7핸드(결과 순서 16/16) 통과. 실기기·실서비스 저장본·배포는 미검증. SQL 해시 불변. 이번 변경은 미커밋이며 다음 기록의 파일 목록 참조.
+  - 이번 세션에는 1단계만 구현. 2단계 이후 별도 지시 전 착수 금지. 플레이어 메모 제외. 디자인 초안은 실제 리뉴얼 때 별도 수령.
+  - 기존 승인·리바이·칩 보존·재접속 정책 유지, 운영/실사용 DB·변수·배포 설정 변경 금지. Git push와 배포는 별개이며 둘 다 미실행.
 
 - **배포 환경 정리 마무리 (2026-11-26 11:40 KST, Claude Code — 재배포·DB·변수 변경 없음)**
   - Windows 최종 자동화 테스트(11:30, Node 24.19.0): 타입·서버 277/277·모바일 72/72·좌석 E2E 29/29·4인 E2E 7핸드 모두 통과([테스트](../testing.md))
@@ -239,8 +249,8 @@
 
 ## 4. 다음 작업자에게
 
-1. `git status --short --branch`로 1절 기준점(브랜치 `fix/multiplayer-stability`, 미커밋은 1절 표 참조)과 달라진 점을 먼저 확인한다.
-2. 2절 "다음 작업 후보"부터 시작한다. 게임 규칙·프로토콜을 바꾸는 수정은 관측 결과와 사용자 승인 후에 한다.
+1. git status --short --branch로 1절 최신 기준점(feature/seat-management, d8deebb) 및 2절 최신 기록과 대조한다.
+2. FT-FEAT-007 결과를 검토하고 사용자 지시를 기다린다. 2단계 구현을 자동 시작하지 않는다. 게임 규칙·프로토콜을 바꾸는 수정은 관측 결과와 사용자 승인 후에 한다.
 3. push·Cloudflare/Railway 설정 변경·배포·DB 변경은 사용자 승인 없이 하지 않는다. 원격은 읽기 전용 확인만 기본 허용된다. 테스트 환경 배포는 [반복 배포 절차](../deployment-workflow.md)를 따르고 실행 직전 승인을 받는다. 운영 변경·push·리소스 삭제는 각각 별도 승인이다.
 4. 상대 AI의 이전 변경은 이 문서의 서술을 믿지 말고 diff와 테스트로 독립 검증한다.
 
@@ -304,3 +314,26 @@
 - 미실행·미검증: 실제 청취, Windows·Node 24에서 실행기, 실기기(모바일 Safari/Android Chrome), 백그라운드 탭, 실제 네트워크 지연, Metro로 만든 실제 Pages 번들의 재검사(이 환경에서 Expo export 불가)
 - 검수 요청: 실행기가 운영 코드 경로를 바꾸지 않는지, 격리 테스트 범위가 충분한지
 - 승인 대기: 사용자 청취 평가 후 잘림·겹침 정책 변경 여부(현재 정책 유지), push·배포
+
+### 2026-11-27 KST · Codex · 구현(FT-FEAT-007)
+
+- 브랜치/HEAD/dirty: feature/seat-management / d8deebb 유지. 시작 시 추적 변경 0, 기존 미추적 SQL 1개. 종료 시 이번 작업 변경만 추가, 커밋·push 없음. 원격 갱신(fetch)은 실행하지 않았고 로컬 추적 브랜치 기준 동기화 상태 확인.
+- 사전 분석: seating.SEAT_COUNT=6을 물리 좌석/입장 정원이 함께 사용, lobby snapshot의 maxPlayers도 상수, HoldemHand 생성/복구 최대 6, SeatPanel이 maxPlayers만큼 좌석 렌더링, PokerTable이 상대 5명 초과 시 하단에 겹침. 복구는 seatLayout !== SEAT_COUNT이면 legacy 재배치를 하므로 상수만 10으로 올리면 기존 6석의 null 참여 상태·ID·딜러·요청이 손상될 수 있음을 확인하고 고정 6/10 형식으로 구분함.
+- 구현: shared capacity에서 TABLE_SEAT_COUNT=10 / DEFAULT_MAX_PLAYERS=6 / MAX_ROOM_MEMBERS=20 분리. create.maxPlayers는 선택 값(2~10 정수)이며 생략 시 6. 방 설정의 칩 초기화 경로와 분리하여 생성 시만 지정. 서버가 입장·요청·승인을 각각 검증. 승인 대기는 정원 슬롯을 예약, 취소/거절 시 반환, 방장도 우회 불가. 기존 재접속·칩 보존·리바이·게임 정산 정책 유지. 게임 엔진은 인원 상한만 확장(카드·베팅·팟 계산 규칙 변경 없음).
+- UI: 생성 화면 정원 증감 선택(2~10), 착석/입장 수 분리 표시, 항상 10개 물리 좌석 선택. 7~10인 및 관전자의 모든 좌석에 서로 다른 위치 부여. 대기실·밀집 테이블 영역은 세로 스크롤하여 작은 화면에서 버튼·본인 카드에 접근. 이번 단계는 디자인 리뉴얼이 아님.
+- 호환성: checkpoint 버전 1과 SQLite 스키마 유지, 방에 maxPlayers와 seatLayout:10 저장. 기존 seatLayout:6은 ID·null 관전자·요청·딜러 그대로, maxPlayers 누락은 6. 더 오래된 seatLayout 없음 형식은 기존 순서 변환 유지. 유효한 구 6인 fixture를 임시 SQLite 파일에 저장한 뒤 재기동하여 좌석/멤버 ID·토큰·계정/로그인·칩·진행 핸드·딜러·승인/리바이 큐·칩 원장을 비교. 재접속의 복구 기한은 기존 정책에 따라 복구. 새 10석 저장본의 9번 좌석·승인 요청도 재기동 보존. 중복 멤버 ID/계정·정원 초과 저장본은 임의 병합/칩 삭제 없이 시작 거부. 중복 좌석/요청 정리는 기존 복구 정책 유지.
+- 호환 한계: 실사용 SQLite/운영 데이터는 접근하지 않았음(합성 구형 fixture·임시 DB 검증). **새 10석 체크포인트는 구 서버로의 역방향 복구를 지원하지 않음**: 구 서버는 seatLayout:10을 legacy로 오인하고 7인 이상 핸드를 거부하므로 운영 롤백 방법은 배포 승인 단계에서 별도 결정해야 함. 구 클라이언트의 6석 렌더러는 새 좌석을 모두 표시하지 못하므로 새 UI로 갱신 필요. 새 클라이언트는 seatCount/maxMembers 없는 구 서버 표시를 기존 maxPlayers로 폴백함.
+- 실행한 테스트: 타입 검사 통과 · 서버 305/305(신규 capacity 28개 포함) · 모바일 74/74(신규 2개 포함) · 최대 인원 E2E 20/20 · 기존 좌석 E2E 29/29 · 기존 4인 E2E 7핸드(결과 순서 16/16) 통과. Windows 24.19.0, Chrome 157.0.8103.80 headless. 모든 서버는 127.0.0.1·가짜 인증·메모리/임시 SQLite, 외부 서비스 접근 없음. 인원 E2E는 별도 브라우저 컨텍스트 21개(한 PC)와 실제 HomeScreen/useRoom/LobbyScreen/GameScreen 및 웹 스타일 사용. 375×667·390×844·1366×768에서 좌석 겹침 없음·본인 카드 스크롤 접근 확인. 10인 게임 정산 1핸드 E2E, 10핸드 딜러/블라인드 순환과 10인 불균등 올인·다중 사이드팟은 서버 테스트.
+- 실패·수정 이력: 개발 중 첫 타입 검사에서 PokerTable 반환문 누락 발견 후 수정. 이후 타입 검사 및 모든 최종 테스트 통과. 대기실 10석으로 늘어난 콘텐츠 잘림을 확인해 ScrollView 적용, E2E에 실제 웹 스타일·본인 카드 접근 검증 보강. 기존 MODULE_TYPELESS_PACKAGE_JSON 안내는 실패가 아님.
+- 근거: .qa-web/ft007-{types,server,mobile,e2e,seat-e2e,game-e2e}.log, .qa-web/capacity-e2e/report.json 및 화면 4장, .qa-web/seat-e2e/report.json, .qa-web/game-e2e/report.json (모두 Git 무시).
+- 미실행·미검증: 실제 iPhone/Android/PWA·네이티브 번들·서로 다른 기기/네트워크의 10명 동시 조작·실제 청취·실사용 DB 사본·원격 배포. 출시/통합 실기기는 FT-TEST-013에서 후속 검증. 스크롤 없이 10명을 한 화면에 담는 최종 디자인은 리뉴얼 단계.
+- 검수 요청: 6/10 좌석 복구 분기·정원/관전자 분리·승인 대기 정원 점유·구 클라이언트 표시 한계·위 격리 검증의 실제 범위를 diff와 테스트로 확인.
+- 승인 대기: 현재 요청 구현은 완료, 2단계 지시 대기. 커밋·push·배포·DB 마이그레이션은 수행하지 않음. 기존 SQL SHA-256 89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49 유지.
+
+변경 파일(저장소 상대 경로):
+
+- 공통: packages/shared/src/capacity.ts(신규), packages/shared/src/index.ts.
+- 서버: apps/server/src/lobby.ts, apps/server/src/seating.ts, apps/server/src/holdem/hand.ts.
+- 클라이언트: apps/mobile/src/screens/HomeScreen.tsx, apps/mobile/src/screens/LobbyScreen.tsx, apps/mobile/src/components/SeatPanel.tsx, apps/mobile/src/components/PokerTable.tsx.
+- 검증: apps/server/test/capacity.test.ts(신규), apps/server/test/lobby.test.ts, apps/server/test/seats.test.ts, apps/mobile/test/seat-panel.test.cjs, apps/mobile/test/browser/game-e2e-fixture.jsx, scripts/test-capacity-e2e.cjs(신규), scripts/test-seat-e2e.cjs.
+- 문서: AGENTS.md, docs/DEVELOPMENT_CHECKLIST.md, docs/decisions.md, docs/ai/HANDOFF.md, docs/PROJECT_STATUS.md, docs/architecture.md, docs/testing.md.

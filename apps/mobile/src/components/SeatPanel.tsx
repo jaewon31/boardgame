@@ -21,7 +21,7 @@ interface Props {
 /** Older servers send no seat field: treat every listed player as seated in list order. */
 export function seatsOf(room: LobbyRoom) {
   const legacy = room.players.every(p => p.seat === undefined);
-  return Array.from({ length: room.maxPlayers }, (_, seat) => {
+  return Array.from({ length: room.seatCount ?? room.maxPlayers }, (_, seat) => {
     const player = legacy ? room.players[seat] : room.players.find(p => p.seat === seat);
     const request = room.seatRequests?.find(r => r.seat === seat);
     return { seat, player, request };
@@ -43,7 +43,7 @@ export const showGameSeatPanel = (room: LobbyRoom, playerId: string | null) =>
   || room.rebuyRequests !== undefined; // rebuy-capable server: everyone gets the chip request control
 const chips = (n: number | undefined) => n === undefined ? '' : `보유 ${n.toLocaleString()}칩`;
 
-// Six fixed seats (1–6). The server alone assigns seats; buttons only send requests.
+// Fixed physical seats, independent of seated capacity. The server alone assigns seats; buttons only send requests.
 export function SeatPanel({ room, playerId, connected, compact, onRequest, onCancel, onResolve, onStandUp, accessory }: Props) {
   const host = room.hostId === playerId;
   const seat = mySeat(room, playerId);
@@ -52,7 +52,8 @@ export function SeatPanel({ room, playerId, connected, compact, onRequest, onCan
   const others = (room.seatRequests ?? []).filter(r => r.playerId !== playerId);
   const notice = room.seatNotice;
   const inHand = !!room.holdem && room.holdem.street !== 'complete';
-  const canPick = connected && seat === null && !mine;
+  const capacityFull = room.players.filter(p => p.seat !== null && p.seat !== undefined).length + (room.seatRequests?.length ?? 0) >= room.maxPlayers;
+  const canPick = connected && seat === null && !mine && !capacityFull;
   const unseated = room.players.filter(p => p.seat === null);
   // In the game strip a seated host only needs the approve/reject rows, not the seat grid.
   const showSeats = !compact || seat === null;
@@ -65,6 +66,7 @@ export function SeatPanel({ room, playerId, connected, compact, onRequest, onCan
       : waitingNextHand ? `${seat + 1}번 자리에 앉았어요. 다음 판부터 카드를 받아요.` : null)
     : mine ? balance + `${mine.seat + 1}번 자리 · 방장 승인 대기 중${inHand ? ' · 승인되면 다음 판부터 참여' : ''}`
     : notice && !notice.approved ? balance + `방장이 ${notice.seat + 1}번 자리 요청을 거절했어요. 다른 자리를 선택하거나 다시 요청해 주세요.`
+    : capacityFull ? `${balance}착석 정원이 찼거나 승인 대기 중이에요.`
     : host ? `${balance}빈자리를 누르면 바로 앉아요.` : `${balance}빈자리를 눌러 방장에게 착석을 요청하세요.${inHand ? ' 다음 판부터 참여해요.' : ''}`;
   return <View testID="seat-panel" style={styles.panel}>
     {showSeats && <View style={styles.grid}>{seatsOf(room).map(({ seat: index, player, request }) => {

@@ -163,7 +163,7 @@ test('duplicate requests, occupied seats, invalid seats and chip amounts on seat
   await b.join(host.room.code, '친구');
   b.send({ type: 'requestSeat', seat: 0 });
   assert.equal((await b.error()).code, 'SEAT_UNAVAILABLE', 'seat 0 is the host');
-  b.send({ type: 'requestSeat', seat: 6 });
+  b.send({ type: 'requestSeat', seat: 10 });
   assert.equal((await b.error()).code, 'INVALID_REQUEST');
   // Rebuy is a separate (future) request; a seat request carrying chips is malformed, never a grant.
   b.send({ type: 'requestSeat', seat: 2, rebuyAmount: 500 });
@@ -276,7 +276,7 @@ test('checkpoint keeps nullable seats and pending requests across restart', asyn
   b.send({ type: 'requestSeat', seat: 4 });
   const request = (await a.room(r => r.seatRequests?.length === 1)).seatRequests![0];
   const saved = store.saved!.rooms[0];
-  assert.equal(saved.seatLayout, 6);
+  assert.equal(saved.seatLayout, 10);
   assert.deepEqual(saved.players.map(p => p.seat), [0, null, null]);
   assert.equal(saved.seatRequests?.[0].id, request.id);
   await app.close();
@@ -299,7 +299,7 @@ test('legacy auto-seat checkpoints map onto fixed seats without changing clockwi
   const store = memoryStore(legacy);
   const app = await setup(t, { store });
   const saved = store.saved!.rooms[0];
-  assert.equal(saved.seatLayout, 6);
+  assert.equal(saved.seatLayout, 10);
   assert.deepEqual(Object.fromEntries(saved.players.map(p => [p.id, p.seat])), { p1: 0, p2: 1, p3: 2 });
   assert.equal(saved.dealerSeat, 1, 'dealer was p2 (old seat 5) → new seat 1; next dealer is still p3');
   assert.deepEqual(saved.seatRequests, []);

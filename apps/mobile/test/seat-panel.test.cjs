@@ -146,3 +146,17 @@ test('the chip request control shares the stand-up row', () => {
   assert.match(JSON.stringify(accessory), /REBUY/);
   assert.equal(showGameSeatPanel({ ...base({ players: [{ id: 'h', nickname: '방장', connected: true, seat: 0 }, { id: 'g', nickname: '친구', connected: true, seat: 1 }] }), rebuyRequests: [] }, 'g'), true, 'rebuy-capable server shows the strip');
 });
+
+
+test('capacity six renders all ten physical positions and permits seat ten', () => {
+  const room=base({seatCount:10,maxMembers:20});
+  const view=render(room,'g');
+  assert.equal(seatsOf(room).length,10);
+  assert.equal(view.seat(10).props.disabled,false);
+  view.seat(10).props.onPress();assert.deepEqual(view.calls,[['request',9]]);
+});
+test('seated plus pending capacity disables empty physical seats until cancellation', () => {
+  const room=base({maxPlayers:2,seatCount:10,seatRequests:[{id:'q',playerId:'other',seat:8,nickname:'O'}]});
+  assert.equal(render(room,'g').seat(10).props.disabled,true);
+  room.seatRequests=[];assert.equal(render(room,'g').seat(10).props.disabled,false);
+});
