@@ -32,7 +32,7 @@ function E2EApp() {
   const actions = { onRequestSeat: seats.onRequest, onCancelSeat: seats.onCancel, onResolveSeat: seats.onResolve, onStandUp: seats.onStandUp,
     onRequestRebuy: rebuys.onRequest, onCancelRebuy: rebuys.onCancel, onResolveRebuy: rebuys.onResolve };
   if (room.room?.holdem) return <GameScreen audio={audio} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}
-    onLeave={room.leave} onReset={room.resetChips} onAct={room.act} onReveal={room.revealCards} onRevealRiver={room.revealRiver} {...actions} />;
+    onLeave={room.leave} onReset={room.resetChips} onAct={room.act} onReveal={room.revealCards} onRevealRiver={room.revealRiver} onPreAction={room.preAction} {...actions} />;
   if (room.room) return <LobbyScreen room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}
     onLeave={room.leave} onHome={() => {}} onRetry={room.refresh} onStart={room.startHand} onSettings={room.updateSettings}
     {...actions} />;

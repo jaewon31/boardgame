@@ -49,6 +49,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH || path.join(root,'.qa-web/
       const scroll=host.getByTestId('table-seat-scroll');await scroll.waitFor();
       const geometry=await host.getByTestId('web-seat').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
       const overlap=geometry.some((a,i)=>geometry.slice(i+1).some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h));
+      if (overlap) { fs.writeFileSync(path.join(out,'overlap.json'),JSON.stringify(geometry,null,2)); await host.screenshot({path:path.join(out,'overlap.png')}); }
       check('no opponent overlap '+w,!overlap);
       await host.getByTestId('web-hero').scrollIntoViewIfNeeded();
       const hero=await host.getByTestId('web-hero').boundingBox();

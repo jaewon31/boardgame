@@ -13,6 +13,7 @@ import { createHash, createHmac, randomBytes, randomInt, randomUUID } from 'node
 import type { Server, IncomingMessage } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { ClientMessage, ErrorCode, GameId, LobbyRoom, RebuyNotice, SeatNotice, SeatRestoreNotice, ServerMessage } from '@boardgame/shared';
+import { prunePreActions, reserveRefusal, restorePreActions, runPreActions, type PreAction } from './preActions.ts';
 import { applyPendingRebuys, cancelRebuyRequest, checkRebuy, dropMemberRebuys, dropOrphanRebuys, grantHostRebuy, rebuyRequestView, requestRebuy, resolveRebuyRequest, restoreRebuys, revalidateRebuys, type RebuyGrant, type RebuyRequest } from './rebuy.ts';
 import { rebuyLimit } from '@boardgame/shared';
 import { createSeatEvents, type SeatEventSink } from './seatEvents.ts';
@@ -93,6 +94,9 @@ interface Room {
   handAccounts?: Record<string,string>;
   /** Seat of every player dealt into the current hand, kept until the next hand (a player who left mid-hand stays drawn). */
   handSeats?: Record<string, number>;
+  /** Server-owned FOLD/CALL reservations for the current hand (preActions.ts). */
+  preActions: PreAction[];
+  preActionSeen: string[];
 
   code: string;
   game: GameId;
@@ -133,6 +137,8 @@ export interface LobbyCheckpoint {
     startingStacks?: Record<string, number>;
     handAccounts?: Record<string,string>;
     handSeats?: Record<string, number>;
+    preActions?: PreAction[];
+    preActionSeen?: string[];
     hand?: ReturnType<HoldemHand['checkpoint']>;
   }>;
 }
@@ -243,6 +249,10 @@ function parseMessage(raw: string): ClientMessage | null {
     if (v.extraChips !== undefined && typeof v.extraChips !== 'number') return null; // range/limit are checked by rebuy.ts
     return { type: 'requestSeat', seat: Number(v.seat), ...(v.extraChips !== undefined ? { extraChips: v.extraChips as number } : {}),
       ...(typeof v.clientRequestId === 'string' && v.clientRequestId.length <= 64 ? { clientRequestId: v.clientRequestId } : {}) };
+  }
+  if (v.type === 'preAction' && ['preflop', 'flop', 'turn', 'river'].includes(String(v.street))
+    && typeof v.requestId === 'string' && /^[a-f0-9-]{36}$/i.test(v.requestId) && typeof v.handId === 'string' && v.handId.length <= 64 && (v.action === 'fold' || v.action === 'call' || v.action === null)) {
+    return { type: 'preAction', handId: v.handId, action: v.action, street: v.street as 'preflop' | 'flop' | 'turn' | 'river', requestId: v.requestId };
   }
   if (v.type === 'cancelSeatRequest') return { type: 'cancelSeatRequest' };
   if (v.type === 'standUp') return { type: 'standUp' };
@@ -417,6 +427,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       // Buy-in chips attached to a seat request are shown with that seat request, not as a separate rebuy.
       rebuyRequests: room.rebuyRequests.filter(r => !r.seatRequestId && (r.playerId !== room.hostId || viewer === room.hostId)).map(r => rebuyRequestView(room, r)),
       rebuyNotice: room.players.find(p => p.id === viewer)?.rebuyNotice ?? null,
+      // Only the viewer's own reservation: other players' intentions stay private.
+      preAction: ((r?: PreAction) => r ? { handId: r.handId, action: r.action } : null)(room.preActions.find(r => r.playerId === viewer)),
       seatRestore: room.players.find(p => p.id === viewer)?.seatRestore ?? null,
     };
   }
@@ -457,6 +469,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     if (dealerIndex < 0) dealerIndex = 0;
     room.startingStacks = Object.fromEntries(players.map(p => [p.id, p.stack]));
     room.handSeats = Object.fromEntries(players.map(p => [p.id, p.seat!]));
+    room.preActions = []; // reservations never carry over to a new hand
+    room.preActionSeen = [];
     room.handAccounts=Object.fromEntries(players.filter(p=>p.accountId).map(p=>[p.id,p.accountId!]));
     room.hand = new HoldemHand(players.map(p => ({ id: p.id, nickname: p.nickname, stack: p.stack })),
       { dealerIndex, number: ++room.handNumber, turnMs: options.turnMs ?? room.settings.turnSeconds * 1000, smallBlind: room.settings.smallBlind, bigBlind: room.settings.bigBlind, runoutMs: options.runoutMs, riverSqueezeMs: options.riverSqueezeMs, deck: options.deck?.() });
@@ -512,6 +526,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     clearTimeout(room.offlineTimer); room.offlineTimer = undefined;
     let settledNow: string | undefined;
     autoActOffline(room);
+    room.preActions = prunePreActions(room.preActions, room.hand);
     scheduleOfflineGrace(room);
     if (!room.recoveryUntil || Date.now() >= room.recoveryUntil) room.hand?.skipDisconnectedSqueeze(room.players.filter(p => p.socket).map(p => p.id));
     if (room.hand) {
@@ -529,7 +544,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       }
       if (!room.hand.complete && room.hand.deadline !== null) {
         const turnDelay = Math.max(1, room.hand.deadline - Date.now());
-        room.turnTimer = setTimeout(timed(room, 'turn', () => timerKind(room), turnDelay, () => { room.hand!.timeout(); syncGame(room); }), turnDelay);
+        const timedHand = room.hand, timedRevision = timedHand.revision;
+        room.turnTimer = setTimeout(timed(room, 'turn', () => timerKind(room), turnDelay, () => timeoutTurn(room, timedHand, timedRevision)), turnDelay);
         room.turnTimer.unref();
       }
     }
@@ -603,6 +619,11 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   function autoActOffline(room: Room) {
     const hand = room.hand;
     for (let guard = 0; hand && !hand.complete && guard < 64; guard++) {
+      // Re-evaluate after EVERY action, before checking connectivity or its grace timer.
+      room.preActions = runPreActions(room.preActions, hand, (r, action) => {
+        const member = room.players.find(p => p.id === r.playerId);
+        seatLog.emit('pre_action', room.code, { accountRef: seatLog.accountRef(member?.accountId), handRef: handRef(r.handId), reserved: r.action, action, connected: !!member?.socket });
+      });
       const id = hand.actorId, legal = id ? hand.legalFor(id) : null;
       const member = id ? room.players.find(p => p.id === id) : undefined;
       if (!id || !legal || !member || !confirmedOffline(room, member)) return;
@@ -611,6 +632,12 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       seatLog.emit('auto_action', room.code, { accountRef: seatLog.accountRef(member.accountId), handRef: handRef(hand.id), action,
         offlineMs: member.offlineAt !== undefined ? Date.now() - member.offlineAt : undefined, afterRestart: !member.offlineConfirmed });
     }
+  }
+  /** Ignore a queued timeout from a superseded action opportunity. */
+  function timeoutTurn(room: Room, hand: HoldemHand, revision: number) {
+    if (stopping || rooms.get(room.code) !== room || room.hand !== hand || hand.revision !== revision || hand.complete) return;
+    if (!room.preActions.some(r => r.handId === hand.id && r.playerId === hand.actorId)) hand.timeout();
+    syncGame(room);
   }
   /** Socket gone: keep membership for the grace period and the seat for the hold. */
   function markOffline(room: Room, member: Member, confirmed: boolean) {
@@ -873,6 +900,33 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         broadcast(room);
         return;
       }
+      if (input.type === 'preAction') {
+        // Stale sockets (replaced session, other device took over) are refused before touching the room.
+        if (!membership || membership.member.socket !== socket) { fail('SESSION_EXPIRED', '먼저 방에 입장해 주세요.'); return; }
+        const { room, member } = membership;
+        const hand = room.hand;
+        if (!hand || hand.id !== input.handId) { fail('PRE_ACTION_INVALID', '이미 끝났거나 지난 판이라 예약할 수 없어요.'); return; }
+        if (hand.timingSnapshot().street !== input.street) { fail('PRE_ACTION_INVALID', '베팅 라운드가 바뀌었어요. 현재 상황에서 다시 예약해 주세요.'); return; }
+        const requestKey = member.id + ':' + input.requestId;
+        if (room.preActionSeen.includes(requestKey)) { broadcast(room); return; }
+        // Keep every acknowledged ID for this hand, including cancellations (also across restart).
+        // Refuse excess new requests rather than evicting an ID and allowing it to execute again.
+        if (room.preActionSeen.length >= 1024) { fail('PRE_ACTION_INVALID', '이번 핸드의 예약 요청 한도를 초과했어요.'); return; }
+        room.preActionSeen.push(requestKey);
+        if (input.action === null) {
+          // Cancel is idempotent: if the reservation already ran on the player's turn there is nothing left to cancel.
+          room.preActions = room.preActions.filter(r => r.playerId !== member.id);
+          broadcast(room);
+          return;
+        }
+        const refusal = reserveRefusal(hand, member.id, input.handId);
+        if (refusal) { fail('PRE_ACTION_INVALID', refusal); return; }
+        // One reservation per player (fold and call replace each other). If the turn has just reached
+        // this player, syncGame runs it at once through the normal action checks.
+        room.preActions = [...room.preActions.filter(r => r.playerId !== member.id), { playerId: member.id, handId: hand.id, action: input.action, setAt: Date.now() }];
+        syncGame(room);
+        return;
+      }
       if (input.type === 'requestSeat' || input.type === 'cancelSeatRequest' || input.type === 'resolveSeatRequest' || input.type === 'standUp') {
         if (!membership || membership.member.socket !== socket) { fail('SESSION_EXPIRED', '먼저 방에 입장해 주세요.'); return; }
         const { room, member } = membership;
@@ -1061,7 +1115,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           if (rooms.size >= (options.maxRooms ?? 1000)) { fail('SERVER_FULL', '서버가 혼잡해요. 잠시 후 다시 시도해 주세요.'); return; }
           let code: string;
           do { code = Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join(''); } while (rooms.has(code));
-          room = { code, maxPlayers: input.maxPlayers ?? DEFAULT_MAX_PLAYERS, game: input.game, hostId: '', players: [], seatRequests: [], chipLedger: Object.create(null), rebuyRequests: [], rebuyLog: [], rebuySeen: [], chipRevision: 0, chipExpected: 0, nextSeat: 0, dealerSeat: -1, handNumber: 0, settingsRevision: 0, settings: settingsCopy(input.settings ?? DEFAULT_SETTINGS), daily: {date:today(), players:[]} };
+          room = { code, maxPlayers: input.maxPlayers ?? DEFAULT_MAX_PLAYERS, game: input.game, hostId: '', players: [], seatRequests: [], chipLedger: Object.create(null), rebuyRequests: [], rebuyLog: [], preActions: [], preActionSeen: [], rebuySeen: [], chipRevision: 0, chipExpected: 0, nextSeat: 0, dealerSeat: -1, handNumber: 0, settingsRevision: 0, settings: settingsCopy(input.settings ?? DEFAULT_SETTINGS), daily: {date:today(), players:[]} };
           rooms.set(code, room);
         } else {
           const existing = rooms.get(input.code);
@@ -1125,7 +1179,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     return { version: 1, savedAt: Date.now(), rooms: [...rooms.values()].map(room => ({
       code: room.code, game: room.game, hostId: room.hostId, nextSeat: room.nextSeat,
       dealerSeat: room.dealerSeat, handNumber: room.handNumber,
-      reviews: room.reviews, settingsRevision: room.settingsRevision, settings: room.settings, daily: room.daily, scoredHandId: room.scoredHandId, startingStacks: room.startingStacks, handAccounts:room.handAccounts, handSeats: room.handSeats,
+      reviews: room.reviews, settingsRevision: room.settingsRevision, settings: room.settings, daily: room.daily, scoredHandId: room.scoredHandId, startingStacks: room.startingStacks, handAccounts:room.handAccounts, handSeats: room.handSeats, preActions: room.preActions, preActionSeen: room.preActionSeen,
       seatLayout: 10 as const, maxPlayers: room.maxPlayers, seatRequests: room.seatRequests, chipLedger: room.chipLedger, rebuyRequests: room.rebuyRequests, rebuyLog: room.rebuyLog, rebuySeen: room.rebuySeen, chipRevision: room.chipRevision, chipExpected: room.chipExpected,
       players: room.players.map(p => ({loginId:p.loginId, accountId:p.accountId, id:p.id, nickname:p.nickname, token:p.token, stack:p.stack, seat:p.seat, expiresAt:p.expiresAt,
         seatedBefore:p.seatedBefore, seatNotice:p.seatNotice, seatHeldUntil:p.seatHeldUntil, standPending:p.standPending,
@@ -1163,6 +1217,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       if (saved.version !== 1 || !Number.isFinite(saved.savedAt) || !Array.isArray(saved.rooms)) throw new Error('Unsupported lobby checkpoint');
       const now = Date.now();
       // Abandoned rooms are not resurrected indefinitely after a long outage.
+      const rerun: Room[] = [];
       if (now - saved.savedAt < 24 * 60 * 60 * 1000) for (const r of saved.rooms) {
         if (!/^[A-Z2-9]{8}$/.test(r.code) || r.game !== 'holdem' || !Array.isArray(r.players)) throw new Error('Invalid room checkpoint');
         if (r.maxPlayers !== undefined && !validMaxPlayers(r.maxPlayers)) throw new Error('Invalid room capacity checkpoint');
@@ -1172,7 +1227,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           settingsRevision: r.settingsRevision ?? 0,
           settings: settingsCopy(r.settings && validRoomSettings(r.settings) ? r.settings : DEFAULT_SETTINGS),
           reviews:r.reviews ?? [], daily:r.daily ?? {date:today(), players:[]}, scoredHandId:r.scoredHandId, startingStacks:r.startingStacks, handAccounts:r.handAccounts,
-          players:r.players.map(p => { const { paidIn, ...rest } = p; return validPaidIn(paidIn) ? { ...rest, paidIn } : rest; }), seatRequests: [], chipLedger: restoreLedger(r.chipLedger), rebuyRequests: [], rebuyLog: [], rebuySeen: [],
+          players:r.players.map(p => { const { paidIn, ...rest } = p; return validPaidIn(paidIn) ? { ...rest, paidIn } : rest; }), seatRequests: [], chipLedger: restoreLedger(r.chipLedger), rebuyRequests: [], rebuyLog: [], preActions: [], preActionSeen: [], rebuySeen: [],
           // Older checkpoints kept balances against settingsRevision; that value is the starting chip revision.
           chipRevision: Number.isSafeInteger(r.chipRevision) ? r.chipRevision! : r.settingsRevision ?? 0,
           // Older checkpoints have no audit baseline: it is set at the first settled hand after restart.
@@ -1183,6 +1238,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         restoreRebuys(room, r);
         dropOrphanRebuys(room, new Set(room.seatRequests.map(q => q.id)));
         room.handSeats = restoreHandSeats(room, r.handSeats);
+        room.preActions = restorePreActions(r.preActions, room.hand);
+        room.preActionSeen = Array.isArray(r.preActionSeen) ? r.preActionSeen.filter((id): id is string => typeof id === 'string' && id.length <= 128).slice(0, 1024) : [];
+        if (room.preActions.length) rerun.push(room);
         // Member stacks in the checkpoint already contain a finished hand's result (and any rebuy after it).
         if (room.hand?.complete) room.settledHandId = room.hand.id;
         // Grace timers are not carried over a restart: everyone is offline, and the 30-second recovery
@@ -1202,10 +1260,13 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         room.recoveryTimer.unref();
         if (room.hand && !room.hand.complete) {
           const restoredDelay = Math.max(1, (room.hand.deadline ?? now + 30_000) - now);
-          room.turnTimer = setTimeout(timed(room, 'turn', () => `restored_${timerKind(room)}`, restoredDelay, () => { room.hand!.timeout(); syncGame(room); }), restoredDelay);
+          const timedHand = room.hand, timedRevision = timedHand.revision;
+          room.turnTimer = setTimeout(timed(room, 'turn', () => 'restored_' + timerKind(room), restoredDelay, () => timeoutTurn(room, timedHand, timedRevision)), restoredDelay);
           room.turnTimer.unref();
         }
       }
+      // A restored reservation whose owner is already on turn runs now (once all rooms are back).
+      for (const room of rerun) syncGame(room);
       if (!persist()) throw new Error('Checkpoint could not be persisted');
     }
   } catch (error) { stop(); throw error; }

@@ -237,7 +237,7 @@
 | [ ] | FT-FEAT-006 | 게임 중 착석 시 다음 핸드부터 참여(자리 해제·재착석 포함) | P1 | IMPLEMENTED | Claude Code | FT-FEAT-004 |
 | [ ] | FT-FEAT-007 | 최대 인원 확장(착석 2~10·입장 20·고정 10석) | P1 | IMPLEMENTED | Codex | 사용자 확정(2026-11-27) |
 | [ ] | FT-FEAT-008 | 좌측 슬라이드·테이블 착석·승인·초대·대기·칩 증감 순위표 | P2 | IMPLEMENTED | Claude Code | FT-FEAT-007·사용자 지시(2026-11-27) |
-| [ ] | FT-FEAT-009 | 서버 관리 폴드·무조건 콜 사전 예약 | P2 | BACKLOG | 미지정 | FT-FEAT-008·별도 지시 |
+| [ ] | FT-FEAT-009 | 서버 관리 폴드·무조건 콜 사전 예약 + 상황별 액션 버튼·레이즈 UI(프리셋·세로 게이지·직접 입력·BB) | P2 | IMPLEMENTED | Codex (최종 보완) | FT-FEAT-008·사용자 지시(2026-11-27 13:04) |
 | [ ] | FT-FEAT-010 | 현재 족보·공개 정보 승률·상세 게임 정보 | P2 | BACKLOG | 미지정 | FT-FEAT-009·별도 지시 |
 | [ ] | FT-FEAT-011 | 복기 개선·핸드 북마크 | P2 | BACKLOG | 미지정 | FT-FEAT-010·별도 지시 |
 | [ ] | FT-FEAT-012 | 프리플랍 GTO·복기 분석·수익화 | P3 | BACKLOG | 미지정 | FT-TEST-013·별도 지시 |
@@ -681,12 +681,16 @@
 - 추가 변경 파일: 서버 `apps/server/test/{buyin,hand-seats}.test.ts`(신규), 웹 `apps/mobile/src/services/handStatus.ts`(신규)·`services/RoomClient.ts`·`hooks/useRoom.ts`·`components/{RebuyPanel,RoomSettingsEditor}.tsx`, 테스트 `apps/mobile/test/table-seating.test.cjs`(신규)·`rebuy-panel.test.cjs`, 삭제 `apps/mobile/src/components/SeatPanel.tsx`·`apps/mobile/test/seat-panel.test.cjs`
 - 관련 커밋: `feat: improve table seating and room management UX`(2026-11-27, 로컬 커밋·push 없음) · 결정 [decisions.md](decisions.md)
 
-### FT-FEAT-009 · 서버 관리 폴드·무조건 콜 사전 예약
-- 우선순위: P2 · 상태: BACKLOG · 담당: 미지정 · 선행: FT-FEAT-008 및 별도 착수 지시
-- 관련 파일/모듈: lobby/holdem/shared/액션 바
-- 구현 범위: 예약·취소·약 2초 안내, 추가 레이즈 무관 콜·부족 시 올인 콜·체크 가능 시 체크, 백그라운드·재접속 유지, 끊김 자동 행동보다 우선, 핸드 종료 초기화
-- 완료 조건·검증 방법: 레이즈 반복·올인·체크·취소·재접속·핸드 전환의 서버/UI 검증
-- 검증 결과: 미착수 · 관련 커밋: 없음 · 보고서/정책: [결정 기록](decisions.md)
+### FT-FEAT-009 · 서버 관리 폴드·무조건 콜 사전 예약 (+ 3단계 베팅 UI: FT-UI-006·007 범위 포함)
+- 우선순위: P2 · 상태: IMPLEMENTED · 담당: Codex(2026-11-27 최종 보완·검수 인계, 기존 구현 Claude Code) · 시작 2026-11-27 · 브랜치 feature/seat-management / 기준 `08e8ef0`
+- 관련 파일: 서버 `apps/server/src/preActions.ts`(신규)·`lobby.ts`, 공통 `packages/shared/src/index.ts`(`preAction` 메시지·`LobbyRoom.preAction`·`PRE_ACTION_INVALID`), 웹 `apps/mobile/src/components/{ActionBar,RaisePanel,RaiseGauge}.tsx`(신규)·`screens/GameScreen.tsx`·`services/{betting,RoomClient}.ts`·`hooks/useRoom.ts`·`App.tsx`, 테스트 `apps/server/test/{pre-action,betting-presets}.test.ts`(신규)·`betting.test.ts`, `apps/mobile/test/betting-ui.test.cjs`(신규)·`game-ui.test.cjs`·`browser/game-e2e-fixture.jsx`, `scripts/test-betting-e2e.cjs`(신규)
+- 구현 범위: ① 하단 FOLD·CHECK/CALL·BET/RAISE 상시 표시(핸드 참가자), 내 차례가 아니면 FOLD/CALL 예약·취소(같은 버튼 재탭)·상호 배타·강조, RAISE 예약 불가, 내 차례는 기존 즉시 액션 ② 무조건 콜(실행 시점의 콜 금액, 부족 시 올인 콜, 낼 칩 없으면 체크), 약 2초 비차단 안내 ③ 서버 관리(핸드 ID 연결, 기존 `act` 검증 경로로 1회 실행 후 제거, 폴드·올인·핸드 종료·새 핸드에서 제거, 체크포인트 저장·복구, 끊김 자동 체크/폴드보다 우선, 지연 없음) ④ 서버 합법 액션 기준 CHECK/CALL·BET/RAISE 표시, 불가 액션 비활성 ⑤ 프리셋 2x/3x/4x(프리플랍·상대 베팅 있음)·1/3팟/1/2팟/팟(포스트플랍 무베팅), 합법 범위로 보정(표시=제출) ⑥ 세로 드래그 게이지(하단 최소·상단 최대, 터치·마우스, 스크롤 차단, 드래그는 제출 안 함) ⑦ 직접 입력(Enter 제출, 서버 갱신에 입력 유지, 검증 안내) ⑧ 기존 BB/칩 토글을 레이즈 UI 전체에 반영(내부·통신은 정수 칩)
+- 범위 밖(변경 안 함): 게임 규칙(`hand.ts`)·정산·사이드팟·좌석/리바이/순위표/복기 패널, 4단계, 최종 디자인
+- 완료 조건: 위 자동 검증 + 실기기(FT-TEST-013)
+- 최종 검증(2026-11-27, [테스트](testing.md)): Windows Node 24.19.0: 타입 검사 오류 0, 서버 343/343, 모바일 101/101, 베팅 E2E 30/30, 최대 인원 26/26, 좌석 29/29, 테이블 UX 43/43, 4인 게임 7핸드(결과 순서 16/16).
+- 기존 테스트 변경(정책 변경 반영, 조건 유지): `game-ui.test.cjs` 하네스가 새 컴포넌트를 실제 렌더링(함수 컴포넌트 전개), 프리셋 이름 `3 BB` → `3x`(같은 60칩) 1줄 / `betting.test.ts`는 이전 프리셋 공식(팟 레이즈·2.5BB)을 새 정책으로 바꾸며 같은 성질(총액·기존 기여 포함·최대 보정·프리플랍 블라인드와 이전 레이즈 반영·BB 표기·합법 액션 없음) 유지
+- 확정 정책: FOLD는 체크 가능해도 폴드. CALL은 추가 레이즈와 무관하게 콜, 부족하면 올인 콜, 낼 금액이 없으면 체크. 유효한 현재 차례 요청은 즉시 실행. 서버가 수락한 예약은 연결 종료·재접속에도 유지하며 핸드 종료 시 초기화한다. 프리셋은 현재 스트리트만 사용, BB/칩 로컬 저장. 지연 요청 street 검사·requestId 중복 방지 추가. 호환성은 decisions.md 최종 기록 참조.
+- 관련 커밋: 사용자 승인된 3단계 단일 커밋 feat: add pre-action reservations and improve betting controls (git log로 확인) · 결정 [decisions.md](decisions.md)
 
 ### FT-FEAT-010 · 현재 족보·공개 정보 승률·상세 게임 정보
 - 우선순위: P2 · 상태: BACKLOG · 담당: 미지정 · 선행: FT-FEAT-009 및 별도 착수 지시
@@ -725,10 +729,23 @@
 
 ---
 
+### FT-BUG-009 · 연속 자동 액션 후 예약 우선순위 누락
+- P1 · VERIFIED (격리 자동 회귀 검증) · 담당 Codex · 시작 2026-11-27 · 선행 FT-FEAT-009
+- 관련: lobby.ts syncGame/autoActOffline. 자동 액션으로 차례가 넘어온 예약자가 연결 중이면 미실행, 끊겨 있으면 예약 CALL 대신 폴드되는 결함을 로컬 재현.
+- 범위/완료 조건: 모든 차례 전환에서 예약 우선 검사, 기존 2초 유예·엔진 검증·칩 보존 유지, 연속 예약·타임아웃·끊김 경합 회귀.
+- 검증: pre-action 14/14 포함 서버 343/343. 매 액션 뒤 예약 우선 검사, 오래된 타이머 무시, 기존 hand.act 경로 유지. 위 FT-FEAT-009와 동일 커밋. 실기기 미검증.
+
+### FT-BUG-010 · Windows 좌석 행의 소수 픽셀 겹침
+- P2 · VERIFIED (격리 브라우저 검증) · 담당 Codex · 2026-11-27
+- 최대 인원 E2E 375px 검사 실패로 발견. 블라인드 좌석 높이 128.59375px > 행 간격 128px. PokerTable.tsx의 FULL_ROW만 134px로 보완.
+- 기존 겹침 조건 유지, 최대 인원 E2E 26/26. 테스트 실패 시 좌표·스크린샷 저장 추가. 실기기 미검증. 3단계 단일 커밋에 포함.
+
 ## 8. 작업 이력 (최신이 위, 덮어쓰지 않고 추가)
 
 | 일시 (KST) | 작업자 | 내용 | 커밋 |
 | --- | --- | --- | --- |
+| 2026-11-27 | Codex | FT-FEAT-009 최종 보완: P1 FT-BUG-009 수정·경합/지연/중복 회귀, BB/칩 로컬 저장, Windows 좌석 간격 FT-BUG-010 수정. 서버 343·모바일 101·베팅 30·인원 26·좌석 29·UX 43·4인 7핸드. 사용자 승인 단일 커밋, push/배포 없음 | feat: add pre-action reservations and improve betting controls |
+| 2026-11-27 | Claude Code | FT-FEAT-009 3단계 구현(IMPLEMENTED): 서버 관리 FOLD/무조건 CALL 예약, 상황별 액션 바, 2x/3x/4x·팟 프리셋, 세로 게이지, 직접 입력, BB/칩 연동. 서버 336·모바일 95·베팅 E2E 25·인원 26·좌석 29·테이블 UX 43·4인 7핸드 통과. 커밋 승인 대기 | 없음 |
 | 2026-11-27 | Claude Code | FT-FEAT-008 보완: 착석+바이인 한 요청·한 화면 승인(착석 성공 시에만 지급), 칩 초기화 순위표 안내, SeatPanel·RebuyButton 테스트 이전 후 제거, 핸드 중 퇴장 참가자 표시(`handSeats`), UI 문제 FT-UI-008 이관. 서버 323·모바일 86·인원 26·좌석 29·테이블 UX 43·4인 7핸드 통과 | `feat: improve table seating and room management UX` |
 | 2026-11-27 | Claude Code | FT-FEAT-008 2단계 구현(IMPLEMENTED): 테이블 직접 착석·바이인 시트·빈자리 깜빡임, 왼쪽 메뉴(나가기·칩 추가·일어서기·초대·순위표·승인), 서버 `paidIn`/`net`, 참여 상태. 서버 312·모바일 81·테이블 UX E2E 38·좌석 E2E 29·인원 E2E 26·4인 7핸드 통과. 커밋·push 없음 | 없음 |
 | 2026-11-27 | Claude Code | FT-FEAT-007 독립 검수(diff·재실행 Node 22/24)·배포/롤백 제약과 FT-UI-008 이관 기록 후 1단계만 커밋 | `a91e6c5` |

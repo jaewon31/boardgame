@@ -91,7 +91,8 @@ function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal
   </View>;
   return dense ? <ScrollView testID="table-seat-scroll" style={{width, height:viewportHeight}}>{table}</ScrollView> : table;
 }
-const FULL_ROW = 128, EMPTY_ROW = 56, EMPTY_WIDTH = 58, HISTORY_TOGGLE = 32;
+// Leave room for fractional font metrics on Windows (blind/status rows exceed 128px).
+const FULL_ROW = 134, EMPTY_ROW = 56, EMPTY_WIDTH = 58, HISTORY_TOGGLE = 32;
 /** All physical seats around the felt; the viewer's own seat is the hero area at the bottom centre. */
 function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onReveal, onPickSeat, width, height: viewportHeight, presentation }: TableProps) {
   const hand = room.holdem!;

@@ -33,9 +33,15 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
     players: [{ id: 'me', nickname: 'ME', roundBet: 10, stack: 990 }], payouts: [], refunds: [], pots: [],
     actorId: 'me', lastEvent: '개인 패를 배분하고 블라인드를 냈습니다.',
     legal: legal === null ? null : { minRaiseTo: 40, maxRaiseTo: 1000, canRaise: true, canAllIn: true, canCheck: false, callAmount: 10, ...legal } };
+  const react = { useEffect() {}, useRef: v => ({ current: v }), useState(initial) { const i = cursor++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial;
+      return [states[i], value => { states[i] = typeof value === 'function' ? value(states[i]) : value; }]; } };
+  // FT-FEAT-009: the action bar and the raise panel are their own components; render them for real.
+  const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting });
+  const RaisePanel = compile('apps/mobile/src/components/RaisePanel.tsx', { react, 'react-native': native, '../services/betting': betting,
+    '../services/platformUI': { Alert: native.Alert }, './RaiseGauge': { RaiseGauge: 'RaiseGauge' } });
   const { GameScreen } = compile('apps/mobile/src/screens/GameScreen.tsx', {
-    react: { useEffect() {}, useState(initial) { const i = cursor++; if (!(i in states)) states[i] = initial;
-      return [states[i], value => { states[i] = typeof value === 'function' ? value(states[i]) : value; }]; } },
+    '../hooks/useBettingUnit': { useBettingUnit: () => react.useState(false) },
+    react,
     'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     '../services/platformUI': {Alert:native.Alert},
     '@boardgame/shared': { DEFAULT_SETTINGS: { startingChips: 1000 } }, '../services/betting': betting,
@@ -45,6 +51,7 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
     // FT-FEAT-008 left menu, participation strip and buy-in sheet (rendered as opaque elements here).
     '../components/SideMenu': { SideMenuButton: 'SideMenuButton', SideMenuDrawer: 'SideMenuDrawer' },
     '../components/ParticipationBanner': { ParticipationBanner: 'ParticipationBanner' }, '../components/BuyInSheet': { BuyInSheet: 'BuyInSheet' },
+    '../components/ActionBar': ActionBar, '../components/RaisePanel': RaisePanel,
   });
   function render() {
     cursor = 0; nodes = [];
@@ -53,6 +60,8 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
       if (Array.isArray(node)) return node.forEach(n => visit(n, parent));
       if (typeof node !== 'object') { assert.equal(parent?.type, 'Text', `Raw text: ${node}`); return; }
       if (node.type === 'Modal' && !node.props.visible) return;
+      // Function components (ActionBar, RaisePanel) are expanded in place, like React would render them.
+      if (typeof node.type === 'function') return visit(node.type(node.props), parent);
       node.parent = parent; nodes.push(node);
       visit(node.props.children, node.type === 'Fragment' ? parent : node);
     }
@@ -79,7 +88,7 @@ test('repeated game messages disappear while errors remain visible', () => {
 test('raise panel keeps amount editing and presets, removes explanatory rows, submits total', () => {
   const h = harness(); h.press('레이즈 금액 선택');
   assert.doesNotMatch(h.labels(), /칩 단위 입력|총 베팅|추가|까지 레이즈/);
-  h.press('3 BB60');
+  h.press('3x60'); // preset names changed from "3 BB" to "3x" (FT-FEAT-009); same 60-chip total
   assert.equal(h.nodes().find(n => n.type === 'TextInput').props.value, '60');
   h.input('80'); h.press('레이즈');
   assert.deepEqual(h.actions, [['raise', 80]]);

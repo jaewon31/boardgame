@@ -53,6 +53,7 @@ export function useRoom(accountId: string | null) {
     cancelRebuyRequest: () => current()?.cancelRebuyRequest(),
     resolveRebuyRequest: (requestId: string, approve: boolean) => current()?.resolveRebuyRequest(requestId, approve),
     act: (action: PokerAction, amount?: number) => current()?.act(action, amount),
+    preAction: (action: 'fold' | 'call' | null) => current()?.preAction(action),
     refresh: () => current()?.refresh(),
     cancel: () => current()?.cancel(),
     clearNotice: () => current()?.clearNotice(),

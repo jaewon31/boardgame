@@ -102,6 +102,8 @@ export interface LobbyRoom {
   seatRestore?: SeatRestoreNotice | null;
   /** Seat of each player dealt into `holdem`, kept until the next hand (also for players who left mid-hand). Absent on older servers. */
   handSeats?: Record<string, number>;
+  /** The viewer's own reservation for the running hand (never other players'). null = none; absent = older server. */
+  preAction?: { handId: string; action: 'fold' | 'call' } | null;
 }
 
 export type EntryRequest =
@@ -123,6 +125,9 @@ export type ClientMessage = EntryRequest
   // for a buy-in above the chips already held: the server queues it as an ordinary rebuy (same limit)
   // attached to this seat request, granted only if the seat is taken and dropped otherwise.
   | { type: 'requestSeat'; seat: number; extraChips?: number; clientRequestId?: string }
+  // FT-FEAT-009: reserve FOLD or an unconditional CALL for this hand while it is not your turn
+  // (null cancels). The server runs it once when the turn arrives, through the normal action checks.
+  | { type: 'preAction'; handId: string; street: 'preflop' | 'flop' | 'turn' | 'river'; requestId: string; action: 'fold' | 'call' | null }
   | { type: 'cancelSeatRequest' }
   | { type: 'resolveSeatRequest'; requestId: string; approve: boolean }
   // Leave the seat but stay in the room as a spectator. Takes effect after the current hand;
@@ -140,7 +145,7 @@ export { safeCloseReason, logRecord, validConnectionId, transportFailure } from 
 
 export type ErrorCode = 'INVALID_REQUEST' | 'ROOM_NOT_FOUND' | 'ROOM_FULL'
   | 'AUTH_REQUIRED' | 'AUTH_UNAVAILABLE' | 'NICKNAME_TAKEN' | 'SESSION_EXPIRED' | 'ALREADY_JOINED' | 'RATE_LIMITED' | 'SERVER_FULL' | 'GAME_ERROR'
-  | 'SEAT_UNAVAILABLE' | 'SEAT_REQUEST_INVALID' | 'REBUY_REQUEST_INVALID';
+  | 'SEAT_UNAVAILABLE' | 'SEAT_REQUEST_INVALID' | 'REBUY_REQUEST_INVALID' | 'PRE_ACTION_INVALID';
 
 export type ServerMessage =
   | { type: 'connection'; serverId: string; connectionId: string }

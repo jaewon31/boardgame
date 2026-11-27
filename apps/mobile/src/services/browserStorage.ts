@@ -53,6 +53,7 @@ export function validBrowserAuth(key: string, value: string): boolean {
   } catch { return false; }
 }
 export function validBrowserSettings(key: string, value: string): boolean {
+  if (key === 'table-betting-unit') return value === 'bb' || value === 'chips';
   if (key !== 'table-audio') return false;
   try {
     const data = JSON.parse(value);

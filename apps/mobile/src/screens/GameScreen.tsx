@@ -1,12 +1,14 @@
+import { useBettingUnit } from '../hooks/useBettingUnit';
 import { SoundSettings } from '../components/SoundSettings';
 import type { GameAudio } from '../hooks/useGameAudio';
 import { HandReviewButton } from '../components/HandReview';
-import { bettingPresets, chipLabel } from '../services/betting';
+import { chipLabel, raiseKind } from '../services/betting';
+const raiseKindLabel = (hand: Parameters<typeof raiseKind>[0]) => raiseKind(hand) === 'bet' ? '베팅' : '레이즈';
 import { DEFAULT_SETTINGS } from '@boardgame/shared';
 import { RoomRecords } from '../components/RoomRecords';
 import { RiverSqueeze } from '../components/RiverSqueeze';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Alert } from '../services/platformUI';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LobbyRoom, PokerAction } from '@boardgame/shared';
@@ -15,6 +17,8 @@ import { ActionButton } from '../components/ActionButton';
 import { SideMenuButton, SideMenuDrawer } from '../components/SideMenu';
 import { ParticipationBanner } from '../components/ParticipationBanner';
 import { BuyInSheet } from '../components/BuyInSheet';
+import { ActionBar, type PreActionKind } from '../components/ActionBar';
+import { RaisePanel } from '../components/RaisePanel';
 
 interface Props {
   audio: GameAudio;
@@ -30,22 +34,25 @@ interface Props {
   onRequestRebuy?: (amount: number) => void;
   onCancelRebuy?: () => void;
   onResolveRebuy?: (requestId: string, approve: boolean) => void;
+  /** Reserve FOLD / unconditional CALL off turn (null cancels). Server-owned. */
+  onPreAction?: (action: PreActionKind | null) => void;
 }
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
-export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onReveal, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy }: Props) {
+export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onReveal, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickSeat, setPickSeat] = useState<number | null>(null);
   const hand = room.holdem!;
   const insets = useSafeAreaInsets();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [now, setNow] = useState(Date.now());
-  const [amount, setAmount] = useState('');
   const [panel, setPanel] = useState<'raise' | 'result' | null>(null);
   const [page, setPage] = useState(0);
-  const [inBB, setInBB] = useState(false);
+  const [inBB, setInBB] = useBettingUnit();
   const chips = (value: number) => chipLabel(value, hand.bigBlind, inBB);
   useEffect(() => { const timer = setInterval(() => { const value=Date.now(); setNow(old=>Platform.OS==='web' && Math.floor(old/1000)===Math.floor(value/1000)?old:value); }, 250); return () => clearInterval(timer); }, []);
-  useEffect(() => { setAmount(String(hand.legal?.minRaiseTo ?? 20)); setPanel(null); setPage(0); }, [hand.id, hand.actorId, hand.deadline, !!hand.legal]);
+  // Close the amount panel only when this turn ends or a new hand starts — not on other server updates
+  // (a timer or presence change must not wipe what is being typed).
+  useEffect(() => { setPanel(null); setPage(0); }, [hand.id, !!hand.legal]);
   const legal = hand.legal;
   const runout = hand.runout;
   const runoutSeconds = runout ? Math.max(0, Math.ceil((runout.deadline - now) / 1000)) : 0;
@@ -57,8 +64,6 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   const me = hand.players.find(p => p.id === playerId);
   const seconds = hand.deadline ? Math.max(0, Math.ceil((hand.deadline - now) / 1000)) : 0;
   const nextSeconds = room.nextHandAt ? Math.max(0, Math.ceil((room.nextHandAt - now) / 1000)) : 0;
-  const raiseTo = Number(amount);
-  const validRaise = !!legal && /^\d+$/.test(amount) && Number.isSafeInteger(raiseTo) && raiseTo <= legal.maxRaiseTo && (raiseTo >= legal.minRaiseTo || raiseTo === legal.maxRaiseTo);
   const name = (id: string) => hand.players.find(p => p.id === id)?.nickname ?? '퇴장한 친구';
   const results = [
     ...hand.payouts.map(p => `${name(p.playerId)} · ${p.handName} · +${p.amount}`),
@@ -75,29 +80,20 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
     </View>
     <View testID="web-game-footer" style={styles.footer}>
       {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={() => Alert.alert('게임 오류', error)}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={styles.error}>{error}</Text></Pressable>}
-      {legal ? <>
-        <View testID="web-game-actions" style={styles.row}>
-          <Pressable android_disableSound accessibilityRole="button" disabled={!connected} style={[styles.action, styles.foldAction, !connected && styles.disabled]} onPress={() => onAct('fold')}><Text style={styles.actionText}>폴드</Text></Pressable>
-          <Pressable android_disableSound accessibilityRole="button" disabled={!connected} style={[styles.action, styles.callAction, !connected && styles.disabled]} onPress={() => onAct(legal.canCheck ? 'check' : 'call')}><Text style={styles.actionText}>{legal.canCheck ? '체크' : '콜'}</Text>{!legal.canCheck && <Text style={styles.actionAmount}>{chips(legal.callAmount)}</Text>}</Pressable>
-          <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="레이즈 금액 선택" disabled={!connected || (!legal.canRaise && !legal.canAllIn)} style={[styles.action, styles.raiseAction, (!connected || (!legal.canRaise && !legal.canAllIn)) && styles.disabled]} onPress={() => { setAmount(String(legal.minRaiseTo)); setPanel('raise'); }}><Text style={[styles.actionText, styles.raiseText]}>레이즈</Text></Pressable>
-        </View>
-      </> : done ? <>
+      {done ? <>
         <Text numberOfLines={1} style={styles.text}>{ended ? '칩이 남은 플레이어가 승리했어요.' : me?.stack === 0 ? '칩을 모두 잃었어요. 다음 판부터 관전합니다.' : hand.canReveal ? '내 패 공개는 선택 · 공개 버튼으로 친구에게 보여주세요.' : '칩이 남은 플레이어끼리 자동으로 계속해요.'}</Text>
         <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><ActionButton compact title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', onPress: onReset }])} /></View>}</View>
-      </> : null}
+      </> : me ? <ActionBar hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.action : null}
+        onAct={action => onAct(action)} onOpenRaise={() => setPanel('raise')} onPreAction={action => onPreAction?.(action)} /> : null}
       <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />
     </View>
     {runout?.phase === 'squeezing' && runout.playerId === playerId && runout.card && <RiverSqueeze key={hand.id} card={runout.card} deadline={runout.deadline} connected={connected} onReveal={() => onRevealRiver(hand.id)} />}
     <Modal visible={panel !== null} transparent animationType="fade" onRequestClose={() => setPanel(null)}>
       <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-modal-overlay" behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.overlay, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
         <View testID="web-modal-panel" style={styles.panel}>
-          <View style={styles.row}><Text style={styles.title}>{panel === 'raise' ? '베팅 금액' : '이번 판 결과'}</Text><Pressable android_disableSound accessibilityRole="button" onPress={() => setPanel(null)} style={styles.link}><Text style={styles.gold}>닫기 ✕</Text></Pressable></View>
-          {panel === 'raise' && legal && <>
-            <View style={styles.row}>{bettingPresets(hand, me?.roundBet ?? 0).map(({ value, label }, i) => <Pressable android_disableSound key={i} accessibilityRole="button" accessibilityState={{ selected: amount === String(value) }} onPress={() => setAmount(String(value))} style={[styles.preset, amount === String(value) && styles.selected]}><Text style={styles.text}>{label}</Text><Text style={styles.gold}>{chips(value)}</Text></Pressable>)}</View>
-            <TextInput accessibilityLabel="레이즈 총 금액" accessibilityHint={`칩 단위, 최소 ${legal.minRaiseTo}, 최대 ${legal.maxRaiseTo}`} value={amount} onChangeText={setAmount} keyboardType="number-pad" maxLength={9} returnKeyType="done" blurOnSubmit={Platform.OS === 'web' ? false : undefined} onSubmitEditing={() => { if (connected && legal.canRaise && validRaise) { setPanel(null); onAct('raise', raiseTo); } }} style={styles.input} />
-            <Pressable android_disableSound accessibilityRole="button" disabled={!connected || !legal.canRaise || !validRaise} style={[styles.panelAction, styles.raiseAction, (!connected || !legal.canRaise || !validRaise) && styles.disabled]} onPress={() => { setPanel(null); onAct('raise', raiseTo); }}><Text style={[styles.actionText, styles.raiseText]}>레이즈</Text></Pressable>
-            <Pressable android_disableSound accessibilityRole="button" disabled={!connected || !legal.canAllIn} style={[styles.panelAction, styles.allInAction, (!connected || !legal.canAllIn) && styles.disabled]} onPress={() => Alert.alert('올인할까요?', '남은 칩을 모두 베팅합니다.', [{ text: '취소', style: 'cancel' }, { text: '올인', style: 'destructive', onPress: () => { setPanel(null); onAct('allIn'); } }])}><Text style={styles.allInText}>올인</Text></Pressable>
-          </>}
+          <View style={styles.row}><Text style={styles.title}>{panel === 'raise' ? (raiseKindLabel(hand) + ' 금액') : '이번 판 결과'}</Text><Pressable android_disableSound accessibilityRole="button" onPress={() => setPanel(null)} style={styles.link}><Text style={styles.gold}>닫기 ✕</Text></Pressable></View>
+          {panel === 'raise' && legal && <RaisePanel key={`${hand.id}:${hand.street}:${legal.minRaiseTo}:${legal.maxRaiseTo}`} hand={hand} legal={legal} inBB={inBB} connected={connected}
+            onSubmit={(action, amount) => { setPanel(null); if (amount === undefined) onAct(action); else onAct(action, amount); }} />}
           {panel === 'result' && <>
             {results.slice(page * 3, page * 3 + 3).map((line, i) => <Text key={i} style={styles.result}>{line}</Text>)}
             <View style={styles.row}><View style={styles.grow}><ActionButton compact title="이전" secondary disabled={page === 0} onPress={() => setPage(p => p - 1)} /></View><Text style={styles.text}>{page + 1}/{Math.max(1, Math.ceil(results.length / 3))}</Text><View style={styles.grow}><ActionButton compact title="다음" secondary disabled={(page + 1) * 3 >= results.length} onPress={() => setPage(p => p + 1)} /></View></View>

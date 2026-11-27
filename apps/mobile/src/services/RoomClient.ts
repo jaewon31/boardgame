@@ -225,6 +225,8 @@ export class RoomClient {
   requestRebuy(amount: number) { this.gameCommand({ type: 'requestRebuy', amount, clientRequestId: requestUuid() }); }
   cancelRebuyRequest() { this.gameCommand({ type: 'cancelRebuyRequest' }); }
   resolveRebuyRequest(requestId: string, approve: boolean) { this.gameCommand({ type: 'resolveRebuyRequest', requestId, approve }); }
+  /** Reserve FOLD / unconditional CALL for the hand on screen (null cancels); the server runs it on this player's turn. */
+  preAction(action: 'fold' | 'call' | null) { const hand = this.state.room?.holdem; if (hand && hand.street !== 'complete') this.gameCommand({ type: 'preAction', handId: hand.id, street: hand.street, requestId: requestUuid(), action }); }
   act(action: PokerAction, amount?: number) {
     const hand = this.state.room?.holdem;
     if (hand) this.gameCommand({ type: 'act', handId: hand.id, revision: hand.revision, action, amount });

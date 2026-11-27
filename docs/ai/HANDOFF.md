@@ -4,7 +4,11 @@
 
 ## 1. 기준점
 
-갱신: 2026-11-27 KST · 작성: Claude Code · FT-FEAT-007 커밋(`a91e6c5`) · FT-FEAT-008 보완 후 커밋(`feat: improve table seating and room management UX`)
+갱신: 2026-11-27 KST · 작성: Codex · FT-FEAT-009 최종 보완·로컬 자동 검증 완료. 사용자 승인된 3단계 단일 커밋으로 저장.
+
+현재 기준(최신): Desktop/boardgame, feature/seat-management. HEAD는 feat: add pre-action reservations and improve betting controls (부모 08e8ef0, 정확한 해시는 git log -1). 기존 Claude 3단계 구현과 Codex 보완을 함께 저장. push·배포 없음, 4단계 미착수. 기존 미추적 SQL만 보존·커밋 제외(89CCBA7A…3C49 불변). 아래 내용은 이전 이력이다.
+
+(직전) FT-FEAT-007 커밋(`a91e6c5`) · FT-FEAT-008 보완 후 커밋(`feat: improve table seating and room management UX`)
 
 현재 기준: Desktop/boardgame, feature/seat-management, HEAD = `feat: improve table seating and room management UX`(부모 `a91e6c5`, 둘 다 로컬 커밋·push 없음, 해시는 `git log -2`). 작업본에 남은 것은 기존 미추적 supabase/migrations/007_friend_stats_permission.sql(보존, SHA-256 89CCBA7A…3C49 불변)뿐이다. 아래 과거 표는 이력이며 현재 기준은 이 문단과 2절 최신 기록이다.
 
@@ -28,6 +32,15 @@
 | 백업 | `C:\Users\jwseo\Desktop\boardgame-backups\20261122-020217\` — `repo-all.bundle`(전체 ref), `uncommitted.patch`, `worktree/`(미커밋·미추적 파일 원본 + CLAUDE.md), `status.txt`, `HEAD.txt`, `branches.txt`. 검증: bundle verify, 클론 후 HEAD 일치, 패치 역적용 check, 파일별 바이트 비교 모두 통과. 무시 파일(.env.local, SQLite 등)은 백업에 포함하지 않음 |
 
 ## 2. 현재 상태와 진행 중 작업
+
+- **2026-11-27 Codex 최종 보완**: P1 FT-BUG-009(자동 액션 뒤 예약 검사 누락)을 수정. 매 차례 예약 우선 처리 및 타이머 핸드/revision 검증, street·requestId를 통한 지연/중복 차단. FOLD는 체크 가능해도 폴드. CALL은 추가 레이즈와 무관하게 콜, 부족하면 올인 콜, 낼 금액이 없으면 체크. 유효한 현재 차례 요청은 즉시 실행. 서버가 수락한 예약은 연결 종료·재접속에도 유지하며 핸드 종료 시 초기화한다.
+- BB/칩은 기존 settingsStorage를 사용하여 table-betting-unit 키의 bb/chips 값으로 로컬 저장한다(웹 기존 namespace, 네이티브 SecureStore). 없거나 잘못된 값은 기존 기본값 칩. 앱 재실행·새로고침·방 이동·재입장 시 복구하며 늦은 읽기가 사용자의 최신 선택을 덮지 않는다. 쓰기는 순서대로 처리하고 저장 실패 시 세션 내 선택은 유지한다. 서버 DB/표시 설정 프로토콜 변경 및 레이즈 UI의 추가 토글 없음. 단위 전환은 선택된 실제 칩 금액을 바꾸지 않는다.
+- Windows Node 24.19.0: 타입 검사 오류 0, 서버 343/343, 모바일 101/101, 베팅 E2E 30/30, 최대 인원 26/26, 좌석 29/29, 테이블 UX 43/43, 4인 게임 7핸드(결과 순서 16/16). Windows 좌석 겹침 FT-BUG-010은 행 간격 134px 최소 수정으로 해결. 기존 테스트 조건 유지. 미해결 P0/P1 없음. 변경 파일은 해당 단일 커밋의 git show --stat 참조(기존 3단계 컴포넌트/서버·공통 타입 + useBettingUnit/bettingUnit/browserStorage 및 회귀 테스트·문서).
+- 호환성: 예약 요청에 street와 requestId(UUID)를 추가했다. 이전 핸드/스트리트의 지연 요청을 거절하고 처리 ID를 체크포인트에 보존하여 재전송·재시작 중복 실행을 막는다. 핸드당 1024개 요청 ID를 보존하며 초과 요청은 거절한다. 미완성 3단계 클라이언트의 필드 없는 요청은 INVALID_REQUEST이므로 클라이언트와 서버를 함께 갱신해야 한다. 기존 예약 기능 없는 클라이언트와 기존 저장본(예약/처리 ID 없음)은 유지된다. 구 서버로 롤백하면 예약·중복 방지 정보가 소실되며 기존 10석 저장본의 역방향 호환 제한도 유지된다.
+- 미검증: 실제 Android/iOS 저장·OS 백그라운드·터치/키보드·실사용 저장본·오디오 청취. 자동 검증 완료를 실기기 완료로 해석하지 않는다. 상세 [testing.md](../testing.md) 최종 보완 절. FT-TEST-013 및 다음 단계는 별도 지시 대기.
+
+
+- **2026-11-27 13:04~ Claude Code: FT-FEAT-009 3단계 베팅 시스템 구현(IMPLEMENTED, 미커밋)**. 지시문은 Codex 대상이었으나 사용자가 이 세션 진행을 선택했다. 내용은 서버 관리 FOLD/무조건 CALL 예약(`preActions.ts`, 핸드 ID 연결, 기존 `act` 경로로 1회 실행, 끊김 자동 액션보다 우선, 체크포인트 복구), 상시 액션 바(`ActionBar`), 레이즈 패널(`RaisePanel`: 2x/3x/4x·1/3·1/2·팟 프리셋, `RaiseGauge` 세로 드래그, 직접 입력, BB/칩 토글 연동)이다. 결과는 tsc 0 · 서버 336/336 · 모바일 95/95 · 베팅 E2E 25/25 · 인원 26 · 좌석 29 · 테이블 UX 43 · 4인 7핸드 16/16이다. 확인 필요 3건과 호환성은 [decisions.md](../decisions.md) "3단계 … 구현 결정"에 있다. 커밋은 사용자 승인 후, 4단계는 미착수.
 
 - **2026-11-27 12:30~ Claude Code: FT-FEAT-008 보완·커밋(IMPLEMENTED, 실기기 미검증)**. 사용자 결정 반영: 착석+바이인 한 번에 요청·방장 한 화면 승인(서버 분리 유지, 착석 성공 시에만 칩 지급), 순수익 "집계 불가"·칩 초기화 정책 승인과 초기화 전 안내, `SeatPanel`·`RebuyButton` 테스트 이전 후 제거, 핸드 중 퇴장 참가자 표시(`handSeats`), UI 문제 6건 FT-UI-008 이관. 결과: tsc 0 · 서버 323/323 · 모바일 86/86 · 인원 E2E 26/26 · 좌석 E2E 29/29 · 테이블 UX E2E 43/43 · 4인 E2E 7핸드 16/16. Windows Node 24는 미실행(`.qa-web/claude-ft008/run-windows-checks-ft008.cmd` 준비). 3단계 미착수. 결정은 [decisions.md](../decisions.md) "2단계 보완 결정".
 - **2026-11-27 Claude Code: FT-FEAT-008 2단계(좌석·방 관리 UX) 구현·자동 검증 완료(IMPLEMENTED, 미커밋)** — 위 보완으로 갱신됨. 테이블 직접 착석(게임 전 테이블·10석·빈자리 깜빡임·바이인 시트), 왼쪽 메뉴(나가기·칩 추가·일어서기·초대·순위표·방장 승인), 서버 `paidIn`/`net` 순위표, 참여 상태 안내. 결과: tsc 0 · 서버 312/312 · 모바일 81/81 · 테이블 UX E2E 38/38 · 좌석 E2E 29/29 · 인원 E2E 26/26 · 4인 E2E 7핸드 16/16. 결정·해석은 [결정 기록](../decisions.md) "2단계 구현 결정", 항목 [체크리스트 FT-FEAT-008](../DEVELOPMENT_CHECKLIST.md). 3단계는 별도 지시 전 착수 금지. 커밋·push·배포 없음.
@@ -254,8 +267,8 @@
 
 ## 4. 다음 작업자에게
 
-1. git status --short --branch로 1절 최신 기준점(feature/seat-management, FT-FEAT-008 커밋, 미추적 SQL만) 및 2절 최신 기록과 대조한다.
-2. 사용자 지시를 기다린다. 3단계(예약 액션·레이즈)를 자동 시작하지 않는다. Windows Node 24 재실행(`.qa-web/claude-ft008/run-windows-checks-ft008.cmd`)과 실기기 검증(FT-TEST-013)이 남아 있다. 게임 규칙·프로토콜을 바꾸는 수정은 관측 결과와 사용자 승인 후에 한다.
+1. git status --short --branch로 1절 최신 기준점(feature/seat-management `08e8ef0` + FT-FEAT-009 미커밋, 미추적 SQL) 및 2절 최신 기록과 대조한다.
+2. 사용자 지시를 기다린다(FT-FEAT-009 커밋 승인, 확인 필요 3건). 4단계를 자동 시작하지 않는다. Windows Node 24 재실행(`.qa-web/claude-ft008/run-windows-checks-ft008.cmd`)과 실기기 검증(FT-TEST-013)이 남아 있다. 게임 규칙·프로토콜을 바꾸는 수정은 관측 결과와 사용자 승인 후에 한다.
 3. push·Cloudflare/Railway 설정 변경·배포·DB 변경은 사용자 승인 없이 하지 않는다. 원격은 읽기 전용 확인만 기본 허용된다. 테스트 환경 배포는 [반복 배포 절차](../deployment-workflow.md)를 따르고 실행 직전 승인을 받는다. 운영 변경·push·리소스 삭제는 각각 별도 승인이다.
 4. 상대 AI의 이전 변경은 이 문서의 서술을 믿지 말고 diff와 테스트로 독립 검증한다.
 
@@ -361,3 +374,12 @@
 - 미실행·미검증: Windows Node 24(스크립트만 준비), 실기기·모바일·네이티브, 배포, 실제 서비스 저장본. FT-UI-008로 넘긴 UI 6건
 - 검수 요청 사항: 연결된 리바이가 지급될 수 있는 경로가 착석 승인 성공 하나뿐인지(`lobby.ts` 좌석 처리 블록, `broadcast`의 고아 정리), `extraChips`의 사전 검사와 방장 경로, `handSeats` 복구 대체 동작, 이전된 테스트 13+1건이 원래 조건을 유지하는지(`table-seating.test.cjs` 각 테스트 이름의 [원래 테스트])
 - 승인 대기: push, 3단계 착수, Windows 테스트 실행 결과 확인
+
+### 2026-11-27 13:04~ KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 구현(FT-FEAT-009, 3단계)
+
+- 브랜치/HEAD/dirty: feature/seat-management / `08e8ef0` / dirty(FT-FEAT-009 미커밋 + 미추적 SQL). push·커밋 없음
+- 한 일: 서버 `preActions.ts`(신규)·`lobby.ts`(`preActions` 상태·`preAction` 메시지·`syncGame`에서 자동 액션 전 실행·스냅샷 본인 예약·체크포인트·재시작 시 실행), 공통 프로토콜(`preAction`·`LobbyRoom.preAction`·`PRE_ACTION_INVALID`), 웹 `ActionBar`·`RaisePanel`·`RaiseGauge`(신규)·`betting.ts`(프리셋·범위·변환·검증·게이지 계산)·`GameScreen`(액션 바와 패널 연결, 입력이 타이머 갱신으로 초기화되지 않게)·`RoomClient`·`useRoom`·`App`·E2E fixture
+- 실행한 테스트: 클라우드 Node 24 — tsc 0, 서버 336/336, 모바일 95/95, 베팅 E2E 25/25, 인원 26/26, 좌석 29/29, 테이블 UX 43/43, 4인 7핸드 16/16. VM Node 22(작업본 반영 후) — tsc 0, 서버 336/336, 모바일 95/95. 작업본·검증본 해시 일치
+- 미실행·미검증: Windows Node 24(`run-windows-checks-ft009.cmd` 준비), 실기기 터치 드래그·모바일 키보드·백그라운드 앱 전환(서버 유지 로직은 재접속 테스트로 확인), 배포
+- 검수 요청 사항: `runPreActions`가 `syncGame` 안에서 자동 액션 전에 실행되는지와 실패 시 재시도하지 않는지, 예약이 다른 플레이어에게 새지 않는지, 프리셋 보정과 엔진 총액 일치(`betting-presets.test.ts`), `game-ui.test.cjs`·`betting.test.ts` 변경이 조건을 약화하지 않았는지
+- 승인 대기: 커밋(메시지 미정), 확인 필요 3건(FOLD 예약 시 체크 가능하면 체크할지, 차례 도달과 동시에 온 예약 즉시 실행, 프리셋 기준 해석)
