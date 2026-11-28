@@ -215,16 +215,16 @@
 | [ ] | FT-ANIM-014 | 효과음–애니메이션 동기화 | P1 | BACKLOG | 미지정 | FT-ANIM-002~013 |
 | [ ] | FT-ANIM-015 | 애니메이션 강도·음량 설정 | P2 | BACKLOG | 미지정 | FT-ANIM-001 |
 | [ ] | FT-ANIM-016 | 모바일 웹/PWA 성능 검증 | P1 | BACKLOG | 미지정 | FT-ANIM-002~015 |
-| [ ] | FT-SOCIAL-001 | 방 내부 실시간 채팅 | P2 | IMPLEMENTED(FT-FEAT-011) | Claude Code | 5단계 지시 |
+| [x] | FT-SOCIAL-001 | 방 내부 실시간 채팅 | P2 | VERIFIED(FT-FEAT-011) | Claude Code | 5단계 지시 |
 | [ ] | FT-SOCIAL-002 | 플레이어 옆 채팅 말풍선 | P2 | BACKLOG | 미지정 | FT-SOCIAL-001 |
-| [ ] | FT-SOCIAL-003 | 채팅 기록 보관 정책 | P2 | IMPLEMENTED(FT-FEAT-011, 게임 세션 동안 메모리) | Claude Code | 사용자 결정 2026-11-28 |
-| [ ] | FT-SOCIAL-004 | 채팅 길이·전송 빈도 제한 | P1 | IMPLEMENTED(FT-FEAT-011, 200자·초당 2회) | Claude Code | FT-SOCIAL-001 |
+| [x] | FT-SOCIAL-003 | 채팅 기록 보관 정책 | P2 | VERIFIED(FT-FEAT-011, 게임 세션 동안 메모리) | Claude Code | 사용자 결정 2026-11-28 |
+| [x] | FT-SOCIAL-004 | 채팅 길이·전송 빈도 제한 | P1 | VERIFIED(FT-FEAT-011, 200자·초당 2회) | Claude Code | FT-SOCIAL-001 |
 | [ ] | FT-SOCIAL-005 | 채팅 숨김·음소거 | P2 | BACKLOG | 미지정 | FT-SOCIAL-001 |
-| [ ] | FT-SOCIAL-006 | 기본 이모티콘·리액션(아바타 주변 표시) | P2 | IMPLEMENTED(FT-FEAT-011, 일반·상대 지정형) | Claude Code | 5단계 지시 |
-| [ ] | FT-SOCIAL-007 | 리액션 전송 빈도 제한 | P1 | IMPLEMENTED(FT-FEAT-011, 공통 3초) | Claude Code | FT-SOCIAL-006 |
+| [x] | FT-SOCIAL-006 | 기본 이모티콘·리액션(아바타 주변 표시) | P2 | VERIFIED(FT-FEAT-011, 일반·상대 지정형) | Claude Code | 5단계 지시 |
+| [x] | FT-SOCIAL-007 | 리액션 전송 빈도 제한 | P1 | VERIFIED(FT-FEAT-011, 공통 3초) | Claude Code | FT-SOCIAL-006 |
 | [ ] | FT-SOCIAL-008 | 개인별 리액션 숨김 | P2 | BACKLOG | 미지정 | FT-SOCIAL-006 |
-| [ ] | FT-SOCIAL-009 | 핸드 종료 직후 SHOW/MUCK | P2 | IMPLEMENTED(FT-FEAT-011, 카드별 공개) | Claude Code | 사용자 결정 2026-11-28 |
-| [ ] | FT-SOCIAL-010 | 래빗 헌팅 | P3 | IMPLEMENTED(FT-FEAT-011) | Claude Code | 사용자 결정 2026-11-28 |
+| [x] | FT-SOCIAL-009 | 핸드 종료 직후 SHOW/MUCK | P2 | VERIFIED(FT-FEAT-011, 카드별 공개) | Claude Code | 사용자 결정 2026-11-28 |
+| [x] | FT-SOCIAL-010 | 래빗 헌팅 | P3 | VERIFIED(FT-FEAT-011) | Claude Code | 사용자 결정 2026-11-28 |
 | [ ] | FT-SOCIAL-011 | 핸드 리플레이(향후 검토) | P3 | BACKLOG | 미지정 | 확인 필요 |
 | [ ] | FT-SOCIAL-012 | 승리 핸드 공유(향후 검토) | P3 | BACKLOG | 미지정 | 확인 필요 |
 | [ ] | FT-SOCIAL-013 | 친구 간 비금전적 칩 던지기 연출(향후 검토) | P3 | BACKLOG | 미지정 | 확인 필요 |
@@ -241,10 +241,10 @@
 | [ ] | FT-FEAT-008 | 좌측 슬라이드·테이블 착석·승인·초대·대기·칩 증감 순위표 | P2 | IMPLEMENTED | Claude Code | FT-FEAT-007·사용자 지시(2026-11-27) |
 | [ ] | FT-FEAT-009 | 서버 관리 폴드·무조건 콜 사전 예약 + 상황별 액션 버튼·레이즈 UI(프리셋·세로 게이지·직접 입력·BB) | P2 | IMPLEMENTED | Codex (최종 보완) | FT-FEAT-008·사용자 지시(2026-11-27 13:04) |
 | [ ] | FT-FEAT-010 | 현재 족보·공개 정보 승률·상세 게임 정보 | P2 | IMPLEMENTED | Codex | FT-FEAT-009·별도 지시 |
-| [ ] | FT-FEAT-011 | 5단계: 채팅·이모티콘·래빗 헌팅·카드 공개·복기 개선(북마크 제외) | P2 | IMPLEMENTED(015 해결·016 갱신 타임아웃 잔여로 완료 보류) | Claude Code | FT-FEAT-010·사용자 5단계 지시 |
+| [x] | FT-FEAT-011 | 5단계: 채팅·이모티콘·래빗 헌팅·카드 공개·복기 개선(북마크 제외) | P2 | VERIFIED(2026-11-29 5단계 완료, `9da134b` 사용자 Windows 최종 검증. 실기기 등은 9단계 FT-TEST-013 이월) | Claude Code | FT-FEAT-010·사용자 5단계 지시 |
 | [ ] | FT-FEAT-012 | 프리플랍 GTO·복기 분석·수익화 | P3 | BACKLOG | 미지정 | FT-TEST-013·별도 지시 |
 | [ ] | FT-FEAT-013 | 정식 출시 준비 | P2 | BACKLOG | 미지정 | FT-FEAT-012·별도 지시 |
-| [ ] | FT-UI-009 | 독자 UI 에셋 제작 | P2 | BACKLOG | 미지정 | FT-FEAT-011, FT-UI-002·별도 지시 |
+| [ ] | FT-UI-009 | 독자 UI 에셋 제작 | P2 | BACKLOG(선행 FT-FEAT-011 완료 · 6단계 착수 가능, 사용자 착수 지시 대기) | 미지정 | FT-FEAT-011, FT-UI-002·별도 지시 |
 
 ---
 
@@ -632,6 +632,7 @@
 
 
 ### FT-TEST-013 · 통합 실기기 플레이테스트 (최대 인원 확장·UI 개선 후)
+- 2026-11-29 사용자 이관(FT-FEAT-011 5단계 완료 시): FT-UI-008, Android/iOS 실기기, 장시간 멀티플레이·부하, 최종 버전 혼합 호환성, 복기 요청의 예외적 응답 순서 불일치 가능성. 응답 순서 항목은 서버가 한 소켓의 복기 요청에 순서대로 답한다는 전제(`RoomClient` `reviewSent`)를 장시간·혼합 버전·네트워크 조건에서 확인(어긋나도 8초 타임아웃 후 ↻로 복구되는지 포함)
 - 2026-11-28 사용자 이관: 런아웃·리버 째기·다음 핸드 카운트다운 서버 시각 연동 및 저성능 기기의 승률 응답성을 통합 검증. 현재 액션 턴 타이머 외 시각 연동은 이번 보완에서 변경하지 않음.
 - 변경 이력(2026-11-27): 최대 10인·입장 20인 경계, 기존 저장 호환, 승인·리바이·재접속·턴 순환·블라인드·딜러·올인·다중 사이드팟·칩 보존을 실제 기기에서 검증.
 - 우선순위: P1 · 상태: BACKLOG · 담당: 사용자(실기기) / Claude Code·Codex(배포 준비) · 선행: `FT-FEAT-007`, `FT-UI-001~006`, 실사용 테스트 배포 별도 승인
@@ -706,11 +707,12 @@
 - 커밋: 사용자 조건부 승인에 따라 기존 구현+보완 전체를 feat: improve game information and showdown equity 한 커밋에 저장(부모 3a1fc63, 정확한 해시는 git log -1). 미추적 SQL 제외·불변. push/배포/DB/실사용 접근 없음, 5단계 미착수
 
 ### FT-FEAT-011 · 5단계 부가 기능 (테이블 채팅·이모티콘·래빗 헌팅·홀 카드 선택 공개·핸드 복기 개선)
-- 우선순위: P2 · 상태: IMPLEMENTED(Claude 자체 검증 완료 · Codex 독립 리뷰/Windows Node 24/브라우저 E2E 대기 · 실기기 미검증) · 담당: Claude Code(구현·자체 검증), Codex(독립 리뷰·최종 검증) · 시작 2026-11-28 20:29 KST · 브랜치 feature/seat-management / 기준 `8cb9dfa`
+- 우선순위: P2 · 상태: **VERIFIED (2026-11-29 5단계 완료)** — 최종 검증은 아래 "5단계 최종 완료" 절. (이전 표기: IMPLEMENTED, Claude 자체 검증 완료 · Codex 독립 리뷰/Windows Node 24/브라우저 E2E 대기 · 실기기 미검증) · 담당: Claude Code(구현·자체 검증), Codex(독립 리뷰·최종 검증) · 시작 2026-11-28 20:29 KST · 브랜치 feature/seat-management / 기준 `8cb9dfa`
 - 이름 변경: 기존 "복기 개선·핸드 북마크" → 사용자 5단계 지시(2026-11-28)로 북마크는 구현하지 않고 채팅·이모티콘·래빗 헌팅·카드 공개를 포함. 함께 구현된 FT-SOCIAL-001·003·004·006·007·009·010은 이 항목으로 추적(002 말풍선·005 숨김·008 개인별 숨김은 범위 밖, BACKLOG 유지)
 - 관련 파일: 공통 `packages/shared/src/{index,holdem}.ts`, 서버 `apps/server/src/lobby.ts`·`holdem/hand.ts`, 웹 `apps/mobile/src/components/{TableChat,Reactions}.tsx`(신규)·`HandReview.tsx`(재작성)·`PokerTable.tsx`·`TableSeat.tsx`, `services/{social,handReview}.ts`(신규)·`RoomClient.ts`, `hooks/useRevealMotions.ts`(신규)·`useRoom.ts`, `screens/{GameScreen,LobbyScreen}.tsx`, `App.tsx`, 테스트 `apps/server/test/{social,social-client}.test.ts`(신규), `apps/mobile/test/social-ui.test.cjs`(신규)·`{game-ui,card-animation,table-seating}.test.cjs`(가짜 import 목록만)·`browser/game-e2e-fixture.jsx`(App과 같은 연결), `scripts/test-social-e2e.cjs`(신규, 미실행)
 - 정책·결정: [decisions.md 5단계](decisions.md#2026-11-28--5단계-ft-feat-011-부가-기능) · 공통 UI/UX 원칙: [decisions.md](decisions.md#공통-uiux-설계-원칙-2026-11-28-사용자-지시-68단계-포함-이후-단계에도-적용)
 - 완료 조건: 지시문 9절 필수 검증 전부 + Codex 독립 리뷰 + Windows Node 24·브라우저 E2E + 실기기(FT-TEST-013)
+- 완료 조건 변경(2026-11-29 03:03 사용자 결정): 실기기 검증을 포함한 아래 이월 항목은 9단계 통합 검증(FT-TEST-013)에서 수행하고, 5단계는 Windows 최종 검증으로 완료 처리
 - 자체 검증(2026-11-28, 사용자 PC Linux VM 테스트 사본, Node 22.23.5, 상세 [testing](testing.md#2026-11-28-ft-feat-011-5단계-자체-검증-claude-code)): tsc 3개 0 · 서버 377/377(기존 357 + 신규 20) · 모바일 126/126(기존 120 + 신규 6). 테스트 사본과 실제 저장본 파일 해시 일치
 - 기존 테스트 변경: `game-ui`·`card-animation`·`table-seating`의 가짜 import 목록에 새 모듈 추가만(assertion 불변). E2E fixture는 App.tsx와 같은 social 연결만 추가
 - 미검증(Codex 위임): Windows Node 24 전체, Playwright·Chrome E2E(신규 `test-social-e2e.cjs` 포함 기존 E2E 전부), 4인 이상 연속 7핸드·10인+관전자 20인 브라우저, 모바일 뷰포트/키보드. 실기기·실제 키보드·이모지 렌더링은 FT-TEST-013
@@ -847,3 +849,9 @@
 - 동일 방 계정 전환에서 이전 개인 카드 캐시·미완료 요청·늦은 콜백·타이머 격리 PASS. 독립 브라우저12개 중11통과/갱신 timeout1실패, 기존 재현/단위/E2E는 PASS.
 - FT-UI-008은 UI 개선 단계로 이월. 실제 Android/iOS·OS 키보드·저속 단말 성능·실사용 인증 전환·20인 장시간 스트레스는9단계 통합 검증에서 수행한다. 이번 잔여 P2를9단계로 넘기지 않는다.
 - 문서/도구만 사용자 승인 로컬 커밋. 제품/기존 SQL 무변경, push/배포 없음. 완료 보류이므로6단계 착수 가능 표시 없음/미착수.
+
+### FT-FEAT-011 5단계 최종 완료 (2026-11-29 03:03 사용자 Windows 검증)
+- 사용자 직접 검증(Windows Node 24.19.0, HEAD `9da134b`): 타입 0(shared·server·mobile), 서버 416/416, 모바일 131/131, Review Focus Browser 12/12, Social E2E 42/42, 브라우저 오류 0. [testing](testing.md#2026-11-29-ft-feat-011-5단계-최종-완료-사용자-windows-검증)
+- 판정: **FT-FEAT-011 VERIFIED, 5단계 완료.** FT-BUG-012~016 모두 해결·검증(FT-BUG-016은 `badd649` 캐시 갱신 실패 재시도, `9da134b` 거절 오귀속 P3 포함). 카드 보안·캐시 격리 회귀 없음, 출시 전 해결이 필요한 신규 기능 결함 없음.
+- 9단계(FT-TEST-013) 이월: FT-UI-008, Android/iOS 실기기, 장시간 멀티플레이·부하, 최종 버전 혼합 호환성, 복기 요청의 예외적 응답 순서 불일치 가능성.
+- 상태: **6단계(FT-UI-002·009 독자 UI 에셋·디자인 시스템) 착수 가능.** 실제 착수는 사용자 별도 지시 후. 이번 기록은 문서만 변경, 제품 코드·테스트·SQL 무변경, push·배포·DB 변경 없음.

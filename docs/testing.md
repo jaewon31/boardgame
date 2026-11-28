@@ -562,3 +562,19 @@ node scripts/test-social-e2e.cjs
 ```
 
 예상: 타입 0, 서버 416/416, 모바일 131/131, 집중 브라우저 12/12, social 42/42. 미검증: Windows Node 24, 브라우저 전체, 혼합 버전, 실기기.
+
+## 2026-11-29 FT-FEAT-011 5단계 최종 완료 (사용자 Windows 검증)
+
+사용자가 Windows Node 24.19.0에서 HEAD `9da134b`를 직접 검증했다(2026-11-29 03:03 KST 보고).
+
+| 항목 | 결과 |
+| --- | --- |
+| TypeScript (shared·server·mobile) | 오류 0 |
+| 서버 전체 (`npm.cmd test`) | 416/416 PASS |
+| 모바일 전체 | 131/131 PASS |
+| `node scripts/test-review-focus-browser.cjs` | 12/12 PASS |
+| `node scripts/test-social-e2e.cjs` | 42/42 PASS |
+| 브라우저 오류 | 0건 |
+
+- 판정: 5단계(FT-FEAT-011) 완료. 전체 성능 벤치마크는 전송 구조 변경이 없어 반복하지 않았다(직전 10석20인·리뷰10개 일반 액션 약 174KB 유지).
+- 9단계(FT-TEST-013) 이월: FT-UI-008, Android/iOS 실기기, 장시간 멀티플레이·부하, 최종 버전 혼합 호환성, 복기 요청의 예외적 응답 순서 불일치 가능성.
