@@ -25,6 +25,8 @@ export interface RoomState {
   rabbit?: { handId: string; cards: Card[] } | null;
   /** Hand review details fetched on demand for the current room (by hand id; valid while its revision matches the index). */
   reviewDetails?: Record<string, HandReview>;
+  /** FT-BUG-016: hand whose detail request failed or timed out (the panel offers a retry). */
+  reviewFailed?: string | null;
 }
 /**
  * `messages` is always one gap-free run ending at the newest message held. Older messages from before
@@ -35,7 +37,7 @@ export interface ChatState { session: string; code: string; messages: ChatMessag
 export interface LiveReaction extends ReactionEvent { receivedAt: number }
 /** How long a reaction stays on screen (about 2 s plus the throw). */
 export const REACTION_SHOW_MS = 2400;
-export const emptyState: RoomState = { status: 'idle', room: null, playerId: null, error: null, chat: null, reactions: [], rabbit: null, reviewDetails: {} };
+export const emptyState: RoomState = { status: 'idle', room: null, playerId: null, error: null, chat: null, reactions: [], rabbit: null, reviewDetails: {}, reviewFailed: null };
 /** Entry requests announce that this client fetches review details on demand (servers that know it send only the index). */
 const ENTRY_TYPES = new Set(['create', 'join', 'currentRoom', 'resume']);
 
@@ -115,28 +117,62 @@ export class RoomClient {
     this.reactionAt = Date.now();
     return true;
   }
-  /** Review requests in flight: `handId:revision` (the same request is never sent twice). */
-  private reviewPending = new Set<string>();
+  /**
+   * Review requests of the current connection and room/session, by hand id (one at a time per hand).
+   * FT-BUG-016: they are dropped when the connection, room or game session changes; the hand the open
+   * panel needs (`reviewWanted`) is then requested once more after the room state has synced.
+   */
+  private reviewPending = new Map<string, { revision: number; timer: ReturnType<typeof setTimeout> }>();
+  private reviewWanted: string | null = null;
   private reviewRoom: string | null = null;
-  /** Fetch one saved hand review unless the cached copy has the index revision already. */
+  private reviewSession: string | undefined;
+  /** The open panel needs this hand: fetch it unless the cached copy has the index revision already. */
   requestReview(handId: string) {
+    this.reviewWanted = handId;
+    if (this.state.reviewFailed === handId) this.update({ reviewFailed: null });
+    this.fetchReview(handId);
+  }
+  /** The panel closed: nothing is wanted any more (requests in flight may still land in the cache). */
+  releaseReview() { this.reviewWanted = null; }
+  private fetchReview(handId: string) {
     const entry = this.state.room?.handReviewIndex?.find(e => e.handId === handId);
     if (!entry) return;
     const cached = this.state.reviewDetails?.[handId];
-    if (cached && cached.hand.revision === entry.revision) return;
-    const key = `${handId}:${entry.revision}`;
-    if (this.reviewPending.has(key)) return;
-    this.reviewPending.add(key);
-    if (!this.social({ type: 'handReview', handId, ...(cached ? { knownRevision: cached.hand.revision } : {}) })) this.reviewPending.delete(key);
+    if (cached && cached.hand.revision === entry.revision) return; // valid cache: no request
+    const pending = this.reviewPending.get(handId);
+    if (pending && pending.revision === entry.revision) return; // the same request is already in flight
+    if (pending) clearTimeout(pending.timer);
+    // A lost answer must not leave the panel loading forever: after the command timeout the hand can be fetched again.
+    const timer = setTimeout(() => {
+      if (this.reviewPending.get(handId)?.timer !== timer) return;
+      this.reviewPending.delete(handId);
+      this.update({ reviewFailed: handId });
+    }, this.timing.commandTimeoutMs);
+    this.reviewPending.set(handId, { revision: entry.revision, timer });
+    if (!this.social({ type: 'handReview', handId, ...(cached ? { knownRevision: cached.hand.revision } : {}) })) { clearTimeout(timer); this.reviewPending.delete(handId); }
   }
-  /** Keep cached reviews only for this room and for hands still in its index. */
-  private reviewsFor(room: LobbyRoom) {
+  private dropReviewRequests() {
+    for (const p of this.reviewPending.values()) clearTimeout(p.timer);
+    this.reviewPending.clear();
+  }
+  /** Keep cached reviews only for this room and for hands still in its index; invalidate requests of a previous room or session. */
+  private reviewsFor(room: LobbyRoom, joined: boolean) {
     const details = this.state.reviewDetails ?? {};
-    if (this.reviewRoom !== room.code) { this.reviewRoom = room.code; this.reviewPending.clear(); if (Object.keys(details).length) this.update({ reviewDetails: {} }); return; }
+    if (this.reviewRoom !== room.code) {
+      this.reviewRoom = room.code; this.reviewSession = room.chatSession; this.reviewWanted = null; this.dropReviewRequests();
+      if (Object.keys(details).length || this.state.reviewFailed) this.update({ reviewDetails: {}, reviewFailed: null });
+      return;
+    }
+    const sessionChanged = this.reviewSession !== room.chatSession;
+    this.reviewSession = room.chatSession;
+    if (joined || sessionChanged) this.dropReviewRequests(); // answers to earlier requests are ignored from now on
     const index = room.handReviewIndex;
-    if (!index) return;
-    const kept = Object.fromEntries(Object.entries(details).filter(([id]) => index.some(e => e.handId === id)));
-    if (Object.keys(kept).length !== Object.keys(details).length) this.update({ reviewDetails: kept });
+    if (index) {
+      const kept = Object.fromEntries(Object.entries(details).filter(([id]) => index.some(e => e.handId === id)));
+      if (Object.keys(kept).length !== Object.keys(details).length) this.update({ reviewDetails: kept });
+    }
+    // After a reconnect or a new game session, ask again (once) for what the open panel shows.
+    if ((joined || sessionChanged) && this.reviewWanted) { if (this.state.reviewFailed) this.update({ reviewFailed: null }); this.fetchReview(this.reviewWanted); }
   }
   rabbitHunt() { const hand = this.state.room?.holdem; if (hand?.street === 'complete' && hand.board.length < 5) this.social({ type: 'rabbitHunt', handId: hand.id }); }
   showCard(index: 0 | 1) { const hand = this.state.room?.holdem; if (hand?.street === 'complete') this.social({ type: 'showCard', handId: hand.id, index }); }
@@ -294,6 +330,7 @@ export class RoomClient {
   private disconnect(reason = 'reset') {
     if (this.socket) this.diagnostic('client_cleanup', {reason});
     this.generation++;
+    this.dropReviewRequests(); // a lost connection takes its unanswered review requests with it
     this.sendQueue = Promise.resolve();
     this.leaving = false;
     clearTimeout(this.leaveTimer);
@@ -461,23 +498,28 @@ export class RoomClient {
         this.remember({ code: message.room.code, token: message.token });
         this.update({ status: 'connected', checked:true, room: message.room, playerId: message.playerId, error: null, notice: undefined, reactions: [] });
         this.historyPending = null;
-        this.reviewPending.clear(); // answers to the previous connection never arrive here
-        this.reviewsFor(message.room);
+        this.reviewsFor(message.room, true); // requests of the previous connection are dropped and retried here
         this.socialFor(message.room, true);
       } else if (message.type === 'room' && joined) {
         if ((message.room.settingsRevision ?? 0) < (this.state.room?.settingsRevision ?? 0)) return;
         gameTiming.roomReceived('room', message.room.holdem, receivedAt, String(event.data).length, parsedAt - receivedAt);
         this.update({ room: message.room });
-        this.reviewsFor(message.room);
+        this.reviewsFor(message.room, false);
         this.socialFor(message.room, false);
       } else if (message.type === 'handReview' && joined) {
-        const id = message.review.hand.id;
-        this.reviewPending.delete(`${id}:${message.review.hand.revision}`);
-        for (const key of [...this.reviewPending]) if (key.startsWith(id + ':')) this.reviewPending.delete(key);
-        // A late answer for a hand this room no longer lists (other room, evicted) is dropped.
-        if (this.state.room?.handReviewIndex?.some(e => e.handId === id)) this.update({ reviewDetails: { ...this.state.reviewDetails, [id]: message.review } });
+        const id = message.review.hand.id, pending = this.reviewPending.get(id);
+        // Only an answer to a request of this connection/room/session counts; anything else is late.
+        if (!pending) return;
+        clearTimeout(pending.timer); this.reviewPending.delete(id);
+        const cached = this.state.reviewDetails?.[id];
+        // Never replace a newer copy, and never keep a hand this room no longer lists.
+        if (this.state.room?.handReviewIndex?.some(e => e.handId === id) && (!cached || message.review.hand.revision >= cached.hand.revision))
+          this.update({ reviewDetails: { ...this.state.reviewDetails, [id]: message.review }, ...(this.state.reviewFailed === id ? { reviewFailed: null } : {}) });
+        // The index moved on while this answer was travelling: fetch the newer revision once.
+        if (this.reviewWanted === id) this.fetchReview(id);
       } else if (message.type === 'handReviewNotModified' && joined) {
-        for (const key of [...this.reviewPending]) if (key.startsWith(message.handId + ':')) this.reviewPending.delete(key);
+        const pending = this.reviewPending.get(message.handId);
+        if (pending) { clearTimeout(pending.timer); this.reviewPending.delete(message.handId); }
       } else if (message.type === 'chat' && joined) {
         this.mergeChat([message.message]);
       } else if (message.type === 'chatPage' && joined) {
@@ -488,7 +530,7 @@ export class RoomClient {
       } else if (message.type === 'rabbit' && joined) {
         if (this.state.room?.holdem?.id === message.handId) this.update({ rabbit: { handId: message.handId, cards: message.cards } });
       } else if (message.type === 'requestRejected' && joined) {
-        if (message.request === 'handReview') this.reviewPending.clear();
+        if (message.request === 'handReview') { this.dropReviewRequests(); if (this.reviewWanted) this.update({ reviewFailed: this.reviewWanted }); }
         if (message.request === 'chatHistory') { this.historyPending = null; if (this.state.chat) this.update({ chat: { ...this.state.chat, loading: false } }); }
         this.diagnostic('client_request_rejected', { request: message.request, reason: message.reason });
       } else if (message.type === 'error') {

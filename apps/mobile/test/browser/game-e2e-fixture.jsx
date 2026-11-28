@@ -32,7 +32,8 @@ function E2EApp() {
   // FT-FEAT-011 social wiring, same as App.tsx.
   const social = { chat: room.chat, reactions: room.reactions, rabbit: room.rabbit, sendChat: room.sendChat, loadOlderChat: room.loadOlderChat,
     react: room.react, reactionReady: room.reactionReady, rabbitHunt: room.rabbitHunt, showCard: room.showCard,
-    reviewDetails: room.reviewDetails, requestReview: room.requestReview };
+    reviewDetails: room.reviewDetails, requestReview: room.requestReview,
+    releaseReview: room.releaseReview, reviewFailed: room.reviewFailed };
   const actions = { onRequestSeat: seats.onRequest, onCancelSeat: seats.onCancel, onResolveSeat: seats.onResolve, onStandUp: seats.onStandUp,
     onRequestRebuy: rebuys.onRequest, onCancelRebuy: rebuys.onCancel, onResolveRebuy: rebuys.onResolve };
   if (room.room?.holdem) return <GameScreen audio={audio} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}

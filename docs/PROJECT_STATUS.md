@@ -1,8 +1,12 @@
 # Friends Table 현재 개발·배포 상태
 
-갱신: 2026-11-28 KST (FT-FEAT-011 5단계 구현·자체 검증, 단일 로컬 커밋).
+갱신: 2026-11-29 KST (FT-FEAT-011 최종 독립 재검증, 잔여 결함으로 완료 보류).
 
-> **최신(2026-11-28 Claude Code): 독립 검증 결함 FT-BUG-012~015 수정 + 복기 전송 최적화(색인 + 요청 시 상세, 10석·20명 일반 액션 3.24MB → 0.17MB) + 테스트 도구 보완.** Node 22 VM: tsc 0·서버 392·모바일 129. Codex 재검증(Windows Node 24·E2E) 대기. 추가 로컬 커밋 1개, push·배포·DB 변경 없음, SQL 불변. [결정](decisions.md#2026-11-28--ft-feat-011-독립-검증-후-보완)·[검증](testing.md#2026-11-28-ft-feat-011-독립-검증-후-보완-자체-검증-claude-code).
+> **최신(2026-11-29 Claude Code): FT-FEAT-011 잔여 P2(FT-BUG-015 legacy 공개·옛 체크포인트 출처, FT-BUG-016 복기 응답 유실 로딩) 수정.** Node 22 VM: tsc 0·서버 405·모바일 130. Codex 재검증 대기. 추가 로컬 커밋 1개, push·배포·DB 변경 없음, SQL 불변. [결정](decisions.md#2026-11-29--ft-feat-011-잔여-p2-보완-ft-bug-015-잔여ft-bug-016)·[검증](testing.md#2026-11-29-ft-feat-011-잔여-p2-보완-자체-검증-claude-code).
+
+> 직전 2026-11-29 Codex 최종 독립 재검증: HEAD `5adf453`, Windows Node 24.19.0. 타입 0·서버 392/392·모바일 129/129·필수 E2E 전부 통과(social 도구 shim 수정 후 42). A/B/C 해결 확인, D 구 공개/옛 체크포인트 출처 잔여(FT-BUG-015), E 응답 유실 후 복기 로딩 고착 신규(FT-BUG-016)로 **최종 완료 보류**. 10석20인·리뷰10개 액션 3,192,375→174,351B(94.5% 감소). 제품 수정·커밋·push·배포·실사용 접근 없음. 6단계 미착수. [최종 보고서](ft-feat-011-final-review.txt).
+
+> **이전 자체 보고(2026-11-28 Claude Code): 독립 검증 결함 FT-BUG-012~015 수정 + 복기 전송 최적화(색인 + 요청 시 상세, 10석·20명 일반 액션 3.24MB → 0.17MB) + 테스트 도구 보완.** Node 22 VM: tsc 0·서버 392·모바일 129. Codex 재검증(Windows Node 24·E2E) 대기. 추가 로컬 커밋 1개, push·배포·DB 변경 없음, SQL 불변. [결정](decisions.md#2026-11-28--ft-feat-011-독립-검증-후-보완)·[검증](testing.md#2026-11-28-ft-feat-011-독립-검증-후-보완-자체-검증-claude-code).
 
 > **직전 독립 검증(2026-11-28 Codex): Windows Node24·기존 E2E 통과, P2 FT-BUG-012~015 발견으로 5단계 완료 보류. 제품 수정 없음. [보고서](ft-feat-011-independent-review.txt).**
 

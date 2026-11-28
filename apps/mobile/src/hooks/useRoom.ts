@@ -62,6 +62,7 @@ export function useRoom(accountId: string | null) {
     rabbitHunt: () => current()?.rabbitHunt(),
     showCard: (index: 0 | 1) => current()?.showCard(index),
     requestReview: (handId: string) => current()?.requestReview(handId),
+    releaseReview: () => current()?.releaseReview(),
     refresh: () => current()?.refresh(),
     cancel: () => current()?.cancel(),
     clearNotice: () => current()?.clearNotice(),

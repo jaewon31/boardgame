@@ -32,7 +32,7 @@ export interface SocialProps {
   sendChat: (text: string) => boolean; loadOlderChat: () => void;
   react: (kind: ReactionId, targetId?: string) => boolean; reactionReady: () => boolean;
   rabbitHunt: () => void; showCard: (index: 0 | 1) => void;
-  reviewDetails?: Record<string, HandReview>; requestReview?: (handId: string) => void;
+  reviewDetails?: Record<string, HandReview>; requestReview?: (handId: string) => void; releaseReview?: () => void; reviewFailed?: string | null;
 }
 
 interface Props {
@@ -123,7 +123,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         </View>
       </KeyboardAvoidingView>
     </Modal>
-    <HandReviewButton room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} />
+    <HandReviewButton room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
     <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
       onLeave={leave} onStandUp={onStandUp} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />

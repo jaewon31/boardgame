@@ -472,3 +472,42 @@ node scripts/test-game-e2e.cjs
 추가 확인 요청: Codex 독립 테스트(`ft011-independent.test.mjs`, `ft011-wire.mjs`, `ft011-benchmark.cjs`)를 수정본에 다시 실행. 새 클라이언트와 `8cb9dfa`/`9c32875` 서버의 혼합 조합, 구 클라이언트와 새 서버의 조합. 가로 키보드에서 채팅 패널의 실제 모습(PNG).
 
 미검증: 위 전부, Node 24, 실제 브라우저 렌더링·키보드, 실기기, 실사용 저장본·배포.
+
+
+## 2026-11-29 FT-FEAT-011 최종 독립 재검증 (Codex)
+
+2026-11-29 Codex 최종 독립 재검증: HEAD `5adf453`, Windows Node 24.19.0. 타입 0·서버 392/392·모바일 129/129·필수 E2E 전부 통과(social 도구 shim 수정 후 42). A/B/C 해결 확인, D 구 공개/옛 체크포인트 출처 잔여(FT-BUG-015), E 응답 유실 후 복기 로딩 고착 신규(FT-BUG-016)로 **최종 완료 보류**. 10석20인·리뷰10개 액션 3,192,375→174,351B(94.5% 감소). 제품 수정·커밋·push·배포·실사용 접근 없음. 6단계 미착수. [상세 수치·실패·재현 명령](ft-feat-011-final-review.txt).
+
+- Windows Node v24.19.0: npm.cmd run typecheck(3 workspace) PASS, npm.cmd test 392/392, npm.cmd run test --workspace=@boardgame/mobile 129/129.
+- scripts/test-social-e2e.cjs: 원본 shim 오류 실패 → 도구만 수정 후42/42; test-input-browser.cjs PASS; information25, betting30, capacity26, seat29, table-ux43, game4인7핸드/결과16/16 PASS. social/game pageErrors0, favicon404 및 웹 native-driver fallback 경고 별도 기록.
+- 작업공간 ft011-final-independent.test.mjs 4/4, 기존 boundary2/2, 실제 구/신 RoomClient/lobby 혼합6/6 PASS. ft011-final-extra.test.mjs는3/5(공개 출처2건 실패), ft011-final-review-reconnect.cjs는 실제 응답 유실+소켓 종료 후 로딩 고착 실패. 전체 회귀 PASS로 이 추가 실패를 숨기지 않음.
+- 실측 WS 4/4·6/6·10/10·10/20, 리뷰0/10, 일반 액션/종료→다음/상세/조건부 재조회. 리뷰10개 액션92.2~95.6% 감소. 성공 캐시 재열기는0요청, raw knownRevision은93~94B 응답. 구 클라이언트는 기존 full detail 유지.
+- 이전 독립 도구 원본 보존. 페이지 복구를 끝낸 뒤 기존 전체 메시지 assertion 유지한 사본으로 재검증. social 조건 삭제 없음.
+- 캡처: 작업공간 ft011-chat-844-keyboard.png(이전) / ft011-final-chat-844-keyboard.png(현재), panel y-77/h280→y12/h191. 390px 세로도 유지. 실기기·운영·전체 구버전 브라우저 UI 매트릭스·저속 CPU 렌더 프로파일 미검증.
+
+## 2026-11-29 FT-FEAT-011 잔여 P2 보완 자체 검증 (Claude Code)
+
+환경: 사용자 PC Linux VM, **Node 22.23.5**, VM 안 테스트 사본(실제 저장소와 399개 파일 해시 일치). Codex의 미커밋 문서와 social E2E shim 수정은 보존했다.
+
+| 검사 | 결과 |
+| --- | --- |
+| tsc shared / server / mobile | 0 / 0 / 0 |
+| 서버 전체 | 405/405 (직전 392 + `reveal-source` 6 + `review-recovery` 7). VM 호출 시간 제한 때문에 3묶음(97·158·150)으로 실행, 2회 반복 통과 |
+| 모바일 전체 | 130/130 (직전 129 + 패널 복구 1) |
+
+- `reveal-source.test.ts`(FT-BUG-015): legacy `revealCards`의 자발 공개 기록과 쇼다운 승자 구분, 한 장 공개 후 legacy 전체 공개(혼합), 올인 노출은 자발 공개 아님, 옛 정산 핸드 체크포인트 복원 시 unknown 유지와 복원 뒤 새 공개는 정확히 기록, 옛 미정산 핸드는 known, 서버를 통한 구 클라이언트 요청·저장 리뷰·재시작 후 상세 응답, 정산 불변. `5adf453`의 `hand.ts`를 사본에 넣으면 6개 중 5개 실패(올인 1개는 원래도 통과).
+- `review-recovery.test.ts`(FT-BUG-016, 실제 lobby와 실제 RoomClient, 첫 응답을 버리고 소켓 종료): 최초 요청 유실 후 복구(재요청 1회, 그 뒤 유효 캐시는 요청 없음), 재접속 중 revision 변경, 유실 후 패널 닫기 → 재접속 때 요청 없음 → 다시 열면 조회, 반복 끊김(재접속마다 1회만), 재접속 중 다른 핸드 선택, 응답 없음 → 타임아웃·실패 상태·재조회·늦은 응답 무시, 게임 세션 변경과 방 이동 시 무효화. `5adf453`의 `RoomClient.ts`를 사본에 넣으면 7개 모두 실패.
+- 기존 복기 캐시·정보 유출 테스트(`review-transport`, `social`, `social-client`)는 변경 없이 통과.
+
+### Codex 최종 확인 명령 (Windows Node 24, 미실행 = 미검증)
+
+```
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run test --workspace=@boardgame/mobile
+node scripts/test-social-e2e.cjs
+node --experimental-strip-types --test "C:\Users\jwseo\Documents\ChatGPT\앱\ft011-final-extra.test.mjs"
+node "C:\Users\jwseo\Documents\ChatGPT\앱\ft011-final-review-reconnect.cjs"
+```
+
+미검증: Windows Node 24, 실제 브라우저의 복기 복구(Codex 재현 스크립트), 혼합 버전 조합, 실기기.

@@ -4,6 +4,8 @@
 
 ## 1. 기준점
 
+2026-11-29 Codex 최종 독립 재검증: HEAD `5adf453`, Windows Node 24.19.0. 타입 0·서버 392/392·모바일 129/129·필수 E2E 전부 통과(social 도구 shim 수정 후 42). A/B/C 해결 확인, D 구 공개/옛 체크포인트 출처 잔여(FT-BUG-015), E 응답 유실 후 복기 로딩 고착 신규(FT-BUG-016)로 **최종 완료 보류**. 10석20인·리뷰10개 액션 3,192,375→174,351B(94.5% 감소). 제품 수정·커밋·push·배포·실사용 접근 없음. 6단계 미착수. [최종 보고서](../ft-feat-011-final-review.txt). 아래 기록은 과거 이력이다.
+
 갱신: 2026-11-28 KST · Claude Code · FT-FEAT-011(5단계) 구현·자체 검증 후 단일 로컬 커밋 `feat: add table chat, reactions, rabbit hunting and hand review`(부모 `8cb9dfa`, 정확한 해시는 `git log -1`). 원격 추적 ref 대비 +5, push 없음. 기존 미추적 SQL만 커밋 제외·SHA-256 `89CCBA7A…3C49` 불변. 배포/DB 변경/실사용 환경 접근 없음. **역할: Claude Code = 구현·자체 검증, Codex = 독립 리뷰·Windows Node 24·브라우저 E2E 최종 검증(사용자 지시 2026-11-28 21:01).** 6단계 미착수.
 
 (직전) 갱신: 2026-11-28 KST · Codex · Claude 독립 검토 후 FT-FEAT-010 최종 보완·필수 로컬 검증 완료.
@@ -34,6 +36,16 @@
 | 백업 | `C:\Users\jwseo\Desktop\boardgame-backups\20261122-020217\` — `repo-all.bundle`(전체 ref), `uncommitted.patch`, `worktree/`(미커밋·미추적 파일 원본 + CLAUDE.md), `status.txt`, `HEAD.txt`, `branches.txt`. 검증: bundle verify, 클론 후 HEAD 일치, 패치 역적용 check, 파일별 바이트 비교 모두 통과. 무시 파일(.env.local, SQLite 등)은 백업에 포함하지 않음 |
 
 ## 2. 현재 상태와 진행 중 작업
+
+- **최신: 2026-11-29 01:46~ Claude Code — FT-FEAT-011 잔여 P2 보완 (IMPLEMENTED, Codex 재검증 대기)**. `5adf453` 위에 추가 로컬 커밋 1개(amend 없음, 해시 `git log -1`). Codex의 미커밋 문서(체크리스트·현황·본 문서·testing 수정, `docs/ft-feat-011-final-review.txt` 신규)와 `scripts/test-social-e2e.cjs` shim 수정은 내용 그대로 보존해 **이 커밋에 포함**했다.
+  - FT-BUG-015 잔여: legacy `revealCards`도 자발 공개로 기록, 체크포인트 `sourcesKnown`, 옛 정산 핸드는 unknown 유지. FT-BUG-016: 패널이 보여 주는 핸드와 연결·방·세션 단위 미완료 요청 분리, 재접속·세션 변경 뒤 1회 재요청, 타임아웃 후 ↻ 재조회, 늦은 응답 무시. 정책 [decisions](../decisions.md#2026-11-29--ft-feat-011-잔여-p2-보완-ft-bug-015-잔여ft-bug-016), 검증 [testing](../testing.md#2026-11-29-ft-feat-011-잔여-p2-보완-자체-검증-claude-code).
+  - 자체 검증(Node 22 VM): tsc 0, 서버 405/405(2회), 모바일 130/130. 신규 회귀는 구 코드에서 실패 확인(015: 5/6, 016: 7/7).
+  - **Codex가 할 일**: testing 최신 절 명령(Windows Node 24, social E2E, Codex의 `ft011-final-extra.test.mjs`·`ft011-final-review-reconnect.cjs` 재실행), 혼합 버전. 검수 지점: `hand.ts` `revealCards`/`sourcesKnown` 복원 규칙, `RoomClient` `fetchReview`/`reviewsFor(joined)`/응답 수락 조건, `HandReview` `onRelease`·`review-retry`.
+
+- **최신: 2026-11-29 Codex 최종 독립 재검증: HEAD `5adf453`, Windows Node 24.19.0. 타입 0·서버 392/392·모바일 129/129·필수 E2E 전부 통과(social 도구 shim 수정 후 42). A/B/C 해결 확인, D 구 공개/옛 체크포인트 출처 잔여(FT-BUG-015), E 응답 유실 후 복기 로딩 고착 신규(FT-BUG-016)로 **최종 완료 보류**. 10석20인·리뷰10개 액션 3,192,375→174,351B(94.5% 감소). 제품 수정·커밋·push·배포·실사용 접근 없음. 6단계 미착수.** [근거/재현/권고](../ft-feat-011-final-review.txt).
+  - 다음 작업은 사용자 지시 후 FT-BUG-015 잔여 및 FT-BUG-016 보완. 이번 검수에서는 직접 수정하지 않고 대기한다.
+  - 테스트 도구 `scripts/test-social-e2e.cjs`의 viewport 기본값만 2줄 수정(기존 assertion 보존). 문서/도구 미커밋, SQL 불변.
+  - 구9c/신5ad 서버×클라이언트4조합+구8cb 서버2조합 기본 프로토콜 PASS. 실기기 Android/iOS, 실제 인증 전환·운영 미검증.
 
 - **최신: 2026-11-28 23:28~ Claude Code — FT-FEAT-011 독립 검증 결함 보완 (IMPLEMENTED, Codex 재검증 대기)**. 기준 `9c32875` 위에 추가 로컬 커밋 1개(amend 없음, 해시 `git log -1`). Codex의 미커밋 문서(체크리스트·현황·본 문서 수정, `docs/ft-feat-011-independent-review.txt` 신규)는 내용 그대로 보존하고 **이 커밋에 포함**했다(그 위에 Claude 기록만 추가).
   - 수정: A 채팅 재접속 누락(FT-BUG-012), B 래빗 연장 후 인원 부족·재착석 축소(013), C 가로 키보드 채팅 잘림(014), D 두 장 자발 공개 출처(015), E 복기 전송 최적화(색인 + 요청 시 상세 + 클라이언트 캐시), F input/social E2E 도구. 원인·정책 [decisions](../decisions.md#2026-11-28--ft-feat-011-독립-검증-후-보완), 수치 [testing](../testing.md#2026-11-28-ft-feat-011-독립-검증-후-보완-자체-검증-claude-code).
@@ -307,6 +319,13 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-29 01:46~ KST · Claude Code · 구현(FT-FEAT-011 잔여 P2: FT-BUG-015·016)
+- 브랜치/HEAD/dirty: feature/seat-management / `5adf453` + Codex 미커밋 문서·social shim → 추가 로컬 커밋 1개 / 커밋 후 미추적 SQL만. push 없음
+- 한 일 (변경 파일): `apps/server/src/holdem/hand.ts`, `apps/mobile/src/services/RoomClient.ts`·`hooks/useRoom.ts`·`components/HandReview.tsx`·`screens/GameScreen.tsx`·`App.tsx`, fixture `game-e2e-fixture.jsx`, 테스트 신규 `apps/server/test/{reveal-source,review-recovery}.test.ts`·추가 `apps/mobile/test/social-ui.test.cjs`, 문서 decisions·testing·체크리스트·현황·본 문서(Codex 변경 포함)
+- 실행한 테스트와 결과: VM Node 22.23.5 — tsc 0×3, 서버 405/405 ×2(묶음), 모바일 130/130, 구 코드 대조(신규 회귀 실패 재현)
+- 미실행·미검증: Windows Node 24, 브라우저(Codex 복구 재현 스크립트 포함), 혼합 버전, 실기기
+- 승인 대기: 없음(지시 범위 내 커밋). push·배포·6단계는 별도 지시
 
 ### 2026-11-28 23:28~ KST · Claude Code · 구현(FT-FEAT-011 독립 검증 결함 보완)
 - 브랜치/HEAD/dirty: feature/seat-management / `9c32875` + Codex 미커밋 문서 4개 → 추가 로컬 커밋 1개(해시 `git log -1`) / 커밋 후 미추적 SQL만. push 없음

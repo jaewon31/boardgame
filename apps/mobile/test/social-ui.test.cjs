@@ -266,3 +266,24 @@ test('chat panel fits a short visible area (landscape keyboard, FT-BUG-014): no 
   eq(web.data, { chatPanel: 'true' });
   assert.equal(ios.flat.minHeight, 280, 'native keeps the previous minimum');
 });
+
+test('review panel recovery (FT-BUG-016): closing releases the request; a failed fetch shows a retry control', () => {
+  const states = []; let cursor = 0; let effects = []; const deps = [];
+  const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; },
+    useEffect(fn, d) { const i = effects.length; effects.push(() => { if (!deps[i] || d.some((x, k) => x !== deps[i][k])) { deps[i] = d; fn(); } }); } };
+  const { HandReviewButton } = compile('apps/mobile/src/components/HandReview.tsx', { react, 'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
+    './PokerCards': { CardFace: 'CardFace' }, '../services/betting': compile('apps/mobile/src/services/betting.ts'), '../services/handReview': review });
+  const calls = [];
+  const r = room(settled(), { handReviews: undefined, handReviewIndex: [{ handId: 'h2', number: 2, revision: 5, smallBlind: 10, bigBlind: 20 }] });
+  const draw = failed => { cursor = 0; effects = []; const v = walk(HandReviewButton({ room: r, playerId: 'a', details: {}, failed, onRequest: id => calls.push(['request', id]), onRelease: () => calls.push(['release']) })); effects.forEach(e => e()); return v; };
+  let v = draw(null);
+  v.nodes.find(n => n.props?.testID === 'history-toggle').props.onPress();
+  v = draw(null);
+  assert.ok(v.nodes.find(n => n.props?.testID === 'review-loading'));
+  v = draw('h2');
+  assert.equal(v.nodes.some(n => n.props?.testID === 'review-loading'), false, 'not stuck loading after a failure');
+  v.nodes.find(n => n.props?.testID === 'review-retry').props.onPress();
+  v.nodes.find(n => n.props?.testID === 'history-toggle').props.onPress();
+  draw(null);
+  eq(calls, [['release'], ['request', 'h2'], ['request', 'h2'], ['release']], 'release while closed, request on open, retry on tap, release on close');
+});

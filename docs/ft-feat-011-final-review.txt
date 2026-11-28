@@ -1,0 +1,195 @@
+Friends Table — FT-FEAT-011 최종 독립 재검증
+2026-11-29 KST / Codex / Windows Node v24.19.0 / Chrome 157.0.8103.80
+대상: feature/seat-management, 5adf453be53a1b8a2165de484e96fe6eb63e4d12
+비교: 9c32875..5adf453 (과거 호환 기준 8cb9dfa)
+
+1. 결론
+최종 완료 보류. 기존 A/B/C는 로컬 재검증 통과, D는 일부 미해결,
+E는 전송량 목표 달성이나 연결 복구 결함 발견, F는 테스트 도구 보완 후 통과.
+P0/P1 발견 없음. 제품 코드는 수정하지 않았다. P2 두 항목(FT-BUG-015 잔여,
+FT-BUG-016 신규)을 재현했고 수정 권고만 남겼다. 6단계 미착수.
+최초 검증 보고서는 docs/ft-feat-011-independent-review.txt에 보존했다.
+
+2. A~F 결과
+A / FT-BUG-012: PASS. 실제 WS에서 연결 중단 중 31개/125개 메시지,
+페이지 조회 중 새 메시지, seq 1부터 끝까지 정확한 순서/중복 없음/hasMore=false 확인.
+40개 누락 기존 독립 테스트도 재사용. 새 구현은 최신 연속 구간부터 보여주고
+이전 페이지를 조회하므로 원본의 '재접속 직후 전체41개' 조건은 처음 실패했다.
+원본은 보존하고 별도 테스트에서 페이지를 모두 조회한 뒤 기존 전체41개 assertion과
+seq1..41 assertion을 유지했다. 누락을 허용하도록 assertion을 삭제하지 않았다.
+방/채팅 세션 변경 캐시 초기화 및 계정 변경 동기 마스킹 확인.
+
+B / FT-BUG-013: PASS. 기본5초, 최초 래빗 총8초, 추가 요청 미연장,
+5초 후 요청, 다음 핸드/재시작 후 이전 요청 거절, 실제 raw-frame 비공개 확인.
+standUp→재착석 후 확정 deadline 차이 0ms. 전체 서버의 rabbit-timer 회귀도 통과.
+래빗 없는 확정5초, 연결 복구/방장 변경, 부족 인원 이후 기존 대기 정책,
+8초 마감 및 인증 지연 중 핸드 전환 경계는 서버 회귀/기존 boundary 테스트로 확인.
+기존 boundary의 방장 이탈/방 삭제 테스트도 통과.
+
+C / FT-BUG-014: 브라우저 PASS. 이전/현재 독립 캡처 비교.
+390x844에서 가상 키보드 visualHeight464: panel y172/h280, 입력 y396/h44.
+844x390에서 visualHeight215: 이전 panel y-77/h280 → 현재 y12/h191.
+현재 헤더/닫기 버튼/입력/전송 버튼 모두 가시영역 안에 있고 목록 높이만63으로 축소.
+table viewport390 유지. social/input E2E 통과. 실제 Android/iOS 키보드는 미검증.
+캡처: workspace ft011-chat-844-keyboard.png → ft011-final-chat-844-keyboard.png.
+
+D / FT-BUG-015: PARTIAL. 신 showCard 한 장/두 장 경로의 voluntaryShown,
+SHOW, 저장/복구는 회귀와 실제 상세 응답에서 통과. 아래 구 revealCards 및
+과거 체크포인트 출처 문제는 여전히 재현된다. 정산/승패 오류나 비공개 카드 유출은 아니다.
+
+E: 전송 구조/캐시 기본 동작 PASS, 연결 복구는 FAIL(FT-BUG-016).
+new/new 일반 상태에 복기 상세 없음. 패널 미열람 사용자에게 상세 전달 없음.
+최초 조회1회, 동일 revision 재조회는 요청 자체0회. knownRevision 직접 요청 시
+별도 notModified 응답93~94B. 자발 공개 revision 변경 때 선택한 핸드만 재조회.
+성공한 캐시는 재접속 후 유효, 방 변경 및 색인에서 제거된 핸드는 폐기.
+계정 변경은 useRoom의 새 RoomClient 생성/이전 콜백 차단/동기 상태 마스킹으로 격리.
+이전 방 상세 응답 주입 시 무시. 같은 연결에서 서버 메시지는 순서대로 처리된다.
+게임 세션 resetChips는 채팅만 지우고 기존 room.reviews는 유지한다(lobby.ts:1186).
+따라서 같은 방·계정·handId의 복기 캐시는 유지되는 구조이며 '세션 초기화 시
+모든 복기 캐시를 지움'은 구현되어 있지 않다. 방 히스토리 유지와 모순되는 유출은
+발견하지 않았고, 이 동작을 캐시 초기화 완료라고 보고하지 않는다.
+
+F: input PASS. 5번째 방 설정(maxRebuy) 입력 보완 확인, 기존 조건 삭제 없음.
+social 원본은 실행 실패: addInitScript가 viewport meta 적용 전 innerHeight를
+고정해서 chat-send가 화면 밖으로 밀렸다. 테스트 shim만 실제 visualViewport
+height getter를 기본값으로 사용하도록 2줄 수정, 42/42 PASS. assertion 변경 없음.
+제품 결함과 구분되는 P3 테스트 도구 문제이며 이번 작업에서 허용 범위 내 해결했다.
+
+3. 잔여 결함과 수정 권고
+[P2] FT-BUG-015-a: 구 revealCards 요청의 자발 공개 출처가 누락됨.
+파일: apps/server/src/holdem/hand.ts:370-376, :438;
+      apps/mobile/src/services/handReview.ts:78-82.
+재현: 정상 체크/콜 쇼다운 후 패배자가 아직 숨긴 자신의 카드를 legacy revealCards로
+공개. 공개된 cards/revealed는 있으나 voluntaryShown 없음, revealSourcesKnown=true.
+새 클라이언트는 'game'으로 분류하고 SHOW를 표시하지 않는다.
+구 클라이언트와의 정상 지원 프로토콜이므로 새 showCard만 고쳐서는 해결되지 않는다.
+권고: legacy revealCards에도 자발 공개 메타데이터를 기록하고 저장/복구/새 복기 표시
+회귀 추가. 자동 올인 노출을 자발 공개로 바꾸지 않도록 분리해야 한다.
+증거: ft011-final-extra.test.mjs의 legacy revealCards 테스트 실패.
+
+[P2] FT-BUG-015-b: 과거 체크포인트에서 출처를 'known'으로 승격함.
+파일: apps/server/src/holdem/hand.ts:29-32, :97-115;
+      apps/server/src/lobby.ts:615-622.
+재현: 8cb9dfa 엔진으로 끝난 핸드/공개를 checkpoint → 새 HoldemHand.restore →
+reviewFor. 출처를 구분할 정보가 없는데 무조건 revealSourcesKnown:true가 된다.
+syncGame도 완료 핸드의 저장 리뷰를 매번 재생성하므로 단순 엔진 전용 문제가 아니다.
+revealed 집합은 자동 올인 노출과 구 자발 공개가 함께 쓰므로 이것만으로 추정 금지.
+권고: checkpoint에 출처 기록 버전/known 플래그를 저장하고 옛 저장본은 unknown으로
+유지. 이미 저장된 옛 SavedReview의 unknown fallback은 정상이며, 재생성 경로도
+같은 정책을 유지해야 한다. 기존 지급/전적 로직은 변경하지 말 것.
+증거: ft011-final-extra.test.mjs의 old checkpoint 테스트 실패.
+
+[P2] FT-BUG-016: 복기 최초 상세 응답 유실 후 재접속해도 로딩이 끝나지 않음.
+파일: apps/mobile/src/components/HandReview.tsx:24;
+      apps/mobile/src/services/RoomClient.ts:122-130, :464.
+재현: 패널을 열어 첫 handReview 요청 → 응답을 클라이언트가 소비하기 전에 소켓 종료
+→ 같은 handId/revision으로 연결 복구. joined에서 pending은 지우지만 effect의
+open/lazy/id/revision은 같아 요청 재발행이 없다. status=connected, details=[],
+review-loading=true를 실제 브라우저에서 확인, 기존 player 표시 대기 assertion 실패.
+패널을 닫았다 열면 재시도 가능하나 자동 복구 요구를 충족하지 못한다.
+권고: 현재 열린/필요한 상세의 미완료 요청을 연결 복구 시 재시도하도록 연결 세대 또는
+명시적 로딩/실패 상태를 사용. 성공 캐시에는 불필요한 요청을 보내지 않도록 유지.
+최초 요청 유실/갱신 요청 유실/오프라인 중 패널 열기 각각의 브라우저 회귀 추가.
+증거: ft011-final-review-reconnect.cjs, .log, .png. 응답 드롭+소켓 종료만 주입했으며
+제품 코드는 수정하지 않았다. 실패를 예상 통과 처리하지 않았다.
+
+4. Windows 전체 회귀
+npm.cmd run typecheck: shared/server/mobile 모두 PASS.
+npm.cmd test: 서버392/392 PASS, skipped0.
+npm.cmd run test --workspace=@boardgame/mobile: 모바일129/129 PASS, skipped0.
+node scripts/test-social-e2e.cjs: 최초 도구 오류 → shim 수정 후42/42 PASS.
+node scripts/test-input-browser.cjs: PASS (IME/영문/숫자/Backspace/Enter/설정/레이아웃).
+node scripts/test-information-e2e.cjs: 25 PASS.
+node scripts/test-betting-e2e.cjs: 30 PASS.
+node scripts/test-capacity-e2e.cjs: 26 PASS (10석/총20인 포함).
+node scripts/test-seat-e2e.cjs: 29 PASS.
+node scripts/test-table-ux-e2e.cjs: 43 PASS.
+node scripts/test-game-e2e.cjs: 4인 연속7핸드 PASS, 결과순서16/16.
+game late action sound0; 서버 action→broadcast n94/p50 0.8/p90 1.2/max2.5ms.
+social/game pageErrors=[]; console error는 테스트 정적 서버 favicon.ico 404만.
+game에는 웹 Animated native driver fallback 경고가 존재한다(새 제품 예외 아님).
+독립 기존 수정판4/4, boundary2/2, 혼합버전6/6 PASS.
+추가 독립5개는3PASS/2FAIL(위 FT-BUG-015 두 재현). 연결복구 브라우저 추가검증 FAIL.
+전체 회귀 통과와 추가 경계검증 실패를 분리한다.
+
+5. 실제 WebSocket 전송량
+측정: UTF-8 JSON application payload byte 합, 방 전체 수신자 기준, TCP/WS 헤더 제외.
+실제 각 ref의 lobby 서버를 번들하여 동일 checkpoint/기존 독립 fixture로 비교.
+시드 기록에는 현재 사용자 개인 카드가 없음. 새 클라이언트 모두 reviewIndex:true.
+일반 액션은 CALL 1회. 종료→다음은 마지막 FOLD 완료 상태와 다음 핸드 상태의 두 방송.
+타이머는 측정 시간을 줄이려고350ms로 설정(5/8초 정확성은 별도 기본값 실측).
+아래 표는 ft011-final-wire.json에서 생성한 수치다.
+
+착석/총원 | 누적 | 액션 old→new B | 감소 | 종료→다음 old→new B | 감소
+4/4 | 0 | 13,225 → 13,241 | -0.1% | 55,653 → 30,147 | 45.8%
+4/4 | 10 | 223,615 → 17,521 | 92.2% | 422,834 → 37,854 | 91.0%
+6/6 | 0 | 24,834 → 24,857 | -0.1% | 106,103 → 57,179 | 46.1%
+6/6 | 10 | 552,149 → 31,269 | 94.3% | 1,078,964 → 68,731 | 93.6%
+10/10 | 0 | 58,132 → 58,174 | -0.1% | 252,341 → 135,293 | 46.4%
+10/10 | 10 | 1,577,875 → 68,863 | 95.6% | 2,963,731 → 154,550 | 94.8%
+10/20 | 0 | 152,891 → 152,973 | -0.1% | 577,879 → 343,934 | 40.5%
+10/20 | 10 | 3,192,375 → 174,351 | 94.5% | 6,000,650 → 382,447 | 93.6%
+
+복기10개 일반 액션 감소92.2~95.6%, 종료→다음91.0~94.8%: 목표90% 이상 충족.
+복기0개 일반 액션은 기존 상세가 없어 약16~82B 증가, 90% 감소 적용 대상이 아니다.
+복기0개의 종료→다음은 첫 리뷰가 생겨 약40.5~46.4% 감소한다.
+새 상태의 detailFrames는 모든 조합0. 첫 상세3352~6018B, 직접 knownRevision
+재조회 notModified93~94B, 비요청 수신자0명. 실제 RoomClient 캐시 재열기는0B/0요청.
+Claude의10/20 액션3,242,508→174,802B와 본3,192,375→174,351B 차이는
+같은200핸드 난수 시드라도 원래 fixture/플레이어명/기록이 다른 측정 조건 때문이다.
+Claude의 핸드 전환 구간은 CALL 이후 모든 FOLD를 포함한 구간이므로 본 보고서의
+마지막 FOLD부터 다음 시작까지 두 방송과 총량을 직접 비교하면 안 된다.
+구 클라이언트는 호환을 위해 전체 리뷰를 계속 수신한다. 따라서 혼합 방 전체가
+무조건90% 감소하는 것은 아니며 새 클라이언트 비율에 따라 절감률이 달라진다.
+기존 ft011-benchmark.cjs도 ref만 바꾼 사본으로 실행: 리뷰 자체 크기는 대체로
+known 필드26B만 증가. 해당 clone/serialize/parse 수치는 full-detail synthetic
+벤치이므로 최적화된 일반 WS 성능으로 오인하지 않는다. 정확한 렌더 CPU 비교는 미실시.
+
+6. 권한/카드 정보 및 캐시
+서버 전체 social/review 회귀와 raw WS에서 래빗 요청자 전용, 타인 숨긴 홀 카드
+미전송, 상세 조회자의 ownCards만 보충, 비멤버/다른 방 hand 조회 거부 확인.
+다른 방 실제 요청은 not_found, 본인 상세는 본인2장/숨긴 타인null 확인.
+자발 공개 후 revision 변경/해당 핸드 상세만 갱신, 래빗이 리뷰에 섞이지 않음 확인.
+계정 변경 테스트는 로컬 인증 stub + 실제 useRoom 코드 검토/roomStateForAccount
+즉시 마스킹으로 수행했다. 실사용 Supabase 계정으로 로그인 전환하지 않았다.
+일반 캐시 유지·방 변경·이전 방 늦은 응답 무시는 PASS, 요청 유실 복구는 FAIL.
+
+7. 구/신 호환성 및 저장 데이터
+실제 소스 번들 RoomClient/lobby, loopback WS에서 서버9c/5ad × 클라이언트9c/5ad
+4조합 모두 생성/참여/핸드/리뷰/개인 카드 필터 PASS. 추가 서버8cb × 클라이언트9c/5ad
+2조합도 PASS. 구서버→신클라이언트는 전체 리뷰 fallback, 신서버→구클라이언트는
+기존 전체 리뷰 유지, 신/신은 index/detail. 이 결과는 프로토콜 스모크 검증이며
+모든 구버전 브라우저 화면의 기능 완전 검증을 뜻하지 않는다.
+저장 형식 로드/개인 카드 분리/새 voluntaryShown 복구 PASS. 옛 저장 리뷰 표시
+fallback PASS지만 옛 checkpoint에서 리뷰 재생성 시 출처 보존은 FAIL(015-b).
+
+8. UI/미검증/이월
+불필요한 기능 설명 추가 없음, 직접 카드/보드 조작 유지, 무조건 콜 위험 안내 유지.
+기존 FT-UI-008 실기기/키보드/화면 이월은 별개로 남긴다. 최종 디자인 작업 없음.
+실제 Android/iOS, 실제 OS 키보드/안전영역, 실사용 인증, 운영 배포는 미검증.
+사회 기능은4개 브라우저(3착석+1관전), capacity는10석20인, game은4인7핸드에서
+각각 검증했다. 20인 전원에서 모든 사회 기능을 동시에 장시간 스트레스한 것은 아니다.
+저속 단말 React 렌더 프로파일, 모바일 메모리 장시간 증가, 모든 OS 타이밍 조합은 미검증.
+신규 P2는 후속 보완 대상이며 6단계/기존 UI 이월로 넘겨 완료 처리하지 않는다.
+
+9. 증거 및 재현 명령
+도구/로그 루트: C:\Users\jwseo\Documents\ChatGPT\앱\
+전체 회귀 로그: ft011-final-{types,server,mobile,social-e2e,social-fixed-e2e,input-e2e,
+information-e2e,betting-e2e,capacity-e2e,seat-e2e,table-ux-e2e,game-e2e}.log.
+독립 도구: ft011-final-independent.test.mjs, ft011-boundary.test.mjs,
+ft011-final-extra.test.mjs, ft011-final-compat.test.mjs,
+ft011-final-wire.mjs/.json, ft011-final-benchmark.cjs/.json,
+ft011-final-review-reconnect.cjs/.log/.png, ft011-final-chat-layout.cjs/.json/.png.
+원래 ft011-independent.test.mjs, ft011-benchmark.cjs, ft011-wire.mjs 및 로그 보존.
+실행 예: node --experimental-strip-types --test "C:\Users\jwseo\Documents\ChatGPT\앱\ft011-final-extra.test.mjs"
+실행 예: node "C:\Users\jwseo\Documents\ChatGPT\앱\ft011-final-review-reconnect.cjs"
+혼합 버전 번들 생성: node ft011-final-versions.cjs (작업공간에서 실행).
+브라우저 출력 .qa-web/*는 gitignore된 로컬 테스트 산출물이다.
+
+10. 작업 제한
+제품 apps/packages 변경 없음. 변경은 social E2E shim과 검증 문서에 한정.
+HEAD/브랜치 유지, commit/push/Cloudflare/Railway/DB/Supabase/Volume/환경파일 변경 없음.
+실사용 데이터 접근 없음. 격리 loopback 서버/메모리 저장소/가짜 인증만 사용.
+기존 미추적 SQL SHA256:
+89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49 유지.
+문서 갱신 후 추가 구현 없이 대기. 최종 완료는 FT-BUG-015/016 보완 재검증 후 판단.

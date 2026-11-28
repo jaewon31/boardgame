@@ -28,7 +28,7 @@ export class HoldemHand {
   reviewFor(id: string): import('@boardgame/shared').HandReview {
     if(!this.complete) throw new Error('완료된 핸드만 복기할 수 있어요.');
     return {netChips:Object.fromEntries(this.players.filter(p=>this.initialStacks[p.id]!==undefined).map(p=>[p.id,p.stack-this.initialStacks[p.id]])), hand:this.viewFor(id), events:structuredClone(this.reviewEvents),
-      ...(Object.keys(this.initialStacks).length ? { startingStacks: { ...this.initialStacks } } : {}), revealSourcesKnown: true};
+      ...(Object.keys(this.initialStacks).length ? { startingStacks: { ...this.initialStacks } } : {}), ...(this.sourcesKnown ? { revealSourcesKnown: true } : {})};
   }
   readonly id = randomUUID();
   readonly number: number;
@@ -52,6 +52,12 @@ export class HoldemHand {
   private revealed = new Set<string>();
   /** FT-FEAT-011: hole card indexes a player chose to show after the hand settled (never hidden again). */
   private shown = new Map<string, number[]>();
+  /**
+   * FT-BUG-015: every voluntary reveal of this hand was recorded in `shown` (true for hands created by
+   * this server version). A restored older checkpoint of a settled hand may hold reveals whose source
+   * was never recorded, so its review says "unknown" instead of guessing.
+   */
+  private sourcesKnown = true;
   // Ephemeral presentation metadata; intentionally excluded from checkpoints.
   private audioAction?: HoldemView['audioAction'];
   revision = 0;
@@ -96,7 +102,7 @@ export class HoldemHand {
   // Server-only durable state. Never send this object to a client.
   checkpoint() {
     return structuredClone({ initialStacks:this.initialStacks, reviewEvents: this.reviewEvents, version: 1 as const, id: this.id, number: this.number, players: this.players, dealerIndex: this.dealerIndex, smallBlindIndex: this.smallBlindIndex, bigBlindIndex: this.bigBlindIndex, smallBlind: this.smallBlind, bigBlind: this.bigBlind, deck: this.deck, turnMs: this.turnMs, runoutMs: this.runoutMs, riverSqueezeMs: this.riverSqueezeMs, runout: this.runout, board: this.board, currentBet: this.currentBet, fullRaise: this.fullRaise, street: this.street, actorIndex: this.actorIndex, showdown: this.showdown, revision: this.revision, deadline: this.deadline, lastEvent: this.lastEvent, payouts: this.payouts, refunds: this.refunds, pots: this.pots, revealed: [...this.revealed],
-      shown: this.shown.size ? Object.fromEntries(this.shown) as Record<string, number[]> : undefined });
+      shown: this.shown.size ? Object.fromEntries(this.shown) as Record<string, number[]> : undefined, sourcesKnown: this.sourcesKnown });
   }
   static restore(saved: ReturnType<HoldemHand['checkpoint']>) {
     if (saved.version !== 1 || !Array.isArray(saved.players) || saved.players.length < 2 || saved.players.length > TABLE_SEAT_COUNT
@@ -114,6 +120,10 @@ export class HoldemHand {
       const indexes = [...new Set(list.filter(i => i === 0 || i === 1))].sort();
       if (indexes.length) hand.shown.set(id, indexes);
     }
+    // Only an explicit marker makes the sources known. Without it (older checkpoint) a settled hand may
+    // carry unrecorded voluntary reveals; an unfinished one cannot (reveals need a settled hand), so
+    // everything it reveals from now on is recorded exactly.
+    hand.sourcesKnown = saved.sourcesKnown === true || saved.street !== 'complete';
     if (hand.runout) hand.exposeAllInHands();
     return hand;
   }
@@ -371,6 +381,8 @@ export class HoldemHand {
     if (this.isRevealed(id)) return;
     if (!this.canReveal(id)) throw new Error('쇼다운에 참여한 자신의 패만 공개할 수 있어요.');
     this.revealed.add(id);
+    // FT-BUG-015: the legacy whole-hand reveal is a voluntary show of both cards (one may already be shown).
+    this.shown.set(id, [0, 1]);
     this.revision++;
     this.lastEvent = this.players.find(p => p.id === id)!.nickname + ': 패 공개';
   }

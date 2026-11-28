@@ -68,7 +68,8 @@ function Screens() {
   // Seats are picked on the table; stand-up, chips, invites, approvals and the ranking live in the left menu.
   const social = { chat: room.chat, reactions: room.reactions, rabbit: room.rabbit, sendChat: room.sendChat, loadOlderChat: room.loadOlderChat,
     react: room.react, reactionReady: room.reactionReady, rabbitHunt: room.rabbitHunt, showCard: room.showCard,
-    reviewDetails: room.reviewDetails, requestReview: room.requestReview };
+    reviewDetails: room.reviewDetails, requestReview: room.requestReview,
+    releaseReview: room.releaseReview, reviewFailed: room.reviewFailed };
   const roomActions = { onRequestSeat: seatActions.onRequest, onCancelSeat: seatActions.onCancel, onResolveSeat: seatActions.onResolve, onStandUp: seatActions.onStandUp,
     onRequestRebuy: rebuyActions.onRequest, onCancelRebuy: rebuyActions.onCancel, onResolveRebuy: rebuyActions.onResolve };
   if(showAccountEntry({hasRoom:!!room.room && roomOpen,configured:account.configured,loading:account.loading,user:!!account.user,profile:!!account.profile,setup,blocked:account.sessionBlocked,opened:accountOpen})) return <><StatusBar style="light"/><AccountScreen account={account} setup={setup} onClose={()=>{account.clearMessage();setAccountOpen(false);}} /></>;

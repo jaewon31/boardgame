@@ -9,8 +9,12 @@ import { ACTION_NAME, STREET_NAME, actionAmount, finalHandName, positionLabels, 
 // Right slide hand review (FT-FEAT-011): one hand at a time with previous/next, built from saved data only.
 // Newer servers send only an index; the selected hand's details are fetched when the panel shows it
 // (cached by revision). Older servers still send every review in each update (`handReviews`).
-interface Props { room: LobbyRoom; playerId?: string | null; inBB?: boolean; details?: Record<string, HandReview>; onRequest?: (handId: string) => void }
-export function HandReviewButton({ room, playerId = null, inBB = false, details = {}, onRequest }: Props) {
+interface Props { room: LobbyRoom; playerId?: string | null; inBB?: boolean; details?: Record<string, HandReview>; onRequest?: (handId: string) => void;
+  /** The panel closed: the client stops wanting a detail (no retry after reconnect). */
+  onRelease?: () => void;
+  /** Hand whose detail request failed or timed out (FT-BUG-016). */
+  failed?: string | null }
+export function HandReviewButton({ room, playerId = null, inBB = false, details = {}, onRequest, onRelease, failed = null }: Props) {
   const [open, setOpen] = useState(false), [selected, setSelected] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const lazy = !!room.handReviewIndex;
@@ -22,6 +26,7 @@ export function HandReviewButton({ room, playerId = null, inBB = false, details 
   const hand = review?.hand;
   // Fetch only what is shown, and again only when the hand's revision changed (e.g. a card was shown).
   useEffect(() => { if (open && lazy && entry) onRequest?.(entry.handId); }, [open, lazy, entry?.handId, entry?.revision]);
+  useEffect(() => { if (!open && lazy) onRelease?.(); }, [open, lazy]);
   const chips = (v: number) => chipLabel(v, entry?.bigBlind ?? hand?.bigBlind ?? 20, inBB);
   const name = (id: string) => hand?.players.find(p => p.id === id)?.nickname ?? '—';
   const positions = hand ? positionLabels(hand) : {};
@@ -34,7 +39,9 @@ export function HandReviewButton({ room, playerId = null, inBB = false, details 
         <Pressable accessibilityRole="button" accessibilityLabel="히스토리 닫기" onPress={() => setOpen(false)} style={styles.button}><Text style={styles.text}>✕</Text></Pressable>
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        {entry && !review && <Text testID="review-loading" style={[styles.note, styles.center]}>…</Text>}
+        {entry && !review && (failed === entry.handId
+          ? <Pressable testID="review-retry" accessibilityRole="button" accessibilityLabel="다시 불러오기" onPress={() => onRequest?.(entry.handId)} style={[styles.button, { alignSelf: "center" }]}><Text style={styles.heading}>↻</Text></Pressable>
+          : <Text testID="review-loading" style={[styles.note, styles.center]}>…</Text>)}
         {review && hand && <>
           <View style={styles.block}>{hand.players.map(p => { const start = startingStack(review, p.id), net = review.netChips?.[p.id], best = finalHandName(hand, p.id, playerId);
             return <View key={p.id} testID="review-player" style={styles.player}>

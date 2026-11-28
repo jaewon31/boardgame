@@ -241,7 +241,7 @@
 | [ ] | FT-FEAT-008 | 좌측 슬라이드·테이블 착석·승인·초대·대기·칩 증감 순위표 | P2 | IMPLEMENTED | Claude Code | FT-FEAT-007·사용자 지시(2026-11-27) |
 | [ ] | FT-FEAT-009 | 서버 관리 폴드·무조건 콜 사전 예약 + 상황별 액션 버튼·레이즈 UI(프리셋·세로 게이지·직접 입력·BB) | P2 | IMPLEMENTED | Codex (최종 보완) | FT-FEAT-008·사용자 지시(2026-11-27 13:04) |
 | [ ] | FT-FEAT-010 | 현재 족보·공개 정보 승률·상세 게임 정보 | P2 | IMPLEMENTED | Codex | FT-FEAT-009·별도 지시 |
-| [ ] | FT-FEAT-011 | 5단계: 채팅·이모티콘·래빗 헌팅·카드 공개·복기 개선(북마크 제외) | P2 | IMPLEMENTED(독립 검증 결함 보완 완료·Codex 재검증 대기) | Claude Code | FT-FEAT-010·사용자 5단계 지시 |
+| [ ] | FT-FEAT-011 | 5단계: 채팅·이모티콘·래빗 헌팅·카드 공개·복기 개선(북마크 제외) | P2 | IMPLEMENTED(Windows 회귀 통과·FT-BUG-015/016 잔여로 최종 완료 보류) | Claude Code | FT-FEAT-010·사용자 5단계 지시 |
 | [ ] | FT-FEAT-012 | 프리플랍 GTO·복기 분석·수익화 | P3 | BACKLOG | 미지정 | FT-TEST-013·별도 지시 |
 | [ ] | FT-FEAT-013 | 정식 출시 준비 | P2 | BACKLOG | 미지정 | FT-FEAT-012·별도 지시 |
 | [ ] | FT-UI-009 | 독자 UI 에셋 제작 | P2 | BACKLOG | 미지정 | FT-FEAT-011, FT-UI-002·별도 지시 |
@@ -818,3 +818,21 @@
 - E 복기 전송: 새 클라이언트는 입장 요청에 `reviewIndex:true`를 보내고, 서버는 그 연결에 상세 대신 색인(`handReviewIndex`)만 보낸다. 상세는 패널에서 해당 핸드를 볼 때 `handReview` 요청(현재 멤버십 검증, 요청자 기준 reviewFor). 클라이언트는 핸드 ID·revision으로 캐시. 구 클라이언트는 기존 `handReviews` 그대로. 측정(10석·20명·리뷰 10개, 일반 액션 1회 방 전체): 3,242,508 → 174,802 B
 - F: input E2E에 기존 5번째 설정(리바이 한도) 입력 추가(기존 assertion 유지 + maxRebuy 확인 추가, 8cb9dfa부터 있던 테스트 도구 결함). social E2E 실제 5/8초·원문 WS 프레임·viewport meta(옵션)·키보드 shim·콘솔 오류 검사로 보강
 - 미검증: Windows Node 24, 브라우저 E2E 전체(보강된 social·input 포함), 실기기
+
+### FT-FEAT-011 최종 재검증 (2026-11-29 Codex)
+- 2026-11-29 Codex 최종 독립 재검증: HEAD `5adf453`, Windows Node 24.19.0. 타입 0·서버 392/392·모바일 129/129·필수 E2E 전부 통과(social 도구 shim 수정 후 42). A/B/C 해결 확인, D 구 공개/옛 체크포인트 출처 잔여(FT-BUG-015), E 응답 유실 후 복기 로딩 고착 신규(FT-BUG-016)로 **최종 완료 보류**. 10석20인·리뷰10개 액션 3,192,375→174,351B(94.5% 감소). 제품 수정·커밋·push·배포·실사용 접근 없음. 6단계 미착수. [전체 근거](ft-feat-011-final-review.txt).
+- FT-BUG-012/013: 로컬 독립 WS·회귀 PASS, IMPLEMENTED 유지(실플레이 승인 별개). FT-BUG-014: 수정 전후 가로 키보드 캡처/브라우저 PASS, Android/iOS 실기기 미검증.
+- FT-BUG-015: 부분 IMPLEMENTED/잔여 OPEN(P2). → 2026-11-29 Claude Code 잔여 수정(아래 "잔여 P2 보완" 참조, Codex 재검증 대기). 신 showCard 출처는 유지되지만 legacy revealCards는 voluntaryShown 미기록, 옛 checkpoint의 reviewFor는 출처 known=true를 무조건 생성. 실제 추가 테스트 2건 실패. 권고: legacy 경로 출처 기록 + checkpoint 출처 버전/unknown 보존. 제품 수정 미착수.
+- F 도구: social 초기 viewport shim을 실측 getter 기본값으로 보완(2줄), 42/42 통과. input 통과. 기존 조건 삭제 없음.
+- 변경: social 테스트 shim, 본 문서·PROJECT_STATUS·HANDOFF·testing·최종 txt 보고서. 미커밋/미배포. FT-UI-008 기존 이월과 신규 결함 분리.
+
+### FT-BUG-016 · 복기 상세 응답 유실 후 재접속 로딩 고착
+- P2 · BACKLOG · 담당 미지정 · 선행 FT-FEAT-011 · 2026-11-29 Codex 독립 재현. 제품 수정 미착수.
+- HandReview.tsx:24 / RoomClient.ts:122-130,464. 패널 최초 조회 응답 전에 소켓이 끊기면 joined에서 pending만 지우고 같은 handId/revision effect는 재실행되지 않음. 실제 브라우저 connected/details=[]/loading=true 및 표시 대기 실패.
+- 권고: 열린 상세의 미완료 요청을 연결 복구 때 재시도, 성공 캐시 재조회 생략 유지. 최초/갱신 요청 유실과 오프라인 중 열기 회귀 추가. [증거](ft-feat-011-final-review.txt) 및 작업공간 ft011-final-review-reconnect.cjs/.log/.png.
+- 2026-11-29 Claude Code 수정 → IMPLEMENTED(Codex 재검증 대기): RoomClient가 패널이 보여 주는 핸드(`reviewWanted`)와 연결·방·게임 세션 단위의 미완료 요청을 따로 관리. 연결 종료 시 미완료 요청을 정리하고, 재접속(`joined`) 또는 게임 세션 변경 뒤 방 상태가 맞춰지면 열린 패널의 핸드만 한 번 다시 요청(유효 캐시는 요청 없음). 요청마다 명령 타임아웃(기본 8초) 후 실패 상태(`reviewFailed`) → 패널 ↻로 다시 조회. 패널을 닫으면 `releaseReview`로 재시도 안 함. 현재 미완료 요청에 대한 응답만 받고 더 오래된 revision은 새 캐시를 덮지 않음. 방 이동 시 원하던 핸드·요청 폐기(계정은 기존 계정별 RoomClient). 회귀 `apps/server/test/review-recovery.test.ts` 7개(구 RoomClient에서 7개 모두 실패 확인)·모바일 패널 1개
+
+### FT-FEAT-011 잔여 P2 보완 (2026-11-29 Claude Code)
+- FT-BUG-015 잔여: legacy `revealCards`가 두 장을 자발 공개로 기록(`shown`=[0,1], 한 장 공개 후 혼합 요청 포함). 핸드 체크포인트에 `sourcesKnown` 저장, 이 표시가 없는 옛 **정산된** 핸드는 복원 후에도 출처 unknown(리뷰에 `revealSourcesKnown` 없음), 복원 뒤 새로 생긴 공개는 정확히 기록. 옛 **미정산** 핸드는 자발 공개가 아직 있을 수 없으므로 known. 올인 노출·쇼다운 승자는 자발 공개가 아님. 정산·승패·족보·전적 불변. 회귀 `apps/server/test/reveal-source.test.ts` 6개(구 엔진에서 5개 실패, 올인 1개는 양쪽 통과)
+- FT-BUG-016: 위 항목
+- 자체 검증(Node 22 VM): tsc 0×3, 서버 405/405(2회, 묶음 실행), 모바일 130/130. Windows Node 24·브라우저는 Codex 위임

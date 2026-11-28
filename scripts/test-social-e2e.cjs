@@ -47,8 +47,8 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
       page.on('console', m => { if (m.type() === 'error') logs.console.push({ user, text: m.text().slice(0, 300), url: m.location()?.url ? new URL(m.location().url).pathname : undefined }); });
       page.on('websocket', ws => ws.on('framereceived', f => frames[user].push(String(f.payload))));
       // Keyboard shim (same idea as test-input-browser): window.keyboardViewport(height) shrinks the visual viewport.
-      await page.addInitScript(() => { const vv = window.visualViewport; let height = innerHeight, top = 0;
-        Object.defineProperties(vv, { height: { get: () => height }, offsetTop: { get: () => top } });
+      await page.addInitScript(() => { const vv = window.visualViewport; let height, top = 0; const nativeHeight = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(vv), 'height').get.bind(vv);
+        Object.defineProperties(vv, { height: { get: () => height ?? nativeHeight() }, offsetTop: { get: () => top } });
         window.keyboardViewport = (h, t = 0) => { height = h; top = t; vv.dispatchEvent(new Event('resize')); vv.dispatchEvent(new Event('scroll')); }; });
       page.on('pageerror', e => logs.pageErrors.push({ user, text: String(e.message).slice(0, 300) }));
       page.on('request', req => { const u = new URL(req.url()); if (u.protocol !== 'data:' && u.protocol !== 'blob:') hosts.add(u.host); });
