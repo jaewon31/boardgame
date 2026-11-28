@@ -125,7 +125,13 @@ export class RoomClient {
    * FT-BUG-016: they are dropped when the connection, room or game session changes; the hand the open
    * panel needs (`reviewWanted`) is then requested once more after the room state has synced.
    */
-  private reviewPending = new Map<string, { revision: number; timer: ReturnType<typeof setTimeout> }>();
+  private reviewPending = new Map<string, { revision: number; timer: ReturnType<typeof setTimeout>; command: ClientMessage }>();
+  /**
+   * Review requests sent on the current connection, oldest first. The server handles one socket's messages
+   * in order and answers each at once, so a `requestRejected('handReview')` (which names no hand) belongs to
+   * the oldest request still unanswered.
+   */
+  private reviewSent: ClientMessage[] = [];
   private reviewWanted: string | null = null;
   private reviewRoom: string | null = null;
   private reviewSession: string | undefined;
@@ -151,8 +157,16 @@ export class RoomClient {
       this.reviewPending.delete(handId);
       this.update({ reviewFailed: handId });
     }, this.timing.commandTimeoutMs);
-    this.reviewPending.set(handId, { revision: entry.revision, timer });
-    if (!this.social({ type: 'handReview', handId, ...(cached ? { knownRevision: cached.hand.revision } : {}) })) { clearTimeout(timer); this.reviewPending.delete(handId); }
+    const command: ClientMessage = { type: 'handReview', handId, ...(cached ? { knownRevision: cached.hand.revision } : {}) };
+    this.reviewPending.set(handId, { revision: entry.revision, timer, command });
+    if (!this.social(command)) { clearTimeout(timer); this.reviewPending.delete(handId); }
+  }
+  /** An answer for `handId` (or, without one, a rejection) arrived: the matching request sent on this connection. */
+  private reviewAnswered(handId?: string) {
+    if (handId === undefined) return this.reviewSent.shift();
+    const index = this.reviewSent.findIndex(c => c.type === 'handReview' && c.handId === handId);
+    // Earlier requests without an answer of their own (refused before handling) are skipped.
+    return index < 0 ? undefined : this.reviewSent.splice(0, index + 1)[index];
   }
   private dropReviewRequests() {
     for (const p of this.reviewPending.values()) clearTimeout(p.timer);
@@ -256,6 +270,7 @@ export class RoomClient {
       if (command.type === 'ping') this.pingSentAt = Date.now();
       const payload = ENTRY_TYPES.has(command.type) ? { ...command, reviewIndex: true } : command;
       socket.send(JSON.stringify(accessToken === undefined ? payload : {...payload, accessToken}));
+      if (command.type === 'handReview') this.reviewSent.push(command);
       if (command.type === 'ping') this.diagnostic('client_ping_sent', {pingId: command.id, tokenWaitMs, queueWaitMs});
       else this.diagnostic('client_request_sent', {request: command.type, tokenWaitMs, queueWaitMs});
     };
@@ -334,6 +349,7 @@ export class RoomClient {
     if (this.socket) this.diagnostic('client_cleanup', {reason});
     this.generation++;
     this.dropReviewRequests(); // a lost connection takes its unanswered review requests with it
+    this.reviewSent = [];
     this.sendQueue = Promise.resolve();
     this.leaving = false;
     clearTimeout(this.leaveTimer);
@@ -511,6 +527,7 @@ export class RoomClient {
         this.socialFor(message.room, false);
       } else if (message.type === 'handReview' && joined) {
         const id = message.review.hand.id, pending = this.reviewPending.get(id);
+        this.reviewAnswered(id);
         // Only an answer to a request of this connection/room/session counts; anything else is late.
         if (!pending) return;
         const revision = message.review.hand.revision;
@@ -528,6 +545,7 @@ export class RoomClient {
         if (this.reviewWanted === id) this.fetchReview(id);
       } else if (message.type === 'handReviewNotModified' && joined) {
         const pending = this.reviewPending.get(message.handId);
+        this.reviewAnswered(message.handId);
         if (pending) {
           clearTimeout(pending.timer); this.reviewPending.delete(message.handId);
           // The cached copy is the server's current one: the hand is up to date again.
@@ -544,7 +562,17 @@ export class RoomClient {
       } else if (message.type === 'rabbit' && joined) {
         if (this.state.room?.holdem?.id === message.handId) this.update({ rabbit: { handId: message.handId, cards: message.cards } });
       } else if (message.type === 'requestRejected' && joined) {
-        if (message.request === 'handReview') { this.dropReviewRequests(); if (this.reviewWanted) this.update({ reviewFailed: this.reviewWanted }); }
+        if (message.request === 'handReview') {
+          // FT-BUG-016: the rejection ends only the request it answers. It marks a failure only for the hand the
+          // panel shows, and only while that hand's cached copy is not the index revision.
+          const command = this.reviewAnswered(), id = command?.type === 'handReview' ? command.handId : undefined;
+          const pending = id === undefined ? undefined : this.reviewPending.get(id);
+          if (id !== undefined && pending && pending.command === command) {
+            clearTimeout(pending.timer); this.reviewPending.delete(id);
+            const cached = this.state.reviewDetails?.[id], entry = this.state.room?.handReviewIndex?.find(e => e.handId === id);
+            if (id === this.reviewWanted && !(cached && entry && cached.hand.revision >= entry.revision)) this.update({ reviewFailed: id });
+          }
+        }
         if (message.request === 'chatHistory') { this.historyPending = null; if (this.state.chat) this.update({ chat: { ...this.state.chat, loading: false } }); }
         this.diagnostic('client_request_rejected', { request: message.request, reason: message.reason });
       } else if (message.type === 'error') {

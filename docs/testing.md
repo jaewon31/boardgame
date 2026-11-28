@@ -537,3 +537,28 @@ node "C:\Users\jwseo\Documents\ChatGPT\앱\ft011-final-review-reconnect.cjs"
 - Codex 재현(`scripts/test-review-focus-browser.cjs`의 stale 캐시 갱신 timeout → ↻)과 같은 조건을 위 단위 테스트로 옮겼다. 브라우저 실행은 하지 않았다.
 
 미검증: Windows Node 24, `node scripts/test-review-focus-browser.cjs`, Codex 작업공간 `ft011-close-browser.cjs`(접근 불가), 혼합 버전, 실기기.
+
+## 2026-11-29 FT-BUG-016 P3 이전 요청 거절 자체 검증 (Claude Code)
+
+기준 `badd649`. VM Node 22.23.5, 저장소 밖 사본(해시 400개 일치).
+
+| 항목 | 결과 |
+| --- | --- |
+| tsc (shared·server·mobile) | 0 |
+| 서버 전체 | 416/416 (직전 412 + `review-recovery` 4). 3묶음(97·158·161) |
+| 모바일 전체 | 131/131 (변경 없음) |
+
+- `review-recovery.test.ts` 추가 4개(실제 lobby·RoomClient, `nextHandMs` 150, 요청 송신 보류 훅 `holdRequest`): 복기 10개 누적 → 가장 오래된 핸드 조회(요청 지연) → 최신 핸드로 이동 → 11번째 핸드 정산으로 오래된 복기 제거 → 지연된 요청의 not_found 수신 시 ① 최신 캐시 유지·실패 없음·재요청 없음 ② (이동하지 않은 경우) 보여 주는 핸드의 실제 거절은 실패로 표시 ③ 그 뒤 보여 주는 핸드의 실제 응답 유실은 8초 후 실패·↻로 로드 ④ 거절이 진행 중인 최신 핸드 요청을 끝내지 않음(요청 1회로 로드).
+- 구 코드 대조: `badd649`의 `RoomClient.ts` → ①③④ 실패, ②는 양쪽 통과(기존 동작 보존 확인용).
+
+Windows 최종 확인(사용자 직접 수행, 저장소 루트):
+
+```
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run test --workspace=@boardgame/mobile
+node scripts/test-review-focus-browser.cjs
+node scripts/test-social-e2e.cjs
+```
+
+예상: 타입 0, 서버 416/416, 모바일 131/131, 집중 브라우저 12/12, social 42/42. 미검증: Windows Node 24, 브라우저 전체, 혼합 버전, 실기기.

@@ -1,6 +1,8 @@
 # Friends Table 현재 개발·배포 상태
 
-갱신: 2026-11-29 KST (FT-BUG-016 갱신 타임아웃 잔여 수정, Codex 재검증 대기).
+갱신: 2026-11-29 KST (FT-BUG-016 P3 거절 오귀속 수정, 사용자 Windows 검증 대기).
+
+> **최신 자체 보고(2026-11-29 02:33~ Claude Code): `badd649` 검증에서 찾은 FT-BUG-016 P3(이전 요청 거절이 유효 캐시 핸드를 실패로 표시) 수정.** Node 22 VM: tsc 0·서버 416·모바일 131. 브라우저 검증 미실행(VM 불가) → 사용자 Windows 검증 대기, 5단계 완료 판정 보류. 추가 로컬 커밋 1개, push·배포·DB 변경 없음, SQL 불변. 6단계 미착수. [결정](decisions.md#2026-11-29--ft-bug-016-p3-이전-요청-거절의-오귀속)·[검증](testing.md#2026-11-29-ft-bug-016-p3-이전-요청-거절-자체-검증-claude-code).
 
 > **최신 자체 보고(2026-11-29 02:14~ Claude Code): FT-BUG-016 마지막 잔여(캐시가 있는 핸드의 갱신 응답 유실 후 ↻ 없음) 수정.** Node 22 VM: tsc 0·서버 412·모바일 131. Codex 재검증(`scripts/test-review-focus-browser.cjs` 포함) 대기. 추가 로컬 커밋 1개, push·배포·DB 변경 없음, SQL 불변. 6단계 미착수. [결정](decisions.md#2026-11-29--ft-bug-016-마지막-잔여-캐시가-있는-핸드의-갱신-실패)·[검증](testing.md#2026-11-29-ft-bug-016-마지막-잔여-자체-검증-claude-code).
 

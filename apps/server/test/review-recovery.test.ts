@@ -43,7 +43,13 @@ async function spectator(app: App, t: TestContext, code: string, timing: Constru
   const wait = async (p: (s: RoomState) => boolean, ms = 4000) => { const end = Date.now() + ms; while (!(state && p(state))) { if (Date.now() > end) throw new Error('timeout ' + p); await new Promise<void>(r => { waiters.push(r); setTimeout(r, 30); }); } return state!; };
   c.enter({ type: 'join', code, nickname: 'Z' });
   await wait(s => s.status === 'connected');
-  return { c, wait, sent, dropAnswers, holdAnswers, back: () => internal.connect(internal.currentRoomRequest()), current: () => state! };
+  /** Hold outbound handReview requests for one hand (they stay unsent) until flush(). */
+  const holdRequest = (handId: string) => {
+    const socket = internal.socket!, raw = socket.send.bind(socket), held: string[] = [];
+    socket.send = (data: string) => { if (String(data).includes('"type":"handReview"') && String(data).includes(handId)) { held.push(String(data)); return; } raw(data); };
+    return { count: () => held.length, flush: () => { socket.send = raw; for (const d of held.splice(0)) raw(d); } };
+  };
+  return { c, wait, sent, dropAnswers, holdAnswers, holdRequest, back: () => internal.connect(internal.currentRoomRequest()), current: () => state! };
 }
 /** Host and B play `hands` hands where the first player to act folds; returns the hand ids, newest first. */
 async function play(host: Peer, hands: number, guest?: { peer: Peer; id: string }) {
@@ -318,4 +324,71 @@ test('valid cache reopened: no request at all', async t => {
   await sleep(150);
   assert.equal(z.sent.length, 1);
   assert.equal(z.current().reviewFailed, null);
+});
+
+// ---------------------------------------------------------------- FT-BUG-016 rejection of an earlier request (P3)
+/**
+ * Ten saved hands; the newest is cached. The panel selects the oldest hand while its request is delayed in
+ * the network, then (unless `stay`) goes back to the newest. An 11th hand settles: the oldest is trimmed.
+ */
+async function trimmedRequest(t: TestContext, stay = false) {
+  const app = await setup(t, { deck: () => DECK, nextHandMs: 150 });
+  const { host, code, guests: [b] } = await table(app);
+  const z = await spectator(app, t, code);
+  const ids = await play(host, 10, b);
+  await z.wait(s => s.room?.handReviewIndex?.length === 10);
+  const newest = ids[0], oldest = ids[9];
+  z.c.requestReview(newest);
+  await z.wait(loaded(newest));
+  const hold = z.holdRequest(oldest);
+  z.c.requestReview(oldest);
+  if (!stay) z.c.requestReview(newest); // valid cache: nothing sent
+  const live = await host.room(r => !!r.holdem && r.holdem.street !== 'complete' && r.holdem.id !== newest, 3000);
+  (live.holdem!.actorId === b.id ? b.peer : host).send({ type: 'act', handId: live.holdem!.id, revision: live.holdem!.revision, action: 'fold' });
+  await z.wait(s => !s.room!.handReviewIndex!.some(e => e.handId === oldest) && s.room!.handReviewIndex![0].handId === live.holdem!.id);
+  return { z, newest, oldest, eleventh: live.holdem!.id, hold, app };
+}
+
+test('rejection of an earlier request for a trimmed hand: the selected hand keeps its cache and gets no failure', async t => {
+  const { z, newest, oldest, hold } = await trimmedRequest(t);
+  assert.equal(hold.count(), 1);
+  hold.flush(); // the delayed request reaches the server: not_found
+  await sleep(300);
+  const s = z.current();
+  assert.equal(s.reviewFailed, null, 'no failure for a hand whose copy is current');
+  assert.ok(loaded(newest)(s), 'cached copy kept');
+  const sent = z.sent.length;
+  z.c.requestReview(newest);
+  await sleep(100);
+  assert.equal(z.sent.length, sent, 'valid cache: still no request');
+  assert.deepEqual(z.sent, [newest, oldest]);
+});
+
+test('rejection of the request for the hand still selected is a real failure (not hidden)', async t => {
+  const { z, oldest, hold } = await trimmedRequest(t, true);
+  hold.flush();
+  const s = await z.wait(x => x.reviewFailed === oldest, 2000);
+  assert.equal(s.reviewDetails![oldest], undefined);
+});
+
+test('after a rejection of an earlier request, a real failure of the selected hand is still retryable', async t => {
+  const { z, eleventh, hold } = await trimmedRequest(t);
+  hold.flush();
+  await sleep(300);
+  assert.equal(z.current().reviewFailed, null);
+  z.dropAnswers(1, false);
+  z.c.requestReview(eleventh); // its answer is lost
+  await z.wait(x => x.reviewFailed === eleventh, 10_000); // the default 8 s command timeout
+  z.c.requestReview(eleventh); // ↻
+  const s = await z.wait(loaded(eleventh));
+  assert.equal(s.reviewFailed, null);
+});
+
+test('rejection of an earlier request does not end a newer request in flight', async t => {
+  const { z, eleventh, hold } = await trimmedRequest(t);
+  hold.flush();              // the oldest request goes out first ...
+  z.c.requestReview(eleventh); // ... then the newest hand's request: in flight when the rejection lands
+  const s = await z.wait(loaded(eleventh));
+  assert.equal(s.reviewFailed, null, 'the rejection did not mark the newest hand');
+  assert.equal(z.sent.filter(id => id === eleventh).length, 1, 'one request, answered (not dropped and retried)');
 });

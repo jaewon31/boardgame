@@ -39,6 +39,12 @@
 
 ## 2. 현재 상태와 진행 중 작업
 
+- **최신: 2026-11-29 02:33~ Claude Code — FT-BUG-016 P3 수정 (IMPLEMENTED, 사용자 Windows 검증 대기)**. `badd649` 위에 추가 로컬 커밋 1개(amend 없음, 해시 `git log -1`).
+  - 경위: Codex 한도로 Claude Code가 `badd649` 최종 검증 수행. 단위 412/131 통과, 브라우저는 VM에서 실행 불가(`.qa-web/node_modules`가 Windows 정션, Playwright·Chromium 없음, 레지스트리 차단). 검증 중 P3 발견: 이전 요청의 `not_found` 거절이 보여 주는 다른 핸드(유효 캐시)를 실패로 표시해 동작 없는 ↻가 남고, 진행 중 요청도 버림.
+  - 수정: `apps/mobile/src/services/RoomClient.ts`만. 연결별 복기 요청 순서 기록(`reviewSent`)으로 거절을 가장 오래된 미응답 요청에 연결, 그 요청이 현재 미완료 요청일 때만 종료, 실패는 보여 주는 핸드·캐시 비최신일 때만. 프로토콜 무변경. 회귀 `apps/server/test/review-recovery.test.ts` +4.
+  - 자체 검증(Node 22 VM): tsc 0, 서버 416/416, 모바일 131/131, 구 코드에서 신규 회귀 3개 실패.
+  - **사용자가 할 일(Windows)**: testing 최신 절 명령 5개. 예상 타입 0·서버 416·모바일 131·집중 브라우저 12/12·social 42/42. 통과 시 5단계 완료 판정, 그 전까지 보류. 6단계 미착수.
+
 - **최신: 2026-11-29 02:14~ Claude Code — FT-BUG-016 마지막 잔여 수정 (IMPLEMENTED, Codex 재검증 대기)**. `53f7496` 위에 추가 로컬 커밋 1개(amend 없음, 해시 `git log -1`).
   - 원인: 패널이 캐시가 있으면 ↻를 그리지 않음(`HandReview.tsx` `!review` 조건) + `RoomClient`가 재시도 시작·재접속 재요청·오래된 revision 응답에서 실패 상태를 미리 지움, 오래된 응답이 새 revision 요청을 끝냄.
   - 수정: `apps/mobile/src/components/HandReview.tsx`(실패면 ↻ + 기존 복기), `apps/mobile/src/services/RoomClient.ts`(실패 해제는 색인 revision 이상 수신 또는 not-modified 확인 시만, 오래된 응답은 새 요청 유지). 회귀 `apps/server/test/review-recovery.test.ts` +7, `apps/mobile/test/social-ui.test.cjs` +1.
@@ -332,6 +338,14 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-29 02:26~ KST · Claude Code · 검수(badd649 최종 검증) → 구현(FT-BUG-016 P3)
+- 브랜치/HEAD/dirty: feature/seat-management / `badd649` → 추가 로컬 커밋 1개 / 커밋 후 미추적 SQL만. push 없음
+- 한 일 (변경 파일): 검수 — `53f7496..badd649` 검토, 경쟁 상황 재현(VM 사본 임시 테스트). 구현 — `apps/mobile/src/services/RoomClient.ts`, 테스트 `apps/server/test/review-recovery.test.ts`, 문서 decisions·testing·체크리스트·현황·본 문서
+- 실행한 테스트와 결과: VM Node 22.23.5 — tsc 0×3, 서버 416/416(묶음 97·158·161), 모바일 131/131, 구 코드 대조(신규 3개 실패)
+- 미실행·미검증: Windows Node 24, `scripts/test-review-focus-browser.cjs`, `scripts/test-social-e2e.cjs`(VM 실행 불가), 혼합 버전, 실기기
+- 검수 요청 사항: 2절 맨 위 블록. 검수 지점 `RoomClient` `reviewAnswered`·`requestRejected` 처리
+- 승인 대기: 사용자 Windows 검증 결과 → 5단계 완료 판정. push·배포·6단계는 별도 지시
 
 ### 2026-11-29 02:14~ KST · Claude Code · 구현(FT-BUG-016 마지막 잔여)
 - 브랜치/HEAD/dirty: feature/seat-management / `53f7496` → 추가 로컬 커밋 1개 / 커밋 후 미추적 SQL만. push 없음
