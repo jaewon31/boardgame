@@ -1,3 +1,4 @@
+import { AllInEquity, CurrentHandLabel, PotDetails, TurnTimer, WinningFive } from './GameInformation';
 import type { CardPresentationState, CardMotion } from '../services/cardPresentation';
 import { WinnerGlow } from './WinnerGlow';
 import { chipLabel } from '../services/betting';
@@ -12,14 +13,14 @@ import { handPlayerStatus, handSeatOf, showContribution } from '../services/hand
 function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole }: { hideHole?: boolean; holeMotion?: CardMotion; inBB: boolean; player: HandPlayer; hand: HoldemView; room: LobbyRoom; seconds: number }) {
   const active = player.id === hand.actorId;
   const winner = hand.payouts.some(p => p.playerId === player.id && p.amount > 0);
-  return <View style={[styles.seat, player.folded && styles.folded]}>
+  return <View style={[styles.seat, active && styles.activeSeat, player.folded && styles.folded]}>
     {winner && <WinnerGlow key={hand.id} />}
     <View testID="web-seat-head" style={styles.seatHead}><Text style={[styles.avatar, active && styles.active, winner && styles.winner]}>{player.nickname.slice(0, 1).toUpperCase()}</Text><View style={styles.seatInfo}><Text testID="web-seat-name" accessibilityLabel={player.nickname} numberOfLines={1} style={styles.name}>{player.nickname}</Text><Text style={styles.stack}>{chipLabel(player.stack, hand.bigBlind, inBB)}</Text></View></View>
     <View style={styles.cards}>{[0, 1].map(i => <PlayingCard key={i} card={hideHole ? undefined : player.cards?.[i]} width={24} motion={holeMotion} />)}</View>
     <Text numberOfLines={1} style={[styles.seatStatus, winner && styles.winnerLabel]}>{handPlayerStatus(player, hand, room, seconds)}</Text>
     {showContribution(player, room) && <Text numberOfLines={1} style={styles.seatStatus}>팟 기여 {chipLabel(player.totalBet, hand.bigBlind, inBB)}</Text>}
     <View style={styles.badges}>{player.id === hand.dealerId && <Text style={styles.badge}>D</Text>}{player.id === hand.smallBlindId && <Text style={styles.badge}>SB</Text>}{player.id === hand.bigBlindId && <Text style={styles.badge}>BB</Text>}</View>
-    {active && <View style={styles.track}><View style={[styles.timer, { width: `${Math.min(100, seconds / (room.settings?.turnSeconds ?? 30) * 100)}%` }]} /></View>}
+    <TurnTimer durationMs={(room.settings?.turnSeconds ?? 30) * 1000} hand={hand} playerId={player.id} seconds={seconds} />
   </View>;
 }
 const positions = (count: number): [number, number][] => {
@@ -61,9 +62,9 @@ function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal
   const viewportHeight = height;
   const dense = ordered.length >= 6;
   // Keep controls outside the scroll area; preserve readable seat sizes on small screens.
-  if (dense) height = Math.max(height, (Math.floor((ordered.length - 1) / 2) + 1) * 130 + (me ? 150 : 0));
+  if (dense) height = Math.max(height, (Math.floor((ordered.length - 1) / 2) + 1) * 156 + (me ? 180 : 0));
   const landscape = Platform.OS === 'web' && height < 360 && width > 400;
-  const heroHeight = me ? (hand.canReveal ? 140 : 116) : 0;
+  const heroHeight = me ? (hand.canReveal ? 168 : 152) : 0;
   const fieldHeight = height - heroHeight;
   const compact = fieldHeight < 290;
   const seatWidth = Platform.OS === 'web' ? Math.min(112, Math.floor(width / 3) - 8) : width < 350 ? 76 : 86;
@@ -73,18 +74,22 @@ function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal
     {ordered.map((p, i) => {
       // Each participant has a distinct clockwise position, including spectators viewing all ten.
       const [x, y] = slots[i] ?? [.5, 1];
-      return <View key={p.id} testID="web-seat" accessibilityLabel={`${p.nickname} 자리`} style={[styles.position, { width: seatWidth, left: x * (width - seatWidth), top: 6 + y * Math.max(0, fieldHeight - (dense ? 130 : 100)) }]}><Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} />{p.roundBet > 0 && <Text numberOfLines={1} style={styles.betChip}>● {chipLabel(p.roundBet, hand.bigBlind, inBB)}</Text>}</View>;
+      return <View key={p.id} testID="web-seat" accessibilityLabel={`${p.nickname} 자리`} style={[styles.position, { width: seatWidth, left: x * (width - seatWidth), top: 6 + y * Math.max(0, fieldHeight - (dense ? 156 : 130)) }]}><Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} />{p.roundBet > 0 && <Text numberOfLines={1} style={styles.betChip}>● {chipLabel(p.roundBet, hand.bigBlind, inBB)}</Text>}</View>;
     })}
     <View testID="web-community" style={[styles.community, { top: landscape ? 100 : Math.max(100, (fieldHeight - 96) / 2), gap: compact ? 1 : 5 }]}>
 
-      <Text style={styles.pot}>POT  {chipLabel(hand.pot, hand.bigBlind, inBB)}</Text>
+      <PotDetails hand={hand} inBB={inBB} />
       <View style={styles.board}>{Array.from({ length: 5 }, (_, i) => <PlayingCard key={`${hand.id}-${i}`} card={i < (visual?.boardCount ?? hand.board.length) ? hand.board[i] : undefined} width={cardWidth} motion={visual?.board[i]} />)}</View>
       <Text accessibilityLiveRegion="polite" numberOfLines={2} style={winners.length ? styles.winnerSummary : styles.blinds}>{winners.length ? `★ ${winnerNames} 승리` : `BLINDS ${hand.smallBlind} / ${hand.bigBlind}`}</Text>
+      <AllInEquity hand={hand} />
+      <WinningFive hand={hand} />
     </View>
-    {me && <View testID="web-hero" style={[styles.hero, { top: fieldHeight + 3 }]}>
+    {me && <View testID="web-hero" style={[styles.hero, hand.actorId === me.id && styles.activeSeat, { top: fieldHeight + 3 }]}>
       {myWin && <WinnerGlow key={hand.id} />}
       <View style={styles.heroHeader}><Text style={styles.heroName}>{me.nickname} <Text style={myWin ? styles.heroWinLabel : styles.you}>{myWin ? '★ WINNER' : 'YOU'}</Text> {me.id === hand.dealerId ? 'Ⓓ' : ''}</Text><Text style={styles.heroStack}>{chipLabel(me.stack, hand.bigBlind, inBB)}</Text></View>
       {<View style={styles.heroCards}>{[0, 1].map(i => <View key={i} style={{ transform: [{ rotate: i === 0 ? '-7deg' : '7deg' }] }}><PlayingCard card={visual?.holePending ? undefined : me.cards?.[i]} width={landscape ? 34 : 44} motion={visual?.hole} /></View>)}</View>}
+      <CurrentHandLabel hand={hand} playerId={playerId} boardCount={visual?.boardCount} hidden={visual?.holePending} />
+      <TurnTimer durationMs={(room.settings?.turnSeconds ?? 30) * 1000} hand={hand} playerId={me.id} seconds={seconds} />
       {hand.canReveal && <Pressable accessibilityRole="button" disabled={!connected} onPress={() => onReveal(hand.id)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={styles.heroStatus}>내 패 모두에게 공개</Text></Pressable>}
       {!hand.canReveal && <Text style={[styles.heroStatus, myWin && styles.gold]}>{myWin ? `지급 ${chipLabel(myWin.amount, hand.bigBlind, inBB)} · ${myWin.handName}` : me.folded ? '이번 판 폴드' : hand.street === 'complete' ? me.revealed ? '모두에게 공개된 패' : '나만 볼 수 있는 패' : `${hand.actorId === me.id ? `내 차례 · ${seconds}초` : '나만 볼 수 있는 패'}  ·  베팅 ${chipLabel(me.roundBet, hand.bigBlind, inBB)}`}</Text>}
     </View>}
@@ -92,7 +97,7 @@ function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal
   return dense ? <ScrollView testID="table-seat-scroll" style={{width, height:viewportHeight}}>{table}</ScrollView> : table;
 }
 // Leave room for fractional font metrics on Windows (blind/status rows exceed 128px).
-const FULL_ROW = 134, EMPTY_ROW = 56, EMPTY_WIDTH = 58, HISTORY_TOGGLE = 32;
+const FULL_ROW = 156, EMPTY_ROW = 56, EMPTY_WIDTH = 58, HISTORY_TOGGLE = 32;
 /** All physical seats around the felt; the viewer's own seat is the hero area at the bottom centre. */
 function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onReveal, onPickSeat, width, height: viewportHeight, presentation }: TableProps) {
   const hand = room.holdem!;
@@ -108,7 +113,7 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onRev
   const myWin = winners.find(p => p.playerId === playerId);
   const winnerNames = winners.map(p => hand.players.find(player => player.id === p.playerId)?.nickname ?? '플레이어').join(' · ');
   const slots = ringSlots(seatRing(room.seatCount!, mine));
-  const heroHeight = me ? (hand.canReveal ? 140 : 116) : mine !== null ? 56 : 0;
+  const heroHeight = me ? (hand.canReveal ? 168 : 152) : mine !== null ? 56 : 0;
   const { tops, needed } = rowTops(slots, seat => handBySeat.has(seat), FULL_ROW, EMPTY_ROW, viewportHeight - heroHeight - 12);
   const height = Math.max(viewportHeight, needed + heroHeight + 12);
   const fieldHeight = height - heroHeight;
@@ -132,14 +137,18 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onRev
       return <View key={slot.seat} style={[styles.position, style]}><TableSeat info={info} pickable={pickable} blink={blink} width={w} stack={room.players.find(p => p.seat === slot.seat)?.stack} onPress={seat => onPickSeat?.(seat)} /></View>;
     })}
     <View testID="web-community" style={[styles.community, { top: landscape ? 100 : Math.max(100, (fieldHeight - 96) / 2), gap: compact ? 1 : 5 }]}>
-      <Text style={styles.pot}>POT  {chipLabel(hand.pot, hand.bigBlind, inBB)}</Text>
+      <PotDetails hand={hand} inBB={inBB} />
       <View style={styles.board}>{Array.from({ length: 5 }, (_, i) => <PlayingCard key={`${hand.id}-${i}`} card={i < (visual?.boardCount ?? hand.board.length) ? hand.board[i] : undefined} width={cardWidth} motion={visual?.board[i]} />)}</View>
       <Text accessibilityLiveRegion="polite" numberOfLines={2} style={winners.length ? styles.winnerSummary : styles.blinds}>{winners.length ? `★ ${winnerNames} 승리` : `BLINDS ${hand.smallBlind} / ${hand.bigBlind}`}</Text>
+      <AllInEquity hand={hand} />
+      <WinningFive hand={hand} />
     </View>
-    {me && <View testID="web-hero" style={[styles.hero, { top: fieldHeight + 3 }]}>
+    {me && <View testID="web-hero" style={[styles.hero, hand.actorId === me.id && styles.activeSeat, { top: fieldHeight + 3 }]}>
       {myWin && <WinnerGlow key={hand.id} />}
       <View style={styles.heroHeader}><Text style={styles.heroName}>{me.nickname} <Text style={myWin ? styles.heroWinLabel : styles.you}>{myWin ? '★ WINNER' : 'YOU'}</Text> {me.id === hand.dealerId ? 'Ⓓ' : ''}</Text><Text style={styles.heroStack}>{chipLabel(me.stack, hand.bigBlind, inBB)}</Text></View>
       {<View style={styles.heroCards}>{[0, 1].map(i => <View key={i} style={{ transform: [{ rotate: i === 0 ? '-7deg' : '7deg' }] }}><PlayingCard card={visual?.holePending ? undefined : me.cards?.[i]} width={landscape ? 34 : 44} motion={visual?.hole} /></View>)}</View>}
+      <CurrentHandLabel hand={hand} playerId={playerId} boardCount={visual?.boardCount} hidden={visual?.holePending} />
+      <TurnTimer durationMs={(room.settings?.turnSeconds ?? 30) * 1000} hand={hand} playerId={me.id} seconds={seconds} />
       {hand.canReveal && <Pressable accessibilityRole="button" disabled={!connected} onPress={() => onReveal(hand.id)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={styles.heroStatus}>내 패 모두에게 공개</Text></Pressable>}
       {!hand.canReveal && <Text style={[styles.heroStatus, myWin && styles.gold]}>{myWin ? `지급 ${chipLabel(myWin.amount, hand.bigBlind, inBB)} · ${myWin.handName}` : me.folded ? '이번 판 폴드' : hand.street === 'complete' ? me.revealed ? '모두에게 공개된 패' : '나만 볼 수 있는 패' : `${hand.actorId === me.id ? `내 차례 · ${seconds}초` : '나만 볼 수 있는 패'}  ·  베팅 ${chipLabel(me.roundBet, hand.bigBlind, inBB)}`}</Text>}
     </View>}
@@ -150,13 +159,14 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onRev
   return height > viewportHeight ? <ScrollView testID="table-seat-scroll" style={{ width, height: viewportHeight }}>{table}</ScrollView> : table;
 }
 const styles = StyleSheet.create({
+  activeSeat: { borderWidth: 1, borderColor: '#D6FF94', borderRadius: 8, backgroundColor: '#264C3F' },
   winnerLabel: { color: '#D6FF94', fontSize: 11, fontWeight: '700', letterSpacing: .5 },
   winnerSummary: { color: '#D6FF94', fontSize: 14, fontWeight: '700', textAlign: 'center', maxWidth: '90%' },
   heroWinLabel: { color: '#D6FF94', fontSize: 12, fontWeight: '700' },
   arena: { height: 590, position: 'relative' }, rail: { position: 'absolute', top: 58, bottom: 145, left: 23, right: 23, borderRadius: 170, padding: 6, backgroundColor: '#26423A' },
   felt: { flex: 1, borderRadius: 160, backgroundColor: '#196452', overflow: 'hidden', justifyContent: 'flex-end', alignItems: 'center' }, innerLine: { position: 'absolute', top: 16, bottom: 16, left: 12, right: 12, borderRadius: 150, borderWidth: 1, borderColor: '#347865' },
   feltBrand: { color: '#43816C', fontSize: 10, fontWeight: '500', letterSpacing: 2, textAlign: 'center', marginBottom: 90 },
-  position: { position: 'absolute', zIndex: 2 }, seat: { padding: 3, gap: 3, alignItems: 'center' }, active: { backgroundColor: '#D6FF94', color: '#14251B' }, winner: { backgroundColor: '#D6FF94', color: '#14251B' }, folded: { opacity: .45 },
+  position: { position: 'absolute', zIndex: 2 }, seat: { padding: 3, borderWidth: 1, borderColor: 'transparent', borderRadius: 8, gap: 3, alignItems: 'center' }, active: { backgroundColor: '#D6FF94', color: '#14251B' }, winner: { backgroundColor: '#D6FF94', color: '#14251B' }, folded: { opacity: .45 },
   seatHead: { paddingVertical: 4, flexDirection: 'row', alignItems: 'center', gap: 5, width: '100%' }, avatar: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#3D665B', color: '#F3F7F2', textAlign: 'center', lineHeight: 26, fontWeight: '700' }, seatInfo: { flex: 1 }, name: { color: '#F3F7F2', fontWeight: '600', fontSize: 11 }, stack: { color: '#F3F7F2', fontSize: 11, marginTop: 2 },
   cards: { flexDirection: 'row', gap: 4 }, seatStatus: { color: '#B3CCC0', fontSize: 10 }, gold: { color: '#D6FF94', fontWeight: '700' }, badges: { position: 'absolute', right: 0, top: -9, flexDirection: 'row', gap: 4 }, badge: { color: '#D6FF94', fontSize: 9, fontWeight: '700' }, track: { height: 3, width: '100%', backgroundColor: '#254438', borderRadius: 2 }, timer: { height: 3, backgroundColor: '#D6FF94', borderRadius: 2 },
   community: { position: 'absolute', top: 200, left: 0, right: 0, alignItems: 'center', gap: 5 }, pot: { color: '#F3F7F2', fontSize: 18, fontWeight: '700' }, board: { flexDirection: 'row', gap: 4, marginVertical: 2 }, blinds: { color: '#AACDBD', fontSize: 9, letterSpacing: 1.5 },

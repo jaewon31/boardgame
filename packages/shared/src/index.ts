@@ -1,3 +1,4 @@
+export { evaluate } from './handEvaluation.ts';
 export { TABLE_SEAT_COUNT, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from './capacity.ts';
 import type { RoomSettings } from './settings.ts';
 export { DEFAULT_SETTINGS, validRoomSettings, SETTINGS_HELP, MAX_REBUY_CHIPS, rebuyLimit } from './settings.ts';

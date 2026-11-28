@@ -1,3 +1,5 @@
+import { displayPotStructure } from './potDisplay.ts';
+import { potStructure } from './pots.ts';
 import { TABLE_SEAT_COUNT } from '@boardgame/shared';
 import { randomUUID } from 'node:crypto';
 import type { Card, HoldemView, LegalActions, PokerAction } from '@boardgame/shared';
@@ -310,27 +312,19 @@ export class HoldemHand {
     this.actorIndex = -1;
     this.deadline = null;
     // Return an unmatched overbet before building main/side pots, including fold wins.
-    const ordered = [...this.players].sort((a, b) => b.totalBet - a.totalBet);
-    const excess = ordered[0].totalBet - ordered[1].totalBet;
-    if (excess > 0) {
-      ordered[0].totalBet -= excess;
-      ordered[0].roundBet = Math.max(0, ordered[0].roundBet - excess);
-      ordered[0].stack += excess;
-      this.refunds.push({ playerId: ordered[0].id, amount: excess });
+    const structure = potStructure(this.players);
+    if (structure.excess > 0) {
+      const p = this.players.find(p => p.id === structure.excessPlayerId)!;
+      p.totalBet -= structure.excess;
+      p.roundBet = Math.max(0, p.roundBet - structure.excess);
     }
-    const levels = [...new Set(this.players.map(p => p.totalBet).filter(v => v > 0))].sort((a, b) => a - b);
+    for (const refund of structure.refunds) {
+      this.players.find(p => p.id === refund.playerId)!.stack += refund.amount;
+      this.refunds.push(refund);
+    }
     const scores = new Map(this.live().map(p => [p.id, showdown ? evaluate([...p.hole, ...this.board]) : { score: 0, name: '상대 폴드' }]));
-    let previous = 0;
-    for (const level of levels) {
-      const contributors = this.players.filter(p => p.totalBet >= level);
-      const amount = (level - previous) * contributors.length;
-      const eligible = contributors.filter(p => !p.folded);
-      if (!eligible.length) {
-        // Only possible when all eligible side-pot players explicitly abandon the hand.
-        for (const p of contributors) { p.stack += level - previous; this.refunds.push({ playerId: p.id, amount: level - previous }); }
-        previous = level;
-        continue;
-      }
+    for (const { amount, eligibleIds } of structure.pots) {
+      const eligible = this.players.filter(p => eligibleIds.includes(p.id));
       const best = Math.max(...eligible.map(p => scores.get(p.id)!.score));
       const winners = eligible.filter(p => scores.get(p.id)!.score === best);
       // Odd chips go clockwise from the button; suits never break ties.
@@ -343,7 +337,6 @@ export class HoldemHand {
         if (existing) existing.amount += award;
         else this.payouts.push({ playerId: p.id, amount: award, handName: scores.get(p.id)!.name });
       });
-      previous = level;
     }
     this.recordReview('핸드 종료 · 결과 확정');
   }
@@ -365,7 +358,18 @@ export class HoldemHand {
   }
 
   viewFor(id: string, includeAudio = false): HoldemView {
+    const structure = potStructure(this.players);
+    // Derive completion metadata from existing settlement fields so old checkpoints need no migration.
+    const allInShowdown = !!this.runout || (this.complete && this.showdown && this.players.some(p => {
+      const awarded = this.payouts.find(a => a.playerId === p.id)?.amount ?? 0;
+      const returned = this.refunds.filter(a => a.playerId === p.id).reduce((s, a) => s + a.amount, 0);
+      return !p.folded && p.stack - awarded - returned === 0;
+    }));
     return {
+      turnDurationMs: this.turnMs,
+      allInShowdown,
+      potDisplay: displayPotStructure(this.players, this.complete ? 'complete' : this.runout ? 'runout' : 'betting', this.pots, this.refunds),
+      potDetails: { pots: structure.pots, refunds: this.complete ? this.refunds.map(r => ({ ...r })) : structure.refunds },
       id: this.id, number: this.number, revision: this.revision, street: this.street,
       ...(includeAudio && this.audioAction ? { audioAction: { ...this.audioAction } } : {}),
       dealerId: this.players[this.dealerIndex].id, smallBlindId: this.players[this.smallBlindIndex].id,

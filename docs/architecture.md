@@ -40,3 +40,14 @@ flowchart LR
 [cardPresentation](../apps/mobile/src/services/cardPresentation.ts), [audioScheduler](../apps/mobile/src/services/audioScheduler.ts), [useGameAudio](../apps/mobile/src/hooks/useGameAudio.ts)는 서버 이벤트/기한과 시각·사운드를 연결한다. 재접속은 오래된 사운드 재생이 아니다.
 
 [origins](../apps/server/src/origins.ts)의 Origin 허용 정책과 JWT/세션/친구 검증을 함께 유지한다. Origin 없는 native도 인증이 필요하다. 토큰을 URL에 넣거나 비밀키를 공개 번들에 넣지 않는다. 단일 서버·SQLite 볼륨이므로 단순 replica 확대는 지원 설계가 아니다. 백업/운영/승인은 [웹 배포 절차](web-deployment.md) 참조.
+
+## 2026-11-28 게임 정보·쇼다운 표시 분리
+
+- shared handEvaluation.ts: 기존 서버 평가 알고리즘을 그대로 공유하고 점수·이름·선택한 5장 반환. server cards.ts는 덱 생성/보안 셔플만 소유하고 evaluate를 재수출한다.
+- server holdem/pots.ts: 정산의 기여 단계·승리 자격·미콜/자격 없는 단계 반환. hand.finish와 hand.viewFor가 같은 분해를 사용한다. view에 optional potDetails/allInShowdown/turnDurationMs를 추가하고 lobby snapshot에 serverNow를 추가한다. checkpoint version 1 및 DB 스키마는 그대로다.
+- mobile services/gameInformation.ts: 현재 족보·공개 승자 5장·서버 시계 투영/턴 표시. showdownEquity.ts: 공개 whitelist, 전수/몬테카를로, 팟별 승리·공동 1위·지분, 협력적 비동기 실행·세대별 취소. 서버와 정산은 확률 모듈을 참조하지 않는다.
+- components/GameInformation.tsx: CurrentHandLabel, TurnTimer, PotDetails, AllInEquity, WinningFive. PokerTable이 조합하고 GameScreen은 서버 기준 남은 시간을 제공한다. 최종 그래픽/오디오/칩 이동과 분리한다. [정책·호환성](decisions.md#2026-11-28--4단계-ft-feat-010-게임-정보쇼다운).
+
+## 2026-11-28 독립 검토 후 표시 모델/확률 실행 보완
+
+정산 pots.ts/finish는 그대로 두고 server holdem/potDisplay.ts를 추가한다. 진행 베팅과 확정 팟, 올인 한도 및 동일 승리 자격의 표시 통합, 반환 제외 header total, 원시 settlementIndexes와 winnerIds를 제공한다. optional potDisplay만 추가하고 원시 필드·checkpoint/DB는 그대로다. 클라이언트 팟 상세·승자 번호·승률이 같은 표시 팟을 소비한다. equitySeed.ts는 공개 정규화·결정적 PRNG/균일 위치 선택, equityScheduling.ts는 웹 MessageChannel/호환 timer·자원 정리만 담당한다. 기존 evaluator와 서버 공개/진행/정산에는 확률 계산이 연결되지 않는다.

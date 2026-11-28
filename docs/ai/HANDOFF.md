@@ -4,13 +4,13 @@
 
 ## 1. 기준점
 
-갱신: 2026-11-27 KST · 작성: Codex · FT-FEAT-009 최종 보완·로컬 자동 검증 완료. 사용자 승인된 3단계 단일 커밋으로 저장.
+갱신: 2026-11-28 KST · Codex · Claude 독립 검토 후 FT-FEAT-010 최종 보완·필수 로컬 검증 완료.
 
-현재 기준(최신): Desktop/boardgame, feature/seat-management. HEAD는 feat: add pre-action reservations and improve betting controls (부모 08e8ef0, 정확한 해시는 git log -1). 기존 Claude 3단계 구현과 Codex 보완을 함께 저장. push·배포 없음, 4단계 미착수. 기존 미추적 SQL만 보존·커밋 제외(89CCBA7A…3C49 불변). 아래 내용은 이전 이력이다.
+현재 기준: Desktop/boardgame, feature/seat-management. 사용자 조건부 커밋 승인을 충족해 기존 4단계 구현+보완을 feat: improve game information and showdown equity 단일 커밋으로 저장(부모 3a1fc63, 정확한 해시는 git log -1). 원격 추적 ref 대비 기존 +3에서 이번 커밋 후 +4, push 없음. 기존 미추적 SQL만 커밋 제외·SHA-256 89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49 불변. 배포/DB 변경/실사용 환경 접근 없음. 5단계 미착수. 아래 과거 기록은 당시 기준이다.
 
-(직전) FT-FEAT-007 커밋(`a91e6c5`) · FT-FEAT-008 보완 후 커밋(`feat: improve table seating and room management UX`)
+(과거 2단계 기준) FT-FEAT-007 커밋(`a91e6c5`) · FT-FEAT-008 보완 후 커밋(`feat: improve table seating and room management UX`)
 
-현재 기준: Desktop/boardgame, feature/seat-management, HEAD = `feat: improve table seating and room management UX`(부모 `a91e6c5`, 둘 다 로컬 커밋·push 없음, 해시는 `git log -2`). 작업본에 남은 것은 기존 미추적 supabase/migrations/007_friend_stats_permission.sql(보존, SHA-256 89CCBA7A…3C49 불변)뿐이다. 아래 과거 표는 이력이며 현재 기준은 이 문단과 2절 최신 기록이다.
+과거 기준: Desktop/boardgame, feature/seat-management, HEAD = `feat: improve table seating and room management UX`(부모 `a91e6c5`, 둘 다 로컬 커밋·push 없음, 해시는 `git log -2`). 작업본에 남은 것은 기존 미추적 supabase/migrations/007_friend_stats_permission.sql(보존, SHA-256 89CCBA7A…3C49 불변)뿐이다. 아래 과거 표는 이력이며 최신 기준은 1절 맨 위와 2절 최신 기록이다.
 
 (이전 기준: 2026-11-27 Codex · HEAD d8deebb · FT-FEAT-007 구현·로컬 검증 완료)
 
@@ -32,6 +32,10 @@
 | 백업 | `C:\Users\jwseo\Desktop\boardgame-backups\20261122-020217\` — `repo-all.bundle`(전체 ref), `uncommitted.patch`, `worktree/`(미커밋·미추적 파일 원본 + CLAUDE.md), `status.txt`, `HEAD.txt`, `branches.txt`. 검증: bundle verify, 클론 후 HEAD 일치, 패치 역적용 check, 파일별 바이트 비교 모두 통과. 무시 파일(.env.local, SQLite 등)은 백업에 포함하지 않음 |
 
 ## 2. 현재 상태와 진행 중 작업
+
+- **최신 최종 보완**: Claude 검토 P1(원시 기여 단계를 팟으로 표시) 재현 후 FT-BUG-011 수정. 표시 전용 팟과 번호/반환/POT 통일, 공개 시드 정규화, 웹 MessageChannel·약 8ms 양보, 폴드/완료 표시 정책 반영. 정산·finish·평가기 본문은 보완 전 그대로. 타입 0, 서버 357, 모바일 120, 정보 25, 베팅 30, 인원 26, 좌석 29, UX 43, 4인 7핸드 및 4,000핸드/20,000평가 비교 통과. [최종 성능/한계](../testing.md#2026-11-28-ft-feat-010-독립-검토-후-최종-보완-검증). CPU 제한 일부 프리플랍은 2초 초과하나 게임 진행을 기다리지 않는다. 고속 평가기 미추가.
+
+- **2026-11-28 Codex FT-FEAT-010**: 현재 족보·공개 올인 확률·서버 팟 상세·승자 5장·현재 actor/타이머 구현, IMPLEMENTED(독립 검토/실기기 대기). Windows Node 24.19.0: 타입 0, 서버 351, 모바일 114, 신규 정보 E2E 20, 베팅 30, 인원 26, 좌석 29, UX 43, 4인 7핸드 모두 통과. [testing](../testing.md#2026-11-28-ft-feat-010-4단계-최종-로컬-검증)·[정책/호환성](../decisions.md#2026-11-28--4단계-ft-feat-010-게임-정보쇼다운).
 
 - **2026-11-27 Codex 최종 보완**: P1 FT-BUG-009(자동 액션 뒤 예약 검사 누락)을 수정. 매 차례 예약 우선 처리 및 타이머 핸드/revision 검증, street·requestId를 통한 지연/중복 차단. FOLD는 체크 가능해도 폴드. CALL은 추가 레이즈와 무관하게 콜, 부족하면 올인 콜, 낼 금액이 없으면 체크. 유효한 현재 차례 요청은 즉시 실행. 서버가 수락한 예약은 연결 종료·재접속에도 유지하며 핸드 종료 시 초기화한다.
 - BB/칩은 기존 settingsStorage를 사용하여 table-betting-unit 키의 bb/chips 값으로 로컬 저장한다(웹 기존 namespace, 네이티브 SecureStore). 없거나 잘못된 값은 기존 기본값 칩. 앱 재실행·새로고침·방 이동·재입장 시 복구하며 늦은 읽기가 사용자의 최신 선택을 덮지 않는다. 쓰기는 순서대로 처리하고 저장 실패 시 세션 내 선택은 유지한다. 서버 DB/표시 설정 프로토콜 변경 및 레이즈 UI의 추가 토글 없음. 단위 전환은 선택된 실제 칩 금액을 바꾸지 않는다.
@@ -267,10 +271,10 @@
 
 ## 4. 다음 작업자에게
 
-1. git status --short --branch로 1절 최신 기준점(feature/seat-management `08e8ef0` + FT-FEAT-009 미커밋, 미추적 SQL) 및 2절 최신 기록과 대조한다.
-2. 사용자 지시를 기다린다(FT-FEAT-009 커밋 승인, 확인 필요 3건). 4단계를 자동 시작하지 않는다. Windows Node 24 재실행(`.qa-web/claude-ft008/run-windows-checks-ft008.cmd`)과 실기기 검증(FT-TEST-013)이 남아 있다. 게임 규칙·프로토콜을 바꾸는 수정은 관측 결과와 사용자 승인 후에 한다.
-3. push·Cloudflare/Railway 설정 변경·배포·DB 변경은 사용자 승인 없이 하지 않는다. 원격은 읽기 전용 확인만 기본 허용된다. 테스트 환경 배포는 [반복 배포 절차](../deployment-workflow.md)를 따르고 실행 직전 승인을 받는다. 운영 변경·push·리소스 삭제는 각각 별도 승인이다.
-4. 상대 AI의 이전 변경은 이 문서의 서술을 믿지 말고 diff와 테스트로 독립 검증한다.
+1. feature/seat-management의 마지막 커밋 메시지/부모 3a1fc63 및 미추적 SQL만 남았는지 확인한다. 이번 4단계 커밋은 사용자 승인으로 저장했으며 push/배포하지 않았다.
+2. 승인된 보완 범위 미해결 P0/P1 없음. 낮은 CPU 성능의 2초 초과 계산과 후속 평가기 검토는 testing/decisions 최신 절 참조. 별도 평가기를 자동 도입하지 않는다.
+3. FT-TEST-013: 런아웃·리버 째기·다음 핸드 서버 시계 및 실기기/저성능 통합 검증. FT-UI-008: 좌석 높이·작은 화면 스크롤. FT-RULE-001: 기존 홀수 칩 10/8 재현/규칙 검토. 사용자 지시로 이번 단계에서는 수정하지 않았다.
+4. 기존 SQL 수정·삭제·커밋 금지. push·배포·DB 변경·실사용 접근 금지. 5단계는 별도 지시 전 시작하지 않는다.
 
 ## 5. 인계 기록 양식
 
@@ -285,6 +289,18 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-28 KST · Codex · 구현(FT-FEAT-010 4단계)
+- 브랜치/HEAD/dirty: feature/seat-management / 3a1fc63 / dirty(4단계), 로컬 +3 유지. 독립 검토 대기, 미커밋.
+- 코드: 신규 packages/shared/src/handEvaluation.ts, apps/server/src/holdem/pots.ts, apps/mobile/src/services/{gameInformation,showdownEquity}.ts, apps/mobile/src/components/GameInformation.tsx. 수정 shared src/{holdem,index}.ts, server src/holdem/{cards,hand}.ts·src/lobby.ts, mobile components/PokerTable.tsx·screens/GameScreen.tsx.
+- 테스트: 신규 server/test/game-information.test.ts, mobile/test/game-information.test.cjs·game-information-harness.cjs, scripts/test-information-e2e.cjs. 기존 mobile/test/{card-animation,game-ui,table-seating}.test.cjs의 import/탐색 하네스만 갱신(조건 유지).
+- 문서: HANDOFF, DEVELOPMENT_CHECKLIST, decisions, testing, PROJECT_STATUS, architecture.
+- 결과: 타입 0, 서버 351/351, 모바일 114/114, 신규 정보 20/20, 베팅 30/30, 인원 26/26, 좌석 29/29, UX 43/43, 4인 7핸드·결과 16/16. 전체 명령/초기 실패/로그 위치는 testing 최신 절.
+- 정확도/성능: 조합 ≤1,500 전수, 초과 2,000회 근사(약 ±2.2%p 개별 95% 정규근사). 10인 단독 프리플랍 2,098ms/플랍 454ms/턴 16ms/리버 <1ms, 최대 동기 구간 5ms, heartbeat 170회. 실제 정산은 독립.
+- 미검증/제한: 실기기·native 번들·실네트워크·저성능 10인·실사용 저장본/배포. optional 표시 필드 4개, checkpoint version 1/DB 그대로. 구 서버 팟 상세/승률 없음, 기존 타이머 fallback.
+- 검수 요청/승인 대기: 4절 참조. 커밋 없음. 기존 SQL 전체 해시 불변( testing 참조). push·배포·DB 변경·실사용 접근 없음. 5단계 미착수.
+
+
 
 ### 2026-11-25 14:30 KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 점검(테스트 배포 사전 점검) + 구현(FT-OPS-008)
 - 브랜치/HEAD/dirty: `feature/seat-management` / `e230511` / dirty(좌석 작업 전체 + 다른 작업의 이 문서 기록·`007`)
@@ -383,3 +399,9 @@
 - 미실행·미검증: Windows Node 24(`run-windows-checks-ft009.cmd` 준비), 실기기 터치 드래그·모바일 키보드·백그라운드 앱 전환(서버 유지 로직은 재접속 테스트로 확인), 배포
 - 검수 요청 사항: `runPreActions`가 `syncGame` 안에서 자동 액션 전에 실행되는지와 실패 시 재시도하지 않는지, 예약이 다른 플레이어에게 새지 않는지, 프리셋 보정과 엔진 총액 일치(`betting-presets.test.ts`), `game-ui.test.cjs`·`betting.test.ts` 변경이 조건을 약화하지 않았는지
 - 승인 대기: 커밋(메시지 미정), 확인 필요 3건(FOLD 예약 시 체크 가능하면 체크할지, 차례 도달과 동시에 온 예약 즉시 실행, 프리셋 기준 해석)
+
+### 2026-11-28 KST · Codex · 독립 검토 후 보완/단일 커밋
+- Claude 검토 P0 없음/P1 1건, Claude 코드·문서 수정 없음은 사용자 전달. 기존 구현 25개 파일을 보존하고 보완 7개 파일 추가(총 32개), SQL 제외.
+- 추가 파일: server holdem/potDisplay.ts·test/pot-display.test.ts, mobile services/equitySeed.ts·equityScheduling.ts, test/fixtures/equity-before-ft010.ts, scripts/compare-holdem.cjs·benchmark-equity.cjs. 기존 4단계 파일의 표시/확률/테스트/문서 보완. 전체 목록은 해당 커밋 git show --stat.
+- 검증: 서버357/모바일120/정보25 및 기존 E2E 전부 PASS, 4,000핸드/20,000평가 원본 비교 PASS. 실패 이력과 명령은 testing 최신 절. 보완 전 정산·finish·평가기 해시 불변.
+- 이관/미검증: 4절 참조. 이번 단계 미해결 P0/P1 없음. 사용자 지시대로 단일 로컬 커밋, push·배포·DB·실사용 접근 없음.

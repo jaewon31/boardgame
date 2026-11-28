@@ -409,7 +409,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   }
   function snapshot(room: Room, viewer: string): LobbyRoom {
     return {
-      ...(room.hand ? { holdem: room.hand.viewFor(viewer, true) } : {}),
+      ...(room.hand ? { holdem: { ...room.hand.viewFor(viewer, true), serverNow: Date.now() } } : {}),
       handReviews: (room.reviews ?? []).map(r=>reviewFor(r,viewer)),
       nextHandAt: room.nextHandAt ?? null, fundedPlayers: room.players.filter(p => p.seat !== null && p.stack > 0).length,
       code: room.code, game: room.game, hostId: room.hostId, maxPlayers: room.maxPlayers, seatCount: SEAT_COUNT, maxMembers: MAX_ROOM_MEMBERS,

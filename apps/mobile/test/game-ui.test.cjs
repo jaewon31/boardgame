@@ -12,9 +12,11 @@ function compile(file, imports) {
   const code = ts.transpileModule(fs.readFileSync(path.join(root, file), 'utf8'), {
     compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  vm.runInNewContext(code, { exports, require(id) {
+  vm.runInNewContext(code, { exports, performance, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
+    if (id === './GameInformation') return require('./game-information-harness.cjs').components;
+    if (id === '../services/gameInformation') return require('./game-information-harness.cjs').info;
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;
@@ -33,7 +35,7 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
     players: [{ id: 'me', nickname: 'ME', roundBet: 10, stack: 990 }], payouts: [], refunds: [], pots: [],
     actorId: 'me', lastEvent: '개인 패를 배분하고 블라인드를 냈습니다.',
     legal: legal === null ? null : { minRaiseTo: 40, maxRaiseTo: 1000, canRaise: true, canAllIn: true, canCheck: false, callAmount: 10, ...legal } };
-  const react = { useEffect() {}, useRef: v => ({ current: v }), useState(initial) { const i = cursor++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial;
+  const react = { useMemo: fn => fn(), useEffect() {}, useRef: v => ({ current: v }), useState(initial) { const i = cursor++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial;
       return [states[i], value => { states[i] = typeof value === 'function' ? value(states[i]) : value; }]; } };
   // FT-FEAT-009: the action bar and the raise panel are their own components; render them for real.
   const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting });
@@ -153,9 +155,13 @@ test('pot stays above the board and player/bet/winner labels have no enclosing b
       seconds: 10, width: 360, height: 600, connected: true }));
     const pot = nodes.find(n => n.type === 'Text' && Array.isArray(n.props.children) && n.props.children[0] === 'POT  ');
     assert.ok(pot);
-    const board = pot.parent.props.children[1];
-    assert.equal(pot.parent.props.children[0], pot);
+    // The pot now has a touch target. Keep its amount and position above all five board cards.
+    const board = nodes.find(n => n.type === 'View' && Array.isArray(n.props.children) && n.props.children.length === 5 && n.props.children.every(c => c?.type === 'PlayingCard'));
+    assert.ok(board);
+    assert.ok(nodes.indexOf(pot) < nodes.indexOf(board));
     assert.equal(board.props.children.length, 5);
+    assert.deepEqual(Array.from(pot.props.children), ['POT  ', '80']);
+    assert.equal(pot.parent.props.accessibilityLabel, '팟 상세 정보');
     const name = nodes.find(n => n.type === 'Text' && n.props.children === 'friend');
     const seatHeadStyle = flatStyle(name.parent.parent.props.style);
     assert.equal(seatHeadStyle.backgroundColor, undefined); assert.equal(seatHeadStyle.borderWidth, undefined);

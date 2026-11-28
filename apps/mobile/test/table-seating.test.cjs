@@ -18,6 +18,8 @@ function compile(file, imports = {}) {
   vm.runInNewContext(code, { exports, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
+    if (id === './GameInformation') return require('./game-information-harness.cjs').components;
+    if (id === '../services/gameInformation') return require('./game-information-harness.cjs').info;
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;

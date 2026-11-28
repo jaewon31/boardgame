@@ -1,3 +1,4 @@
+import { serverClockNow, turnRemaining } from '../services/gameInformation';
 import { useBettingUnit } from '../hooks/useBettingUnit';
 import { SoundSettings } from '../components/SoundSettings';
 import type { GameAudio } from '../hooks/useGameAudio';
@@ -7,7 +8,7 @@ const raiseKindLabel = (hand: Parameters<typeof raiseKind>[0]) => raiseKind(hand
 import { DEFAULT_SETTINGS } from '@boardgame/shared';
 import { RoomRecords } from '../components/RoomRecords';
 import { RiverSqueeze } from '../components/RiverSqueeze';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Alert } from '../services/platformUI';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -62,7 +63,9 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   const ended = done && (room.fundedPlayers ?? 2) < 2;
   const actor = hand.players.find(p => p.id === hand.actorId);
   const me = hand.players.find(p => p.id === playerId);
-  const seconds = hand.deadline ? Math.max(0, Math.ceil((hand.deadline - now) / 1000)) : 0;
+  const clockAnchor = useMemo(() => ({ server: hand.serverNow, local: performance.now() }), [hand.id, hand.serverNow]);
+  const serverNow = serverClockNow(clockAnchor.server, clockAnchor.local, performance.now(), now);
+  const seconds = turnRemaining(hand, serverNow);
   const nextSeconds = room.nextHandAt ? Math.max(0, Math.ceil((room.nextHandAt - now) / 1000)) : 0;
   const name = (id: string) => hand.players.find(p => p.id === id)?.nickname ?? '퇴장한 친구';
   const results = [

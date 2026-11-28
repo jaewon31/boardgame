@@ -32,6 +32,12 @@ export interface HandReview { netChips?: Record<string, number>; hand: HoldemVie
 export interface HoldemView {
   /** Presentation-only public action metadata. No player identity or private cards. */
   audioAction?: { allIn?: boolean; revision: number; kind: 'check' | 'call' | 'bet' | 'raise' | 'fold' };
+  /** Additive display metadata. No persistence or settlement dependency. */
+  serverNow?: number;
+  turnDurationMs?: number;
+  allInShowdown?: boolean;
+  potDisplay?: { phase: 'betting' | 'runout' | 'complete'; total: number; pending: number; pots: { amount: number; eligibleIds: string[]; winnerIds: string[]; settlementIndexes: number[] }[]; refunds: { playerId: string; amount: number }[] };
+  potDetails?: { pots: { amount: number; eligibleIds: string[] }[]; refunds: { playerId: string; amount: number }[] };
   runout?: RunoutView | null;
   id: string;
   number: number;
