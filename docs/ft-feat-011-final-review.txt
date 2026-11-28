@@ -1,3 +1,92 @@
+FT-FEAT-011 최종 집중 검증 및 종료 판정 — 2026-11-29 KST / Codex
+대상: feature/seat-management @ 15b3e83, diff 5adf453..15b3e83.
+아래 직전 보고서(5adf453)는 이력으로 보존하며, 현재 판정은 이 절을 우선한다.
+
+1. 판정: 최종 완료 보류
+FT-BUG-015 해결, FT-BUG-016 원래 무한 로딩 재현 해결. 그러나 갱신 타임아웃의
+재시도 경로가 빠져 '출시 전 기능 결함 없음' 조건을 충족하지 못했다.
+P0/P1 없음. P2 FT-BUG-016 잔여 1건. 제품 수정 없이 보고/대기한다.
+
+2. FT-BUG-015 PASS
+구 revealCards→shown[0,1], showCard 한 장→revealCards 혼합 요청 정상.
+쇼다운 승자/자동 올인 노출은 자발 공개 아님. 과거 완료 체크포인트는 unknown,
+과거 미완료 체크포인트는 앞으로의 공개 기록이 가능하므로 known으로 복원.
+unknown에서 새로 공개된 카드만 정확하게 기록, 서버 재시작 이후 출처 보존.
+기존 독립 legacy/old-checkpoint 재현이 통과. 정산/족보/승패 변경은 diff에 없고
+새 공개/재시작 회귀에서도 지급 불변 확인. 미공개 카드 보안 회귀 없음.
+
+3. FT-BUG-016 PARTIAL
+기존 실제 브라우저 ft011-final-review-reconnect.cjs: connected/detail 존재/loading=false,
+42체크 PASS. 전체 서버 review-recovery 7개도 통과(최초 유실, revision 변경,
+반복 끊김, 닫기/재열기, 다른 핸드 선택, timeout, 방/게임 세션 변경).
+추가 브라우저는 실제 useRoom을 유지하고 테스트 fixture의 계정 입력만 바꿨다.
+동일 방 A→B 전환에서 캐시된 A 개인 카드 + 미완료 갱신 요청을 동시에 남긴 뒤 전환:
+B의 첫 상태/모든 렌더에서 A 캐시가 마스킹되고, 이전 소켓 콜백을 직접 재전달해도
+새 캐시 미오염. B 상세는 B 본인 카드만 포함, A 숨긴 카드 null. 이전 계정 타이머가
+8초 뒤 B 실패 상태를 만들지 않음. 실제 Supabase 로그인은 사용하지 않았다.
+캐시 없는 최초 조회는 기본 타임아웃 8102ms 후 ↻ 표시, 늦은 응답 무시,
+↻ 클릭 후 정상 조회. 정상 캐시 재열기는 네트워크 요청0회.
+새 게임 세션은 미완료 요청을 무효화/재시도하며 유효한 기존 방 히스토리 캐시는 유지.
+
+4. 남은 P2 — 이미 캐시된 복기의 갱신 타임아웃에서 복구 버튼 누락
+파일/위치: apps/mobile/src/components/HandReview.tsx:25,42-45;
+           apps/mobile/src/services/RoomClient.ts:149.
+재현: 핸드 복기를 열어 revision1 캐시 → 상대가 카드 한 장 공개(index revision2)
+→ 자동 상세 갱신 응답을 드롭(연결 유지) → 기본8초 경과.
+관찰: reviewFailed=handId, cached revision1, index revision2, review-retry 없음.
+실제 보드에서는 상대 공개 카드가 보이지만 복기는 여전히 두 장 모두 뒷면이며 SHOW 없음.
+원인: review 객체가 존재하면 오래된 revision이어도 표시하고, 실패/↻ UI는 !review일
+때만 렌더한다. 서버/클라이언트 요청 실패 상태는 있으나 사용자가 복구할 버튼이 없다.
+패널 닫기/다시 열기로 재요청하는 경로는 코드상 존재하지만 오류/오래된 상태를 표시하지
+않으므로 사용자가 갱신 실패를 알 수 없다. 카드 유출/정산 오류는 아닌 복기 기능 결함.
+권고: 선택 색인과 캐시 revision 일치 여부로 유효성을 판단하고, stale 캐시가 있어도
+선택 핸드 요청 실패 시 ↻를 노출. 기존 내용을 유지할지 숨길지는 선택 가능하지만
+실패/재조회 경로는 필요. '캐시 있음→공개로revision 증가→응답 유실→8초→↻→최신
+공개카드/SHOW 반영' 회귀를 추가할 것. 최초 조회만 고쳐 통과 처리하지 말 것.
+독립 브라우저 2회 동일 재현. 단순 디자인 개선으로 FT-UI-008에 넘기지 않는다.
+도구: node scripts/test-review-focus-browser.cjs (저장소 루트에서 실행).
+결과: 12체크 중11PASS/1FAIL, exit1 유지(assertion 약화 없음).
+증거: .qa-web/review-focus/report.json, stale-review-timeout.png(이미지 직접 확인).
+
+5. 실제 Windows Node v24.19.0 결과
+npm.cmd run typecheck: shared/server/mobile 모두 PASS.
+npm.cmd test: 405/405 PASS, skip0.
+npm.cmd run test --workspace=@boardgame/mobile: 130/130 PASS, skip0.
+node scripts/test-social-e2e.cjs: 42 PASS.
+node scripts/test-information-e2e.cjs: 25 PASS.
+node --experimental-strip-types --test <작업공간>/ft011-final-extra.test.mjs: 5/5 PASS.
+node <작업공간>/ft011-final-review-reconnect.cjs: 42 PASS.
+추가 공개 요청 구/신 실제 소스 조합 4/4 PASS:
+서버5adf453/15b3e83 × 클라이언트9c32875/15b3e83, 정상 쇼다운 뒤 구 revealCards,
+공개/본인 카드/리뷰/지급 불변 및 새 서버 voluntaryShown[0,1] 확인.
+집중 브라우저 11/12: 위 잔여 결함1FAIL. pageErrors0. 전체 단위 PASS와 구분한다.
+사회/정보 보안 회귀와 기존 독립 상세 응답에서 미공개 타인 카드 유출 없음.
+
+6. 전송 최적화 유지
+동일 fixture, 복기10개, 10석20명, UTF-8 WS JSON payload 합, 일반 CALL1회:
+9c32875 3,192,374 B → 15b3e83 174,355 B (94.5% 감소).
+직전5adf453 측정174,351 B와 사실상 동일(동적 값 길이에 따른4B 차이).
+마지막 FOLD 종료 상태→다음 핸드 두 방송: 6,000,651 → 382,455 B (93.6% 감소).
+새 일반 상태 상세 프레임0, 최초 요청 상세6,019 B, knownRevision94 B,
+비요청 수신자0명. 정상 실제 클라이언트 캐시 재열기는 응답뿐 아니라 요청 자체0.
+측정 타이머350ms로 단축, 기본8초/재시도는 위 브라우저에서 별도 실측했다.
+다른 인원 벤치 및 기존 전체 E2E는 요청대로 반복하지 않았다.
+
+7. 이월 및 작업 범위
+FT-UI-008은 UI 개선 단계 이월. 실제 Android/iOS, OS 키보드, 저속 단말 성능,
+실사용 인증 전환, 20인 장시간 스트레스는 9단계 통합 검증 항목으로 명시한다.
+이 이월 항목은 이번 실패 원인이 아니며, 새 P2 갱신 실패는 5단계 보완 대상으로 유지.
+5단계 완료 표시/6단계 착수 가능 표시는 하지 않는다. 6단계 미착수.
+변경: 본 보고서·체크리스트·PROJECT_STATUS·testing·HANDOFF 및 독립 브라우저 도구.
+사용자 승인에 따라 문서/도구만 별도 로컬 커밋(해시는 최종 응답 및 git log -1 참조).
+제품 apps/packages 무변경. push/배포/DB/Supabase/Volume/환경변수 변경/실사용 접근 없음.
+기존 미추적 SQL SHA256 89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49 불변.
+작업공간 로그: C:\Users\jwseo\Documents\ChatGPT\앱\ft011-close-*.log/json.
+테스트 준비 중 도구의 중복 닉네임/샌드박스 의존성 읽기 오류는 수정/승인된 실행으로
+해소했으며 제품 결함으로 집계하지 않았다. 기존 테스트 조건 삭제 없음.
+
+================ 이전 5adf453 독립 검증 기록(보존) ================
+
 Friends Table — FT-FEAT-011 최종 독립 재검증
 2026-11-29 KST / Codex / Windows Node v24.19.0 / Chrome 157.0.8103.80
 대상: feature/seat-management, 5adf453be53a1b8a2165de484e96fe6eb63e4d12

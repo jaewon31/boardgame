@@ -4,6 +4,8 @@
 
 ## 1. 기준점
 
+2026-11-29 Codex 집중 검증 (`15b3e83` 대 `5adf453`): FT-BUG-015 해결 확인. FT-BUG-016 최초 응답 유실·재접속은 해결됐지만, 캐시가 있는 핸드의 갱신 응답 유실 시 타임아웃 후 ↻가 나타나지 않는 P2 잔여 결함으로 5단계 완료 보류. Windows Node 24.19.0 타입0·서버405/405·모바일130/130·social42·information25·기존 독립5/5·기존 브라우저 재접속42 PASS. 제품 수정 없음, 6단계 미착수. [집중 보고서](../ft-feat-011-final-review.txt). 아래는 과거 기록.
+
 2026-11-29 Codex 최종 독립 재검증: HEAD `5adf453`, Windows Node 24.19.0. 타입 0·서버 392/392·모바일 129/129·필수 E2E 전부 통과(social 도구 shim 수정 후 42). A/B/C 해결 확인, D 구 공개/옛 체크포인트 출처 잔여(FT-BUG-015), E 응답 유실 후 복기 로딩 고착 신규(FT-BUG-016)로 **최종 완료 보류**. 10석20인·리뷰10개 액션 3,192,375→174,351B(94.5% 감소). 제품 수정·커밋·push·배포·실사용 접근 없음. 6단계 미착수. [최종 보고서](../ft-feat-011-final-review.txt). 아래 기록은 과거 이력이다.
 
 갱신: 2026-11-28 KST · Claude Code · FT-FEAT-011(5단계) 구현·자체 검증 후 단일 로컬 커밋 `feat: add table chat, reactions, rabbit hunting and hand review`(부모 `8cb9dfa`, 정확한 해시는 `git log -1`). 원격 추적 ref 대비 +5, push 없음. 기존 미추적 SQL만 커밋 제외·SHA-256 `89CCBA7A…3C49` 불변. 배포/DB 변경/실사용 환경 접근 없음. **역할: Claude Code = 구현·자체 검증, Codex = 독립 리뷰·Windows Node 24·브라우저 E2E 최종 검증(사용자 지시 2026-11-28 21:01).** 6단계 미착수.
@@ -36,6 +38,11 @@
 | 백업 | `C:\Users\jwseo\Desktop\boardgame-backups\20261122-020217\` — `repo-all.bundle`(전체 ref), `uncommitted.patch`, `worktree/`(미커밋·미추적 파일 원본 + CLAUDE.md), `status.txt`, `HEAD.txt`, `branches.txt`. 검증: bundle verify, 클론 후 HEAD 일치, 패치 역적용 check, 파일별 바이트 비교 모두 통과. 무시 파일(.env.local, SQLite 등)은 백업에 포함하지 않음 |
 
 ## 2. 현재 상태와 진행 중 작업
+
+- **최신: 2026-11-29 Codex 집중 검증 (`15b3e83` 대 `5adf453`): FT-BUG-015 해결 확인. FT-BUG-016 최초 응답 유실·재접속은 해결됐지만, 캐시가 있는 핸드의 갱신 응답 유실 시 타임아웃 후 ↻가 나타나지 않는 P2 잔여 결함으로 5단계 완료 보류. Windows Node 24.19.0 타입0·서버405/405·모바일130/130·social42·information25·기존 독립5/5·기존 브라우저 재접속42 PASS. 제품 수정 없음, 6단계 미착수.**
+  - 다음 작업: 사용자 지시 후 cached revision < index revision인 갱신 요청의 8초 timeout에도 ↻를 표시하고 최신 공개/SHOW 갱신 회귀 추가. node scripts/test-review-focus-browser.cjs의 실패1건을 해결할 것.
+  - 동일 방 계정 전환의 캐시/미완료 요청/이전 콜백/타이머 격리 PASS. 10석20인·리뷰10개 일반 액션174,355B로 전송 절감 유지.
+  - 문서/검증 도구만 사용자 승인 로컬 커밋, 제품 수정 없음. 6단계 착수 가능 상태가 아님. FT-UI-008은 UI 단계, 실기기·OS 키보드·저속 단말·실사용 인증·20인 장시간은9단계 이월.
 
 - **최신: 2026-11-29 01:46~ Claude Code — FT-FEAT-011 잔여 P2 보완 (IMPLEMENTED, Codex 재검증 대기)**. `5adf453` 위에 추가 로컬 커밋 1개(amend 없음, 해시 `git log -1`). Codex의 미커밋 문서(체크리스트·현황·본 문서·testing 수정, `docs/ft-feat-011-final-review.txt` 신규)와 `scripts/test-social-e2e.cjs` shim 수정은 내용 그대로 보존해 **이 커밋에 포함**했다.
   - FT-BUG-015 잔여: legacy `revealCards`도 자발 공개로 기록, 체크포인트 `sourcesKnown`, 옛 정산 핸드는 unknown 유지. FT-BUG-016: 패널이 보여 주는 핸드와 연결·방·세션 단위 미완료 요청 분리, 재접속·세션 변경 뒤 1회 재요청, 타임아웃 후 ↻ 재조회, 늦은 응답 무시. 정책 [decisions](../decisions.md#2026-11-29--ft-feat-011-잔여-p2-보완-ft-bug-015-잔여ft-bug-016), 검증 [testing](../testing.md#2026-11-29-ft-feat-011-잔여-p2-보완-자체-검증-claude-code).

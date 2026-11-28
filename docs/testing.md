@@ -511,3 +511,12 @@ node "C:\Users\jwseo\Documents\ChatGPT\앱\ft011-final-review-reconnect.cjs"
 ```
 
 미검증: Windows Node 24, 실제 브라우저의 복기 복구(Codex 재현 스크립트), 혼합 버전 조합, 실기기.
+
+
+## 2026-11-29 FT-FEAT-011 최종 집중 검증 (Codex, 15b3e83)
+
+2026-11-29 Codex 집중 검증 (`15b3e83` 대 `5adf453`): FT-BUG-015 해결 확인. FT-BUG-016 최초 응답 유실·재접속은 해결됐지만, 캐시가 있는 핸드의 갱신 응답 유실 시 타임아웃 후 ↻가 나타나지 않는 P2 잔여 결함으로 5단계 완료 보류. Windows Node 24.19.0 타입0·서버405/405·모바일130/130·social42·information25·기존 독립5/5·기존 브라우저 재접속42 PASS. 제품 수정 없음, 6단계 미착수. [최신 근거](ft-feat-011-final-review.txt).
+- 타입3workspace PASS, 서버405/405·모바일130/130·Social42·Information25·기존 독립 extra5/5·기존 브라우저 재접속42 PASS. 구/신 공개 요청 실제 소스4조합 PASS. 광범위 기존 E2E는 반복하지 않음.
+- 추가 명령: node scripts/test-review-focus-browser.cjs (저장소 루트, 로컬 fake auth/실제useRoom). 결과11/12, exit1: stale 캐시 갱신 응답 유실→8초→↻ 없음. 계정 변경/타이머 격리·기본 timeout/초기 retry·캐시0요청 PASS. .qa-web/review-focus/report.json 및 stale-review-timeout.png. 기존 assertion 약화 없음.
+- 10석20인·리뷰10개 WS CALL1회 3,192,374→174,355B(94.5% 감소), 종료→다음6,000,651→382,455B(93.6%). 새 상태 상세0/비요청 상세 수신0. 작업공간 ft011-close-wire.json.
+- logs: 작업공간 ft011-close-{types,server,mobile,social,information,extra,reconnect,compat,browser-confirm,wire}.log. 실기기 등9단계 이월, FT-UI-008 UI 단계 이월. 신규 잔여 기능 결함은5단계에서 보완 필요.
