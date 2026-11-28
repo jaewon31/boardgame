@@ -69,3 +69,15 @@ export function reviewPots(hand: HoldemView): { amount: number; winnerIds: strin
   return hand.pots;
 }
 export const signed = (value: number, format: (v: number) => string) => `${value > 0 ? '+' : value < 0 ? '−' : '±'}${format(Math.abs(value))}`;
+
+/**
+ * Why a player's cards are public in a review (FT-BUG-015): 'voluntary' = shown by the player after
+ * settlement, 'game' = showdown / all-in exposure, 'own' = the viewer, 'hidden', 'unknown' = an older
+ * review that did not record the source (never guessed).
+ */
+export function revealSource(review: HandReview, player: HoldemView['players'][number], viewer: string | null): 'voluntary' | 'game' | 'own' | 'hidden' | 'unknown' {
+  if (player.voluntaryShown?.length) return 'voluntary';
+  if (player.id === viewer) return 'own';
+  if (!player.cards && !player.shownCards) return 'hidden';
+  return review.revealSourcesKnown ? 'game' : 'unknown';
+}

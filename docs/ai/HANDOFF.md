@@ -35,6 +35,13 @@
 
 ## 2. 현재 상태와 진행 중 작업
 
+- **최신: 2026-11-28 23:28~ Claude Code — FT-FEAT-011 독립 검증 결함 보완 (IMPLEMENTED, Codex 재검증 대기)**. 기준 `9c32875` 위에 추가 로컬 커밋 1개(amend 없음, 해시 `git log -1`). Codex의 미커밋 문서(체크리스트·현황·본 문서 수정, `docs/ft-feat-011-independent-review.txt` 신규)는 내용 그대로 보존하고 **이 커밋에 포함**했다(그 위에 Claude 기록만 추가).
+  - 수정: A 채팅 재접속 누락(FT-BUG-012), B 래빗 연장 후 인원 부족·재착석 축소(013), C 가로 키보드 채팅 잘림(014), D 두 장 자발 공개 출처(015), E 복기 전송 최적화(색인 + 요청 시 상세 + 클라이언트 캐시), F input/social E2E 도구. 원인·정책 [decisions](../decisions.md#2026-11-28--ft-feat-011-독립-검증-후-보완), 수치 [testing](../testing.md#2026-11-28-ft-feat-011-독립-검증-후-보완-자체-검증-claude-code).
+  - 자체 검증(Node 22 VM): tsc 0, 서버 392/392(2회), 모바일 129/129. 구 코드에서 새 회귀 테스트 실패 확인. 전송량: 10석·20명·리뷰 10개의 일반 액션 1회 3,242,508 → 174,802 B.
+  - **Codex가 할 일**: testing 최신 절의 명령 전부(Windows Node 24, 보강된 social/input 포함 E2E), Codex 독립 테스트 재실행(`C:\Users\jwseo\Documents\ChatGPT\앱\ft011-*` — Claude는 폴더 접근이 거부되어 읽지 못함), 혼합 버전 조합, 가로 키보드 채팅 PNG.
+  - 검수 요청: `lobby.ts` `scheduleNextHand`/`nextHandDue`(확정 시각 이전·이후 분기), `rabbitDeadline`(종료+8초 고정), `handReview` 요청 권한·`reviewIndex` 플래그의 연결별 설정 지점(restoreMembership·입장 끝), `RoomClient` `mergeChat`(보이는 구간·hasMore)·`requestReview`/`reviewsFor`(캐시 격리·늦은 응답), `hand.ts` `voluntaryShown`, `TableChat` 웹 CSS(`dataSet` → `data-chat-panel`).
+  - 사용자 요구 외 결정: 래빗 없는 핸드에도 같은 확정 시각 적용, 래빗 요청 창을 종료+8초로 고정, 리뷰 색인 페이지 조회 없음(최대 10개), 테스트용 `chatRatePerSecond` 서버 옵션(기본 2) 추가, 복기의 자발 공개 표시 "SHOW".
+
 - **최신: 2026-11-28 Claude Code FT-FEAT-011 5단계 (IMPLEMENTED, Codex 검수 대기)**. 테이블 채팅·일반/상대 지정형 이모티콘·래빗 헌팅·홀 카드 한 장씩 공개·핸드 복기 개선(북마크 제외)·공통 UI/UX 원칙 문서화. 정책 [decisions 5단계](../decisions.md#2026-11-28--5단계-ft-feat-011-부가-기능), 원칙 [decisions UI/UX](../decisions.md#공통-uiux-설계-원칙-2026-11-28-사용자-지시-68단계-포함-이후-단계에도-적용), 체크리스트 FT-FEAT-011.
   - 자체 검증(사용자 PC Linux VM, Node 22.23.5, VM 내 테스트 사본 `~/ft/repo` — 실제 저장소와 파일 해시 일치 확인): tsc 0·서버 377/377·모바일 126/126. 상세 [testing](../testing.md#2026-11-28-ft-feat-011-5단계-자체-검증-claude-code).
   - **Codex가 할 일(미검증)**: ① diff 독립 리뷰(아래 검수 요청) ② Windows Node 24: `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run test --workspace=@boardgame/mobile` ③ 브라우저 E2E: 신규 `node scripts/test-social-e2e.cjs`(Claude 작성, **한 번도 실행 안 됨**) + 기존 information/betting/capacity/seat/table-ux/game/input 전부 ④ 4인 이상 연속 7핸드(`test-game-e2e`), 10인+관전 20인(`test-capacity-e2e`), 모바일 뷰포트·키보드(`test-input-browser` + 신규의 채팅 입력 시 테이블 고정 검사) ⑤ 실패 시 조건을 낮추지 말고 원인 기록 후 수정.
@@ -301,6 +308,14 @@
 - 승인 대기:
 ```
 
+### 2026-11-28 23:28~ KST · Claude Code · 구현(FT-FEAT-011 독립 검증 결함 보완)
+- 브랜치/HEAD/dirty: feature/seat-management / `9c32875` + Codex 미커밋 문서 4개 → 추가 로컬 커밋 1개(해시 `git log -1`) / 커밋 후 미추적 SQL만. push 없음
+- 한 일 (변경 파일): 공통 `packages/shared/src/{index,holdem}.ts`; 서버 `apps/server/src/{lobby.ts,holdem/hand.ts}`; 웹 `apps/mobile/src/services/{RoomClient,handReview,useWebLayout.web}.ts`·`components/{HandReview,TableChat}.tsx`·`hooks/useRoom.ts`·`screens/GameScreen.tsx`·`App.tsx`; 테스트 신규 `apps/server/test/{rabbit-timer,review-transport}.test.ts`, 추가 `social-client.test.ts`·`apps/mobile/test/social-ui.test.cjs`, fixture `game-e2e-fixture.jsx`; 스크립트 `scripts/{test-social-e2e,test-seat-e2e,test-input-browser}.cjs`; 문서 decisions·testing·체크리스트·현황·본 문서(Codex 문서 변경 포함)
+- 실행한 테스트와 결과: VM Node 22.23.5 — tsc 0×3, 서버 392/392 ×2(묶음 실행), 모바일 129/129, 구 코드 대조(실패 재현)
+- 미실행·실패·미검증: Windows Node 24, 브라우저 E2E 전부, Codex 외부 독립 테스트(접근 거부), 실기기·혼합 버전
+- 검수 요청 사항: 2절 맨 위 블록
+- 승인 대기: 없음(지시 범위 내 커밋). push·배포·6단계는 별도 지시
+
 ### 2026-11-28 21:01~ KST · Claude Code · 구현(FT-FEAT-011 5단계)
 - 브랜치/HEAD/dirty: feature/seat-management / `8cb9dfa` → 단일 로컬 커밋(해시 `git log -1`) / 커밋 후 미추적 SQL만 남음. push 없음
 - 환경: 사용자 지시로 클라우드 사본 방식 중단·삭제(이번 세션이 만든 클라우드 저장소 사본·bundle, `.qa-web/claude-ft011/` 압축본만 삭제). 코드는 로컬 저장소에서 직접 수정, 테스트는 VM 내 사본(`~/ft/repo`, workspace 링크 복구)에서 Node 22로 실행, 사본=실제 해시 일치 확인
@@ -425,3 +440,12 @@
 - 추가 파일: server holdem/potDisplay.ts·test/pot-display.test.ts, mobile services/equitySeed.ts·equityScheduling.ts, test/fixtures/equity-before-ft010.ts, scripts/compare-holdem.cjs·benchmark-equity.cjs. 기존 4단계 파일의 표시/확률/테스트/문서 보완. 전체 목록은 해당 커밋 git show --stat.
 - 검증: 서버357/모바일120/정보25 및 기존 E2E 전부 PASS, 4,000핸드/20,000평가 원본 비교 PASS. 실패 이력과 명령은 testing 최신 절. 보완 전 정산·finish·평가기 해시 불변.
 - 이관/미검증: 4절 참조. 이번 단계 미해결 P0/P1 없음. 사용자 지시대로 단일 로컬 커밋, push·배포·DB·실사용 접근 없음.
+
+## 2026-11-28 Codex FT-FEAT-011 독립 검증 결과
+
+- 기준: feature/seat-management @ 9c32875, 비교 8cb9dfa. 제품 코드 미수정·커밋/push/배포/운영 접근 없음. **5단계 완료 보류, 보완 대기**. 상세 [독립 검증 보고서](../ft-feat-011-independent-review.txt).
+- Windows Node 24.19.0: typecheck 3 workspace, 서버377/377, 모바일126/126. social30/30(외부 보강32), information25, betting30, capacity26, seat29, table UX43, 4인7핸드/결과16/16 통과. input 원본은 기존5번째 설정 입력 누락으로 실패; 외부 복사본 보완 후 기존조건 유지 통과.
+- P2 재현: 재접속 채팅 중간 누락(FT-BUG-012), 래빗8초 연장 후 인원부족/재착석으로 약3초 축소(013), 가로 키보드에서 채팅 상단 잘림(014), 양쪽 자발공개 후 복기 출처 메타데이터 소실(015). 수정 안 함. P0/P1 확인 없음.
+- 카드 원문 비인가 유출은 검사 시나리오에서 발견 없음. 기본5/8초·지연 인증 경계·재시작·방장퇴장·방삭제 추가 검사. 실제 기기/실사용 인증·DB·혼합버전 E2E 미검증.
+- 20인/누적10복기 CALL 전체방3192374 bytes. 6인 평균 리뷰4.802→8.082KB, 마지막10개 수신자별+36.399KB. 상세요청/계정별캐시/revision/구버전협상 설계는 보고서7절. 최적화 구현 안 함.
+- 추가 도구/로그 C:/Users/jwseo/Documents/ChatGPT/앱/ft011-*; 기존 .qa-web 산출물. 기존 미추적SQL SHA256 89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49 불변. 6단계 미착수. 다음 작업은 사용자 지시 후 문제 수정/재검증.

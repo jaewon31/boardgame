@@ -23,7 +23,7 @@ import { RaisePanel } from '../components/RaisePanel';
 import { TableChat } from '../components/TableChat';
 import { useRevealMotions } from '../hooks/useRevealMotions';
 import { socialSupported, type PickerState } from '../services/social';
-import type { Card, ReactionId } from '@boardgame/shared';
+import type { Card, HandReview, ReactionId } from '@boardgame/shared';
 import type { ChatState, LiveReaction } from '../services/RoomClient';
 
 /** FT-FEAT-011 chat, reactions, rabbit hunting and card showing (RoomClient state + commands). */
@@ -32,6 +32,7 @@ export interface SocialProps {
   sendChat: (text: string) => boolean; loadOlderChat: () => void;
   react: (kind: ReactionId, targetId?: string) => boolean; reactionReady: () => boolean;
   rabbitHunt: () => void; showCard: (index: 0 | 1) => void;
+  reviewDetails?: Record<string, HandReview>; requestReview?: (handId: string) => void;
 }
 
 interface Props {
@@ -122,7 +123,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         </View>
       </KeyboardAvoidingView>
     </Modal>
-    <HandReviewButton room={room} playerId={playerId} inBB={inBB} />
+    <HandReviewButton room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
     <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
       onLeave={leave} onStandUp={onStandUp} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />

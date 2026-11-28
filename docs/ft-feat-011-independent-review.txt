@@ -1,0 +1,128 @@
+Friends Table FT-FEAT-011 독립 검증 — 2026-11-28 KST
+검증자: Codex. 저장소 C:/Users/jwseo/Desktop/boardgame, feature/seat-management.
+대상 9c328757063790014333f204d3616a874433391b, 비교 8cb9dfa.
+실행 환경 Windows / Node v24.19.0 / Chrome 157.0.8103.80.
+
+1. 전체 결과와 완료 판정
+5단계 완료 승인은 보류한다. 기본 자동화 검사는 통과했으나 독립 테스트에서 채팅 누락과 래빗 대기시간 축소를 재현했다. 가로 키보드 채팅 패널 잘림 및 복기의 자발 공개 출처 손실도 확인했다. 제품 코드는 수정하지 않았다. 실제 기기 검증은 별도 미검증이다.
+AGENTS.md, CLAUDE.md, HANDOFF.md, decisions.md 및 개발 체크리스트/현황/절차/아키텍처/테스트 문서를 실제 diff와 대조했다.
+
+2. 우선순위
+P0: 발견 없음. P1: 이번 재현에서 확인된 정보 유출·정산 오류 등 긴급 결함 없음.
+P2: 아래 A~D 기능 결함, E 전송 비용 개선 과제.
+P3: 아래 F 검증 도구의 누락/구버전 가정.
+래빗 항목 B는 사용자 최우선 검증 항목이므로 수정·재검증 순서를 가장 먼저 둔다. 우선순위 P2는 실금액/정산 손상 없이 특정 조건에서 기능이 잘못되는 결함이라는 의미이며 완료 승인이라는 뜻이 아니다.
+
+3. 발견 문제와 수정 제안
+A / P2 / FT-BUG-012: 재접속 채팅 중간 구간을 영구적으로 건너뜀.
+위치 apps/mobile/src/services/RoomClient.ts:117, 121-128; loadOlderChat:81-90.
+재현: seq 1을 받은 동일 RoomClient를 끊고 방에 40개 메시지를 더 보낸 뒤 재접속. 서버 최신 페이지는 12..41. 기존 1과 병합한 결과 1,12..41만 남고 hasMore=false. seq 2..11은 서버에 있지만 UI에서 복구할 수 없다. 실제 WebSocket 재접속과 메서드 단위 재현 모두 확인했다.
+원인: 가장 작은 seq가 1이면 전체 이력이 연속이라고 가정. 이전 페이지 요청도 전체 배열의 첫 seq만 기준으로 삼는다.
+수정: 재접속 최신 페이지 수신 시 캐시를 새 연속 구간으로 대체하거나, 누락 구간을 추적하고 구간의 오른쪽 경계 before로 역방향 페이지를 요청한다. 세션 ID와 요청 cursor를 함께 추적하고 중복/라이브 메시지 유입/계정 변경을 회귀 검사한다. 0/1/30/31/100개 이상 누락 및 이미 seq1까지 로드한 캐시를 포함한다.
+
+B / P2 / FT-BUG-013: 래빗 연장 후 인원 부족→재착석 시 8초 마감이 유지되지 않음.
+위치 apps/server/src/lobby.ts:496-500, 522-531, 865-874.
+재현: 헤즈업 폴드 종료 → 최초 래빗 요청(종료+8초) → 한 명 standUp → 같은 자리 requestSeat/방장 승인. scheduleNextHand가 인원 부족으로 nextHandAt을 지우고 재착석 때 현재시각+5초를 새로 설정한다. rabbit.extended=true여서 추가 요청은 복구하지 못한다.
+실제 기본 5000/8000ms 설정에서 기존 연장 마감보다 약 2995ms 일찍 시작하도록 재예약됨. 축소 시간은 로컬 실행 지연에 따라 조금 달라진다. 늦은 재착석은 반대로 종료+8초를 넘기는 새 대기를 만들 수 있다.
+수정: 핸드별 결과 마감/래빗 마감과 활성 타이머 핸들을 분리한다. 인원 부족 취소는 타이머만 해제하고, 재예약은 저장된 절대 마감을 사용한다. 이미 마감이 지난 후 인원 복귀 정책도 명시한다. 새 핸드/방 삭제/재시작에서만 해당 ephemeral 상태를 적절히 초기화한다.
+검증: 2인→1인→2인, 좌석 해제/퇴장/재접속, 첫 요청 당시 다음 핸드 미예약, 마감 전후 복귀, 중복 요청, 기존 타이머 재진입 모두 확인해야 한다.
+
+C / P2 / FT-BUG-014: 가로 모바일 키보드에서 채팅 상단/닫기 버튼 잘림.
+위치 apps/mobile/src/components/TableChat.tsx:64 (minHeight:280), services/useWebLayout.web.ts:31-42.
+재현: 실제 CSS 844x390 모바일 viewport, 가상 visualViewport 높이 215px. overlay y=0,h=215, panel y=-77,h=280. 닫기 헤더가 화면 위로 벗어난다. 입력/보내기는 y=147,h=44로 보이지만 닫기·상단 기록 접근이 나빠진다. PNG 직접 확인.
+수정: 채팅의 최소 높이를 가용 visualViewport/안전 영역보다 작게 제한하고 헤더/입력은 유지, 메시지 목록만 축소·스크롤한다. 390x844 세로, 가로 844x390, Safari offsetTop, 작은 가용 높이 및 실제 기기 키보드로 검증한다.
+기존 FT-UI-008의 작은 테이블 스크롤·좌우 패널 겹침과 구분되는 신규 채팅 패널 문제다.
+
+D / P2 / FT-BUG-015: 두 장 자발 공개 후 복기에 공개 출처가 남지 않음.
+위치 apps/server/src/holdem/hand.ts:368, 389-391, 434-437; holdem/review.ts:6.
+재현: 폴드 후 두 장 showCard. 현재 핸드 checkpoint.shown에는 [0,1]이 있지만 public review에는 revealed=true/cards만 있고 shownCards와 공개 이벤트가 없다. 다음 핸드부터 이전 핸드는 SavedReview만 보존하므로 그 핸드의 shown 맵을 잃는다. 일반 쇼다운 이후 공개의 경우 카드별 자발 공개와 다른 공개 원인을 명시적으로 구분할 수 없다.
+영향: 카드 유출/승패 변경은 아니지만 요구된 '자발적 공개와 실제 쇼다운 데이터 구분'을 저장 복기가 충족하지 않는다.
+수정: 기존 revealed/cards 호환은 유지하면서 공개 출처 또는 자발 공개 인덱스(예: voluntarilyShownIndexes)를 별도로 저장·전송한다. 실제 쇼다운 참가 여부/결과를 변경하지 않는다. 구 기록의 없는 출처는 unknown으로 처리하며 추정하지 않는다.
+
+E / P2 / 성능 과제: 모든 상태 브로드캐스트에 최근 복기 10개를 재전송.
+위치 apps/server/src/lobby.ts:452, 491; holdem/review.ts:9.
+매 수신자마다 structuredClone + JSON.stringify가 반복된다. 패널 열림 여부와 무관하다. 구조는 4단계부터 존재했으며 5단계 구조화 액션 추가로 비용이 커졌다. 아래 실측/설계안을 따른다. 이번 검증에서는 최적화 구현하지 않았다.
+
+F / P3 / 테스트 도구:
+- scripts/test-social-e2e.cjs:86-88은 focus만 수행하므로 OS 키보드나 visualViewport 축소를 검사하지 않는다.
+- :123의 raw는 WebSocket 원문이 아니라 RoomClient가 처리한 room의 재직렬화다. 별도 원문 캡처로 보완했다.
+- 3초/5초 축소 타이밍이고 5초/8초 실제 기본값은 독립 테스트로 보완했다.
+- console error는 수집하지만 :152는 pageErrors만 assert한다. 실행 시 로컬 리소스 404 console error가 존재하므로 '콘솔 오류 0' 판정은 불가하다.
+- 공유 test-seat-e2e.cjs HTML은 viewport meta가 없다. 원본의 isMobile/390 설정만으로 CSS 390px를 보장하지 않는다. 외부 복사본에서 viewport meta와 정확한 visualViewport shim을 추가한 social 검사 32/32 통과. 초기 추가 하네스의 viewport 높이 고정 실수는 정정 후 재측정했으며 제품 결함으로 세지 않았다.
+- scripts/test-input-browser.cjs:33은 방 설정 4단계만 입력한다. 이미 존재하는 5번째 maxRebuy 단계를 누락해 actions[0].bigBlind에서 실패한다. 8cb9dfa에도 동일하여 신규 제품 회귀가 아니다. 외부 복사본에 5번째 입력을 추가하고 모든 기존 assertion을 유지해 통과했다.
+
+4. Windows Node 24 전체 테스트
+npm.cmd run typecheck: shared/server/mobile 모두 통과.
+npm.cmd test: 서버 377/377.
+npm.cmd run test --workspace=@boardgame/mobile: 126/126.
+독립 기능 회귀 4건: 기본 타이밍/원문 비밀정보/재시작 1건 통과, 제품 결함 재현 3건 실패(채팅 단위+실제 WS 2건, 래빗 재착석 1건).
+독립 경계 2건: 인증 지연 중 다음 핸드 전환 거부, 방장 퇴장/방 삭제 타이머 정리 모두 통과.
+추가 테스트는 저장소 밖 검증 폴더에 두었으며 기존 테스트를 수정하거나 assertion을 삭제하지 않았다.
+
+5. E2E 결과
+social 원본 30/30; 모바일 viewport/키보드 보강 복사본 32/32.
+information 25/25; betting 30/30; capacity 26/26; seat 29/29; table UX 43/43.
+game: 4인 연속 7핸드, 결과 순서 16/16, 늦은 액션음 0/171. 서버 액션→broadcast 최대 4.1ms(이 게임 fixture 표본).
+capacity는 10인 착석과 관전자 포함 20인 및 21번째 입장 거부를 포함한다.
+input 원본 실패, 누락 단계 보완 외부 복사본 통과(Chrome IME, Enter/Backspace, 입력 포커스, 복기 패널, 세로/가로 가상 키보드).
+이 결과는 headless Chrome loopback 자동화이며 Android/iOS 실기기 결과가 아니다.
+
+6. 카드 정보 유출·인증 및 기능별 결론
+채팅: 130개 보관, 서버 30개 페이지의 순서/중복 방지, 새 입장, 발신자 spoof 무시, 다른 방 분리, 정규화/200 code point/초당2회, 핸드 유지/새 경기·방 삭제 정리는 기존 재실행 테스트로 통과. 동일 클라이언트의 장기 재접속 누락은 A. 계정 교체는 useRoom의 계정별 새 client/roomStateForAccount 동기 마스킹 경로와 관련 테스트를 확인했다. 실제 Supabase 계정 전환은 미실행.
+리액션: 자신의 좌석/대상 좌석, 공통3초, 대상 부재·일어서기 거부, 관전자 수신, 재접속 과거 이벤트 미재생, checkpoint/게임 revision 비변경 검사 통과. 좌석 이동 중 애니메이션의 모든 시각적 경합은 완전 탐색하지 않았다.
+래빗: 실제 덱 사본·스트리트별 burn, 개인 응답, board/deck/checkpoint/payout/review 불변, 기본5→8초, 다중/중복1회, 5초 이후 요청, stale 거부를 검사했다. 추가 독립 시나리오에서 비요청 참가자와 관전자에게 도착한 원문을 수집하여 rabbit 카드 미포함 확인. 그 뒤 showCard의 미공개 상대 카드도 원문에 없었다. raw 검사는 고정 시나리오의 관측 범위이며 모든 네트워크 경로의 형식 검증을 의미하지 않는다.
+서버 재시작 후 래빗 closed, 선택 공개 복구, 인증 처리 지연으로 다음 핸드를 넘긴 요청 stale_hand, 방장 퇴장 시 절대 마감 유지, 마지막 멤버 퇴장 후 pending timer 방 재생성 없음 통과. 인원 부족/재착석 B는 실패.
+홀 카드: index0/index1/양쪽·폴드 공개, 정산 전/이전 핸드/관전자 거부, client playerId/card 값 위조 무시, 요청자의 서버 카드만 공개, 공개 상태 재접속·복기 반영·다음 핸드 초기화 확인. 정산/승률/전적 변경 경로 없음. 저장 복기의 공개 출처는 D.
+복기: 구조화 amount와 to 구분, stackBefore/potBefore/toCall, 블라인드·시작스택·순손익·포지션·BB 전환·이전/다음 UI 테스트 통과. main/side/split 관련 기존 서버 테스트도 통과. 두 엔진의 동일 시드 무작위 실행에서 상태/결과 일치를 비교했다. 래빗 카드는 reviewFor/saveReview 경로에 들어가지 않는다.
+UI: 기존 보드 위치에 래빗 카드만 공개, 카드 직접 터치, 기본 이모티콘/상대 지정 선택 확인. 새 사용법 문구 없음. 무조건 콜 위험 안내는 유지. 기존 FT-UI-008 항목(작은 화면 스크롤/좌우 패널 등)은 이번 완료로 승격하지 않는다.
+
+7. 전송량 실측과 최적화 설계
+단위: 아래 KB/MB는 1000바이트 기준. WebSocket JSON payload이며 TCP/TLS/WebSocket framing 제외.
+방법: Git에서 8cb9dfa와 9c32875의 원본 hand.ts를 읽어 격리 번들. 동일 시드/덱/스택/합법행동으로 4/6/10인 각각 200핸드(20인은 동일10인 시나리오에 수신자20명)를 비교. 공개 view의 ID 제외 상태/정산 일치. 각 군 마지막10개 복기를 사용. 랜덤 정책과 ID/닉네임 길이에 따라 크기가 달라지며 Claude의 원본 측정 실행기는 제공되지 않아 동일 표본 재현은 아니다.
+
+인원(착석/수신) | 리뷰1개 평균 이전→현재 KB | 10개 리뷰 payload 이전→현재 KB | 수신자1명 증가 KB
+4/4   | 3.447→5.464 | 33.735→52.638  | 18.903
+6/6   | 4.802→8.082 | 51.528→87.927  | 36.399
+10/10 | 8.029→14.529| 82.912→152.015 | 69.103
+10/20 | 8.029→14.529| 82.912→152.015 | 69.103
+Claude의 6인 5→9KB/+39KB는 근접한 규모이지만 고정된 특성이 아니다. 이번 6인 표본은 약4.8→8.1KB/+36.4KB. 10인에서는 증가폭이 더 크다.
+
+실제 loopback lobby/WebSocket에서 누적10개 리뷰 checkpoint를 복구한 뒤 CALL과 다음 핸드를 측정:
+수신자 | 일반 액션 전체방 bytes | 액션 host bytes | 다음핸드 전체방 bytes | 다음핸드 host bytes
+4  | 223615  | 55976  | 211309  | 52899
+6  | 552150  | 92010  | 539535  | 89907
+10 | 1577875 | 157778 | 1482712 | 148262
+20 | 3192374 | 159618 | 3001971 | 150101
+각 액션/전환에서 각각 수신자 수만큼 room frame 수신을 확인했다. 초기 입장/재접속 frame은 start 집계에 섞여 있어 start 수치는 성능 판정에 사용하지 않았다. 핸드 종료에서 새 리뷰가 가장 오래된 리뷰를 대체하여 다음핸드 payload는 별도 크기다.
+역사 fixture의 플레이어 ID는 현재 참가자와 다르므로 이 측정에서 이전 핸드 본인 카드 보충 비용은 제외된다. 개인정보 없는 합성 기록이며 실사용 저장본이 아니다. private 카드 2장의 작은 추가량보다 복기 이벤트 반복 비용이 지배적이다.
+
+서버 reviewFor(structuredClone 포함)+전체 수신자 JSON 직렬화 평균 ms 이전→현재:
+4: 1.73→2.67 / 6: 4.25→6.59 / 10: 10.77→18.79 / 20: 22.45→36.33.
+이는 복기 경로만 반복 측정한 CPU 표본이며 persist/네트워크/전체 서버 부하 시험은 아니다.
+클라이언트 Node JSON parse 20인 fixture 1명 기준 약0.24→0.44ms. Chrome 실제 GameScreen 동기 render+commit p50, 패널닫힘: 4인0.5→0.5/6인0.6→0.6/10인0.6→0.6/20인0.5→0.6ms. 패널열림: 2.2→1.7/2.3→1.7/3.5→2.6/3.5→2.5ms. 닫힌 패널은 상세 DOM을 만들지 않으며 렌더 개선/퇴행보다 전송·복제 비용이 주요 문제다. 40개 warm sample, 기본 Chrome 단일페이지 flushSync 측정으로 paint/저성능폰/20브라우저 동시 CPU를 대표하지 않는다.
+패널을 열지 않은 수신자도 같은 reviews 전체를 받는다. 클라이언트가 열림 상태를 서버로 보내지 않으며 모든 snapshot에 handReviews가 포함된다. 256KB backpressure는 개별 payload 한도 아닌 이미 쌓인 socket.bufferedAmount 검사라 '증가량이256KB보다 작다'는 성능 안전 근거가 아니다.
+
+구체적 구현안(이번에는 미구현):
+① shared/index.ts·holdem.ts: optional capability 및 review index {handId,number,revision,endedAt?,smallBlind,bigBlind} 추가. request {type:'handReview',handId,knownRevision?,requestId}, response/notModified/rejected 계약. index에 private 카드·액션·래빗을 넣지 않는다.
+② lobby.ts: 새 capability를 알린 클라이언트에는 index만 보낸다. 구 클라이언트에는 기존 handReviews를 유지해야 하므로 서버가 무조건 필드를 없애지 않는다. 상세 요청마다 현재 socket의 인증/멤버십/방/보존된 handId 확인 후 reviewFor(saved,member.id)로 만든다. SavedReview/ownCards 자체를 직렬화하지 않는다. 타방 handId/퇴장 후 요청/교체된 소켓을 거부, 빈도·응답 크기 제한을 둔다.
+③ RoomClient/useRoom: 계정+방 인스턴스+handId+revision 키의 최대10개 캐시, 동일 요청 병합, 늦은 응답/다른 계정·방 응답 폐기. 나가기/계정교체/재시작 epoch 변경 시 비운다. 재접속 시 index revision 대조.
+④ HandReviewButton: 열기와 이전/다음 이동 시 선택된 핸드만 요청. 캐시가 있으면 즉시 표시. 패널 닫힌 일반 액션은 상세 요청0건. loading/실패 표현은 최소화.
+⑤ 완료 시 새 index 삽입, 최대10개 유지. showCard/revealCards 때 해당 review revision 증가·index 갱신. 열려 있는 클라이언트는 새 revision 요청, 닫힌 쪽은 stale 표시만. 공개 상태를 사후 변경해도 승패/정산을 재계산하지 않는다.
+⑥ version1 checkpoint·SQLite schema는 그대로 유지 가능. SavedReview 새 revision/출처 필드는 optional; 구 기록은 기본 revision과 unknown 출처. 요청자가 예전 hand에 참여했어도 현재 멤버십 없으면 거부. 퇴장 재입장의 playerId 변경에 따른 과거 본인 카드 정책은 현재 reviewFor와 동등하게 유지하고 accountId로 임의 확장하지 않는다.
+검증 조건: 새 클라이언트 닫힌 패널의 일반 액션 frame에 상세 reviews0개, 최초 상세1응답/재열기0응답/공개변경1갱신, 4/6/10/20 실측, 원문 private-card 검사, 두 계정 캐시 격리, 이전 요청 응답 경합, eviction, 서버 재시작, old/new server-client 4조합, 구 checkpoint 복구, 모든 기존 E2E 유지. 20인에서 복기 상세 반복 전송은 제거되어야 하며 수치 목표는 동일 fixture로 전후 비교한다.
+
+8. 기존 저장 데이터 호환성
+기존 version1·SQLite schema 불변. shown/startingStacks/action/blinds 선택필드 없는 합성 구 checkpoint와 리뷰 복구 테스트 통과. 시작스택은 저장값 우선, 없으면 final-net, 둘 다 없으면 unknown. 채팅·리액션·래빗은 저장되지 않으며 서버 재시작에서 새 chatSession/래빗 closed. 구 서버 UI fallback을 코드/단위 테스트로 확인했다. 실제 8cb9dfa 서버와 새 클라이언트를 붙인 혼합 버전 E2E, 실사용 DB 복구, 이전10석 롤백 제약의 재검증은 미실행.
+
+9. 미검증/범위 제한
+Android/iOS 실제 앱·기기·OS 키보드·Safari/PWA·백그라운드·실기기 이모지/오디오.
+실제 Supabase JWT/운영 계정 교체·외부 네트워크 장애·장기 메모리/slow consumer 부하·실서비스 저장본.
+정확히 같은 event-loop tick의 모든 경합 순열은 미탐색; 요청 인증지연으로 마감 전후가 바뀌는 실제 시나리오는 검증.
+모든 좌석 이동/공개/이모티콘/패널 중첩 조합의 시각적 완전탐색은 미완료. 기존 FT-UI-008는 계속 미완료.
+신규 프로토콜의 구·신 혼합 배포는 정적 호환성 검토 및 optional-field 테스트 수준이다.
+
+10. Git와 제한 준수
+검증 중 제품 코드 변경0, commit/push0, 브랜치 전환0, Cloudflare/Railway 배포0, 운영/실사용 데이터 접근0. 환경파일·DB·Supabase·Volume 변경0. 메모리 및 기존 테스트의 임시 저장소만 사용했다. 6단계 미착수.
+검증 증거/추가 도구: C:/Users/jwseo/Documents/ChatGPT/앱/ft011-*; 기존 E2E 산출물 .qa-web/ (Git 제외).
+기존 미추적 SQL 보존: SHA256 89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49.
+최종 인계/체크리스트/현황 및 이 보고서만 문서 변경으로 남긴다. 발견 문제는 수정하지 않고 사용자에게 보고 후 대기한다.

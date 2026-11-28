@@ -31,7 +31,8 @@ function E2EApp() {
   const rebuys = { onRequest: amount => room.requestRebuy(amount), onCancel: () => room.cancelRebuyRequest(), onResolve: (id, approve) => room.resolveRebuyRequest(id, approve) };
   // FT-FEAT-011 social wiring, same as App.tsx.
   const social = { chat: room.chat, reactions: room.reactions, rabbit: room.rabbit, sendChat: room.sendChat, loadOlderChat: room.loadOlderChat,
-    react: room.react, reactionReady: room.reactionReady, rabbitHunt: room.rabbitHunt, showCard: room.showCard };
+    react: room.react, reactionReady: room.reactionReady, rabbitHunt: room.rabbitHunt, showCard: room.showCard,
+    reviewDetails: room.reviewDetails, requestReview: room.requestReview };
   const actions = { onRequestSeat: seats.onRequest, onCancelSeat: seats.onCancel, onResolveSeat: seats.onResolve, onStandUp: seats.onStandUp,
     onRequestRebuy: rebuys.onRequest, onCancelRebuy: rebuys.onCancel, onResolveRebuy: rebuys.onResolve };
   if (room.room?.holdem) return <GameScreen audio={audio} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}

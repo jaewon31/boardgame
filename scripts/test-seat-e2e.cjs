@@ -37,7 +37,8 @@ export const authClient = { auth: { getSession: async () => ({ data: { session: 
   return result.outputFiles[0].text;
 }
 
-async function startServer(js, users = USERS, timing = {}) {
+// `page.viewportMeta`: add a mobile viewport meta (opt-in; the other runners keep their original page).
+async function startServer(js, users = USERS, timing = {}, page = {}) {
   const { createAppServer } = await import(pathToFileURL(path.join(root, 'apps/server/src/http.ts')).href);
   const { attachLobby } = await import(pathToFileURL(path.join(root, 'apps/server/src/lobby.ts')).href);
   const identities = new Map(users.map((u, i) => [u, { token: 'e2e-' + crypto.randomBytes(24).toString('hex'), accountId: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, sessionId: `00000000-0000-4000-9000-${String(i + 1).padStart(12, '0')}` }]));
@@ -51,7 +52,7 @@ async function startServer(js, users = USERS, timing = {}) {
     if (url.pathname === '/' && identities.has(url.searchParams.get('user'))) {
       const id = identities.get(url.searchParams.get('user'));
       response.setHeader('Content-Type', 'text/html; charset=utf-8');
-      response.end(`<!doctype html><meta charset="utf-8"><title>Seat E2E ${url.searchParams.get('user')}</title><style>html,body,#root{height:100%;margin:0;display:flex;flex-direction:column;background:#101C18}</style>
+      response.end(`<!doctype html><meta charset="utf-8">${page.viewportMeta ? '<meta name="viewport" content="width=device-width, initial-scale=1">' : ''}<title>Seat E2E ${url.searchParams.get('user')}</title><style>html,body,#root{height:100%;margin:0;display:flex;flex-direction:column;background:#101C18}</style>
 <script>window.__friendsTableE2E=${JSON.stringify({ accountId: id.accountId, token: id.token })};</script><div id="root"></div><script src="/e2e.js"></script>`);
       return true;
     }

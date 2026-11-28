@@ -2,6 +2,8 @@
 // voluntary card showing and the hand review, across 4 browsers (3 seated players + 1 spectator).
 // Same isolation as the other E2E runners: 127.0.0.1 server, in-memory lobby, per-run test tokens.
 // Written by Claude Code; NOT run by its author (no Chrome/Playwright in that environment) — Codex runs it.
+// 2026-11-28 follow-up (Codex review F): real 5 s / 8 s timing, raw WebSocket frame capture, mobile
+// viewport meta, a visualViewport keyboard shim (landscape chat panel) and a console error check.
 // Usage: node scripts/test-social-e2e.cjs   (ESBUILD_PATH / PLAYWRIGHT_PATH / CHROME_PATH optional)
 const { bundle, startServer, until, sit, openMenu, closeMenu } = require('./test-seat-e2e.cjs');
 const fs = require('node:fs'), path = require('node:path');
@@ -21,9 +23,10 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const js = await bundle();
-  // 3 s base wait, 5 s with rabbit hunting (scaled from 5 s / 8 s to keep the run short).
-  const srv = await startServer(js, USERS, { nextHandMs: 3000, rabbitWaitMs: 5000 });
+  // Real defaults: 5 s base wait, 8 s with rabbit hunting.
+  const srv = await startServer(js, USERS, { nextHandMs: 5000 }, { viewportMeta: true });
   const browsers = [], pages = {}, logs = { console: [], pageErrors: [] }, hosts = new Set(), checks = [], shots = [];
+  const frames = Object.fromEntries(USERS.map(u => [u, []])); // raw WebSocket payloads received by each browser
   const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail }); if (!ok) throw new Error('check failed: ' + name + ' ' + JSON.stringify(detail ?? '')); };
   const shot = async (user, name) => { const file = `${String(shots.length + 1).padStart(2, '0')}-${name}.png`; await pages[user].screenshot({ path: path.join(out, file) }); shots.push({ file, user }); };
   const waitView = async (page, predicate, what, ms = 8000) => { const end = Date.now() + ms;
@@ -41,7 +44,12 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
     browsers.push(browser);
     for (const user of USERS) {
       const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'ko-KR', hasTouch: true, isMobile: true })).newPage();
-      page.on('console', m => { if (m.type() === 'error') logs.console.push({ user, text: m.text().slice(0, 300) }); });
+      page.on('console', m => { if (m.type() === 'error') logs.console.push({ user, text: m.text().slice(0, 300), url: m.location()?.url ? new URL(m.location().url).pathname : undefined }); });
+      page.on('websocket', ws => ws.on('framereceived', f => frames[user].push(String(f.payload))));
+      // Keyboard shim (same idea as test-input-browser): window.keyboardViewport(height) shrinks the visual viewport.
+      await page.addInitScript(() => { const vv = window.visualViewport; let height = innerHeight, top = 0;
+        Object.defineProperties(vv, { height: { get: () => height }, offsetTop: { get: () => top } });
+        window.keyboardViewport = (h, t = 0) => { height = h; top = t; vv.dispatchEvent(new Event('resize')); vv.dispatchEvent(new Event('scroll')); }; });
       page.on('pageerror', e => logs.pageErrors.push({ user, text: String(e.message).slice(0, 300) }));
       page.on('request', req => { const u = new URL(req.url()); if (u.protocol !== 'data:' && u.protocol !== 'blob:') hosts.add(u.host); });
       page.on('websocket', ws => hosts.add(new URL(ws.url()).host));
@@ -117,10 +125,12 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
     const dv = await waitView(D, x => x.rabbit?.handId === handId, 'D got rabbit cards');
     check('rabbit completes the board', dv.rabbit.cards.length === 5 - v.hand.board.length);
     const av = await waitView(A, x => x.nextHandAt !== baseWait, 'wait extended');
-    check('extended once to 5 s after the hand end (scaled)', Math.abs(av.nextHandAt - baseWait - 2000) < 400, av.nextHandAt - baseWait);
+    check('extended once from 5 s to 8 s after the hand end', Math.abs(av.nextHandAt - baseWait - 3000) < 400, av.nextHandAt - baseWait);
     check('rabbit cards only for the requester', !(await view(A)).rabbit);
     // Rabbit cards come from the undealt deck, so no other client state may contain any of them.
     for (const u of ['A', 'B', 'C']) { const raw = (await view(pages[u])).raw; check(u + ' never received rabbit cards', dv.rabbit.cards.every(c => !raw.includes(`"${c}"`))); }
+    await sleep(300);
+    for (const u of ['A', 'B', 'C']) check(u + ' raw WebSocket frames carry no rabbit card', dv.rabbit.cards.every(c => frames[u].every(f => !f.includes(`"${c}"`))));
     check('real board unchanged for A', JSON.stringify((await view(A)).hand.board) === JSON.stringify(v.hand.board));
     await shot('D', 'rabbit');
     const folded = ['A', 'B', 'C'].find(u => v.hand.players.find(p => p.n === NAMES[u]).folded);
@@ -130,6 +140,7 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
     for (const u of USERS.filter(x => x !== folded)) {
       const x = await waitView(pages[u], y => y.hand.players.find(p => p.id === foldedId)?.shown?.[0] === own[0], u + ' sees the shown card');
       check(u + ' never receives the unshown card', !x.raw.includes(`"${own[1]}"`));
+      check(u + ' raw frames never carry the unshown card', frames[u].every(f => !f.includes(`"${own[1]}"`)));
     }
     check('shown card stays up and is no longer touchable', await fp.getByTestId('shown-card-0').count() === 1 && await fp.getByTestId('show-card-0').count() === 0);
 
@@ -138,7 +149,10 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
     await C.getByTestId('history-toggle').click();
     await C.getByTestId('web-review').waitFor();
     check('review title shows hand number and blinds', /^#\d+ · /.test(await C.getByTestId('review-title').innerText()));
+    await C.getByTestId('review-player').first().waitFor(); // details are fetched when the panel opens
     check('review lists the players with positions', await C.getByTestId('review-player').count() === 3);
+    check('A never opened the review: no review details in its raw frames (index only)', frames.A.every(f => !f.includes('"handReviews"') && !f.startsWith('{"type":"handReview"')));
+    check('C received the details once it opened the panel', frames.C.some(f => f.startsWith('{"type":"handReview"')));
     check('review contains no rabbit card', dv.rabbit.cards.every(c => !(reviewRaw).includes(`"${c}"`)));
     await shot('C', 'review');
     await C.getByRole('button', { name: '히스토리 닫기' }).click();
@@ -149,7 +163,23 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
     check('spectator rabbit cards cleared', !(await waitView(D, x => x.hand?.id === next.hand.id, 'D next hand')).rabbit);
     check('table reveal state reset', next.hand.players.every(p => !p.shown));
     check('chat kept across hands', (await view(A)).chat.texts.includes('관전 왔어요'));
+    // 7. Landscape keyboard (FT-BUG-014): the chat header (close) and input stay inside the visible area.
+    await D.setViewportSize({ width: 844, height: 390 });
+    await D.getByTestId('chat-toggle').click();
+    await D.getByTestId('chat-input').click();
+    await D.evaluate(() => window.keyboardViewport(215));
+    await sleep(300);
+    const inside = async el => { const b = await el.boundingBox(); return !!b && b.y >= 0 && b.y + b.height <= 215 + 1; };
+    check('landscape keyboard: close button visible', await inside(D.getByRole('button', { name: '채팅 닫기' }).last()));
+    check('landscape keyboard: input visible', await inside(D.getByTestId('chat-input')));
+    check('landscape keyboard: send visible', await inside(D.getByTestId('chat-send')));
+    await shot('D', 'chat-landscape-keyboard');
+    await D.evaluate(() => window.keyboardViewport(390));
+    await D.getByRole('button', { name: '채팅 닫기' }).last().click();
     check('no page errors', logs.pageErrors.length === 0, logs.pageErrors);
+    // Console errors: only a missing favicon is tolerated (the harness page has none); anything else fails.
+    const unexpected = logs.console.filter(e => e.url !== '/favicon.ico');
+    check('no console errors (except the harness favicon)', unexpected.length === 0, unexpected);
     check('loopback only', [...hosts].every(h => h.startsWith('127.0.0.1:')), [...hosts]);
     console.log(JSON.stringify({ ok: true, checks: checks.length }));
   } catch (error) {

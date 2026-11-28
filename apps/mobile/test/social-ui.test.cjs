@@ -187,7 +187,8 @@ test('review model: positions, starting stacks (saved or exact), structured stre
 
 test('review panel: previous/next hand, BB units, hidden cards face down, no usage notes', () => {
   const states = []; let cursor = 0;
-  const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; } };
+  const effects = [];
+  const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; }, useEffect: fn => effects.push(fn) };
   const betting = compile('apps/mobile/src/services/betting.ts');
   const { HandReviewButton } = compile('apps/mobile/src/components/HandReview.tsx', { react, 'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     './PokerCards': { CardFace: 'CardFace' }, '../services/betting': betting, '../services/handReview': review });
@@ -206,4 +207,62 @@ test('review panel: previous/next hand, BB units, hidden cards face down, no usa
   const faces = v.nodes.filter(n => n.type === 'CardFace').map(n => [n.props.card, n.props.back]);
   eq(faces, [['14s', false], ['13s', false], [undefined, true], ['9h', false]], 'own cards, one shown card, the rest face down');
   assert.equal(v.text.join('').includes('최근 10개'), false, 'usage notes removed');
+});
+
+test('review panel (index mode): fetches only the shown hand, re-fetches on a new revision, marks voluntary shows', () => {
+  const states = []; let cursor = 0; let effects = [];
+  const deps = [];
+  const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; },
+    useEffect(fn, d) { const i = effects.length; effects.push(() => { if (!deps[i] || d.some((x, k) => x !== deps[i][k])) { deps[i] = d; fn(); } }); } };
+  const betting = compile('apps/mobile/src/services/betting.ts');
+  const { HandReviewButton } = compile('apps/mobile/src/components/HandReview.tsx', { react, 'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
+    './PokerCards': { CardFace: 'CardFace' }, '../services/betting': betting, '../services/handReview': review });
+  const index = [{ handId: 'h2', number: 2, revision: 5, smallBlind: 10, bigBlind: 20 }, { handId: 'h1', number: 1, revision: 3, smallBlind: 10, bigBlind: 20 }];
+  const requested = [];
+  const detail = { hand: settled({ id: 'h2', number: 2, revision: 5, players: [hp('a', { cards: ['14s', '13s'] }), hp('b', { cards: ['9h', '8h'], revealed: true, voluntaryShown: [0, 1] })] }), netChips: {}, events: [], revealSourcesKnown: true };
+  const draw = (r, details) => { cursor = 0; effects = []; const v = walk(HandReviewButton({ room: r, playerId: 'a', details, onRequest: id => requested.push(id) })); effects.forEach(e => e()); return v; };
+  const r = room(settled(), { handReviews: undefined, handReviewIndex: index });
+  let v = draw(r, {});
+  eq(requested, [], 'closed panel: nothing requested');
+  v.nodes.find(n => n.props?.testID === 'history-toggle').props.onPress();
+  v = draw(r, {});
+  eq(requested, ['h2'], 'opening fetches the newest hand only');
+  assert.ok(v.nodes.find(n => n.props?.testID === 'review-loading'));
+  assert.equal(v.nodes.find(n => n.props?.testID === 'review-title').props.children, '#2 · 10/20', 'title from the index while loading');
+  v = draw(r, { h2: detail });
+  eq(requested, ['h2'], 'cached: no new request on re-render');
+  assert.equal(v.nodes.filter(n => n.props?.testID === 'review-show').length, 1, 'voluntary show marked');
+  v = draw(room(settled(), { handReviewIndex: [{ ...index[0], revision: 6 }, index[1]] }), { h2: detail });
+  eq(requested, ['h2', 'h2'], 'new revision (a card was shown): fetched again once');
+  v.nodes.find(n => n.props?.testID === 'review-older').props.onPress();
+  draw(room(settled(), { handReviewIndex: [{ ...index[0], revision: 6 }, index[1]] }), { h2: detail });
+  eq(requested, ['h2', 'h2', 'h1'], 'previous hand fetched when selected');
+});
+
+test('review source: voluntary, game (showdown), own, hidden, unknown for older reviews', () => {
+  const known = { revealSourcesKnown: true }, old = {};
+  assert.equal(review.revealSource(known, hp('b', { voluntaryShown: [1], shownCards: [null, '9h'] }), 'a'), 'voluntary');
+  assert.equal(review.revealSource(known, hp('b', { cards: ['9h', '8h'], revealed: true }), 'a'), 'game');
+  assert.equal(review.revealSource(old, hp('b', { cards: ['9h', '8h'], revealed: true }), 'a'), 'unknown', 'older review: never guessed');
+  assert.equal(review.revealSource(known, hp('a', { cards: ['14s', '13s'] }), 'a'), 'own');
+  assert.equal(review.revealSource(known, hp('b'), 'a'), 'hidden');
+});
+
+test('chat panel fits a short visible area (landscape keyboard, FT-BUG-014): no fixed 280 px on web, list shrinks', () => {
+  const css = fs.readFileSync(path.join(root, 'apps/mobile/src/services/useWebLayout.web.ts'), 'utf8');
+  assert.match(css, /\[data-chat-panel="true"\] \{ min-height:min\(280px,100%\); \}/);
+  assert.match(css, /\[data-chat-panel="true"\] > \[data-testid="chat-list"\] \{ flex-shrink:1 !important; min-height:0 !important; \}/);
+  const panelStyle = platform => {
+    const states = []; let cursor = 0;
+    const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], () => {}]; }, useRef: v => ({ current: v }), useEffect() {} };
+    const { TableChat } = compile('apps/mobile/src/components/TableChat.tsx', { react, 'react-native': { ...native, Platform: { OS: platform } }, '@boardgame/shared': shared, '../services/social': social });
+    const v = walk(TableChat({ chat: { session: 's', loading: false, hasMore: false, messages: [] }, playerId: 'a', connected: true, onSend: () => true, onLoadOlder() {} }));
+    const panel = v.nodes.find(n => n.props?.testID === 'web-modal-panel');
+    return { flat: Object.assign({}, ...[panel.props.style].flat().filter(Boolean)), data: panel.props.dataSet };
+  };
+  const web = panelStyle('web'), ios = panelStyle('ios');
+  assert.equal(web.flat.minHeight, undefined, 'web: height follows the visible viewport');
+  assert.equal(web.flat.maxHeight, '100%');
+  eq(web.data, { chatPanel: 'true' });
+  assert.equal(ios.flat.minHeight, 280, 'native keeps the previous minimum');
 });

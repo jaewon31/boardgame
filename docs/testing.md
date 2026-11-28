@@ -425,3 +425,50 @@ node scripts/test-input-browser.cjs     # 모바일 뷰포트·키보드 레이�
 `test-social-e2e.cjs`는 작성자가 실행하지 못했다. 선택자·대기 조건이 실제 화면과 다르면 조건을 약화하지 말고 실패 원인을 기록한 뒤 수정한다. 결과는 `.qa-web/social-e2e/report.json`과 화면 캡처.
 
 미검증: 위 전부, Node 24 동작, 실제 브라우저 렌더링(이모지 글꼴, 이동 애니메이션, 카드 뒤집기), 모바일 실제 키보드에서 테이블이 밀리지 않는지, 실기기 Android/iOS, 다중 기기·실네트워크, 실사용 저장본·배포.
+
+## 2026-11-28 FT-FEAT-011 독립 검증 후 보완 자체 검증 (Claude Code)
+
+환경은 직전 절과 같다(사용자 PC Linux VM, **Node 22.23.5**, VM 안 테스트 사본, 실제 저장소와 396개 파일 해시 일치). Codex의 외부 검증 파일(`C:\Users\jwseo\Documents\ChatGPT\앱\ft011-*`)은 폴더 접근 요청이 자동 분류기에서 거부되어 읽지 못했고, 보고서의 재현 조건으로 회귀 테스트를 새로 만들었다.
+
+| 검사 | 결과 |
+| --- | --- |
+| tsc shared / server / mobile | 0 / 0 / 0 |
+| 서버 전체 | 392/392 (직전 377 + `rabbit-timer` 4 + `social-client` 6 + `review-transport` 5). VM 호출 시간 제한 때문에 파일을 2~3묶음으로 나눠 실행, 2회 반복 통과 |
+| 모바일 전체 | 129/129 (직전 126 + 지연 복기 패널·공개 출처·채팅 패널 크기 3) |
+
+구 코드로 회귀 확인: `9c32875`의 `lobby.ts`를 사본에 넣으면 `rabbit-timer` 4개 중 3개(Codex 재현 포함)가, `RoomClient.ts`를 넣으면 채팅 누락 31·120개와 seq1 보유 캐시 경우가 실패했다. 수정본은 모두 통과.
+
+실패 이력: 1차 서버 전체 실행에서 기존 `lobby.test.ts` "countdown retains its server deadline across disconnect and overdue reconnect"가 실패했다. 확정 시각이 지난 뒤에도 "지금 + 5초"를 적용한 첫 수정 때문이었다. 확정 시각 이후에는 기존 정책을 그대로 따르도록 고쳤고 기존 테스트 조건은 바꾸지 않았다.
+
+### 복기 전송량 (실측, `review-transport.test.ts`)
+
+loopback 실제 lobby/WebSocket에 리뷰 10개(무작위 check/call/raise 핸드를 현재 멤버 ID로 생성, Codex와 같은 방식이지만 같은 표본은 아님)를 넣은 체크포인트를 복구하고, 수신자가 받은 WebSocket payload 바이트를 더했다(framing 제외).
+
+| 착석/수신 | 일반 액션 1회 방 전체 (기존 → 지연 복기) | 리뷰 0개 기준 (기존 / 지연) | 방장 1명 | 핸드 종료~다음 핸드 방 전체 | 패널 첫 조회 / 같은 핸드 재조회 |
+| --- | --- | --- | --- | --- | --- |
+| 4/4 | 273,736 → 17,719 | 13,503 / 13,517 | 68,431 → 4,433 | 1,083,140 → 73,072 | 3,353 / 93 |
+| 6/6 | 557,488 → 31,618 | 25,290 / 25,317 | 92,813 → 5,177 | 3,324,567 → 193,287 | 4,241 / 93 |
+| 10/10 | 1,605,854 → 69,501 | 58,963 / 59,002 | 160,500 → 6,857 | 15,942,509 → 697,084 | 6,017 / 94 |
+| 10/20 | 3,242,508 → 174,802 | 153,722 / 153,800 | 162,129 → 8,697 | 32,192,020 → 1,752,263 | 6,017 / 94 |
+
+리뷰 10개가 있어도 지연 방식의 일반 액션 전송량은 리뷰 0개보다 수신자당 약 1KB(색인)만 많다. 즉 리뷰 상세 크기에 비례하지 않는다. Codex의 10/20 측정(3,192,374 B)과 기존 방식 수치가 같은 규모다. 카드 공개 뒤 갱신은 그 핸드 하나만 다시 받는다(`client cache` 테스트에서 요청 2회 확인).
+
+### Codex 최종 검증 명령 (Windows Node 24, 미실행 = 미검증)
+
+```
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run test --workspace=@boardgame/mobile
+node scripts/test-social-e2e.cjs     # 보강: 실제 5/8초, 원문 WS 프레임, 가로 키보드 채팅, 콘솔 오류
+node scripts/test-input-browser.cjs  # 5번째 설정 입력 추가
+node scripts/test-information-e2e.cjs
+node scripts/test-betting-e2e.cjs
+node scripts/test-capacity-e2e.cjs
+node scripts/test-seat-e2e.cjs
+node scripts/test-table-ux-e2e.cjs
+node scripts/test-game-e2e.cjs
+```
+
+추가 확인 요청: Codex 독립 테스트(`ft011-independent.test.mjs`, `ft011-wire.mjs`, `ft011-benchmark.cjs`)를 수정본에 다시 실행. 새 클라이언트와 `8cb9dfa`/`9c32875` 서버의 혼합 조합, 구 클라이언트와 새 서버의 조합. 가로 키보드에서 채팅 패널의 실제 모습(PNG).
+
+미검증: 위 전부, Node 24, 실제 브라우저 렌더링·키보드, 실기기, 실사용 저장본·배포.

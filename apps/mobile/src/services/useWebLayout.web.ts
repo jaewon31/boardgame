@@ -40,6 +40,9 @@ input, textarea { font-size:16px; scroll-margin-block:24px; }
   width:100%; max-width:480px; align-self:center; max-height:100%; overflow-y:auto; flex-shrink:1;
 }
 [data-testid="web-modal-panel"] > * { flex-shrink:0; }
+/* FT-BUG-014 chat: never taller than the visible area (landscape keyboard); header and input stay, the list shrinks. */
+[data-chat-panel="true"] { min-height:min(280px,100%); }
+[data-chat-panel="true"] > [data-testid="chat-list"] { flex-shrink:1 !important; min-height:0 !important; }
 [data-testid="web-review"] { overflow:hidden; }
 @container table-shell (max-height:600px) {
   [data-testid="web-page-content"] { justify-content:flex-start; }

@@ -1,30 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { LobbyRoom } from '@boardgame/shared';
+import type { HandReview, LobbyRoom } from '@boardgame/shared';
 import { CardFace } from './PokerCards';
 import { chipLabel } from '../services/betting';
-import { ACTION_NAME, STREET_NAME, actionAmount, finalHandName, positionLabels, reviewCards, reviewPots, reviewStreets, signed, startingStack } from '../services/handReview';
+import { ACTION_NAME, STREET_NAME, actionAmount, finalHandName, positionLabels, revealSource, reviewCards, reviewPots, reviewStreets, signed, startingStack } from '../services/handReview';
 
 // Right slide hand review (FT-FEAT-011): one hand at a time with previous/next, built from saved data only.
-export function HandReviewButton({ room, playerId = null, inBB = false }: { room: LobbyRoom; playerId?: string | null; inBB?: boolean }) {
+// Newer servers send only an index; the selected hand's details are fetched when the panel shows it
+// (cached by revision). Older servers still send every review in each update (`handReviews`).
+interface Props { room: LobbyRoom; playerId?: string | null; inBB?: boolean; details?: Record<string, HandReview>; onRequest?: (handId: string) => void }
+export function HandReviewButton({ room, playerId = null, inBB = false, details = {}, onRequest }: Props) {
   const [open, setOpen] = useState(false), [selected, setSelected] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
-  const reviews = (room.handReviews ?? []).filter(r => r.hand.street === 'complete').slice().sort((a, b) => b.hand.number - a.hand.number);
-  const index = Math.max(0, reviews.findIndex(r => r.hand.id === selected));
-  const review = reviews[index], hand = review?.hand;
-  const chips = (v: number) => chipLabel(v, hand?.bigBlind ?? 20, inBB);
+  const lazy = !!room.handReviewIndex;
+  const entries = (lazy ? room.handReviewIndex! : (room.handReviews ?? []).filter(r => r.hand.street === 'complete').map(r => ({ handId: r.hand.id, number: r.hand.number, revision: r.hand.revision, smallBlind: r.hand.smallBlind, bigBlind: r.hand.bigBlind })))
+    .slice().sort((a, b) => b.number - a.number);
+  const index = Math.max(0, entries.findIndex(e => e.handId === selected));
+  const entry = entries[index];
+  const review = !entry ? undefined : lazy ? details[entry.handId] : room.handReviews!.find(r => r.hand.id === entry.handId);
+  const hand = review?.hand;
+  // Fetch only what is shown, and again only when the hand's revision changed (e.g. a card was shown).
+  useEffect(() => { if (open && lazy && entry) onRequest?.(entry.handId); }, [open, lazy, entry?.handId, entry?.revision]);
+  const chips = (v: number) => chipLabel(v, entry?.bigBlind ?? hand?.bigBlind ?? 20, inBB);
   const name = (id: string) => hand?.players.find(p => p.id === id)?.nickname ?? '—';
   const positions = hand ? positionLabels(hand) : {};
   return <View pointerEvents="box-none" style={styles.layer}>
     {open && <View testID="web-review" style={[styles.panel, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
       <View style={styles.row}>
-        <Pressable testID="review-older" accessibilityRole="button" accessibilityLabel="이전 핸드" disabled={!hand || index >= reviews.length - 1} onPress={() => setSelected(reviews[index + 1].hand.id)} style={[styles.button, (!hand || index >= reviews.length - 1) && styles.off]}><Text style={styles.heading}>‹</Text></Pressable>
-        <Text testID="review-title" style={styles.title}>{hand ? `#${hand.number} · ${chips(hand.smallBlind)}/${chips(hand.bigBlind)}` : '—'}</Text>
-        <Pressable testID="review-newer" accessibilityRole="button" accessibilityLabel="다음 핸드" disabled={!hand || index === 0} onPress={() => setSelected(reviews[index - 1].hand.id)} style={[styles.button, (!hand || index === 0) && styles.off]}><Text style={styles.heading}>›</Text></Pressable>
+        <Pressable testID="review-older" accessibilityRole="button" accessibilityLabel="이전 핸드" disabled={!entry || index >= entries.length - 1} onPress={() => setSelected(entries[index + 1].handId)} style={[styles.button, (!entry || index >= entries.length - 1) && styles.off]}><Text style={styles.heading}>‹</Text></Pressable>
+        <Text testID="review-title" style={styles.title}>{entry ? `#${entry.number} · ${chips(entry.smallBlind)}/${chips(entry.bigBlind)}` : '—'}</Text>
+        <Pressable testID="review-newer" accessibilityRole="button" accessibilityLabel="다음 핸드" disabled={!entry || index === 0} onPress={() => setSelected(entries[index - 1].handId)} style={[styles.button, (!entry || index === 0) && styles.off]}><Text style={styles.heading}>›</Text></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="히스토리 닫기" onPress={() => setOpen(false)} style={styles.button}><Text style={styles.text}>✕</Text></Pressable>
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        {entry && !review && <Text testID="review-loading" style={[styles.note, styles.center]}>…</Text>}
         {review && hand && <>
           <View style={styles.block}>{hand.players.map(p => { const start = startingStack(review, p.id), net = review.netChips?.[p.id], best = finalHandName(hand, p.id, playerId);
             return <View key={p.id} testID="review-player" style={styles.player}>
@@ -33,6 +43,7 @@ export function HandReviewButton({ room, playerId = null, inBB = false }: { room
                 <Text numberOfLines={1} style={[styles.text, p.folded && styles.dim]}>{p.nickname}{hand.payouts.some(w => w.playerId === p.id && w.amount > 0) ? ' ★' : ''}</Text>
                 <Text style={styles.note}>{start === undefined ? '—' : chips(start)}{best ? ` · ${best}` : ''}</Text>
               </View>
+              {revealSource(review, p, playerId) === 'voluntary' && <Text testID="review-show" style={styles.show}>SHOW</Text>}
               <View style={styles.cards}>{reviewCards(p).map((card, i) => <CardFace key={i} card={card} back={!card} width={22} />)}</View>
               <Text style={[styles.net, net !== undefined && net > 0 && styles.gain]}>{net === undefined ? '—' : signed(net, chips)}</Text>
             </View>; })}</View>
@@ -70,5 +81,6 @@ const styles = StyleSheet.create({
   player: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   position: { color: '#D6FF94', fontSize: 10, fontWeight: '700', width: 44 },
   grow: { flex: 1, minWidth: 0 }, cards: { flexDirection: 'row', gap: 3 },
+  center: { textAlign: 'center' }, show: { color: '#D6FF94', fontSize: 9, fontWeight: '700' },
   net: { color: '#E8DBB9', fontSize: 12, fontWeight: '700', minWidth: 52, textAlign: 'right' }, gain: { color: '#D6FF94' },
 });

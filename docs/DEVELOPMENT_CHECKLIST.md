@@ -241,7 +241,7 @@
 | [ ] | FT-FEAT-008 | 좌측 슬라이드·테이블 착석·승인·초대·대기·칩 증감 순위표 | P2 | IMPLEMENTED | Claude Code | FT-FEAT-007·사용자 지시(2026-11-27) |
 | [ ] | FT-FEAT-009 | 서버 관리 폴드·무조건 콜 사전 예약 + 상황별 액션 버튼·레이즈 UI(프리셋·세로 게이지·직접 입력·BB) | P2 | IMPLEMENTED | Codex (최종 보완) | FT-FEAT-008·사용자 지시(2026-11-27 13:04) |
 | [ ] | FT-FEAT-010 | 현재 족보·공개 정보 승률·상세 게임 정보 | P2 | IMPLEMENTED | Codex | FT-FEAT-009·별도 지시 |
-| [ ] | FT-FEAT-011 | 5단계: 채팅·이모티콘·래빗 헌팅·카드 공개·복기 개선(북마크 제외) | P2 | IMPLEMENTED(Codex 독립 검수·Windows/E2E 대기) | Claude Code | FT-FEAT-010·사용자 5단계 지시 |
+| [ ] | FT-FEAT-011 | 5단계: 채팅·이모티콘·래빗 헌팅·카드 공개·복기 개선(북마크 제외) | P2 | IMPLEMENTED(독립 검증 결함 보완 완료·Codex 재검증 대기) | Claude Code | FT-FEAT-010·사용자 5단계 지시 |
 | [ ] | FT-FEAT-012 | 프리플랍 GTO·복기 분석·수익화 | P3 | BACKLOG | 미지정 | FT-TEST-013·별도 지시 |
 | [ ] | FT-FEAT-013 | 정식 출시 준비 | P2 | BACKLOG | 미지정 | FT-FEAT-012·별도 지시 |
 | [ ] | FT-UI-009 | 독자 UI 에셋 제작 | P2 | BACKLOG | 미지정 | FT-FEAT-011, FT-UI-002·별도 지시 |
@@ -792,3 +792,29 @@
 - P2 · BACKLOG · 담당 미지정 · 이번 단계 수정 금지(사용자 지시). 승인된 FT-FEAT-010 보완 범위 밖의 기존 규칙 검토.
 - 재현: 5명 기여 [6,6,1,2,3], 뒤 3명 폴드, 앞 2명 보드 로열 플러시 공동 승리. 원시 정산 단계는 [5,4,3,6], 딜러 다음의 동일 승자가 각 홀수 단계의 추가 칩을 받아 10/8 지급. 표시 메인팟은 18이지만 재분배하지 않음. 단일 통합 지급이라면 9/9가 되는 차이가 있으므로 별도 규칙 결정/호환성 검토 필요.
 - 증거: apps/server/test/pot-display.test.ts 마지막 회귀, 원본 3a1fc63과 4,000핸드 비교. 현재 10/8·전체 칩 보존을 그대로 확인하며 finish/정산 변경 없음.
+
+### FT-FEAT-011 독립 검수 후 보완 대기 (2026-11-28 Codex)
+- 9c32875 대 8cb9dfa. Windows 타입검사/서버377/모바일126 및 기존 E2E 통과. 제품 수정 없음. 완료 승인 보류. [전체 보고서](ft-feat-011-independent-review.txt), [인계](ai/HANDOFF.md)의 최신 독립 검증 절을 우선한다.
+- P0/P1 발견 없음. 다음 P2는 BACKLOG(수정 미착수), 담당 미지정, 선행 FT-FEAT-011. 테스트/전송량/설계/미검증은 보고서 참조.
+
+### FT-BUG-012 · 재접속 채팅 중간 페이지 누락
+- P2 · BACKLOG · 실제 WS 재현: seq1 보유 후40개 누락 시1,12..41/hasMore=false. RoomClient.ts:117-128. 연속구간/cursor 처리 수정 필요.
+- 2026-11-28 Claude Code 수정 → IMPLEMENTED(Codex 재검증 대기): 클라이언트 캐시는 seq별로 모두 보관하고 화면에는 최신 메시지에서 끊김 없이 이어진 구간만 표시, 그 구간 첫 seq를 before로 페이지 조회(누락 구간을 페이지 단위로 채움), seq 1이 구간에 들어올 때만 hasMore=false. 방 코드·채팅 세션 변경 시 캐시 폐기. 회귀: 0/1/30/31/120개 누락·이미 seq1을 받은 캐시의 이후 누락·조회 중 실시간 메시지·다른 방 격리(구 코드에서 31/120/캐시 경우 실패 확인)
+
+### FT-BUG-013 · 래빗 연장 후 재착석 시 대기시간 축소
+- P2 · BACKLOG · 사용자 최우선 재검증. lobby.ts:496-531/865-874. 종료+8초 연장 후1인으로 줄었다가 재착석하면 now+5초로 재예약. 기본값 약2995ms 축소 재현. 핸드 마감과 타이머 핸들 분리 필요.
+- 2026-11-28 Claude Code 수정 → IMPLEMENTED(Codex 재검증 대기): 정산 시 서버가 확정 시각 `nextHandDue`(종료+5초, 최초 래빗 시 종료+8초로 1회)를 따로 보관. 인원 부족 취소는 타이머만 해제하고, 확정 시각 이전 재예약은 그 시각을 그대로 사용. 확정 시각이 지난 뒤에는 기존 정책 그대로(끊김만 있던 경우 즉시 시작, 좌석 부족으로 취소됐던 경우 지금+5초). 래빗 요청 가능 시간은 종료+8초로 다음 핸드 시작 조건과 분리. 회귀: Codex 재현(실제 5/8초 standUp→재착석), 재접속·방장 변경·반복 요청, 미예약 상태 최초 요청, 확정 시각 이후 복귀, 래빗 없는 경우(구 코드에서 3건 실패 확인)
+
+### FT-BUG-014 · 가로 키보드에서 채팅 헤더 잘림
+- P2 · BACKLOG · TableChat.tsx:64 minHeight280. 844x390/visualViewport215에서 panel y=-77,h280. 닫기 상단 잘림. FT-UI-008 기존 이월과 구분되는 신규 채팅 문제.
+- 2026-11-28 Claude Code 수정 → IMPLEMENTED(브라우저·실기기 미검증): 웹에서 고정 minHeight 제거, `min-height:min(280px,100%)`·`max-height:100%`로 보이는 영역에 맞춤, 메시지 목록만 줄어들고 스크롤(헤더·입력 유지). 네이티브는 기존 280 유지. 단위 테스트는 스타일·CSS 규칙만 확인. social E2E에 844x390·visualViewport 215 검사 추가(Codex 실행 필요)
+
+### FT-BUG-015 · 두 장 자발 공개의 복기 출처 소실
+- P2 · BACKLOG · hand.ts:368/434-437, review.ts:6. revealed/cards만 남고 voluntary indexes/event가 SavedReview에 없음. 실제 쇼다운과 별도 공개 출처 저장 필요.
+- 2026-11-28 Claude Code 수정 → IMPLEMENTED(Codex 재검증 대기): `HandPlayer.voluntaryShown`(두 장 공개 후에도 유지)과 리뷰 `revealSourcesKnown:true` 저장. 출처가 없는 옛 리뷰는 'unknown'(추정 안 함). 복기에 자발 공개 표시(SHOW). 다음 핸드 이후 저장 리뷰에서 [0,1] 유지 회귀 추가
+
+### FT-FEAT-011 독립 검증 후 보완 (2026-11-28 Claude Code)
+- 범위: 위 FT-BUG-012~015 수정, 보고서 E(복기 전송 최적화) 구현, F(테스트 도구) 보완. 정책·구조 [decisions](decisions.md#2026-11-28--ft-feat-011-독립-검증-후-보완), 검증 [testing](testing.md#2026-11-28-ft-feat-011-독립-검증-후-보완-자체-검증-claude-code)
+- E 복기 전송: 새 클라이언트는 입장 요청에 `reviewIndex:true`를 보내고, 서버는 그 연결에 상세 대신 색인(`handReviewIndex`)만 보낸다. 상세는 패널에서 해당 핸드를 볼 때 `handReview` 요청(현재 멤버십 검증, 요청자 기준 reviewFor). 클라이언트는 핸드 ID·revision으로 캐시. 구 클라이언트는 기존 `handReviews` 그대로. 측정(10석·20명·리뷰 10개, 일반 액션 1회 방 전체): 3,242,508 → 174,802 B
+- F: input E2E에 기존 5번째 설정(리바이 한도) 입력 추가(기존 assertion 유지 + maxRebuy 확인 추가, 8cb9dfa부터 있던 테스트 도구 결함). social E2E 실제 5/8초·원문 WS 프레임·viewport meta(옵션)·키보드 shim·콘솔 오류 검사로 보강
+- 미검증: Windows Node 24, 브라우저 E2E 전체(보강된 social·input 포함), 실기기

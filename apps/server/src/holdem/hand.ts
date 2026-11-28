@@ -28,7 +28,7 @@ export class HoldemHand {
   reviewFor(id: string): import('@boardgame/shared').HandReview {
     if(!this.complete) throw new Error('완료된 핸드만 복기할 수 있어요.');
     return {netChips:Object.fromEntries(this.players.filter(p=>this.initialStacks[p.id]!==undefined).map(p=>[p.id,p.stack-this.initialStacks[p.id]])), hand:this.viewFor(id), events:structuredClone(this.reviewEvents),
-      ...(Object.keys(this.initialStacks).length ? { startingStacks: { ...this.initialStacks } } : {})};
+      ...(Object.keys(this.initialStacks).length ? { startingStacks: { ...this.initialStacks } } : {}), revealSourcesKnown: true};
   }
   readonly id = randomUUID();
   readonly number: number;
@@ -434,7 +434,8 @@ export class HoldemHand {
         revealed: this.isRevealed(p.id),
         cards: p.id === id || this.isRevealed(p.id) ? [...p.hole] : null,
         // Only the shown indexes carry a value; the other card is never sent (FT-FEAT-011).
-        ...(this.shown.has(p.id) && !this.isRevealed(p.id) ? { shownCards: [0, 1].map(i => this.shown.get(p.id)!.includes(i) ? p.hole[i] : null) } : {}) })),
+        ...(this.shown.has(p.id) && !this.isRevealed(p.id) ? { shownCards: [0, 1].map(i => this.shown.get(p.id)!.includes(i) ? p.hole[i] : null) } : {}),
+        ...(this.shown.has(p.id) ? { voluntaryShown: [...this.shown.get(p.id)!] } : {}) })),
       payouts: this.payouts.map(p => ({ ...p })), refunds: this.refunds.map(p => ({ ...p })),
       pots: this.pots.map(p => ({ ...p, winnerIds: [...p.winnerIds] })),
     };

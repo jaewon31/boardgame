@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CHAT_MAX_LENGTH } from '@boardgame/shared';
 import type { ChatState } from '../services/RoomClient';
 import { unreadCount } from '../services/social';
@@ -33,7 +33,8 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
       <View testID="web-modal-overlay" style={styles.overlay}>
         <Pressable accessibilityLabel="채팅 닫기" style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
-        <View testID="web-modal-panel" style={styles.panel}>
+        {/* FT-BUG-014: on web the panel fits the visible viewport (useWebLayout: min(280px, 100%)); only the list shrinks. */}
+        <View testID="web-modal-panel" {...({ dataSet: { chatPanel: 'true' } } as object)} style={[styles.panel, Platform.OS !== 'web' && styles.nativeMin]}>
           <View style={styles.head}><Text style={styles.title}>💬</Text><Pressable accessibilityRole="button" accessibilityLabel="채팅 닫기" onPress={() => setOpen(false)} style={styles.close}><Text style={styles.closeText}>✕</Text></Pressable></View>
           <ScrollView testID="chat-list" ref={list as never} style={styles.list} contentContainerStyle={styles.items} scrollEventThrottle={100}
             onScroll={e => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
@@ -61,12 +62,13 @@ const styles = StyleSheet.create({
   icon: { fontSize: 18 },
   dot: { position: 'absolute', top: 9, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: '#D6FF94' },
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#0006', paddingHorizontal: 12, paddingBottom: 12 },
-  panel: { width: '100%', maxWidth: 480, alignSelf: 'center', height: '62%', minHeight: 280, backgroundColor: '#14271F', borderRadius: 18, padding: 12, gap: 8 },
+  panel: { width: '100%', maxWidth: 480, alignSelf: 'center', height: '62%', maxHeight: '100%', backgroundColor: '#14271F', borderRadius: 18, padding: 12, gap: 8 },
+  nativeMin: { minHeight: 280 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { fontSize: 16 },
   close: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   closeText: { color: '#D6FF94', fontSize: 16, fontWeight: '700' },
-  list: { flex: 1 }, items: { gap: 6, paddingVertical: 4 },
+  list: { flex: 1, minHeight: 0 }, items: { gap: 6, paddingVertical: 4 },
   older: { alignSelf: 'center', minHeight: 32, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   message: { alignSelf: 'flex-start', maxWidth: '86%', backgroundColor: '#1F3A2F', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
   mine: { alignSelf: 'flex-end', backgroundColor: '#2F5240' },

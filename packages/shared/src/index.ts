@@ -110,7 +110,14 @@ export interface LobbyRoom {
    * drop the chat they hold. Absent = the server has no chat, reactions, rabbit hunting or card showing.
    */
   chatSession?: string;
+  /**
+   * FT-FEAT-011 review index (clients that asked for it): which saved hands exist, newest first, with the
+   * revision that changes when a card is shown. Details are fetched with `handReview`. Clients that did
+   * not ask keep receiving `handReviews` as before.
+   */
+  handReviewIndex?: HandReviewIndexEntry[];
 }
+export interface HandReviewIndexEntry { handId: string; number: number; revision: number; smallBlind: number; bigBlind: number }
 
 /** Room chat message. The sender is set by the server from the verified membership. */
 export interface ChatMessage { seq: number; senderId: string; nickname: string; text: string; at: number }
@@ -126,14 +133,15 @@ export type ReactionId = EmoteId | ThrowId;
 export const REACTION_COOLDOWN_MS = 3000;
 export interface ReactionEvent { id: string; kind: ReactionId; fromId: string; fromSeat: number; targetId?: string; toSeat?: number; at: number }
 
+/** `reviewIndex`: this client fetches hand review details on demand (snapshots carry only the index). */
 export type EntryRequest =
-  | { type: 'create'; nickname: string; game: GameId; settings?: RoomSettings; maxPlayers?: number }
-  | { type: 'join'; nickname: string; code: string };
+  | { type: 'create'; nickname: string; game: GameId; settings?: RoomSettings; maxPlayers?: number; reviewIndex?: boolean }
+  | { type: 'join'; nickname: string; code: string; reviewIndex?: boolean };
 
 export type ClientMessage = EntryRequest
-  | { type: 'currentRoom'; previousCode?: string }
+  | { type: 'currentRoom'; previousCode?: string; reviewIndex?: boolean }
   | { type: 'ping'; id: number }
-  | { type: 'resume'; code: string; token: string }
+  | { type: 'resume'; code: string; token: string; reviewIndex?: boolean }
   | { type: 'leave' }
   | { type: 'updateSettings'; settings: RoomSettings; expectedRevision?: number; requestId?: string }
   | { type: 'startHand'; previousHandId: string | null; expectedSettingsRevision?: number }
@@ -166,7 +174,9 @@ export type ClientMessage = EntryRequest
   | { type: 'chatHistory'; before?: number }
   | { type: 'reaction'; kind: ReactionId; targetId?: string }
   | { type: 'rabbitHunt'; handId: string }
-  | { type: 'showCard'; handId: string; index: 0 | 1 };
+  | { type: 'showCard'; handId: string; index: 0 | 1 }
+  /** One saved hand review for this viewer; `knownRevision` = the revision already cached. */
+  | { type: 'handReview'; handId: string; knownRevision?: number };
 
 export { safeCloseReason, logRecord, validConnectionId, transportFailure } from './connectionDiagnostics.ts';
 
@@ -189,4 +199,6 @@ export type ServerMessage =
   /** Sent only to the requester: the cards that would have completed the board, in board order. */
   | { type: 'rabbit'; handId: string; cards: Card[] }
   /** Quiet refusal of a FT-FEAT-011 request (the client keeps the game error line clear). */
-  | { type: 'requestRejected'; request: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard'; reason: string };
+  | { type: 'handReview'; review: HandReview }
+  | { type: 'handReviewNotModified'; handId: string; revision: number }
+  | { type: 'requestRejected'; request: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard' | 'handReview'; reason: string };

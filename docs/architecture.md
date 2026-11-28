@@ -57,3 +57,8 @@ flowchart LR
 - server lobby.ts `handleSocial`: 채팅(방 메모리 `chat`/`chatSession`, 체크포인트 제외)·리액션(저장 없음)·래빗 헌팅·카드 공개 요청을 인증된 멤버십으로만 처리한다. 채팅·리액션은 전체 스냅샷·저장 없이 `relay`로 작은 메시지만 보내고, 거절은 `requestRejected`로 조용히 알린다. 래빗 연장은 기존 next-hand 타이머를 취소 후 한 번 다시 예약한다.
 - server holdem/hand.ts: 덱을 소비하지 않는 `rabbitCards()`, 정산 후 `showCard()`/`shownCards`, 복기용 구조화 액션·블라인드·시작 스택 기록. 진행·정산 로직은 그대로다.
 - mobile RoomClient: 채팅 페이지 병합(seq), 리액션 중복 제거·만료, 래빗 카드(요청자 전용) 상태, 클라이언트 측 빈도 제한. services/social.ts·handReview.ts는 순수 표시 모델, components/TableChat·Reactions·HandReview는 표시, hooks/useRevealMotions는 정산 후 새로 보인 카드의 뒤집기만 만든다. PokerTable은 hook 없이 이 상태를 받아 그린다. [정책·호환성](decisions.md#2026-11-28--5단계-ft-feat-011-부가-기능).
+
+## 2026-11-28 FT-FEAT-011 보완: 다음 핸드 확정 시각·복기 색인
+
+- lobby.ts: 정산된 핸드마다 `nextHandDue`(메모리)를 두고, `scheduleNextHand`는 그 시각 이전이면 그대로 쓴다(타이머 취소·재예약과 분리). 래빗 요청 창은 종료 + 8초 고정.
+- 복기 전송: 연결별 `reviewIndex` 플래그(입장 요청)에 따라 스냅샷에 `handReviewIndex`만 넣고, 상세는 `handReview` 요청으로 `reviewFor(saved, member.id)`를 보낸다. 클라이언트 RoomClient가 핸드 ID·revision 캐시와 채팅 seq 캐시(보이는 연속 구간)를 관리한다.
