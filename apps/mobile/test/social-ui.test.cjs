@@ -287,3 +287,32 @@ test('review panel recovery (FT-BUG-016): closing releases the request; a failed
   draw(null);
   eq(calls, [['release'], ['request', 'h2'], ['request', 'h2'], ['release']], 'release while closed, request on open, retry on tap, release on close');
 });
+
+test('review panel (FT-BUG-016): a failed update keeps the cached review and offers a retry; success shows the new cards', () => {
+  const states = []; let cursor = 0; let effects = []; const deps = [];
+  const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; },
+    useEffect(fn, d) { const i = effects.length; effects.push(() => { if (!deps[i] || d.some((x, k) => x !== deps[i][k])) { deps[i] = d; fn(); } }); } };
+  const { HandReviewButton } = compile('apps/mobile/src/components/HandReview.tsx', { react, 'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
+    './PokerCards': { CardFace: 'CardFace' }, '../services/betting': compile('apps/mobile/src/services/betting.ts'), '../services/handReview': review });
+  const requested = [];
+  const make = (revision, shown) => ({ hand: settled({ id: 'h2', number: 2, revision, players: [hp('a', { cards: ['14s', '13s'] }), hp('b', shown ? { voluntaryShown: [1], shownCards: [null, '8h'] } : {})] }), netChips: {}, events: [], revealSourcesKnown: true });
+  const at = revision => room(settled(), { handReviews: undefined, handReviewIndex: [{ handId: 'h2', number: 2, revision, smallBlind: 10, bigBlind: 20 }] });
+  const draw = (r, details, failed) => { cursor = 0; effects = []; const v = walk(HandReviewButton({ room: r, playerId: 'a', details, failed, onRequest: id => requested.push(id), onRelease() {} })); effects.forEach(e => e()); return v; };
+  const has = (v, id) => v.nodes.some(n => n.props?.testID === id);
+  const old = make(5, false);
+  let v = draw(at(5), { h2: old }, null);
+  v.nodes.find(n => n.props?.testID === 'history-toggle').props.onPress();
+  v = draw(at(5), { h2: old }, null);
+  eq(requested, ['h2']);
+  v = draw(at(6), { h2: old }, null); // a card was shown: update in flight
+  assert.ok(has(v, 'review-title') && !has(v, 'review-retry') && !has(v, 'review-loading'), 'old review stays while updating');
+  v = draw(at(6), { h2: old }, 'h2'); // update timed out
+  assert.ok(has(v, 'review-retry'), 'retry offered although a cached review exists');
+  assert.ok(has(v, 'review-title') && !has(v, 'review-show'), 'old review still shown, without the new SHOW');
+  eq(requested, ['h2', 'h2'], 'no automatic repeat after the failure');
+  v.nodes.find(n => n.props?.testID === 'review-retry').props.onPress();
+  eq(requested, ['h2', 'h2', 'h2']);
+  v = draw(at(6), { h2: make(6, true) }, null);
+  assert.ok(!has(v, 'review-retry') && has(v, 'review-show'), 'latest review with SHOW after the retry');
+  assert.ok(v.nodes.filter(n => n.type === 'CardFace').some(n => n.props.card === '8h'), 'shown card visible');
+});

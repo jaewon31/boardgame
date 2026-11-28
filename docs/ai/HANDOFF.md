@@ -39,6 +39,12 @@
 
 ## 2. 현재 상태와 진행 중 작업
 
+- **최신: 2026-11-29 02:14~ Claude Code — FT-BUG-016 마지막 잔여 수정 (IMPLEMENTED, Codex 재검증 대기)**. `53f7496` 위에 추가 로컬 커밋 1개(amend 없음, 해시 `git log -1`).
+  - 원인: 패널이 캐시가 있으면 ↻를 그리지 않음(`HandReview.tsx` `!review` 조건) + `RoomClient`가 재시도 시작·재접속 재요청·오래된 revision 응답에서 실패 상태를 미리 지움, 오래된 응답이 새 revision 요청을 끝냄.
+  - 수정: `apps/mobile/src/components/HandReview.tsx`(실패면 ↻ + 기존 복기), `apps/mobile/src/services/RoomClient.ts`(실패 해제는 색인 revision 이상 수신 또는 not-modified 확인 시만, 오래된 응답은 새 요청 유지). 회귀 `apps/server/test/review-recovery.test.ts` +7, `apps/mobile/test/social-ui.test.cjs` +1.
+  - 자체 검증(Node 22 VM): tsc 0, 서버 412/412, 모바일 131/131, 구 코드에서 신규 회귀 실패 확인.
+  - **Codex가 할 일**: Windows Node 24 typecheck·서버·모바일, `node scripts/test-review-focus-browser.cjs`(12/12 기대), `ft011-close-browser.cjs` 재실행. 검수 지점: `RoomClient` `handReview`/`handReviewNotModified` 처리의 `settles`·`latest` 조건, `requestReview`와 `reviewsFor(joined)`에서 실패 해제 제거.
+
 - **최신: 2026-11-29 Codex 집중 검증 (`15b3e83` 대 `5adf453`): FT-BUG-015 해결 확인. FT-BUG-016 최초 응답 유실·재접속은 해결됐지만, 캐시가 있는 핸드의 갱신 응답 유실 시 타임아웃 후 ↻가 나타나지 않는 P2 잔여 결함으로 5단계 완료 보류. Windows Node 24.19.0 타입0·서버405/405·모바일130/130·social42·information25·기존 독립5/5·기존 브라우저 재접속42 PASS. 제품 수정 없음, 6단계 미착수.**
   - 다음 작업: 사용자 지시 후 cached revision < index revision인 갱신 요청의 8초 timeout에도 ↻를 표시하고 최신 공개/SHOW 갱신 회귀 추가. node scripts/test-review-focus-browser.cjs의 실패1건을 해결할 것.
   - 동일 방 계정 전환의 캐시/미완료 요청/이전 콜백/타이머 격리 PASS. 10석20인·리뷰10개 일반 액션174,355B로 전송 절감 유지.
@@ -326,6 +332,14 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-29 02:14~ KST · Claude Code · 구현(FT-BUG-016 마지막 잔여)
+- 브랜치/HEAD/dirty: feature/seat-management / `53f7496` → 추가 로컬 커밋 1개 / 커밋 후 미추적 SQL만. push 없음
+- 한 일 (변경 파일): `apps/mobile/src/components/HandReview.tsx`, `apps/mobile/src/services/RoomClient.ts`, 테스트 `apps/server/test/review-recovery.test.ts`·`apps/mobile/test/social-ui.test.cjs`, 문서 decisions·testing·체크리스트·현황·본 문서
+- 실행한 테스트와 결과: VM Node 22.23.5 — tsc 0×3, 서버 412/412(묶음 97·158·157), 모바일 131/131, 구 코드 대조(서버 신규 4개·패널 1개 실패)
+- 미실행·미검증: Windows Node 24, `scripts/test-review-focus-browser.cjs`, `ft011-close-browser.cjs`(접근 불가), 혼합 버전, 실기기
+- 검수 요청 사항: 2절 맨 위 블록
+- 승인 대기: 없음(지시 범위 내 커밋). push·배포·6단계는 별도 지시
 
 ### 2026-11-29 01:46~ KST · Claude Code · 구현(FT-FEAT-011 잔여 P2: FT-BUG-015·016)
 - 브랜치/HEAD/dirty: feature/seat-management / `5adf453` + Codex 미커밋 문서·social shim → 추가 로컬 커밋 1개 / 커밋 후 미추적 SQL만. push 없음

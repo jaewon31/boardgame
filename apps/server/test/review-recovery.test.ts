@@ -30,10 +30,20 @@ async function spectator(app: App, t: TestContext, code: string, timing: Constru
       (handler as (e: MessageEvent) => void).call(socket, event as MessageEvent);
     };
   };
+  /** Hold every handReview answer until release() (delivers them in order). */
+  const holdAnswers = () => {
+    const socket = internal.socket!, handler = socket.onmessage!, held: MessageEvent[] = [];
+    let holding = true;
+    socket.onmessage = event => {
+      if (holding && String((event as MessageEvent).data).startsWith('{"type":"handReview"')) { held.push(event as MessageEvent); return; }
+      (handler as (e: MessageEvent) => void).call(socket, event as MessageEvent);
+    };
+    return { count: () => held.length, releaseOne: () => (handler as (e: MessageEvent) => void).call(socket, held.shift()!), stop: () => { holding = false; } };
+  };
   const wait = async (p: (s: RoomState) => boolean, ms = 4000) => { const end = Date.now() + ms; while (!(state && p(state))) { if (Date.now() > end) throw new Error('timeout ' + p); await new Promise<void>(r => { waiters.push(r); setTimeout(r, 30); }); } return state!; };
   c.enter({ type: 'join', code, nickname: 'Z' });
   await wait(s => s.status === 'connected');
-  return { c, wait, sent, dropAnswers, back: () => internal.connect(internal.currentRoomRequest()), current: () => state! };
+  return { c, wait, sent, dropAnswers, holdAnswers, back: () => internal.connect(internal.currentRoomRequest()), current: () => state! };
 }
 /** Host and B play `hands` hands where the first player to act folds; returns the hand ids, newest first. */
 async function play(host: Peer, hands: number, guest?: { peer: Peer; id: string }) {
@@ -192,4 +202,120 @@ test('room move and a new game session invalidate earlier requests and their ans
   await sleep(150);
   assert.deepEqual([moved.reviewDetails, moved.reviewFailed], [{}, null]);
   assert.equal(z.sent.filter(id => id === handId).length, 2, 'nothing requested for the old room after moving');
+});
+
+// ---------------------------------------------------------------- FT-BUG-016 cached copy + failed update (Codex focused check)
+const revisionOf = (s: RoomState, handId: string) => s.room!.handReviewIndex!.find(e => e.handId === handId)!.revision;
+async function cachedHand(t: TestContext, timing: ConstructorParameters<typeof RoomClient>[2] = { commandTimeoutMs: 300 }) {
+  const app = await setup(t, { deck: () => DECK, nextHandMs: 60_000 });
+  const { host, code, guests: [b] } = await table(app);
+  const z = await spectator(app, t, code, timing);
+  const [handId] = await play(host, 1);
+  await z.wait(s => !!s.room?.handReviewIndex?.length);
+  z.c.requestReview(handId);
+  await z.wait(loaded(handId)); // 1. first fetch succeeds: cached copy at revision R0
+  const showCard = async (index: 0 | 1) => {
+    const before = revisionOf(z.current(), handId);
+    b.peer.send({ type: 'showCard', handId, index });
+    await z.wait(s => revisionOf(s, handId) > before);
+    z.c.requestReview(handId); // what the open panel does when the index revision changes
+  };
+  return { z, handId, showCard, host, app };
+}
+
+test('cached copy, update succeeds: the newer revision replaces it; no failure state', async t => {
+  const { z, handId, showCard } = await cachedHand(t);
+  await showCard(0);
+  const s = await z.wait(loaded(handId));
+  assert.equal(s.reviewFailed, null);
+  assert.ok(s.reviewDetails![handId].hand.players.some(p => p.voluntaryShown?.length), 'shown card and SHOW source in the new copy');
+  assert.equal(z.sent.length, 2);
+});
+
+test('cached copy, update answer lost: after the timeout the old copy stays and a retry is offered; the retry loads the latest', async t => {
+  const { z, handId, showCard } = await cachedHand(t);
+  const r0 = z.current().reviewDetails![handId].hand.revision;
+  z.dropAnswers(1, false);
+  await showCard(0);
+  let s = await z.wait(x => x.reviewFailed === handId, 2000);
+  assert.equal(s.reviewDetails![handId].hand.revision, r0, 'old copy kept while failed');
+  assert.ok(revisionOf(s, handId) > r0, 'index is newer: the cache is stale');
+  await sleep(400);
+  assert.equal(z.sent.length, 2, 'no automatic repeat after the timeout');
+  z.c.requestReview(handId); // ↻
+  assert.equal(z.current().reviewFailed, handId, 'still failed while the retry is in flight');
+  s = await z.wait(loaded(handId));
+  assert.equal(s.reviewFailed, null, 'cleared once the latest revision arrived');
+  assert.ok(s.reviewDetails![handId].hand.players.some(p => p.voluntaryShown?.length && p.shownCards?.[0]), 'shown card and SHOW after the retry');
+  assert.equal(z.sent.length, 3);
+});
+
+test('retry in flight while the revision changes again: the older answer does not clear the failure; the newest does', async t => {
+  const { z, handId, showCard } = await cachedHand(t);
+  z.dropAnswers(1, false);
+  await showCard(0);
+  await z.wait(x => x.reviewFailed === handId, 2000);
+  const hold = z.holdAnswers();
+  z.c.requestReview(handId); // ↻ for revision R1 (answer held)
+  await new Promise(r => setTimeout(r, 100));
+  await showCard(1); // index moves to R2 while the retry is in flight → request for R2 (answer held)
+  const deadline = Date.now() + 2000; while (hold.count() < 2 && Date.now() < deadline) await sleep(20);
+  assert.equal(hold.count(), 2);
+  hold.releaseOne(); // the R1 answer
+  let s = z.current();
+  assert.equal(s.reviewFailed, handId, 'not cleared by an older revision');
+  assert.ok(s.reviewDetails![handId].hand.revision < revisionOf(s, handId), 'R1 cached meanwhile, still behind the index');
+  hold.stop(); hold.releaseOne(); // the R2 answer
+  s = await z.wait(loaded(handId));
+  assert.equal(s.reviewFailed, null);
+  assert.equal(s.reviewDetails![handId].hand.players.find(p => p.voluntaryShown)!.voluntaryShown!.length, 2);
+});
+
+test('failed update, panel closed and reopened: the failure stays until success; reopening retries once', async t => {
+  const { z, handId, showCard } = await cachedHand(t);
+  z.dropAnswers(1, false);
+  await showCard(0);
+  await z.wait(x => x.reviewFailed === handId, 2000);
+  z.c.releaseReview();
+  await sleep(100);
+  assert.equal(z.current().reviewFailed, handId, 'closing does not hide the failure');
+  assert.equal(z.sent.length, 2);
+  z.c.requestReview(handId);
+  assert.equal(z.current().reviewFailed, handId, 'reopening does not clear it before the answer');
+  const s = await z.wait(loaded(handId));
+  assert.equal(s.reviewFailed, null);
+  assert.equal(z.sent.length, 3);
+});
+
+test('update in flight, connection lost: after the reconnect the latest revision is fetched once and the failure clears', async t => {
+  const { z, handId, showCard } = await cachedHand(t, { commandTimeoutMs: 8_000 });
+  z.dropAnswers(1, true);
+  await showCard(0);
+  await z.wait(x => x.status === 'reconnecting');
+  z.back();
+  const s = await z.wait(x => x.status === 'connected' && loaded(handId)(x));
+  assert.equal(s.reviewFailed ?? null, null);
+  assert.equal(z.sent.length, 3, 'first fetch, lost update, one retry after the reconnect');
+});
+
+test('failure set, reconnect retry lost again: the failure is kept (not cleared until the latest arrives)', async t => {
+  const { z, handId, showCard } = await cachedHand(t);
+  z.dropAnswers(1, false);
+  await showCard(0);
+  await z.wait(x => x.reviewFailed === handId, 2000);
+  z.dropAnswers(1, true);
+  z.c.requestReview(handId); // retry, answer lost with the connection
+  await z.wait(x => x.status === 'reconnecting');
+  assert.equal(z.current().reviewFailed, handId);
+  z.back();
+  const s = await z.wait(x => x.status === 'connected' && loaded(handId)(x));
+  assert.equal(s.reviewFailed, null);
+});
+
+test('valid cache reopened: no request at all', async t => {
+  const { z, handId } = await cachedHand(t);
+  z.c.releaseReview(); z.c.requestReview(handId); z.c.requestReview(handId);
+  await sleep(150);
+  assert.equal(z.sent.length, 1);
+  assert.equal(z.current().reviewFailed, null);
 });

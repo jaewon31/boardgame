@@ -25,7 +25,10 @@ export interface RoomState {
   rabbit?: { handId: string; cards: Card[] } | null;
   /** Hand review details fetched on demand for the current room (by hand id; valid while its revision matches the index). */
   reviewDetails?: Record<string, HandReview>;
-  /** FT-BUG-016: hand whose detail request failed or timed out (the panel offers a retry). */
+  /**
+   * FT-BUG-016: hand whose latest detail could not be fetched (failed or timed out; the panel offers a
+   * retry and keeps any older cached copy). Cleared only when the index revision has been received.
+   */
   reviewFailed?: string | null;
 }
 /**
@@ -129,7 +132,7 @@ export class RoomClient {
   /** The open panel needs this hand: fetch it unless the cached copy has the index revision already. */
   requestReview(handId: string) {
     this.reviewWanted = handId;
-    if (this.state.reviewFailed === handId) this.update({ reviewFailed: null });
+    // A retry does not clear the failure: only the latest revision arriving does.
     this.fetchReview(handId);
   }
   /** The panel closed: nothing is wanted any more (requests in flight may still land in the cache). */
@@ -172,7 +175,7 @@ export class RoomClient {
       if (Object.keys(kept).length !== Object.keys(details).length) this.update({ reviewDetails: kept });
     }
     // After a reconnect or a new game session, ask again (once) for what the open panel shows.
-    if ((joined || sessionChanged) && this.reviewWanted) { if (this.state.reviewFailed) this.update({ reviewFailed: null }); this.fetchReview(this.reviewWanted); }
+    if ((joined || sessionChanged) && this.reviewWanted) this.fetchReview(this.reviewWanted);
   }
   rabbitHunt() { const hand = this.state.room?.holdem; if (hand?.street === 'complete' && hand.board.length < 5) this.social({ type: 'rabbitHunt', handId: hand.id }); }
   showCard(index: 0 | 1) { const hand = this.state.room?.holdem; if (hand?.street === 'complete') this.social({ type: 'showCard', handId: hand.id, index }); }
@@ -510,16 +513,27 @@ export class RoomClient {
         const id = message.review.hand.id, pending = this.reviewPending.get(id);
         // Only an answer to a request of this connection/room/session counts; anything else is late.
         if (!pending) return;
-        clearTimeout(pending.timer); this.reviewPending.delete(id);
-        const cached = this.state.reviewDetails?.[id];
+        const revision = message.review.hand.revision;
+        // An answer to an earlier request for an older revision does not settle the newer one in flight.
+        const settles = revision >= pending.revision;
+        if (settles) { clearTimeout(pending.timer); this.reviewPending.delete(id); }
+        const cached = this.state.reviewDetails?.[id], entry = this.state.room?.handReviewIndex?.find(e => e.handId === id);
         // Never replace a newer copy, and never keep a hand this room no longer lists.
-        if (this.state.room?.handReviewIndex?.some(e => e.handId === id) && (!cached || message.review.hand.revision >= cached.hand.revision))
-          this.update({ reviewDetails: { ...this.state.reviewDetails, [id]: message.review }, ...(this.state.reviewFailed === id ? { reviewFailed: null } : {}) });
+        if (entry && (!cached || revision >= cached.hand.revision)) {
+          const latest = revision >= entry.revision;
+          this.update({ reviewDetails: { ...this.state.reviewDetails, [id]: message.review }, ...(latest && this.state.reviewFailed === id ? { reviewFailed: null } : {}) });
+        }
+        if (!settles) return;
         // The index moved on while this answer was travelling: fetch the newer revision once.
         if (this.reviewWanted === id) this.fetchReview(id);
       } else if (message.type === 'handReviewNotModified' && joined) {
         const pending = this.reviewPending.get(message.handId);
-        if (pending) { clearTimeout(pending.timer); this.reviewPending.delete(message.handId); }
+        if (pending) {
+          clearTimeout(pending.timer); this.reviewPending.delete(message.handId);
+          // The cached copy is the server's current one: the hand is up to date again.
+          const cached = this.state.reviewDetails?.[message.handId], entry = this.state.room?.handReviewIndex?.find(e => e.handId === message.handId);
+          if (cached && entry && cached.hand.revision >= entry.revision && this.state.reviewFailed === message.handId) this.update({ reviewFailed: null });
+        }
       } else if (message.type === 'chat' && joined) {
         this.mergeChat([message.message]);
       } else if (message.type === 'chatPage' && joined) {

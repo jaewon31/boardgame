@@ -520,3 +520,20 @@ node "C:\Users\jwseo\Documents\ChatGPT\앱\ft011-final-review-reconnect.cjs"
 - 추가 명령: node scripts/test-review-focus-browser.cjs (저장소 루트, 로컬 fake auth/실제useRoom). 결과11/12, exit1: stale 캐시 갱신 응답 유실→8초→↻ 없음. 계정 변경/타이머 격리·기본 timeout/초기 retry·캐시0요청 PASS. .qa-web/review-focus/report.json 및 stale-review-timeout.png. 기존 assertion 약화 없음.
 - 10석20인·리뷰10개 WS CALL1회 3,192,374→174,355B(94.5% 감소), 종료→다음6,000,651→382,455B(93.6%). 새 상태 상세0/비요청 상세 수신0. 작업공간 ft011-close-wire.json.
 - logs: 작업공간 ft011-close-{types,server,mobile,social,information,extra,reconnect,compat,browser-confirm,wire}.log. 실기기 등9단계 이월, FT-UI-008 UI 단계 이월. 신규 잔여 기능 결함은5단계에서 보완 필요.
+
+## 2026-11-29 FT-BUG-016 마지막 잔여 자체 검증 (Claude Code)
+
+기준 `53f7496`(제품 코드 `15b3e83`). VM Node 22.23.5, 저장소 밖 사본(해시 400개 일치).
+
+| 항목 | 결과 |
+| --- | --- |
+| tsc (shared·server·mobile) | 0 |
+| 서버 전체 | 412/412 (직전 405 + `review-recovery` 7). 3묶음(97·158·157) |
+| 모바일 전체 | 131/131 (직전 130 + 패널 1) |
+
+- `review-recovery.test.ts` 추가 7개(실제 lobby·RoomClient, `commandTimeoutMs` 300): 캐시 후 갱신 성공, 갱신 응답 유실 → 타임아웃 → 기존 복기 유지·실패 상태·자동 반복 없음 → 재시도 중에도 실패 유지 → 최신(공개 카드·SHOW) 반영, 재시도 중 revision 재변경(앞선 응답은 실패를 지우지 않고 최신 응답이 지움, 응답 보류 훅), 실패 후 패널 닫고 다시 열기, 갱신 중 연결 끊김 → 재접속 1회 재요청, 실패 후 재접속 재시도도 유실 → 실패 유지 → 다음 재접속에 성공, 유효 캐시 다시 열기 요청 0. 최초 조회 성공·실패는 기존 1·6번 테스트.
+- `social-ui.test.cjs` 추가 1개: 캐시가 있는 상태에서 갱신 중엔 기존 복기만, 실패면 ↻ + 기존 복기(새 SHOW 없음), 자동 요청 없음, ↻ 탭 1회 요청, 성공 후 ↻ 사라지고 SHOW·공개 카드 표시.
+- 구 코드 대조: `53f7496`의 `RoomClient.ts` → 새 서버 테스트 4개 실패(9·10·11·13), `HandReview.tsx` → 새 패널 테스트 실패. 수정 후 모두 통과.
+- Codex 재현(`scripts/test-review-focus-browser.cjs`의 stale 캐시 갱신 timeout → ↻)과 같은 조건을 위 단위 테스트로 옮겼다. 브라우저 실행은 하지 않았다.
+
+미검증: Windows Node 24, `node scripts/test-review-focus-browser.cjs`, Codex 작업공간 `ft011-close-browser.cjs`(접근 불가), 혼합 버전, 실기기.

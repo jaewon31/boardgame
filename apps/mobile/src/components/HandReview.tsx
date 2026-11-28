@@ -39,9 +39,9 @@ export function HandReviewButton({ room, playerId = null, inBB = false, details 
         <Pressable accessibilityRole="button" accessibilityLabel="히스토리 닫기" onPress={() => setOpen(false)} style={styles.button}><Text style={styles.text}>✕</Text></Pressable>
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        {entry && !review && (failed === entry.handId
-          ? <Pressable testID="review-retry" accessibilityRole="button" accessibilityLabel="다시 불러오기" onPress={() => onRequest?.(entry.handId)} style={[styles.button, { alignSelf: "center" }]}><Text style={styles.heading}>↻</Text></Pressable>
-          : <Text testID="review-loading" style={[styles.note, styles.center]}>…</Text>)}
+        {/* FT-BUG-016: the latest revision could not be fetched → retry; an older cached copy stays visible below. */}
+        {entry && failed === entry.handId && <Pressable testID="review-retry" accessibilityRole="button" accessibilityLabel="다시 불러오기" onPress={() => onRequest?.(entry.handId)} style={[styles.button, { alignSelf: "center" }]}><Text style={styles.heading}>↻</Text></Pressable>}
+        {entry && !review && failed !== entry.handId && <Text testID="review-loading" style={[styles.note, styles.center]}>…</Text>}
         {review && hand && <>
           <View style={styles.block}>{hand.players.map(p => { const start = startingStack(review, p.id), net = review.netChips?.[p.id], best = finalHandName(hand, p.id, playerId);
             return <View key={p.id} testID="review-player" style={styles.player}>
