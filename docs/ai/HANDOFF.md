@@ -4,7 +4,9 @@
 
 ## 1. 기준점
 
-갱신: 2026-11-28 KST · Codex · Claude 독립 검토 후 FT-FEAT-010 최종 보완·필수 로컬 검증 완료.
+갱신: 2026-11-28 KST · Claude Code · FT-FEAT-011(5단계) 구현·자체 검증 후 단일 로컬 커밋 `feat: add table chat, reactions, rabbit hunting and hand review`(부모 `8cb9dfa`, 정확한 해시는 `git log -1`). 원격 추적 ref 대비 +5, push 없음. 기존 미추적 SQL만 커밋 제외·SHA-256 `89CCBA7A…3C49` 불변. 배포/DB 변경/실사용 환경 접근 없음. **역할: Claude Code = 구현·자체 검증, Codex = 독립 리뷰·Windows Node 24·브라우저 E2E 최종 검증(사용자 지시 2026-11-28 21:01).** 6단계 미착수.
+
+(직전) 갱신: 2026-11-28 KST · Codex · Claude 독립 검토 후 FT-FEAT-010 최종 보완·필수 로컬 검증 완료.
 
 현재 기준: Desktop/boardgame, feature/seat-management. 사용자 조건부 커밋 승인을 충족해 기존 4단계 구현+보완을 feat: improve game information and showdown equity 단일 커밋으로 저장(부모 3a1fc63, 정확한 해시는 git log -1). 원격 추적 ref 대비 기존 +3에서 이번 커밋 후 +4, push 없음. 기존 미추적 SQL만 커밋 제외·SHA-256 89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49 불변. 배포/DB 변경/실사용 환경 접근 없음. 5단계 미착수. 아래 과거 기록은 당시 기준이다.
 
@@ -32,6 +34,14 @@
 | 백업 | `C:\Users\jwseo\Desktop\boardgame-backups\20261122-020217\` — `repo-all.bundle`(전체 ref), `uncommitted.patch`, `worktree/`(미커밋·미추적 파일 원본 + CLAUDE.md), `status.txt`, `HEAD.txt`, `branches.txt`. 검증: bundle verify, 클론 후 HEAD 일치, 패치 역적용 check, 파일별 바이트 비교 모두 통과. 무시 파일(.env.local, SQLite 등)은 백업에 포함하지 않음 |
 
 ## 2. 현재 상태와 진행 중 작업
+
+- **최신: 2026-11-28 Claude Code FT-FEAT-011 5단계 (IMPLEMENTED, Codex 검수 대기)**. 테이블 채팅·일반/상대 지정형 이모티콘·래빗 헌팅·홀 카드 한 장씩 공개·핸드 복기 개선(북마크 제외)·공통 UI/UX 원칙 문서화. 정책 [decisions 5단계](../decisions.md#2026-11-28--5단계-ft-feat-011-부가-기능), 원칙 [decisions UI/UX](../decisions.md#공통-uiux-설계-원칙-2026-11-28-사용자-지시-68단계-포함-이후-단계에도-적용), 체크리스트 FT-FEAT-011.
+  - 자체 검증(사용자 PC Linux VM, Node 22.23.5, VM 내 테스트 사본 `~/ft/repo` — 실제 저장소와 파일 해시 일치 확인): tsc 0·서버 377/377·모바일 126/126. 상세 [testing](../testing.md#2026-11-28-ft-feat-011-5단계-자체-검증-claude-code).
+  - **Codex가 할 일(미검증)**: ① diff 독립 리뷰(아래 검수 요청) ② Windows Node 24: `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run test --workspace=@boardgame/mobile` ③ 브라우저 E2E: 신규 `node scripts/test-social-e2e.cjs`(Claude 작성, **한 번도 실행 안 됨**) + 기존 information/betting/capacity/seat/table-ux/game/input 전부 ④ 4인 이상 연속 7핸드(`test-game-e2e`), 10인+관전 20인(`test-capacity-e2e`), 모바일 뷰포트·키보드(`test-input-browser` + 신규의 채팅 입력 시 테이블 고정 검사) ⑤ 실패 시 조건을 낮추지 말고 원인 기록 후 수정.
+  - 검수 요청: `lobby.ts` `handleSocial`(멤버십 검사, 채팅 정규화/빈도, 리액션 좌석 계산·쿨타임, 래빗 연장 시 타이머 중복 없음·`rabbitDeadline`, 카드 공개 시 `syncGame`으로 리뷰 갱신·대기 미연장), `hand.ts` `rabbitCards`(번 규칙·덱 비소비)·`showCard`/`shownCards`(미공개 카드 비전송)·리뷰 `action` 값의 정확성, 체크포인트 `shown` 복구, `RoomClient`의 세션 교체·페이지 병합, PokerTable이 hook 없이 유지되는지(기존 렌더 테스트 하네스), 구 서버에서 소셜 UI 숨김.
+  - 사용자 요구 외 추가 결정(확인 필요 시 변경): 대기실에도 채팅, 관전자는 이모티콘 발신 불가(좌석 없음), 게임 세션 종료 = 새 경기 준비·방 삭제·서버 재시작(대기실 설정 변경은 아님), 다음 핸드 미예약 시 래빗은 핸드 종료 + 8초까지, 서버 재시작 후 래빗 거절, 쇼다운 "내 패 모두에게 공개" 텍스트 버튼 → 카드 터치(구 서버는 기존 버튼), 두 장 공개 = 기존 공개와 동일 처리, 옛 리뷰 시작 스택 = 최종 스택 − 저장 순손익.
+  - 자체 발견·수정: 클라이언트가 `joined` 직후 보내던 `chatHistory`가 계정 교체 경합에서 기존 multiplayer 테스트를 간헐 실패시킴 → 서버가 `joined` 직후 최신 페이지를 보내는 방식으로 수정(상세 testing 실패 이력). 비슷한 경합(접속 직후 자동 요청)이 남아 있는지 확인 요청.
+  - 성능·위험: 리뷰 구조화로 스냅샷당 수신자별 약 +39KB(10개 리뷰 기준, 측정값). 채팅은 세션 동안 개수 제한 없이 메모리 사용(지시대로). 채팅 직후 본인 액션은 인증 1회만큼 늦을 수 있음(기존 소켓 직렬 처리).
 
 - **최신 최종 보완**: Claude 검토 P1(원시 기여 단계를 팟으로 표시) 재현 후 FT-BUG-011 수정. 표시 전용 팟과 번호/반환/POT 통일, 공개 시드 정규화, 웹 MessageChannel·약 8ms 양보, 폴드/완료 표시 정책 반영. 정산·finish·평가기 본문은 보완 전 그대로. 타입 0, 서버 357, 모바일 120, 정보 25, 베팅 30, 인원 26, 좌석 29, UX 43, 4인 7핸드 및 4,000핸드/20,000평가 비교 통과. [최종 성능/한계](../testing.md#2026-11-28-ft-feat-010-독립-검토-후-최종-보완-검증). CPU 제한 일부 프리플랍은 2초 초과하나 게임 진행을 기다리지 않는다. 고속 평가기 미추가.
 
@@ -271,6 +281,7 @@
 
 ## 4. 다음 작업자에게
 
+0. (최신) FT-FEAT-011: 위 2절 맨 위 "Codex가 할 일" 순서로 독립 리뷰·Windows Node 24·E2E 최종 검증. 6단계는 별도 지시 전 착수 금지. 아래 1~4는 4단계 당시 기록.
 1. feature/seat-management의 마지막 커밋 메시지/부모 3a1fc63 및 미추적 SQL만 남았는지 확인한다. 이번 4단계 커밋은 사용자 승인으로 저장했으며 push/배포하지 않았다.
 2. 승인된 보완 범위 미해결 P0/P1 없음. 낮은 CPU 성능의 2초 초과 계산과 후속 평가기 검토는 testing/decisions 최신 절 참조. 별도 평가기를 자동 도입하지 않는다.
 3. FT-TEST-013: 런아웃·리버 째기·다음 핸드 서버 시계 및 실기기/저성능 통합 검증. FT-UI-008: 좌석 높이·작은 화면 스크롤. FT-RULE-001: 기존 홀수 칩 10/8 재현/규칙 검토. 사용자 지시로 이번 단계에서는 수정하지 않았다.
@@ -289,6 +300,15 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-28 21:01~ KST · Claude Code · 구현(FT-FEAT-011 5단계)
+- 브랜치/HEAD/dirty: feature/seat-management / `8cb9dfa` → 단일 로컬 커밋(해시 `git log -1`) / 커밋 후 미추적 SQL만 남음. push 없음
+- 환경: 사용자 지시로 클라우드 사본 방식 중단·삭제(이번 세션이 만든 클라우드 저장소 사본·bundle, `.qa-web/claude-ft011/` 압축본만 삭제). 코드는 로컬 저장소에서 직접 수정, 테스트는 VM 내 사본(`~/ft/repo`, workspace 링크 복구)에서 Node 22로 실행, 사본=실제 해시 일치 확인
+- 한 일 (변경 파일): 공통 `packages/shared/src/{index,holdem}.ts`; 서버 `apps/server/src/{lobby.ts,holdem/hand.ts}`; 웹 신규 `components/{TableChat,Reactions}.tsx`·`services/{social,handReview}.ts`·`hooks/useRevealMotions.ts`, 수정 `components/{HandReview,PokerTable,TableSeat}.tsx`·`services/RoomClient.ts`·`hooks/useRoom.ts`·`screens/{GameScreen,LobbyScreen}.tsx`·`App.tsx`; 테스트 신규 `apps/server/test/{social,social-client}.test.ts`·`apps/mobile/test/social-ui.test.cjs`·`scripts/test-social-e2e.cjs`, 하네스 import 목록만 `apps/mobile/test/{game-ui,card-animation,table-seating}.test.cjs`, fixture `apps/mobile/test/browser/game-e2e-fixture.jsx`; 문서 AGENTS.md(UI/UX 원칙 요약), docs/{decisions,testing,DEVELOPMENT_CHECKLIST,PROJECT_STATUS,architecture}.md, 본 문서
+- 실행한 테스트와 결과: VM Node 22.23.5 — tsc shared/server/mobile 0/0/0, 서버 377/377, 모바일 126/126, 신규 시간 테스트 3회 반복 통과
+- 미실행·실패·미검증: Windows Node 24 전체, 모든 브라우저 E2E(신규 포함, Chrome/Playwright 없음), 실기기·실제 키보드·이모지 렌더링, 실사용 저장본, 배포
+- 검수 요청 사항: 2절 맨 위 블록
+- 승인 대기: 없음(사용자가 범위 내 단일 커밋 승인). push·배포·6단계는 별도 지시
 
 ### 2026-11-28 KST · Codex · 구현(FT-FEAT-010 4단계)
 - 브랜치/HEAD/dirty: feature/seat-management / 3a1fc63 / dirty(4단계), 로컬 +3 유지. 독립 검토 대기, 미커밋.

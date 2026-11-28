@@ -51,3 +51,9 @@ flowchart LR
 ## 2026-11-28 독립 검토 후 표시 모델/확률 실행 보완
 
 정산 pots.ts/finish는 그대로 두고 server holdem/potDisplay.ts를 추가한다. 진행 베팅과 확정 팟, 올인 한도 및 동일 승리 자격의 표시 통합, 반환 제외 header total, 원시 settlementIndexes와 winnerIds를 제공한다. optional potDisplay만 추가하고 원시 필드·checkpoint/DB는 그대로다. 클라이언트 팟 상세·승자 번호·승률이 같은 표시 팟을 소비한다. equitySeed.ts는 공개 정규화·결정적 PRNG/균일 위치 선택, equityScheduling.ts는 웹 MessageChannel/호환 timer·자원 정리만 담당한다. 기존 evaluator와 서버 공개/진행/정산에는 확률 계산이 연결되지 않는다.
+
+## 2026-11-28 5단계 소셜·복기 (FT-FEAT-011)
+
+- server lobby.ts `handleSocial`: 채팅(방 메모리 `chat`/`chatSession`, 체크포인트 제외)·리액션(저장 없음)·래빗 헌팅·카드 공개 요청을 인증된 멤버십으로만 처리한다. 채팅·리액션은 전체 스냅샷·저장 없이 `relay`로 작은 메시지만 보내고, 거절은 `requestRejected`로 조용히 알린다. 래빗 연장은 기존 next-hand 타이머를 취소 후 한 번 다시 예약한다.
+- server holdem/hand.ts: 덱을 소비하지 않는 `rabbitCards()`, 정산 후 `showCard()`/`shownCards`, 복기용 구조화 액션·블라인드·시작 스택 기록. 진행·정산 로직은 그대로다.
+- mobile RoomClient: 채팅 페이지 병합(seq), 리액션 중복 제거·만료, 래빗 카드(요청자 전용) 상태, 클라이언트 측 빈도 제한. services/social.ts·handReview.ts는 순수 표시 모델, components/TableChat·Reactions·HandReview는 표시, hooks/useRevealMotions는 정산 후 새로 보인 카드의 뒤집기만 만든다. PokerTable은 hook 없이 이 상태를 받아 그린다. [정책·호환성](decisions.md#2026-11-28--5단계-ft-feat-011-부가-기능).

@@ -383,3 +383,45 @@ Windows Node 24.19.0 / Chrome 157.0.8103.80 headless / feature/seat-management /
 로그/증거: .qa-web/ft010-final-{types,server,mobile,compare,benchmark,information-e2e,betting-e2e,capacity-e2e,seat-e2e,table-ux-e2e,game-e2e}.log, .qa-web/ft010-{compare,benchmark}/report.json, 기존 각 E2E report.json/캡처. Git 제외.
 
 미검증: 실기기 Android/iOS 네이티브 및 native 번들, 실제 Safari/PWA·저성능 휴대폰·다중 기기 동시 계산, 실네트워크·실사용 저장본·배포·오디오 실청취. CPU 제한은 Windows Chrome 합성 조건이다. 런아웃/리버 째기/다음 핸드 서버 시계 연동은 FT-TEST-013, 좌석 높이·스크롤은 FT-UI-008, 홀수 칩은 FT-RULE-001로 이관했다. 자동화 필수 검증은 모두 실행했으며 승인된 보완 범위에 미해결 P0/P1 없음. 단일 커밋 대상, push·배포·DB 변경·실사용 접근·5단계 없음.
+
+## 2026-11-28 FT-FEAT-011 5단계 자체 검증 (Claude Code)
+
+환경: 사용자 PC(Windows)의 Claude 데스크톱 Linux VM(Ubuntu 22.04), **Node 22.23.5**(프로젝트 요구 Node 24 아님), feature/seat-management / 기준 `8cb9dfa` + 5단계 변경. VM은 Windows `node_modules`의 workspace 정션(`@boardgame/*`)을 읽지 못해, VM 안 `~/ft/repo`에 추적·신규 파일 사본을 만들고 `node_modules`는 실제 저장소 항목에 심볼릭 링크, `@boardgame/*`만 사본으로 다시 연결했다(외부 전송 없음, 의존성·Node 요구사항 변경 없음). 실행 직후 실제 저장소와 사본의 모든 추적·신규 파일 SHA-256이 일치함을 확인했다.
+
+| 검사 | 결과 |
+| --- | --- |
+| `tsc --noEmit` (shared / server / mobile) | 0 / 0 / 0 |
+| 서버 `node --test test/*.test.ts` | 377/377 (기존 357 + `social` 17 + `social-client` 3) |
+| 모바일 `node --test test/*.test.cjs` | 126/126 (기존 120 + `social-ui` 6) |
+| 신규 서버 시간 테스트 반복 | `social`·`social-client` 3회 연속 통과 |
+
+실패 이력: 1차 전체 실행에서 기존 `multiplayer.test.ts` "new login replaces only its own account…"가 간헐 실패(단독 6회 중 4회)했다. 원인은 5단계 클라이언트가 `joined` 직후 보내던 `chatHistory` 요청이 계정 교체 중의 인증 검사에 걸려 멤버십을 끊은 것(신규 코드의 회귀). 서버가 `joined` 직후 최신 페이지를 직접 보내도록 바꿔 클라이언트의 추가 요청을 없앴다. 기존 테스트 조건은 바꾸지 않았고, 수정 후 단독 6/6, 관련 파일(multiplayer·mobile-client·reconnect-turn) 3회 연속, 전체 377/377 통과.
+
+신규 테스트가 다루는 필수 검증(지시문 9절):
+- 채팅: 100개 초과(130개) 유지·30개 페이지·처음 메시지까지 역순 페이지, 중간 입장·재접속 페이지 조회, 관전자 채팅, 다른 방 격리, 초당 2회 제한(연결 유지), 핸드 종료 후 유지, 새 경기 준비 시 새 세션·방 삭제 시 정리, 서버 재시작 후 빈 세션, 발신자 위조 무시, 제어/양방향 문자 제거, HTML 문자열은 텍스트 그대로, 체크포인트 미저장, 실제 RoomClient의 페이지 병합·전송 제한·세션 교체.
+- 이모티콘: 일반 표시와 좌석 번호, 상대 지정형(보낸/받는 좌석), 모든 클라이언트 같은 이벤트 ID, 공통 3초 쿨타임, 관전자 발신·자기 자신·관전자 대상·없는 대상·일어선 대상 거절, 재접속 시 재생 없음, 게임 상태·체크포인트 무변화, 클라이언트 중복 제거·쿨타임.
+- 래빗 헌팅: 정산 전 거절, 리버 종료 핸드 거절, 실제 덱 순서(번 포함) 카드, 요청자에게만 전송(다른 클라이언트 메시지에 카드 없음), 보드·덱·지급·복기 불변, 최초 요청 5→8초(축척 400→900ms) 1회 연장, 동시 요청 1회 연장, 기본 시간 이후 추가 요청 처리, 다음 핸드 1회만 시작, 이전 핸드 지연 요청 거절, 다음 핸드 미예약 시 마감, 다음 핸드에서 클라이언트 래빗 상태 초기화.
+- 카드 공개: 두 번째 카드만·이어서 첫 번째(두 장) 공개, 승자(무쇼다운)·폴드 플레이어 공개, 미공개 카드가 다른 클라이언트·리뷰 데이터에 없음, 정산 전·중복·관전자·잘못된 인덱스·이전 핸드 요청 거절, 클라이언트 카드 값 무시, 대기 시간 미연장, 복기 반영, 다음 핸드 초기화, 쇼다운 공개 카드 재공개 불가.
+- 복기: 구조화 액션(금액·당시 스택·팟·콜 금액)·블라인드·시작 스택, 시간 초과·퇴장 표시, 올인 기록, 옛 리뷰·체크포인트 복구(없는 값은 비움), 포지션(2/3/6/10인), 스트리트 묶음, 옛 텍스트 표시, 최종 족보, 팟 표시, 이전/다음 탐색, BB 단위, 비공개 카드 뒷면.
+
+### Codex에게 위임한 검증 (미실행 = 미검증)
+
+Windows Node 24에서 다음을 실행한다(모두 127.0.0.1·메모리 로비·테스트 토큰, 원격 접근 없음):
+
+```
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run test --workspace=@boardgame/mobile
+node scripts/test-social-e2e.cjs        # 신규: 채팅·이모티콘·래빗·카드 공개·복기 (Claude 작성, 미실행)
+node scripts/test-information-e2e.cjs
+node scripts/test-betting-e2e.cjs
+node scripts/test-capacity-e2e.cjs      # 10인 착석 + 관전 포함 최대 20인
+node scripts/test-seat-e2e.cjs
+node scripts/test-table-ux-e2e.cjs
+node scripts/test-game-e2e.cjs          # 4인 연속 7핸드
+node scripts/test-input-browser.cjs     # 모바일 뷰포트·키보드 레이아웃
+```
+
+`test-social-e2e.cjs`는 작성자가 실행하지 못했다. 선택자·대기 조건이 실제 화면과 다르면 조건을 약화하지 말고 실패 원인을 기록한 뒤 수정한다. 결과는 `.qa-web/social-e2e/report.json`과 화면 캡처.
+
+미검증: 위 전부, Node 24 동작, 실제 브라우저 렌더링(이모지 글꼴, 이동 애니메이션, 카드 뒤집기), 모바일 실제 키보드에서 테이블이 밀리지 않는지, 실기기 Android/iOS, 다중 기기·실네트워크, 실사용 저장본·배포.

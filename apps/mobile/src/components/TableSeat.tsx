@@ -30,9 +30,11 @@ interface Props {
   width: number;
   stack?: number;
   onPress: (seat: number) => void;
+  /** FT-FEAT-011: an occupied seat opens the reaction menu (your own: emotions, someone else's: throws). */
+  onPressOccupied?: () => void;
 }
 
-export function TableSeat({ info, pickable, blink, width, stack, onPress }: Props) {
+export function TableSeat({ info, pickable, blink, width, stack, onPress, onPressOccupied }: Props) {
   const opacity = useRef(new Animated.Value(1)).current;
   const pulse = !!blink && pickable;
   useEffect(() => {
@@ -46,10 +48,11 @@ export function TableSeat({ info, pickable, blink, width, stack, onPress }: Prop
   }, [pulse, opacity]);
   const empty = !info.occupied && !info.reserved;
   const enabled = empty && pickable;
+  const touch = !empty && info.occupied && !!onPressOccupied;
   return <Animated.View style={{ opacity, width }}>
     <Pressable testID={empty ? 'table-empty-seat' : 'table-seat'} android_disableSound accessibilityRole="button"
       accessibilityLabel={`${info.seat + 1}번 자리 ${info.label}`} accessibilityHint={enabled ? '눌러서 바이인 금액을 고르고 앉기' : undefined}
-      accessibilityState={{ disabled: !enabled }} disabled={!enabled} onPress={() => onPress(info.seat)}
+      accessibilityState={{ disabled: !enabled && !touch }} disabled={!enabled && !touch} onPress={() => touch ? onPressOccupied!() : onPress(info.seat)}
       style={[styles.seat, empty && styles.empty, enabled && styles.open, info.reserved && styles.reserved, info.mine && styles.mine]}>
       <View style={styles.number}><Text style={styles.numberText}>{info.seat + 1}</Text></View>
       {!empty && <View style={styles.info}>

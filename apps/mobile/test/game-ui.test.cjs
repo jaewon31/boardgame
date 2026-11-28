@@ -25,7 +25,9 @@ const betting = compile('apps/mobile/src/services/betting.ts', {});
 // FT-FEAT-008 physical-seat table helpers. These rooms carry no seatCount, so the dealt-player table is drawn.
 const physicalSeatStubs = { '../services/participation': { canPickSeat: () => false, handRunning: () => false, legacySeats: () => true, viewerSeat: () => null },
   '../services/tableLayout': {}, './TableSeat': { TableSeat: 'TableSeat', seatInfo: () => ({}) },
-  '../services/handStatus': compile('apps/mobile/src/services/handStatus.ts', {}) };
+  '../services/handStatus': compile('apps/mobile/src/services/handStatus.ts', {}),
+  // FT-FEAT-011 (real pure helpers; the reaction layer is opaque here).
+  '../services/social': compile('apps/mobile/src/services/social.ts', {}), './Reactions': { ReactionLayer: 'ReactionLayer', ReactionPicker: 'ReactionPicker' } };
 function harness({ legal = {}, connected = true, error = null } = {}) {
   const states = [], actions = [], alerts = [];
   let cursor = 0, nodes = [];
@@ -54,6 +56,9 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
     '../components/SideMenu': { SideMenuButton: 'SideMenuButton', SideMenuDrawer: 'SideMenuDrawer' },
     '../components/ParticipationBanner': { ParticipationBanner: 'ParticipationBanner' }, '../components/BuyInSheet': { BuyInSheet: 'BuyInSheet' },
     '../components/ActionBar': ActionBar, '../components/RaisePanel': RaisePanel,
+    // FT-FEAT-011 chat button and reveal motions (opaque here; covered by social-ui.test.cjs).
+    '../components/TableChat': { TableChat: 'TableChat' }, '../hooks/useRevealMotions': { useRevealMotions: () => ({}) },
+    '../services/social': { socialSupported: () => false },
   });
   function render() {
     cursor = 0; nodes = [];

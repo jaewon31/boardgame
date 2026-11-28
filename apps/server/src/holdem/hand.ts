@@ -21,13 +21,14 @@ interface Options { smallBlind?: number; bigBlind?: number; runoutMs?: number; r
 export class HoldemHand {
   private initialStacks: Record<string,number> = {};
   private reviewEvents: import('@boardgame/shared').HandReviewEvent[] = [];
-  private recordReview(text: string) {
-    this.reviewEvents.push({street:this.street, text, board:[...this.board], pot:this.players.reduce((sum,p)=>sum+p.totalBet,0)});
+  private recordReview(text: string, extra: Pick<import('@boardgame/shared').HandReviewEvent, 'action' | 'blinds'> = {}) {
+    this.reviewEvents.push({street:this.street, text, board:[...this.board], pot:this.players.reduce((sum,p)=>sum+p.totalBet,0), ...extra});
     if(this.reviewEvents.length > 150) this.reviewEvents.splice(1,1);
   }
   reviewFor(id: string): import('@boardgame/shared').HandReview {
     if(!this.complete) throw new Error('완료된 핸드만 복기할 수 있어요.');
-    return {netChips:Object.fromEntries(this.players.filter(p=>this.initialStacks[p.id]!==undefined).map(p=>[p.id,p.stack-this.initialStacks[p.id]])), hand:this.viewFor(id), events:structuredClone(this.reviewEvents)};
+    return {netChips:Object.fromEntries(this.players.filter(p=>this.initialStacks[p.id]!==undefined).map(p=>[p.id,p.stack-this.initialStacks[p.id]])), hand:this.viewFor(id), events:structuredClone(this.reviewEvents),
+      ...(Object.keys(this.initialStacks).length ? { startingStacks: { ...this.initialStacks } } : {})};
   }
   readonly id = randomUUID();
   readonly number: number;
@@ -49,6 +50,8 @@ export class HoldemHand {
   private actorIndex = -1;
   private showdown = false;
   private revealed = new Set<string>();
+  /** FT-FEAT-011: hole card indexes a player chose to show after the hand settled (never hidden again). */
+  private shown = new Map<string, number[]>();
   // Ephemeral presentation metadata; intentionally excluded from checkpoints.
   private audioAction?: HoldemView['audioAction'];
   revision = 0;
@@ -84,13 +87,16 @@ export class HoldemHand {
     }
     this.pay(this.players[this.smallBlindIndex], Math.min(this.smallBlind, this.players[this.smallBlindIndex].stack));
     this.pay(this.players[this.bigBlindIndex], Math.min(this.bigBlind, this.players[this.bigBlindIndex].stack));
-    this.recordReview(`블라인드 ${this.smallBlind}/${this.bigBlind} · 개인 패 배분`);
+    this.recordReview(`블라인드 ${this.smallBlind}/${this.bigBlind} · 개인 패 배분`, { blinds: [
+      { playerId: this.players[this.smallBlindIndex].id, kind: 'sb', amount: this.players[this.smallBlindIndex].totalBet },
+      { playerId: this.players[this.bigBlindIndex].id, kind: 'bb', amount: this.players[this.bigBlindIndex].totalBet }] });
     this.advance(this.bigBlindIndex);
   }
 
   // Server-only durable state. Never send this object to a client.
   checkpoint() {
-    return structuredClone({ initialStacks:this.initialStacks, reviewEvents: this.reviewEvents, version: 1 as const, id: this.id, number: this.number, players: this.players, dealerIndex: this.dealerIndex, smallBlindIndex: this.smallBlindIndex, bigBlindIndex: this.bigBlindIndex, smallBlind: this.smallBlind, bigBlind: this.bigBlind, deck: this.deck, turnMs: this.turnMs, runoutMs: this.runoutMs, riverSqueezeMs: this.riverSqueezeMs, runout: this.runout, board: this.board, currentBet: this.currentBet, fullRaise: this.fullRaise, street: this.street, actorIndex: this.actorIndex, showdown: this.showdown, revision: this.revision, deadline: this.deadline, lastEvent: this.lastEvent, payouts: this.payouts, refunds: this.refunds, pots: this.pots, revealed: [...this.revealed] });
+    return structuredClone({ initialStacks:this.initialStacks, reviewEvents: this.reviewEvents, version: 1 as const, id: this.id, number: this.number, players: this.players, dealerIndex: this.dealerIndex, smallBlindIndex: this.smallBlindIndex, bigBlindIndex: this.bigBlindIndex, smallBlind: this.smallBlind, bigBlind: this.bigBlind, deck: this.deck, turnMs: this.turnMs, runoutMs: this.runoutMs, riverSqueezeMs: this.riverSqueezeMs, runout: this.runout, board: this.board, currentBet: this.currentBet, fullRaise: this.fullRaise, street: this.street, actorIndex: this.actorIndex, showdown: this.showdown, revision: this.revision, deadline: this.deadline, lastEvent: this.lastEvent, payouts: this.payouts, refunds: this.refunds, pots: this.pots, revealed: [...this.revealed],
+      shown: this.shown.size ? Object.fromEntries(this.shown) as Record<string, number[]> : undefined });
   }
   static restore(saved: ReturnType<HoldemHand['checkpoint']>) {
     if (saved.version !== 1 || !Array.isArray(saved.players) || saved.players.length < 2 || saved.players.length > TABLE_SEAT_COUNT
@@ -101,6 +107,13 @@ export class HoldemHand {
     hand.initialStacks = structuredClone(saved.initialStacks ?? {});
     hand.reviewEvents = structuredClone(saved.reviewEvents ?? []);
     hand.revealed = new Set(saved.revealed);
+    // FT-FEAT-011: older checkpoints have no shown cards. Keep only valid indexes of real players.
+    hand.shown = new Map();
+    if (saved.shown && typeof saved.shown === 'object') for (const [id, list] of Object.entries(saved.shown)) {
+      if (!hand.players.some(p => p.id === id) || !Array.isArray(list)) continue;
+      const indexes = [...new Set(list.filter(i => i === 0 || i === 1))].sort();
+      if (indexes.length) hand.shown.set(id, indexes);
+    }
     if (hand.runout) hand.exposeAllInHands();
     return hand;
   }
@@ -145,6 +158,7 @@ export class HoldemHand {
     const p = this.players[this.actorIndex];
     const index = this.actorIndex;
     const previousBet = this.currentBet;
+    const before = { stack: p.stack, total: p.totalBet, pot: this.players.reduce((sum, q) => sum + q.totalBet, 0), toCall: legal.canCheck ? 0 : legal.callAmount };
     if (action === 'fold') {
       p.folded = true;
       this.lastEvent = `${p.nickname}: 폴드`;
@@ -177,10 +191,12 @@ export class HoldemHand {
       p.actedAt = this.currentBet;
       this.lastEvent = `${p.nickname}: ${p.roundBet}까지 ${p.stack === 0 ? '올인' : '레이즈'}`;
     }
-    this.recordReview(this.lastEvent);
     this.revision++;
     this.audioAction = { ...(p.stack === 0 && action !== 'fold' && action !== 'check' ? { allIn: true } : {}), revision: this.revision, kind: action === 'fold' || action === 'check' || action === 'call'
       ? action : p.roundBet <= previousBet ? 'call' : previousBet === 0 ? 'bet' : 'raise' };
+    // Review record (FT-FEAT-011): what happened, measured from the same engine values; never changes play.
+    this.recordReview(this.lastEvent, { action: { playerId: p.id, kind: this.audioAction.allIn ? 'allIn' : this.audioAction.kind,
+      amount: p.totalBet - before.total, to: p.roundBet, stackBefore: before.stack, potBefore: before.pot, toCall: before.toCall } });
     this.advance(index);
   }
 
@@ -190,7 +206,7 @@ export class HoldemHand {
     const id = this.actorId;
     this.act(id, this.legalFor(id)!.canCheck ? 'check' : 'fold');
     const event = [...this.reviewEvents].reverse().find(e => e.text.startsWith(this.players.find(p=>p.id===id)!.nickname + ':'));
-    if(event) event.text = '시간 초과 · ' + event.text;
+    if(event) { event.text = '시간 초과 · ' + event.text; if (event.action?.playerId === id) event.action.reason = 'timeout'; }
     this.lastEvent = `시간 초과 · ${this.lastEvent}`;
   }
 
@@ -203,9 +219,11 @@ export class HoldemHand {
     const index = this.players.findIndex(p => p.id === id);
     const p = this.players[index];
     if (!p || this.complete || p.folded || p.stack === 0) return; // All-in hands remain eligible.
+    const pot = this.players.reduce((sum, q) => sum + q.totalBet, 0);
     p.folded = true;
     this.lastEvent = `${p.nickname}: 퇴장으로 폴드`;
-    this.recordReview(this.lastEvent);
+    this.recordReview(this.lastEvent, { action: { playerId: p.id, kind: 'fold', amount: 0, to: p.roundBet, stackBefore: p.stack, potBefore: pot,
+      toCall: Math.max(0, Math.min(this.targetBet() - p.roundBet, p.stack)), reason: 'leave' } });
     this.revision++;
     this.audioAction = { revision: this.revision, kind: 'fold' };
     // Preserve the current actor when somebody else leaves out of turn.
@@ -347,7 +365,7 @@ export class HoldemHand {
     return this.complete && this.showdown && !!player && !player.folded && !this.isRevealed(id);
   }
   private isRevealed(id: string) {
-    return this.revealed.has(id) || (this.showdown && this.payouts.some(p => p.playerId === id));
+    return this.revealed.has(id) || (this.showdown && this.payouts.some(p => p.playerId === id)) || (this.shown.get(id)?.length ?? 0) >= 2;
   }
   revealCards(id: string) {
     if (this.isRevealed(id)) return;
@@ -355,6 +373,39 @@ export class HoldemHand {
     this.revealed.add(id);
     this.revision++;
     this.lastEvent = this.players.find(p => p.id === id)!.nickname + ': 패 공개';
+  }
+
+  /**
+   * FT-FEAT-011: after the hand settled, a dealt player may show one hole card at a time (winner,
+   * loser or folded). Cards already public (showdown/all-in exposure) cannot be shown again, a shown
+   * card stays shown. The card value always comes from the server's own hole cards.
+   */
+  canShowCard(id: string, index: number) {
+    const player = this.players.find(p => p.id === id);
+    return this.complete && !!player && (index === 0 || index === 1) && player.hole.length === 2 && !this.isRevealed(id)
+      && !(this.shown.get(id) ?? []).includes(index);
+  }
+  showCard(id: string, index: number) {
+    if (!this.canShowCard(id, index)) throw new Error('공개할 수 없는 카드예요.');
+    this.shown.set(id, [...(this.shown.get(id) ?? []), index].sort());
+    this.revision++;
+  }
+  /**
+   * FT-FEAT-011 rabbit hunting: the community cards this deck would have dealt after the hand ended
+   * before the river, following the same consumption as play (one burn before each street). Reads a
+   * copy of the remaining deck; never draws, so the board, settlement and checkpoint stay unchanged.
+   */
+  rabbitCards(): Card[] | null {
+    if (!this.complete || this.board.length >= 5) return null;
+    const deck = [...this.deck], cards: Card[] = [];
+    let board = this.board.length;
+    while (board < 5) {
+      deck.shift(); // burn
+      const count = board === 0 ? 3 : 1;
+      for (let i = 0; i < count; i++) { const card = deck.shift(); if (!card) return null; cards.push(card); }
+      board += count;
+    }
+    return cards;
   }
 
   viewFor(id: string, includeAudio = false): HoldemView {
@@ -381,7 +432,9 @@ export class HoldemHand {
       players: this.players.map(p => ({ id: p.id, nickname: p.nickname, stack: p.stack, roundBet: p.roundBet,
         totalBet: p.totalBet, folded: p.folded, allIn: p.stack === 0 && !p.folded,
         revealed: this.isRevealed(p.id),
-        cards: p.id === id || this.isRevealed(p.id) ? [...p.hole] : null })),
+        cards: p.id === id || this.isRevealed(p.id) ? [...p.hole] : null,
+        // Only the shown indexes carry a value; the other card is never sent (FT-FEAT-011).
+        ...(this.shown.has(p.id) && !this.isRevealed(p.id) ? { shownCards: [0, 1].map(i => this.shown.get(p.id)!.includes(i) ? p.hole[i] : null) } : {}) })),
       payouts: this.payouts.map(p => ({ ...p })), refunds: this.refunds.map(p => ({ ...p })),
       pots: this.pots.map(p => ({ ...p, winnerIds: [...p.winnerIds] })),
     };

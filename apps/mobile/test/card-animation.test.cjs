@@ -15,6 +15,9 @@ test('rendered table gives all players identical hole motion and hides pending b
   if(id==='../services/tableLayout')return {};
   if(id==='./TableSeat')return {TableSeat:'TableSeat',seatInfo:()=>({})};
   if(id==='../services/handStatus')return compile('apps/mobile/src/services/handStatus.ts',()=>{throw Error('no imports');});
+  // FT-FEAT-011: real pure helpers; the reaction layer is opaque here.
+  if(id==='../services/social')return compile('apps/mobile/src/services/social.ts',()=>{throw Error('no imports');});
+  if(id==='./Reactions')return {ReactionLayer:'ReactionLayer',ReactionPicker:'ReactionPicker'};
   throw Error(id);
  });
  const players=['a','b','c'].map(id=>({id,nickname:id,stack:100,roundBet:0,cards:['As','Kh']}));

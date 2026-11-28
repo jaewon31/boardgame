@@ -20,6 +20,19 @@ import { ParticipationBanner } from '../components/ParticipationBanner';
 import { BuyInSheet } from '../components/BuyInSheet';
 import { ActionBar, type PreActionKind } from '../components/ActionBar';
 import { RaisePanel } from '../components/RaisePanel';
+import { TableChat } from '../components/TableChat';
+import { useRevealMotions } from '../hooks/useRevealMotions';
+import { socialSupported, type PickerState } from '../services/social';
+import type { Card, ReactionId } from '@boardgame/shared';
+import type { ChatState, LiveReaction } from '../services/RoomClient';
+
+/** FT-FEAT-011 chat, reactions, rabbit hunting and card showing (RoomClient state + commands). */
+export interface SocialProps {
+  chat?: ChatState | null; reactions?: LiveReaction[]; rabbit?: { handId: string; cards: Card[] } | null;
+  sendChat: (text: string) => boolean; loadOlderChat: () => void;
+  react: (kind: ReactionId, targetId?: string) => boolean; reactionReady: () => boolean;
+  rabbitHunt: () => void; showCard: (index: 0 | 1) => void;
+}
 
 interface Props {
   audio: GameAudio;
@@ -37,9 +50,10 @@ interface Props {
   onResolveRebuy?: (requestId: string, approve: boolean) => void;
   /** Reserve FOLD / unconditional CALL off turn (null cancels). Server-owned. */
   onPreAction?: (action: PreActionKind | null) => void;
+  social?: SocialProps;
 }
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
-export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onReveal, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction }: Props) {
+export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onReveal, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickSeat, setPickSeat] = useState<number | null>(null);
   const hand = room.holdem!;
@@ -50,6 +64,10 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   const [page, setPage] = useState(0);
   const [inBB, setInBB] = useBettingUnit();
   const chips = (value: number) => chipLabel(value, hand.bigBlind, inBB);
+  const [picker, setPicker] = useState<PickerState | null>(null);
+  const reveals = useRevealMotions(hand, social?.rabbit, playerId);
+  const tableSocial = social && socialSupported(room) ? { reactions: social.reactions ?? [], rabbit: social.rabbit ?? null, reveals, picker, reactionReady: social.reactionReady(),
+    onPicker: setPicker, onReact: (kind: ReactionId, targetId?: string) => { social.react(kind, targetId); }, onRabbit: social.rabbitHunt, onShowCard: social.showCard } : undefined;
   useEffect(() => { const timer = setInterval(() => { const value=Date.now(); setNow(old=>Platform.OS==='web' && Math.floor(old/1000)===Math.floor(value/1000)?old:value); }, 250); return () => clearInterval(timer); }, []);
   // Close the amount panel only when this turn ends or a new hand starts — not on other server updates
   // (a timer or presence change must not wipe what is being typed).
@@ -77,14 +95,14 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   function leave() { onLeave(); }
   return <View testID="web-game" style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View testID="web-game-header" style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><View style={styles.grow}><Text style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind}</Text><Text style={styles.title}>홀덤 #{hand.number} · {streets[hand.street]}</Text></View><RoomRecords room={room} /><Pressable android_disableSound accessibilityRole="button" onPress={leave} style={styles.link}><Text style={styles.text}>나가기 ↗</Text></Pressable></View>
-    <View testID="web-game-ribbon" style={styles.ribbon}><Text numberOfLines={1} style={[styles.gold, { flex: 1 }]}>{status}</Text><SoundSettings audio={audio} /><Pressable android_disableSound accessibilityRole="button" accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} style={styles.unit}><Text style={styles.gold}>{inBB ? 'BB' : '칩'} ⇄</Text></Pressable></View>
+    <View testID="web-game-ribbon" style={styles.ribbon}><Text numberOfLines={1} style={[styles.gold, { flex: 1 }]}>{status}</Text>{social && <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} />}<SoundSettings audio={audio} /><Pressable android_disableSound accessibilityRole="button" accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} style={styles.unit}><Text style={styles.gold}>{inBB ? 'BB' : '칩'} ⇄</Text></Pressable></View>
     <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height?old:{width,height}); }}>
-      {size.width > 0 && size.height > 0 && <PokerTable presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onReveal={onReveal} onPickSeat={setPickSeat} />}
+      {size.width > 0 && size.height > 0 && <PokerTable social={tableSocial} presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onReveal={onReveal} onPickSeat={setPickSeat} />}
     </View>
     <View testID="web-game-footer" style={styles.footer}>
       {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={() => Alert.alert('게임 오류', error)}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={styles.error}>{error}</Text></Pressable>}
       {done ? <>
-        <Text numberOfLines={1} style={styles.text}>{ended ? '칩이 남은 플레이어가 승리했어요.' : me?.stack === 0 ? '칩을 모두 잃었어요. 다음 판부터 관전합니다.' : hand.canReveal ? '내 패 공개는 선택 · 공개 버튼으로 친구에게 보여주세요.' : '칩이 남은 플레이어끼리 자동으로 계속해요.'}</Text>
+        {(ended || me?.stack === 0) && <Text numberOfLines={1} style={styles.text}>{ended ? '칩이 남은 플레이어가 승리했어요.' : '칩을 모두 잃었어요. 다음 판부터 관전합니다.'}</Text>}
         <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><ActionButton compact title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', onPress: onReset }])} /></View>}</View>
       </> : me ? <ActionBar hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.action : null}
         onAct={action => onAct(action)} onOpenRaise={() => setPanel('raise')} onPreAction={action => onPreAction?.(action)} /> : null}
@@ -104,7 +122,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         </View>
       </KeyboardAvoidingView>
     </Modal>
-    <HandReviewButton room={room} />
+    <HandReviewButton room={room} playerId={playerId} inBB={inBB} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
     <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
       onLeave={leave} onStandUp={onStandUp} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />

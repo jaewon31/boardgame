@@ -3,7 +3,8 @@ import type { AccountResult } from './FriendStatsStore.ts';
 import { saveReview, reviewFor } from './holdem/review.ts';
 import type { SavedReview } from './holdem/review.ts';
 import { DEFAULT_SETTINGS, validRoomSettings, safeCloseReason, logRecord, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from '@boardgame/shared';
-import type { RoomSettings, DailyResult, Card } from '@boardgame/shared';
+import type { RoomSettings, DailyResult, Card, ChatMessage } from '@boardgame/shared';
+import { CHAT_MAX_LENGTH, CHAT_PAGE_SIZE, EMOTE_IDS, REACTION_COOLDOWN_MS, THROW_IDS } from '@boardgame/shared';
 import { clientIp } from './network.ts';
 import { allowedOrigin } from './origins.ts';
 import type { StateStore } from './stateStore.ts';
@@ -56,6 +57,10 @@ interface Member {
   socket?: WebSocket;
   expiresAt?: number;
   expiry?: ReturnType<typeof setTimeout>;
+  /** FT-FEAT-011 (memory only): recent chat send times for the 2-per-second limit. */
+  chatTimes?: number[];
+  /** FT-FEAT-011 (memory only): last reaction time for the shared 3-second cooldown. */
+  reactionAt?: number;
 }
 /**
  * Chip balance of an account that is no longer a member of the room (left, membership expired,
@@ -110,6 +115,17 @@ interface Room {
   dealerSeat: number;
   handNumber: number;
   recoveryUntil?: number;
+  /**
+   * FT-FEAT-011 table chat, memory only (never in the checkpoint): every message of this game session,
+   * no count limit. A new session (empty chat) starts when the game session ends (chip reset / new game)
+   * or the server restarts; the room's removal drops it.
+   */
+  chat: ChatMessage[];
+  chatSession: string;
+  /** Server time the current hand settled (memory only; unknown after a restart). */
+  handEndedAt?: number;
+  /** Rabbit hunting state of the settled hand (memory only, reset by the next hand). */
+  rabbit?: { handId: string; extended: boolean; requesters: string[] };
 }
 export interface LobbyCheckpoint {
   version: 1;
@@ -190,6 +206,8 @@ interface LobbyOptions {
   autoSeat?: boolean;
   /** Test hook: deck source for each new hand (default: a fresh crypto shuffle per hand). */
   deck?: () => Card[];
+  /** FT-FEAT-011: total wait after a hand once rabbit hunting is requested (default 8000 ms, measured from the hand's end). */
+  rabbitWaitMs?: number;
 }
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -226,6 +244,17 @@ function restoreLedger(value: unknown): Record<string, ChipLedgerEntry> {
   return ledger;
 }
 
+/**
+ * Chat text as stored and relayed: NFC, line breaks and tabs become spaces, other control and bidi
+ * override characters are removed (they could disguise or reorder other messages), trimmed, 1..200
+ * code points. Clients render it as plain text (never HTML). null = refuse.
+ */
+export function cleanChat(raw: string): string | null {
+  const text = raw.normalize('NFC').replace(/[\r\n\t]+/g, ' ').replace(/[\p{Cc}\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/gu, '').trim();
+  const length = [...text].length;
+  return length >= 1 && length <= CHAT_MAX_LENGTH ? text : null;
+}
+
 function parseMessage(raw: string): ClientMessage | null {
   let value: unknown;
   try { value = JSON.parse(raw); } catch { return null; }
@@ -254,6 +283,16 @@ function parseMessage(raw: string): ClientMessage | null {
     && typeof v.requestId === 'string' && /^[a-f0-9-]{36}$/i.test(v.requestId) && typeof v.handId === 'string' && v.handId.length <= 64 && (v.action === 'fold' || v.action === 'call' || v.action === null)) {
     return { type: 'preAction', handId: v.handId, action: v.action, street: v.street as 'preflop' | 'flop' | 'turn' | 'river', requestId: v.requestId };
   }
+  // FT-FEAT-011. Text content is checked by cleanChat (length, control characters).
+  if (v.type === 'chat' && typeof v.text === 'string' && v.text.length <= CHAT_MAX_LENGTH * 4) return { type: 'chat', text: v.text };
+  if (v.type === 'chatHistory' && (v.before === undefined || (Number.isSafeInteger(v.before) && Number(v.before) >= 0))) return { type: 'chatHistory', ...(v.before !== undefined ? { before: Number(v.before) } : {}) };
+  if (v.type === 'reaction' && typeof v.kind === 'string' && (v.targetId === undefined || (typeof v.targetId === 'string' && v.targetId.length <= 64))) {
+    if ((EMOTE_IDS as readonly string[]).includes(v.kind) && v.targetId === undefined) return { type: 'reaction', kind: v.kind as typeof EMOTE_IDS[number] };
+    if ((THROW_IDS as readonly string[]).includes(v.kind) && typeof v.targetId === 'string') return { type: 'reaction', kind: v.kind as typeof THROW_IDS[number], targetId: v.targetId };
+    return null;
+  }
+  if (v.type === 'rabbitHunt' && typeof v.handId === 'string' && v.handId.length <= 64) return { type: 'rabbitHunt', handId: v.handId };
+  if (v.type === 'showCard' && typeof v.handId === 'string' && v.handId.length <= 64 && (v.index === 0 || v.index === 1)) return { type: 'showCard', handId: v.handId, index: v.index };
   if (v.type === 'cancelSeatRequest') return { type: 'cancelSeatRequest' };
   if (v.type === 'standUp') return { type: 'standUp' };
   // The amount is only a request; rebuy.ts validates it (positive safe integer) and the host decides.
@@ -430,6 +469,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       // Only the viewer's own reservation: other players' intentions stay private.
       preAction: ((r?: PreAction) => r ? { handId: r.handId, action: r.action } : null)(room.preActions.find(r => r.playerId === viewer)),
       seatRestore: room.players.find(p => p.id === viewer)?.seatRestore ?? null,
+      chatSession: room.chatSession,
     };
   }
   /**
@@ -470,6 +510,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     room.startingStacks = Object.fromEntries(players.map(p => [p.id, p.stack]));
     room.handSeats = Object.fromEntries(players.map(p => [p.id, p.seat!]));
     room.preActions = []; // reservations never carry over to a new hand
+    room.rabbit = undefined; room.handEndedAt = undefined; // rabbit state belongs to the settled hand only
     room.preActionSeen = [];
     room.handAccounts=Object.fromEntries(players.filter(p=>p.accountId).map(p=>[p.id,p.accountId!]));
     room.hand = new HoldemHand(players.map(p => ({ id: p.id, nickname: p.nickname, stack: p.stack })),
@@ -540,7 +581,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           const accountId = room.handAccounts?.[p.id], entry = accountId ? room.chipLedger[accountId] : undefined;
           if (entry && entry.playerId === p.id) entry.stack = p.stack;
         }
-        if (room.hand.complete) { room.settledHandId = room.hand.id; settledNow = room.hand.id; }
+        if (room.hand.complete) { room.settledHandId = room.hand.id; settledNow = room.hand.id; room.handEndedAt = Date.now(); }
       }
       if (!room.hand.complete && room.hand.deadline !== null) {
         const turnDelay = Math.max(1, room.hand.deadline - Date.now());
@@ -753,6 +794,87 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     syncGame(room);
   }
 
+  /** One page of chat: seq n is at index n-1 within a session, so a page is a slice (never the whole chat at once). */
+  function chatPage(room: Room, before?: number): ServerMessage {
+    const end = before === undefined ? room.chat.length : Math.min(room.chat.length, Math.max(0, before - 1));
+    const start = Math.max(0, end - CHAT_PAGE_SIZE);
+    return { type: 'chatPage', session: room.chatSession, messages: room.chat.slice(start, end), hasMore: start > 0, ...(before !== undefined ? { before } : {}) };
+  }
+  function reject(socket: WebSocket, request: Extract<ServerMessage, { type: 'requestRejected' }>['request'], reason: string) {
+    send(socket, { type: 'requestRejected', request, reason });
+  }
+  /** Message to everyone in the room without saving or a full snapshot: chat never waits for, or delays, game state. */
+  function relay(room: Room, message: ServerMessage) {
+    for (const member of room.players) if (member.socket) send(member.socket, message);
+  }
+  /** Seat shown for a member's reactions: the current seat, or the seat of the hand being shown. */
+  function reactionSeat(room: Room, member: Member) {
+    if (member.seat !== null) return member.seat;
+    return room.hand && room.handSeats?.[member.id] !== undefined && room.hand.players.some(p => p.id === member.id) ? room.handSeats[member.id] : null;
+  }
+  /** Rabbit/show window ends when the next hand starts; if none is scheduled, rabbit requests end at the extended wait. */
+  function rabbitDeadline(room: Room) {
+    const limit = (room.handEndedAt ?? 0) + (options.rabbitWaitMs ?? 8_000);
+    return Math.max(limit, room.nextHandAt ?? 0);
+  }
+  function handleSocial(room: Room, member: Member, socket: WebSocket, input: Extract<ClientMessage, { type: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard' }>) {
+    const now = Date.now();
+    if (input.type === 'chat') {
+      const text = cleanChat(input.text);
+      if (!text) { reject(socket, 'chat', 'invalid'); return; }
+      const recent = (member.chatTimes ?? []).filter(t => now - t < 1000);
+      if (recent.length >= 2) { member.chatTimes = recent; reject(socket, 'chat', 'rate'); return; }
+      member.chatTimes = [...recent, now];
+      const message: ChatMessage = { seq: (room.chat.at(-1)?.seq ?? 0) + 1, senderId: member.id, nickname: member.nickname, text, at: now };
+      room.chat.push(message);
+      relay(room, { type: 'chat', message });
+      return;
+    }
+    if (input.type === 'chatHistory') { send(socket, chatPage(room, input.before)); return; }
+    if (input.type === 'reaction') {
+      if (member.reactionAt !== undefined && now - member.reactionAt < REACTION_COOLDOWN_MS) { reject(socket, 'reaction', 'cooldown'); return; }
+      const fromSeat = reactionSeat(room, member);
+      if (fromSeat === null) { reject(socket, 'reaction', 'not_seated'); return; }
+      let toSeat: number | undefined;
+      if (input.targetId !== undefined) {
+        const target = room.players.find(p => p.id === input.targetId);
+        const seat = target && target !== member ? reactionSeat(room, target) : null;
+        if (seat === null) { reject(socket, 'reaction', 'target'); return; }
+        toSeat = seat;
+      }
+      member.reactionAt = now;
+      relay(room, { type: 'reaction', reaction: { id: randomUUID(), kind: input.kind, fromId: member.id, fromSeat, ...(toSeat !== undefined ? { targetId: input.targetId, toSeat } : {}), at: now } });
+      return;
+    }
+    const hand = room.hand;
+    if (!hand || hand.id !== input.handId) { reject(socket, input.type, 'stale_hand'); return; }
+    if (!hand.complete || room.settledHandId !== hand.id) { reject(socket, input.type, 'not_settled'); return; }
+    if (input.type === 'showCard') {
+      if (!hand.canShowCard(member.id, input.index)) { reject(socket, 'showCard', 'not_allowed'); return; }
+      hand.showCard(member.id, input.index);
+      // Shown cards go to everyone (and the saved review) through the normal snapshot; the wait is not extended.
+      syncGame(room);
+      return;
+    }
+    const cards = hand.rabbitCards();
+    if (!cards) { reject(socket, 'rabbitHunt', 'board_complete'); return; }
+    if (room.handEndedAt === undefined || now >= rabbitDeadline(room)) { reject(socket, 'rabbitHunt', 'closed'); return; }
+    const rabbit = room.rabbit?.handId === hand.id ? room.rabbit : (room.rabbit = { handId: hand.id, extended: false, requesters: [] });
+    if (!rabbit.requesters.includes(member.id)) rabbit.requesters.push(member.id);
+    // Only the requester gets the cards; nobody learns who asked.
+    send(socket, { type: 'rabbit', handId: hand.id, cards });
+    if (rabbit.extended) return;
+    rabbit.extended = true;
+    // The first valid request extends the wait once, to 8 s after the hand ended (never from the request time).
+    const extendedAt = room.handEndedAt + (options.rabbitWaitMs ?? 8_000);
+    if (room.nextHandTimer && room.nextHandAt !== undefined && room.nextHandAt < extendedAt) {
+      cancelNextHand(room, 'rabbit_extended'); // the old timer is cleared before the new one: never two next-hand timers
+      room.nextHandAt = extendedAt;
+      scheduleNextHand(room);
+      broadcast(room);
+    }
+  }
+
   wss.on('connection', (socket, request) => {
     const openedAt = Date.now();
     connections.set(socket, {connectionId: randomUUID()});
@@ -900,6 +1022,12 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         broadcast(room);
         return;
       }
+      if (input.type === 'chat' || input.type === 'chatHistory' || input.type === 'reaction' || input.type === 'rabbitHunt' || input.type === 'showCard') {
+        // FT-FEAT-011. The sender always comes from the verified membership of this socket.
+        if (!membership || membership.member.socket !== socket) { fail('SESSION_EXPIRED', '먼저 방에 입장해 주세요.'); return; }
+        handleSocial(membership.room, membership.member, socket, input);
+        return;
+      }
       if (input.type === 'preAction') {
         // Stale sockets (replaced session, other device took over) are refused before touching the room.
         if (!membership || membership.member.socket !== socket) { fail('SESSION_EXPIRED', '먼저 방에 입장해 주세요.'); return; }
@@ -1026,6 +1154,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
               room.players.forEach(p => { p.stack = room.settings.startingChips; p.paidIn = room.settings.startingChips; });
               room.chipRevision++;
               room.hand = undefined;
+              room.rabbit = undefined; room.handEndedAt = undefined;
+              // The game session ends here (not at a hand's end): its chat is deleted.
+              room.chat = []; room.chatSession = randomUUID();
               rebaseChips(room, 'chip_reset');
               room.settingsRevision++; // Drafts from a previous lobby are stale.
             } else {
@@ -1071,6 +1202,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         scheduleNextHand(existing);
         if (!persist()) return;
         send(socket, { type: 'joined', room: snapshot(existing, previous.id), playerId: previous.id, token: previous.token });
+        send(socket, chatPage(existing)); // latest chat page only (FT-FEAT-011); older pages on request
         broadcast(existing);
       };
       // Invite link opened on the new device for the room this account is already in.
@@ -1115,7 +1247,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           if (rooms.size >= (options.maxRooms ?? 1000)) { fail('SERVER_FULL', '서버가 혼잡해요. 잠시 후 다시 시도해 주세요.'); return; }
           let code: string;
           do { code = Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join(''); } while (rooms.has(code));
-          room = { code, maxPlayers: input.maxPlayers ?? DEFAULT_MAX_PLAYERS, game: input.game, hostId: '', players: [], seatRequests: [], chipLedger: Object.create(null), rebuyRequests: [], rebuyLog: [], preActions: [], preActionSeen: [], rebuySeen: [], chipRevision: 0, chipExpected: 0, nextSeat: 0, dealerSeat: -1, handNumber: 0, settingsRevision: 0, settings: settingsCopy(input.settings ?? DEFAULT_SETTINGS), daily: {date:today(), players:[]} };
+          room = { code, maxPlayers: input.maxPlayers ?? DEFAULT_MAX_PLAYERS, game: input.game, hostId: '', players: [], seatRequests: [], chipLedger: Object.create(null), rebuyRequests: [], rebuyLog: [], preActions: [], preActionSeen: [], rebuySeen: [], chipRevision: 0, chipExpected: 0, nextSeat: 0, dealerSeat: -1, handNumber: 0, settingsRevision: 0, settings: settingsCopy(input.settings ?? DEFAULT_SETTINGS), daily: {date:today(), players:[]}, chat: [], chatSession: randomUUID() };
           rooms.set(code, room);
         } else {
           const existing = rooms.get(input.code);
@@ -1147,6 +1279,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       scheduleNextHand(room);
       if (!persist()) return;
       send(socket, { type: 'joined', room: snapshot(room, member.id), playerId: member.id, token: member.token });
+      send(socket, chatPage(room)); // latest chat page only (FT-FEAT-011); older pages on request
       broadcast(room);
     }
     socket.on('close', () => {
@@ -1232,7 +1365,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           chipRevision: Number.isSafeInteger(r.chipRevision) ? r.chipRevision! : r.settingsRevision ?? 0,
           // Older checkpoints have no audit baseline: it is set at the first settled hand after restart.
           chipExpected: Number.isSafeInteger(r.chipExpected) ? r.chipExpected : undefined,
-          hand:r.hand ? HoldemHand.restore(r.hand) : undefined, recoveryUntil:now+(options.recoveryMs ?? 30_000) };
+          hand:r.hand ? HoldemHand.restore(r.hand) : undefined, recoveryUntil:now+(options.recoveryMs ?? 30_000),
+          // Chat is not saved: a restarted server starts an empty chat session (losing it is accepted).
+          chat: [], chatSession: randomUUID() };
         room.dealerSeat = restoreSeats(room, r, room.dealerSeat);
         if (seatedMembers(room.players).length > room.maxPlayers) throw new Error('Seated capacity exceeded in checkpoint');
         restoreRebuys(room, r);

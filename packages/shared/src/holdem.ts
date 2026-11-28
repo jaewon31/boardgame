@@ -10,6 +10,11 @@ export interface HandPlayer {
   allIn: boolean;
   cards: Card[] | null;
   revealed: boolean;
+  /**
+   * FT-FEAT-011: hole cards this player chose to show one by one after the hand settled,
+   * by index (null = still hidden). Only shown cards are ever filled in. Absent = none / older server.
+   */
+  shownCards?: Array<Card | null>;
 }
 export interface LegalActions {
   canCheck: boolean;
@@ -27,8 +32,30 @@ export interface RunoutView {
   // Only the selected player receives this card before public river revelation.
   card: Card | null;
 }
-export interface HandReviewEvent { street: HoldemView['street']; text: string; board: Card[]; pot: number }
-export interface HandReview { netChips?: Record<string, number>; hand: HoldemView; events: HandReviewEvent[] }
+/** FT-FEAT-011 structured action record (optional: older saved reviews only have `text`). */
+export interface HandReviewAction {
+  playerId: string;
+  kind: 'fold' | 'check' | 'call' | 'bet' | 'raise' | 'allIn';
+  /** Chips this action put into the pot (0 for fold/check). */
+  amount: number;
+  /** The player's total bet on this street after the action. */
+  to: number;
+  /** Stack right before the action. */
+  stackBefore: number;
+  /** Pot (all contributions so far, all streets) right before the action. */
+  potBefore: number;
+  /** Chips the player needed to call right before the action (0 = could check). */
+  toCall: number;
+  /** Played by the turn timer, or a fold caused by leaving the room. */
+  reason?: 'timeout' | 'leave';
+}
+export interface HandReviewEvent { street: HoldemView['street']; text: string; board: Card[]; pot: number;
+  action?: HandReviewAction;
+  /** Blind posts on the opening event (absent on older reviews). */
+  blinds?: { playerId: string; kind: 'sb' | 'bb'; amount: number }[] }
+export interface HandReview { netChips?: Record<string, number>; hand: HoldemView; events: HandReviewEvent[];
+  /** Stack of each dealt player when the hand started (absent on older reviews). */
+  startingStacks?: Record<string, number> }
 export interface HoldemView {
   /** Presentation-only public action metadata. No player identity or private cards. */
   audioAction?: { allIn?: boolean; revision: number; kind: 'check' | 'call' | 'bet' | 'raise' | 'fold' };

@@ -258,7 +258,7 @@ test('table: the departed player stays at its hand seat with status and bets; th
   const stub = { PlayingCard: 'PlayingCard' };
   const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { 'react-native': native, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': stub,
     '../services/betting': { chipLabel: v => String(v) }, '../services/participation': participationModule, '../services/tableLayout': layout, './TableSeat': tableSeat,
-    '../services/handStatus': handStatus });
+    '../services/handStatus': handStatus, '../services/social': compile('apps/mobile/src/services/social.ts'), './Reactions': { ReactionLayer: 'ReactionLayer', ReactionPicker: 'ReactionPicker' } });
   const view = walk(PokerTable({ room: handRoom(), playerId: 'a', seconds: 9, connected: true, width: 390, height: 600, onReveal() {}, onPickSeat() {} }));
   const seatView = label => view.nodes.find(n => n.props?.testID === 'web-seat' && n.props.accessibilityLabel === label);
   const c = seatView('C 자리');

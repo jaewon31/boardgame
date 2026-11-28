@@ -4,7 +4,7 @@ import { authClient } from '../services/authClient';
 import { createSessionStore } from '../services/sessionStore';
 import { watchRoomLifecycle } from '../services/roomLifecycle';
 import { useEffect, useRef, useState } from 'react';
-import type { RoomSettings, EntryRequest, PokerAction } from '@boardgame/shared';
+import type { RoomSettings, EntryRequest, PokerAction, ReactionId } from '@boardgame/shared';
 import { RoomClient, emptyState, type RoomState } from '../services/RoomClient';
 import { roomPhase, roomStateForAccount } from '../services/roomView';
 import { getServerUrl } from '../services/serverUrl';
@@ -54,6 +54,13 @@ export function useRoom(accountId: string | null) {
     resolveRebuyRequest: (requestId: string, approve: boolean) => current()?.resolveRebuyRequest(requestId, approve),
     act: (action: PokerAction, amount?: number) => current()?.act(action, amount),
     preAction: (action: 'fold' | 'call' | null) => current()?.preAction(action),
+    // FT-FEAT-011 social and post-hand requests (the server decides).
+    sendChat: (text: string) => current()?.sendChat(text) ?? false,
+    loadOlderChat: () => current()?.loadOlderChat(),
+    react: (kind: ReactionId, targetId?: string) => current()?.react(kind, targetId) ?? false,
+    reactionReady: () => current()?.reactionReady() ?? false,
+    rabbitHunt: () => current()?.rabbitHunt(),
+    showCard: (index: 0 | 1) => current()?.showCard(index),
     refresh: () => current()?.refresh(),
     cancel: () => current()?.cancel(),
     clearNotice: () => current()?.clearNotice(),

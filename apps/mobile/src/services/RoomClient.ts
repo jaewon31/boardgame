@@ -1,6 +1,7 @@
 import { safeCloseReason, logRecord, validConnectionId, transportFailure } from '@boardgame/shared';
 import { gameTiming } from './gameTiming.ts';
-import type { RoomSettings, ClientMessage, PokerAction, EntryRequest, LobbyRoom, ServerMessage } from '@boardgame/shared';
+import type { RoomSettings, ClientMessage, PokerAction, EntryRequest, LobbyRoom, ServerMessage, Card, ChatMessage, ReactionEvent, ReactionId } from '@boardgame/shared';
+import { CHAT_MAX_LENGTH, REACTION_COOLDOWN_MS } from '@boardgame/shared';
 /** UUID v4 for idempotent requests (crypto.randomUUID when available, e.g. web; Math.random fallback otherwise). */
 function requestUuid(): string {
   const native = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.();
@@ -16,8 +17,18 @@ export interface RoomState {
   playerId: string | null;
   error: string | null;
   notice?: 'room-closed' | 'membership-ended';
+  /** FT-FEAT-011 table chat of the current session (pages merged by seq). */
+  chat?: ChatState | null;
+  /** Live reactions only (never replayed); expired ones are pruned. */
+  reactions?: LiveReaction[];
+  /** Rabbit cards for the settled hand on screen, for this viewer only. */
+  rabbit?: { handId: string; cards: Card[] } | null;
 }
-export const emptyState: RoomState = { status: 'idle', room: null, playerId: null, error: null };
+export interface ChatState { session: string; messages: ChatMessage[]; hasMore: boolean; loading: boolean }
+export interface LiveReaction extends ReactionEvent { receivedAt: number }
+/** How long a reaction stays on screen (about 2 s plus the throw). */
+export const REACTION_SHOW_MS = 2400;
+export const emptyState: RoomState = { status: 'idle', room: null, playerId: null, error: null, chat: null, reactions: [], rabbit: null };
 
 // Keep networking separate from React so reconnect and cancellation can be tested.
 export interface ConnectionTiming { heartbeatMs?: number; heartbeatTimeoutMs?: number; retryMs?: number; retryWindowMs?: number; commandTimeoutMs?: number }
@@ -53,6 +64,75 @@ export class RoomClient {
     return { type: 'currentRoom', previousCode: this.state.room?.code ?? this.session?.code };
   }
   clearNotice() { this.update({ notice: undefined }); }
+  private chatTimes: number[] = [];
+  private reactionAt = 0;
+  private historyPending = false;
+  /** FT-FEAT-011 commands: never clear the game error line and never touch game state. */
+  private social(command: ClientMessage) {
+    if (this.leaving || this.state.status !== 'connected' || this.socket?.readyState !== WebSocket.OPEN) return false;
+    void this.send(this.socket, command);
+    return true;
+  }
+  /** Sends one chat message; false = not sent (empty, too long, offline, or more than 2 per second). */
+  sendChat(text: string) {
+    const value = text.trim();
+    if (!value || [...value].length > CHAT_MAX_LENGTH || !this.state.room?.chatSession) return false;
+    const now = Date.now();
+    this.chatTimes = this.chatTimes.filter(t => now - t < 1000);
+    if (this.chatTimes.length >= 2) return false;
+    if (!this.social({ type: 'chat', text: value })) return false;
+    this.chatTimes.push(now);
+    return true;
+  }
+  /** Loads the page before the oldest message held (one request at a time). */
+  loadOlderChat() {
+    const chat = this.state.chat;
+    if (!chat || !chat.hasMore || this.historyPending) return;
+    const oldest = chat.messages[0]?.seq;
+    if (oldest === undefined) return;
+    this.historyPending = true;
+    this.update({ chat: { ...chat, loading: true } });
+    if (!this.social({ type: 'chatHistory', before: oldest })) { this.historyPending = false; this.update({ chat: { ...chat, loading: false } }); }
+  }
+  /** Seconds-free cooldown check for the reaction picker (the server enforces it too). */
+  reactionReady(now = Date.now()) { return now - this.reactionAt >= REACTION_COOLDOWN_MS; }
+  react(kind: ReactionId, targetId?: string) {
+    if (!this.reactionReady() || !this.state.room?.chatSession) return false;
+    if (!this.social(targetId ? { type: 'reaction', kind, targetId } : { type: 'reaction', kind })) return false;
+    this.reactionAt = Date.now();
+    return true;
+  }
+  rabbitHunt() { const hand = this.state.room?.holdem; if (hand?.street === 'complete' && hand.board.length < 5) this.social({ type: 'rabbitHunt', handId: hand.id }); }
+  showCard(index: 0 | 1) { const hand = this.state.room?.holdem; if (hand?.street === 'complete') this.social({ type: 'showCard', handId: hand.id, index }); }
+  /**
+   * Room snapshot side effects: a new chat session drops the old chat; a new hand drops rabbit cards.
+   * The server sends the latest chat page right after `joined` (no extra request); a session that
+   * changes while connected is new and empty.
+   */
+  private socialFor(room: LobbyRoom, joined: boolean) {
+    const patch: Partial<RoomState> = {};
+    if (this.state.rabbit && this.state.rabbit.handId !== room.holdem?.id) patch.rabbit = null;
+    const chat = this.state.chat, session = room.chatSession;
+    if (!session) { if (chat) patch.chat = null; }
+    else if (joined) patch.chat = chat?.session === session ? { ...chat, loading: true } : { session, messages: [], hasMore: false, loading: true };
+    else if (chat?.session !== session) patch.chat = { session, messages: [], hasMore: false, loading: false };
+    if (Object.keys(patch).length) this.update(patch);
+  }
+  private mergeChat(messages: ChatMessage[], session?: string) {
+    const chat = this.state.chat;
+    if (!chat || (session !== undefined && session !== chat.session)) return;
+    const bySeq = new Map(chat.messages.map(m => [m.seq, m]));
+    for (const m of messages) bySeq.set(m.seq, m);
+    const merged = [...bySeq.values()].sort((a, b) => a.seq - b.seq);
+    // Sequence numbers start at 1 in each session and have no gaps, so older messages exist iff seq 1 is missing.
+    this.update({ chat: { ...chat, messages: merged, hasMore: (merged[0]?.seq ?? 1) > 1, loading: false } });
+  }
+  private addReaction(reaction: ReactionEvent) {
+    const now = Date.now();
+    const live = (this.state.reactions ?? []).filter(r => now - r.receivedAt < REACTION_SHOW_MS);
+    if (live.some(r => r.id === reaction.id)) return; // duplicate delivery
+    this.update({ reactions: [...live, { ...reaction, receivedAt: now }].slice(-30) });
+  }
   // Web resume must obtain a fresh, per-player snapshot even if a suspended
   // socket still reports OPEN. Do not reclaim a seat replaced in another tab.
   resynchronize() {
@@ -336,11 +416,26 @@ export class RoomClient {
         }, this.timing.heartbeatMs);
         this.retryUntil = 0;
         this.remember({ code: message.room.code, token: message.token });
-        this.update({ status: 'connected', checked:true, room: message.room, playerId: message.playerId, error: null, notice: undefined });
+        this.update({ status: 'connected', checked:true, room: message.room, playerId: message.playerId, error: null, notice: undefined, reactions: [] });
+        this.historyPending = false;
+        this.socialFor(message.room, true);
       } else if (message.type === 'room' && joined) {
         if ((message.room.settingsRevision ?? 0) < (this.state.room?.settingsRevision ?? 0)) return;
         gameTiming.roomReceived('room', message.room.holdem, receivedAt, String(event.data).length, parsedAt - receivedAt);
         this.update({ room: message.room });
+        this.socialFor(message.room, false);
+      } else if (message.type === 'chat' && joined) {
+        this.mergeChat([message.message]);
+      } else if (message.type === 'chatPage' && joined) {
+        if (message.before !== undefined) this.historyPending = false;
+        this.mergeChat(message.messages, message.session);
+      } else if (message.type === 'reaction' && joined) {
+        this.addReaction(message.reaction);
+      } else if (message.type === 'rabbit' && joined) {
+        if (this.state.room?.holdem?.id === message.handId) this.update({ rabbit: { handId: message.handId, cards: message.cards } });
+      } else if (message.type === 'requestRejected' && joined) {
+        if (message.request === 'chatHistory') this.historyPending = false;
+        this.diagnostic('client_request_rejected', { request: message.request, reason: message.reason });
       } else if (message.type === 'error') {
         if (message.requestId && message.requestId !== this.settingsPending?.requestId) return;
         this.finishSettings(message.message);

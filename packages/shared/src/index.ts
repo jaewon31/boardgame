@@ -3,8 +3,8 @@ export { TABLE_SEAT_COUNT, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayer
 import type { RoomSettings } from './settings.ts';
 export { DEFAULT_SETTINGS, validRoomSettings, SETTINGS_HELP, MAX_REBUY_CHIPS, rebuyLimit } from './settings.ts';
 export type { RoomSettings } from './settings.ts';
-import type { HandReview, HoldemView, PokerAction } from './holdem.js';
-export type { HandReview, HandReviewEvent, Card, HoldemView, LegalActions, PokerAction, HandPlayer } from './holdem.js';
+import type { Card, HandReview, HoldemView, PokerAction } from './holdem.js';
+export type { HandReview, HandReviewEvent, HandReviewAction, Card, HoldemView, LegalActions, PokerAction, HandPlayer } from './holdem.js';
 // Public data contracts. The server alone owns room state and membership.
 export type GameId = 'holdem' | 'seotda';
 
@@ -105,7 +105,26 @@ export interface LobbyRoom {
   handSeats?: Record<string, number>;
   /** The viewer's own reservation for the running hand (never other players'). null = none; absent = older server. */
   preAction?: { handId: string; action: 'fold' | 'call' } | null;
+  /**
+   * FT-FEAT-011 table chat session. Changes when the game session ends (new game / restart), so clients
+   * drop the chat they hold. Absent = the server has no chat, reactions, rabbit hunting or card showing.
+   */
+  chatSession?: string;
 }
+
+/** Room chat message. The sender is set by the server from the verified membership. */
+export interface ChatMessage { seq: number; senderId: string; nickname: string; text: string; at: number }
+export const CHAT_MAX_LENGTH = 200;
+export const CHAT_PAGE_SIZE = 30;
+/** Free emotions shown next to the sender's own seat. */
+export const EMOTE_IDS = ['heart', 'angry', 'laugh', 'sad', 'surprised', 'thumbs'] as const;
+/** Free effects thrown from the sender's seat to another player's seat. */
+export const THROW_IDS = ['water-gun', 'heart-throw', 'arrow', 'tomato', 'egg', 'rose'] as const;
+export type EmoteId = typeof EMOTE_IDS[number];
+export type ThrowId = typeof THROW_IDS[number];
+export type ReactionId = EmoteId | ThrowId;
+export const REACTION_COOLDOWN_MS = 3000;
+export interface ReactionEvent { id: string; kind: ReactionId; fromId: string; fromSeat: number; targetId?: string; toSeat?: number; at: number }
 
 export type EntryRequest =
   | { type: 'create'; nickname: string; game: GameId; settings?: RoomSettings; maxPlayers?: number }
@@ -140,7 +159,14 @@ export type ClientMessage = EntryRequest
   | { type: 'requestRebuy'; amount: number; clientRequestId?: string }
   | { type: 'cancelRebuyRequest' }
   | { type: 'resolveRebuyRequest'; requestId: string; approve: boolean }
-  | { type: 'act'; handId: string; revision: number; action: PokerAction; amount?: number };
+  | { type: 'act'; handId: string; revision: number; action: PokerAction; amount?: number }
+  // FT-FEAT-011 (none of these touch game state, bets, chips or timers except the rabbit wait extension).
+  | { type: 'chat'; text: string }
+  /** Older chat page: messages with seq < before (latest page when absent). */
+  | { type: 'chatHistory'; before?: number }
+  | { type: 'reaction'; kind: ReactionId; targetId?: string }
+  | { type: 'rabbitHunt'; handId: string }
+  | { type: 'showCard'; handId: string; index: 0 | 1 };
 
 export { safeCloseReason, logRecord, validConnectionId, transportFailure } from './connectionDiagnostics.ts';
 
@@ -156,4 +182,11 @@ export type ServerMessage =
   | { type: 'left' }
   | { type: 'noRoom'; reason?: 'room-closed' | 'membership-ended' }
   | { type: 'settingsUpdated'; settings: RoomSettings; settingsRevision?: number; requestId?: string }
-  | { type: 'error'; code: ErrorCode; message: string; recoverable?: boolean; requestId?: string };
+  | { type: 'error'; code: ErrorCode; message: string; recoverable?: boolean; requestId?: string }
+  | { type: 'chat'; message: ChatMessage }
+  | { type: 'chatPage'; session: string; messages: ChatMessage[]; hasMore: boolean; before?: number }
+  | { type: 'reaction'; reaction: ReactionEvent }
+  /** Sent only to the requester: the cards that would have completed the board, in board order. */
+  | { type: 'rabbit'; handId: string; cards: Card[] }
+  /** Quiet refusal of a FT-FEAT-011 request (the client keeps the game error line clear). */
+  | { type: 'requestRejected'; request: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard'; reason: string };
