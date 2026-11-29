@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { DEFAULT_SETTINGS, type RoomSettings } from '@boardgame/shared';
 import { RoomSettingsEditor, settingsLabel } from '../components/RoomSettingsEditor';
 import { RoomRecords } from '../components/RoomRecords';
@@ -52,7 +53,7 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
   }
   return (<View style={styles.screen}>
     <ScrollView testID="web-lobby" style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
-      <View style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><Text style={styles.brand}>FRIENDS TABLE</Text><RoomRecords room={room} />{social && <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} />}<Text style={styles.status}>{connected ? '● 연결됨' : '○ 연결 확인 중'}</Text></View>
+      <View style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><Text style={styles.brand}>{BRAND_NAME}</Text><RoomRecords room={room} />{social && <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} />}<Text style={styles.status}>{connected ? '● 연결됨' : '○ 연결 확인 중'}</Text></View>
       <Text style={styles.eyebrow}>{room.game === 'holdem' ? '텍사스 홀덤' : '섯다'} · 비공개 대기실</Text>
       {height > 740 && <Text style={styles.title}>친구들을 기다리는 중</Text>}
 

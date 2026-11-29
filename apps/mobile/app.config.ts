@@ -1,4 +1,5 @@
 import type { ExpoConfig, ConfigContext } from 'expo/config';
+import { BRAND_NAME } from './src/brand.ts';
 import { validEndpoint } from './src/services/endpoint.ts';
 
 export default ({ config }: ConfigContext): ExpoConfig => {
@@ -7,7 +8,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   if (release && !validEndpoint(endpoint, true)) throw new Error('배포 빌드에는 공개 wss:// 서버의 /lobby 주소가 필요합니다.');
   const id = 'com.jaewon31.boardgame';
   return {
-    ...config, name: config.name ?? 'Friends Table', slug: config.slug ?? 'friends-table',
+    ...config, name: BRAND_NAME, slug: config.slug ?? 'friends-table',
     scheme: 'friendstable',
     plugins: [...(config.plugins ?? []), './plugins/withAndroidObjectPaths.cjs', ['expo-audio', { microphonePermission:false, recordAudioAndroid:false, enableBackgroundPlayback:false, enableBackgroundRecording:false }]],
     ios: { ...config.ios, bundleIdentifier:id, supportsTablet:false },

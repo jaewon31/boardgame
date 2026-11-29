@@ -4,6 +4,8 @@
 
 ## 1. 기준점
 
+**최신: 2026-11-29 Codex · 6-1단계 FT-BRAND-001 Table Mate 리브랜딩 구현·로컬 검증 완료.** 실제 저장소 Desktop/boardgame, 브랜치 feature/seat-management, 시작 HEAD `7dbe96f`. 사용자 지시로 로컬 커밋 `chore: rebrand user-facing service as Table Mate` 준비/저장(부모 `7dbe96f`, 정확한 SHA는 `git log -1`). 타입0·서버416·모바일131·웹/PWA·주요 E2E 모두 통과. [파일/검증/후속 상세](../table-mate-rebranding.md). 기존 미추적 `supabase/migrations/007_friend_stats_permission.sql` SHA-256 `89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49` 불변·커밋 제외. push·배포·원격 콘솔/DB 변경 없음. 아래 기준점은 과거 검증 이력이다.
+
 2026-11-29 Codex 집중 검증 (`15b3e83` 대 `5adf453`): FT-BUG-015 해결 확인. FT-BUG-016 최초 응답 유실·재접속은 해결됐지만, 캐시가 있는 핸드의 갱신 응답 유실 시 타임아웃 후 ↻가 나타나지 않는 P2 잔여 결함으로 5단계 완료 보류. Windows Node 24.19.0 타입0·서버405/405·모바일130/130·social42·information25·기존 독립5/5·기존 브라우저 재접속42 PASS. 제품 수정 없음, 6단계 미착수. [집중 보고서](../ft-feat-011-final-review.txt). 아래는 과거 기록.
 
 2026-11-29 Codex 최종 독립 재검증: HEAD `5adf453`, Windows Node 24.19.0. 타입 0·서버 392/392·모바일 129/129·필수 E2E 전부 통과(social 도구 shim 수정 후 42). A/B/C 해결 확인, D 구 공개/옛 체크포인트 출처 잔여(FT-BUG-015), E 응답 유실 후 복기 로딩 고착 신규(FT-BUG-016)로 **최종 완료 보류**. 10석20인·리뷰10개 액션 3,192,375→174,351B(94.5% 감소). 제품 수정·커밋·push·배포·실사용 접근 없음. 6단계 미착수. [최종 보고서](../ft-feat-011-final-review.txt). 아래 기록은 과거 이력이다.
@@ -38,6 +40,9 @@
 | 백업 | `C:\Users\jwseo\Desktop\boardgame-backups\20261122-020217\` — `repo-all.bundle`(전체 ref), `uncommitted.patch`, `worktree/`(미커밋·미추적 파일 원본 + CLAUDE.md), `status.txt`, `HEAD.txt`, `branches.txt`. 검증: bundle verify, 클론 후 HEAD 일치, 패치 역적용 check, 파일별 바이트 비교 모두 통과. 무시 파일(.env.local, SQLite 등)은 백업에 포함하지 않음 |
 
 ## 2. 현재 상태와 진행 중 작업
+
+- **최신: 6-1단계 리브랜딩(FT-BRAND-001) IMPLEMENTED.** 공식명 Table Mate / 테이블 메이트, PLAY · LEARN · IMPROVE. 사용자 노출 문자열·Expo·PWA·웹 메타·공유·정책만 변경. 저장 키·PWA id/scope/start_url·초대 scheme·네이티브 ID·서버/DB/패키지/환경변수 불변.
+- 다음: [보고서](../table-mate-rebranding.md)의 실제 인증/기존 설치 PWA/실기기 수동 검증, 외부 콘솔 표시명 검토. 기존 FT-UI-002·009 그래픽/UI 작업은 미착수이며 별도 지시 필요. 실서버 배포·push·인프라 변경은 승인 전 실행 금지. 아래는 1~5단계의 기존 기록.
 
 - **최신: 2026-11-29 03:03 5단계(FT-FEAT-011) 공식 완료 — 6단계 착수 가능.**
   - 사용자 직접 검증(Windows Node 24.19.0, HEAD `9da134b`): 타입 0(shared·server·mobile), 서버 416/416, 모바일 131/131, Review Focus Browser 12/12, Social E2E 42/42, 브라우저 오류 0.

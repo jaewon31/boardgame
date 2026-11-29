@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { FriendComparisonScreen } from './FriendComparisonScreen';
 import { FriendStatsScreen } from './FriendStatsScreen';
 import { useState } from 'react';
@@ -16,7 +17,7 @@ export function FriendsScreen({profile,onClose}:{profile:Profile;onClose:()=>voi
  const groups={friends:state.rows.filter(r=>r.status==='accepted'),incoming:state.rows.filter(r=>r.status==='pending'&&r.incoming),outgoing:state.rows.filter(r=>r.status==='pending'&&!r.incoming)};
  const pageSize=height<700?2:4,rows=groups[tab],pages=Math.max(1,Math.ceil(rows.length/pageSize)),current=Math.min(page,pages-1);
  function remove(id:string,name:string){Alert.alert(tab==='outgoing'?'요청을 취소할까요?':'친구를 삭제할까요?',name,[{text:'유지',style:'cancel'},{text:tab==='outgoing'?'취소하기':'삭제',style:'destructive',onPress:()=>void state.remove(id)}]);}
- async function share(){setShareError('');try{await Share.share({message:`Friends Table에서 친구가 되어 주세요.\n내 친구 코드: ${profile.friend_code}`});}catch{setShareError('공유 창을 열지 못했어요.');}}
+ async function share(){setShareError('');try{await Share.share({message:`${BRAND_NAME}에서 친구가 되어 주세요.\n내 친구 코드: ${profile.friend_code}`});}catch{setShareError('공유 창을 열지 못했어요.');}}
  const normalizedCode=normalizeFriendCode(code);
  function requestFriend(){if(!state.busy && /^[A-F0-9]{12}$/.test(normalizedCode))void state.request(normalizedCode);}
  if(comparing)return <FriendComparisonScreen selfId={profile.id} people={[{id:profile.id,name:profile.display_name},...groups.friends.map(r=>({id:r.other_id,name:r.display_name}))]} onClose={()=>setComparing(false)}/>;

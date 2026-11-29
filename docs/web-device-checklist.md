@@ -15,7 +15,7 @@
 | 환경 | 설치 방법 / 확인 | 상태 |
 | --- | --- | --- |
 | iPhone Safari | HTTPS URL 접속, 공유 → 홈 화면에 추가. OS에 `웹 앱으로 열기`가 있으면 활성화 | 미검증 |
-| iPhone 홈 화면 | 아이콘에서 실행, Friends Table 이름/아이콘, 브라우저 주소창 없이 standalone, 상하 safe area 확인 | 미검증 |
+| iPhone 홈 화면 | 아이콘에서 실행, Table Mate 이름/기존 아이콘, 브라우저 주소창 없이 standalone, 상하 safe area 확인 | 미검증 |
 | Android Chrome | HTTPS URL에서 메뉴 → 앱 설치/홈 화면 추가. 메뉴 명칭은 버전별 확인 | 미검증 |
 | Android 홈 화면 | 아이콘에서 실행, standalone 및 시스템 뒤로가기/최근 앱 복귀 확인 | 미검증 |
 | PC Chrome / Edge | 주소창 설치 아이콘 또는 앱 설치 메뉴, 별도 앱 창으로 실행/종료/재실행 | 실제 설치 미검증 |

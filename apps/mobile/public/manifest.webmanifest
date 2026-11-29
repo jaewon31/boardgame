@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Friends Table",
-  "short_name": "Friends Table",
+  "name": "Table Mate",
+  "short_name": "Table Mate",
   "description": "친구와 비공개 방에서 즐기는 온라인 홀덤",
   "lang": "ko",
   "start_url": "/",

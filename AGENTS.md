@@ -1,6 +1,8 @@
-# Friends Table AI 작업 지침 (Codex · Claude Code 공통)
+# Table Mate AI 작업 지침 (Codex · Claude Code 공통)
 
 친구끼리 즐기는 최대 10인 착석·20인 입장의 비공개 텍사스 홀덤(착석 정원 2~10명 선택, 기본 6명·물리적 좌석 10개). 무료 가상 칩, 웹/PWA 우선이며 Android/iOS 호환성을 유지한다. 현재 방 입장은 인증 + 초대 코드이며 친구 관계를 강제하지 않는다.
+
+공식 서비스명: **Table Mate / 테이블 메이트**. 슬로건: **PLAY · LEARN · IMPROVE**. 사용자 노출에 적용하며 기존 시스템 식별자·저장 키·초대 URL·PWA 정체성은 유지한다. [6-1단계 정책](docs/decisions.md#2026-11-29--6-1단계-table-mate-리브랜딩).
 
 ## 구조
 
@@ -65,7 +67,7 @@
 
 ## Supabase 및 Railway 운영 환경 접근 정책
 
-Friends Table은 현재 기존 Railway 서버와 Supabase 프로젝트를 실제 서비스 환경으로 사용한다.
+Table Mate는 현재 기존 Railway 서버와 Supabase 프로젝트를 실제 서비스 환경으로 사용한다.
 
 ### 1. 기본 원칙
 

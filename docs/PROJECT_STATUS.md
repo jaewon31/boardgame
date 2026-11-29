@@ -1,6 +1,8 @@
-# Friends Table 현재 개발·배포 상태
+# Table Mate 현재 개발·배포 상태
 
-갱신: 2026-11-29 03:03 KST (5단계 FT-FEAT-011 완료, 6단계 착수 가능).
+갱신: 2026-11-29 KST (6-1단계 FT-BRAND-001 구현·로컬 검증 완료).
+
+> **현재: Table Mate / 테이블 메이트 · PLAY · LEARN · IMPROVE.** 표시명 리브랜딩만 완료, 기존 식별자·데이터·그래픽 유지. 타입·서버416·모바일131·웹/PWA·주요 E2E PASS. 실제 인증·기존 설치 PWA·실기기 미검증. 로컬 커밋만, push·배포 없음. [변경/검증/후속 목록](table-mate-rebranding.md). 아래는 과거 단계 기록.
 
 > **최신: 2026-11-29 5단계(FT-FEAT-011) 공식 완료.** 사용자 직접 검증(Windows Node 24.19.0, HEAD `9da134b`): 타입 0(shared·server·mobile), 서버 416/416, 모바일 131/131, Review Focus Browser 12/12, Social E2E 42/42, 브라우저 오류 0. 9단계(FT-TEST-013) 이월: FT-UI-008, Android/iOS 실기기, 장시간 멀티플레이·부하, 최종 버전 혼합 호환성, 복기 요청의 예외적 응답 순서 불일치 가능성. **6단계(FT-UI-002·009) 착수 가능**, 실제 착수는 별도 지시 후. push·배포·DB 변경 없음, 미추적 SQL 불변. [판정](DEVELOPMENT_CHECKLIST.md#ft-feat-011-5단계-최종-완료-2026-11-29-0303-사용자-windows-검증)·[검증](testing.md#2026-11-29-ft-feat-011-5단계-최종-완료-사용자-windows-검증).
 

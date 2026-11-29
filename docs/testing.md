@@ -578,3 +578,8 @@ node scripts/test-social-e2e.cjs
 
 - 판정: 5단계(FT-FEAT-011) 완료. 전체 성능 벤치마크는 전송 구조 변경이 없어 반복하지 않았다(직전 10석20인·리뷰10개 일반 액션 약 174KB 유지).
 - 9단계(FT-TEST-013) 이월: FT-UI-008, Android/iOS 실기기, 장시간 멀티플레이·부하, 최종 버전 혼합 호환성, 복기 요청의 예외적 응답 순서 불일치 가능성.
+
+
+## 2026-11-29 6-1단계 Table Mate 리브랜딩 (Codex)
+
+Windows Node 24.19.0, Chrome 157.0.8103.80, feature/seat-management, `7dbe96f` + 리브랜딩 작업본. 타입0, 서버416/416, 모바일131/131, Expo 웹 export·PWA·Pages 정적 검사, input·seat29·UX43·game4인7핸드·social42·review12·betting30·capacity26·information25 모두 PASS. 모바일 첫 실행5건 실패는 새 브랜드 import를 차단한 FriendsScreen 단위 하네스에 실제 상수 모듈 로딩을 추가해 해결(기존 assertion 유지). 실행 명령·근거·미검증은 [보고서](table-mate-rebranding.md).

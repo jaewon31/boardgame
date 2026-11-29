@@ -1,3 +1,4 @@
+import { BRAND_NAME, BRAND_SLOGAN } from '../brand';
 import type { RoomPhase } from '../services/roomView';
 import { DEFAULT_SETTINGS, DEFAULT_MAX_PLAYERS, TABLE_SEAT_COUNT, type RoomSettings } from '@boardgame/shared';
 import { RoomSettingsEditor, settingsLabel } from '../components/RoomSettingsEditor';
@@ -41,10 +42,10 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
   return (
     <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-page" style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View testID="web-page-content" onLayout={e => setAvailableHeight(e.nativeEvent.layout.height - insets.top - insets.bottom)} style={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
-        {(Platform.OS === 'web' || !tight) && <View style={styles.header}><Text style={styles.brand}>FRIENDS TABLE</Text>{accountName&&<Pressable accessibilityRole="button" disabled={busy} onPress={onFriends} style={{minHeight:44,justifyContent:'center',paddingHorizontal:6}}><Text style={styles.badge}>친구</Text></Pressable>}<Pressable accessibilityRole="button" disabled={busy} onPress={onAccount} style={{minHeight:44,justifyContent:'center'}}><Text style={styles.badge}>{accountName ? '내 프로필' : '로그인'}</Text></Pressable></View>}
+        {(Platform.OS === 'web' || !tight) && <View style={styles.header}><Text style={styles.brand}>{BRAND_NAME}</Text>{accountName&&<Pressable accessibilityRole="button" disabled={busy} onPress={onFriends} style={{minHeight:44,justifyContent:'center',paddingHorizontal:6}}><Text style={styles.badge}>친구</Text></Pressable>}<Pressable accessibilityRole="button" disabled={busy} onPress={onAccount} style={{minHeight:44,justifyContent:'center'}}><Text style={styles.badge}>{accountName ? '내 프로필' : '로그인'}</Text></Pressable></View>}
 
         {availableHeight >= 620 && <Text style={styles.title}>친구들 모이면,{ '\n' }여기가 테이블.</Text>}
-        {availableHeight >= 780 && <View style={styles.hero}><Text style={styles.suits}>♠  ♥  ♣  ♦</Text><Text style={styles.heroCaption}>GOOD FRIENDS. GREAT HANDS.</Text></View>}
+        {availableHeight >= 780 && <View style={styles.hero}><Text style={styles.suits}>♠  ♥  ♣  ♦</Text><Text style={styles.heroCaption}>{BRAND_SLOGAN}</Text></View>}
         {activeRoom ? <View style={styles.activeRoom}>
           <Text style={styles.selection}>참여 중인 방 · {activeRoom.hostId === playerId ? '방장' : '참여자'}</Text>
           <Text style={styles.gameName}>{activeRoom.game === 'holdem' ? '텍사스 홀덤' : '섯다'} · {activeRoom.code}</Text>

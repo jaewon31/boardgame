@@ -1,4 +1,4 @@
-# Friends Table 공통 개발 체크리스트 (Claude Code · Codex)
+# Table Mate 공통 개발 체크리스트 (Claude Code · Codex)
 
 작성: 2026-11-23 17:45 KST · Claude Code · 기준 브랜치 `fix/multiplayer-stability` / HEAD `8b34827` (작성 시 dirty: `docs/ai/HANDOFF.md` 수정, `supabase/migrations/007_friend_stats_permission.sql` 미추적 — 이 문서 작업과 무관, 보존)
 
@@ -665,6 +665,7 @@
 | 4 | 현재 내 핸드 족보, 공개 카드 기반 쇼다운 승률, 턴 타이머, 마지막 액션, 사이드팟 상세, 승리 카드 강조 | FT-FEAT-010·FT-UI-004~005 |
 | 5 | 핸드 종료 후 내 카드 공개, 래빗 헌팅, 이모티콘, 테이블 채팅, 복기 개선, 핸드 북마크 | FT-SOCIAL-001~010·FT-FEAT-011 |
 | 6 | 독자 UI 에셋 제작 및 디자인 시스템 정립 | FT-UI-002·009 |
+| 6-1 | Table Mate 표시명 리브랜딩(식별자·데이터·그래픽 유지) | FT-BRAND-001 |
 | 7 | WPL 벤치마킹·사용자 디자인 초안 기반 모바일 세로형 UI 리뉴얼 | FT-UI-001~008 |
 | 8 | 칩 이동·올인·승리 애니메이션 및 사운드 동기화 | FT-ANIM-001~016 |
 | 9 | 최대 10인 통합 테스트 및 실기기 검증 | FT-TEST-013 |
@@ -855,3 +856,14 @@
 - 판정: **FT-FEAT-011 VERIFIED, 5단계 완료.** FT-BUG-012~016 모두 해결·검증(FT-BUG-016은 `badd649` 캐시 갱신 실패 재시도, `9da134b` 거절 오귀속 P3 포함). 카드 보안·캐시 격리 회귀 없음, 출시 전 해결이 필요한 신규 기능 결함 없음.
 - 9단계(FT-TEST-013) 이월: FT-UI-008, Android/iOS 실기기, 장시간 멀티플레이·부하, 최종 버전 혼합 호환성, 복기 요청의 예외적 응답 순서 불일치 가능성.
 - 상태: **6단계(FT-UI-002·009 독자 UI 에셋·디자인 시스템) 착수 가능.** 실제 착수는 사용자 별도 지시 후. 이번 기록은 문서만 변경, 제품 코드·테스트·SQL 무변경, push·배포·DB 변경 없음.
+
+
+### FT-BRAND-001 · 6-1단계 Table Mate 리브랜딩
+
+- 상태: IMPLEMENTED(로컬 자동 검증 완료, 운영 인증·설치 PWA·실기기 미검증) · 담당: Codex · 시작/완료: 2026-11-29 KST · feature/seat-management @ 7dbe96f 위 리브랜딩 커밋.
+- 선행: 1~5단계 구현 및 FT-FEAT-011 최종 완료 확인, 사용자 직접 착수·완료 후 로컬 커밋 지시.
+- 범위: 사용자 노출 이름·공유 문구·웹/PWA/Expo 표시명·현재 소개·정책. 내부 식별자·데이터·게임 로직·그래픽은 보존.
+- 완료 조건: 노출 문자열 분류/수정, 기존 테스트·빌드·주요 E2E, 미검증과 콘솔/에셋 후속 목록, 인계 기록.
+
+- 결과: 타입 오류 0·서버 416/416·모바일 131/131·웹/PWA 빌드 및 Pages 정적 검사 PASS. input/seat29/UX43/game4인7핸드/social42/review12/betting30/capacity26/information25 PASS. 실제 인증/설치/실기기 근거가 없어 VERIFIED로 승격하지 않음.
+- 변경 파일·실패 및 해결·미검증·콘솔·에셋 후속 목록: [6-1단계 보고서](table-mate-rebranding.md). 커밋: `chore: rebrand user-facing service as Table Mate`(부모 `7dbe96f`, 정확한 SHA는 `git log -1`). 기존 SQL 제외, push·배포 없음.

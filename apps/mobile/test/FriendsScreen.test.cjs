@@ -34,6 +34,7 @@ function harness(rows, { loading = false, message = '', height = 800 } = {}) {
   const { FriendsScreen } = compile(process.env.FRIENDS_SCREEN_SOURCE || path.join(root, 'apps/mobile/src/screens/FriendsScreen.tsx'), {
     react: { useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], value => { slots[i] = value; }]; } },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
+    '../brand': compile(path.join(root, 'apps/mobile/src/brand.ts'), {}),
     '../hooks/useFriends': { useFriends: () => state },
     '../services/platformUI': {Alert:native.Alert,Share:native.Share},
     '../services/friendTypes': { normalizeFriendCode: x => x },

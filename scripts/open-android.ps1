@@ -30,7 +30,7 @@ foreach ($device in $devices) {
     & $adb -s $device shell am start -a android.intent.action.VIEW -d "exp://127.0.0.1:$Port" -p host.exp.exponent
   } else {
     $installed = & $adb -s $device shell pm path com.jaewon31.boardgame
-    if ($LASTEXITCODE -ne 0 -or -not ($installed -match '^package:')) { throw "Friends Table is not installed on $device. Run npm.cmd run android:build for that AVD first." }
+    if ($LASTEXITCODE -ne 0 -or -not ($installed -match '^package:')) { throw "Table Mate is not installed on $device. Run npm.cmd run android:build for that AVD first." }
     & $adb -s $device shell am force-stop host.exp.exponent
     # Explicitly select Metro through adb reverse instead of a stale saved LAN URL.
     $metroUrl = [Uri]::EscapeDataString("http://127.0.0.1:$Port")

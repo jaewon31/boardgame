@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { HandReviewButton } from './HandReview';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -15,7 +16,7 @@ export function RoomRecords({ room }: { room: LobbyRoom }) {
   async function share(result:boolean) {
     setError('');
     try {
-      if(result) await Share.share({message:'Friends Table · 오늘 이 방 결과 (' + (room.todayResults?.date ?? '') + ', 한국 시간)\n' + rows.map((p,i)=>(i+1)+'. '+p.nickname+' · '+signed(p.netChips)+'칩 · '+p.wins+'/'+p.hands+'판 승리').join('\n')});
+      if(result) await Share.share({message:BRAND_NAME + ' · 오늘 이 방 결과 (' + (room.todayResults?.date ?? '') + ', 한국 시간)\n' + rows.map((p,i)=>(i+1)+'. '+p.nickname+' · '+signed(p.netChips)+'칩 · '+p.wins+'/'+p.hands+'판 승리').join('\n')});
       else await shareInvite(room.code);
     } catch { setError('공유 창을 열지 못했어요. 다시 시도해 주세요.'); }
   }

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../brand';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +15,7 @@ export function AccountScreen({account,onClose,setup=false}:{account:Account;onC
   async function save(){if(await account.saveName(name))onClose();}
   return <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-page" style={styles.screen} behavior={Platform.OS==='ios'?'padding':'height'}>
     <ScrollView contentContainerStyle={[styles.content,{paddingTop:insets.top+16,paddingBottom:insets.bottom+24}]} keyboardShouldPersistTaps="handled">
-      <View style={styles.top}><Text style={styles.brand}>FRIENDS TABLE</Text>{ready&&!setup&&<Pressable accessibilityRole="button" disabled={account.busy} onPress={onClose} style={styles.close}><Text style={styles.note}>닫기</Text></Pressable>}</View>
+      <View style={styles.top}><Text style={styles.brand}>{BRAND_NAME}</Text>{ready&&!setup&&<Pressable accessibilityRole="button" disabled={account.busy} onPress={onClose} style={styles.close}><Text style={styles.note}>닫기</Text></Pressable>}</View>
       <View style={styles.body}>
         <Text style={styles.title}>{setup?'어떻게 불러드릴까요?':ready?'내 프로필':'친구들과 한 테이블'}</Text>
         {waiting?<><ActivityIndicator color="#DFC98D"/><Text style={styles.note}>계정을 준비하고 있어요.</Text></>:!account.configured?<Text style={styles.note}>인증 서버 설정이 필요해요. 관리자에게 문의해 주세요.</Text>:ready?<>
