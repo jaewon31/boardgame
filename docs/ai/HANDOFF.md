@@ -4,6 +4,8 @@
 
 ## 1. 기준점
 
+**최신: 2026-11-29 Codex · 6-2 FT-UI-010 공통 디자인 시스템 구현·로컬 검증 완료. feature/seat-management, 시작 f037ec0. 사용자 승인 로컬 커밋 `feat: add Table Mate shared design system`(부모 f037ec0, 정확한 SHA는 git log -1). 타입0·서버416·모바일131·웹/PWA·디자인28·input/seat29/UX43/betting30 PASS. 최초 서버 간헐 실패 FT-BUG-017 기록. 전체 화면/테이블 그래픽은 후속, 실기기는 FT-TEST-013. SQL SHA-256 불변·커밋 제외. push/배포/원격 변경 없음. [구조·사용법·파일·검증·후속](../table-mate-design-system.md).**
+
 **최신: 2026-11-29 Codex · 6-1단계 FT-BRAND-001 Table Mate 리브랜딩 구현·로컬 검증 완료.** 실제 저장소 Desktop/boardgame, 브랜치 feature/seat-management, 시작 HEAD `7dbe96f`. 사용자 지시로 로컬 커밋 `chore: rebrand user-facing service as Table Mate` 준비/저장(부모 `7dbe96f`, 정확한 SHA는 `git log -1`). 타입0·서버416·모바일131·웹/PWA·주요 E2E 모두 통과. [파일/검증/후속 상세](../table-mate-rebranding.md). 기존 미추적 `supabase/migrations/007_friend_stats_permission.sql` SHA-256 `89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49` 불변·커밋 제외. push·배포·원격 콘솔/DB 변경 없음. 아래 기준점은 과거 검증 이력이다.
 
 2026-11-29 Codex 집중 검증 (`15b3e83` 대 `5adf453`): FT-BUG-015 해결 확인. FT-BUG-016 최초 응답 유실·재접속은 해결됐지만, 캐시가 있는 핸드의 갱신 응답 유실 시 타임아웃 후 ↻가 나타나지 않는 P2 잔여 결함으로 5단계 완료 보류. Windows Node 24.19.0 타입0·서버405/405·모바일130/130·social42·information25·기존 독립5/5·기존 브라우저 재접속42 PASS. 제품 수정 없음, 6단계 미착수. [집중 보고서](../ft-feat-011-final-review.txt). 아래는 과거 기록.

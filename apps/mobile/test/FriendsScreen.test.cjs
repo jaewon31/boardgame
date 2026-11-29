@@ -25,6 +25,9 @@ function harness(rows, { loading = false, message = '', height = 800 } = {}) {
     vm.runInNewContext(code, { exports, require(id) {
       if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
       if (id === 'react-native') return native;
+      if (id === 'react' && !(id in imports)) return { useId: () => 'test-gradient', useState: v => [v, () => {}] };
+      if (id === 'react-native-svg') return { __esModule: true, default: 'Svg', Circle: 'Circle', Defs: 'Defs', LinearGradient: 'LinearGradient', Path: 'Path', Rect: 'Rect', Stop: 'Stop' };
+      if (id.startsWith('../design/') || id === './tokens') return compile(path.resolve(path.dirname(file), id + (id.endsWith('tokens') ? '.ts' : '.tsx')), {});
       if (id in imports) return imports[id];
       throw Error(`Unexpected import: ${id}`);
     } }, { filename: file });
@@ -62,7 +65,7 @@ function harness(rows, { loading = false, message = '', height = 800 } = {}) {
   function select(index) { nodes.filter(n => n.props.accessibilityRole === 'tab')[index].props.onPress(); render(); }
   function labels() { return nodes.filter(n => n.type === 'Text').map(n => n.props.children).flat().join('|'); }
   function press(label) {
-    const button = nodes.find(n => n.type === 'Pressable' && n.props.children?.type === 'Text' && n.props.children.props.children === label);
+    const button = nodes.find(n => n.type === 'Pressable' && (n.props.accessibilityLabel === label || (n.props.children?.type === 'Text' && n.props.children.props.children === label)));
     assert.ok(button, `Missing button ${label}`); button.props.onPress();
   }
   return { render, select, labels, press, calls };

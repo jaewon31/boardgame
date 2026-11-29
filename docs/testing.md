@@ -583,3 +583,8 @@ node scripts/test-social-e2e.cjs
 ## 2026-11-29 6-1단계 Table Mate 리브랜딩 (Codex)
 
 Windows Node 24.19.0, Chrome 157.0.8103.80, feature/seat-management, `7dbe96f` + 리브랜딩 작업본. 타입0, 서버416/416, 모바일131/131, Expo 웹 export·PWA·Pages 정적 검사, input·seat29·UX43·game4인7핸드·social42·review12·betting30·capacity26·information25 모두 PASS. 모바일 첫 실행5건 실패는 새 브랜드 import를 차단한 FriendsScreen 단위 하네스에 실제 상수 모듈 로딩을 추가해 해결(기존 assertion 유지). 실행 명령·근거·미검증은 [보고서](table-mate-rebranding.md).
+
+
+## 2026-11-29 6-2 공통 디자인 시스템 (Codex)
+
+Windows Node24.19.0·Chrome157, f037ec0+작업본. 타입0·서버416/416·모바일131/131·웹/PWA·input·seat29·UX43·betting30·신규 `node scripts/test-design-system.cjs` 28/28 PASS. 신규 스크립트는 loopback 갤러리, 외부 요청 차단, `.qa-web/design-system`에 상태/반응형/모달/확대 캡처와 report.json 저장. 최초 서버415/416 및 하네스/접근성/확대 보완 내역, 실행 명령과 미검증 범위는 [보고서](table-mate-design-system.md). 실기기/원격 배포 검증 아님.

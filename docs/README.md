@@ -24,6 +24,8 @@
 | [6단계 준비](web-phase6-deployment-readiness.md) | 당시 원격 점검/승인 대기 이력. 최신 상태와 구분 |
 | [실기기 체크리스트](web-device-checklist.md) | 기기별 수동 검증. 실제 실행한 항목만 표시 |
 
+- [Table Mate 공통 디자인 시스템](table-mate-design-system.md): 6-2 토큰·컴포넌트 사용법, 에셋 적용, 로컬 검증.
+
 ## 기존 문서의 역할
 
 - web-pwa-migration 및 web-phase2~5-validation: 단계별 설계/검증 이력. 과거 통과를 현재 P0/P1 통과로 승격하지 않는다.
