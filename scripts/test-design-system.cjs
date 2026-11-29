@@ -1,6 +1,6 @@
 // Real RN Web + SVG components. Loopback only; no auth, data, server or app route changes.
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
-const root = path.resolve(__dirname, '..'), out = path.join(root, '.qa-web/design-system');
+const root = path.resolve(__dirname, '..'), out = path.resolve(root, process.env.DESIGN_QA_OUT ?? '.qa-web/design-system');
 const { build } = require(process.env.ESBUILD_PATH ?? path.join(root, '.qa-web/node_modules/esbuild'));
 const { chromium } = require(process.env.PLAYWRIGHT_PATH ?? path.join(root, '.qa-web/node_modules/playwright'));
 (async () => {
@@ -8,8 +8,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH ?? path.join(root, '.qa
   const result = await build({ entryPoints: [path.join(root, 'apps/mobile/test/browser/design-system-fixture.jsx')], bundle: true, write: false,
     platform: 'browser', format: 'iife', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', global: 'globalThis' },
     resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.json'],
+    // Fonts ship inline so the page stays loopback-only; the real app serves them as hashed local assets.
+    loader: { '.otf': 'dataurl', '.ttf': 'dataurl', '.woff': 'dataurl' },
     alias: { '@react-native/assets-registry/registry': path.join(root, 'node_modules/react-native-web/dist/modules/AssetRegistry/index.js'), 'react-native': path.join(root, 'apps/mobile/test/browser/native-web-shim.js'),
-      'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts') } });
+      'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts'),
+      'expo-asset': path.join(root, 'apps/mobile/test/browser/expo-asset-stub.js') } });
   const server = http.createServer((req, res) => { res.setHeader('Content-Type', req.url === '/bundle.js' ? 'text/javascript' : 'text/html');
     res.end(req.url === '/bundle.js' ? result.outputFiles[0].text : '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#070D0C}</style><div id="root"></div><script src="/bundle.js"></script>'); });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -20,11 +23,34 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH ?? path.join(root, '.qa
     const page = await browser.newPage(); page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
     await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.getByRole('button', { name: 'FOLD', exact: true }).waitFor();
+    // 6-2-1 typography: bundled faces actually load (no CDN) and each role keeps its own weight.
+    const fontState = await page.evaluate(async () => {
+      await Promise.all([['400', 'TM Inter', 'A'], ['500', 'TM Inter', 'A'], ['600', 'TM Inter', 'A'], ['700', 'TM Inter', 'A'], ['400', 'TM Display', 'T'],
+        ['400', 'TM Sans KR', '가'], ['500', 'TM Sans KR', '가'], ['700', 'TM Sans KR', '가']].map(([w, f, t]) => document.fonts.load(`${w} 16px "${f}"`, t)));
+      await document.fonts.ready;
+      const loaded = [...document.fonts].filter(f => f.status === 'loaded').map(f => `${f.family.replace(/"/g, '')}:${f.weight}`);
+      const style = id => { const n = document.querySelector(`[data-testid="${id}"]`); const c = getComputedStyle(n); return { family: c.fontFamily, weight: c.fontWeight, numeric: c.fontVariantNumeric }; };
+      const foldText = [...document.querySelectorAll('div')].find(n => n.textContent === 'FOLD' && n.children.length === 0);
+      return { loaded, brand: style('brand'), nickname: style('type-nickname'), amount: style('type-amount'), caption: style('type-caption'), title: style('type-title'),
+        fold: foldText ? { family: getComputedStyle(foldText).fontFamily, weight: getComputedStyle(foldText).fontWeight, tracking: getComputedStyle(foldText).letterSpacing } : null };
+    });
+    for (const face of ['TM Inter:400', 'TM Inter:500', 'TM Inter:600', 'TM Inter:700', 'TM Display:400', 'TM Sans KR:400', 'TM Sans KR:500', 'TM Sans KR:700'])
+      check(`font loaded locally ${face}`, fontState.loaded.includes(face));
+    check('brand uses display serif', fontState.brand.family.startsWith('"TM Display"'));
+    check('UI stack: Inter → Pretendard → bundled Hangul', /^"TM Inter", Pretendard, "Pretendard Variable", "TM Sans KR"/.test(fontState.caption.family));
+    check('role weights differ (title 600 / nickname 500 / caption 400)', fontState.title.weight === '600' && fontState.nickname.weight === '500' && fontState.caption.weight === '400');
+    check('amount tabular numerals', fontState.amount.weight === '600' && fontState.amount.numeric.includes('tabular-nums'));
+    check('action label tracked semibold', fontState.fold?.weight === '600' && parseFloat(fontState.fold.tracking) > 0);
+    const goldStops = await page.locator('stop').evaluateAll(nodes => nodes.map(n => n.getAttribute('stop-color')));
+    check('champagne gold gradient', goldStops.includes('#CDAD66') && goldStops.includes('#8E6A2D'));
+    check('legacy yellow gold removed', !goldStops.some(c => ['#E9B766', '#F0BF6E', '#955E16'].includes(c)));
     for (const [width, height] of [[320, 740], [390, 844], [768, 1024], [1440, 1000]]) {
       await page.setViewportSize({ width, height });
       await page.getByRole('button', { name: 'FOLD', exact: true }).waitFor();
       check(`${width}: no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       check(`${width}: exactly three main actions`, await page.getByTestId('three-actions').getByRole('button').count() === 3);
+      check(`${width}: action labels stay on one line`, await page.getByTestId('three-actions').evaluate(n => [...n.querySelectorAll('button')].every(b => { const t = [...b.querySelectorAll('div')].find(d => d.children.length === 0 && d.textContent); return t && t.getBoundingClientRect().height <= 24; })));
       const rects = await page.getByRole('button').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return { w: r.width, h: r.height }; }));
       check(`${width}: touch targets >=44`, rects.every(r => r.w >= 44 && r.h >= 44));
       await page.screenshot({ path: path.join(out, `gallery-${width}.png`), fullPage: true });

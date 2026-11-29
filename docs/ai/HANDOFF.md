@@ -4,6 +4,8 @@
 
 ## 1. 기준점
 
+**최신: 2026-11-29 Claude Code · 6-2-1 FT-UI-010a 디자인 시스템 시각 보정 완료(로컬 커밋 `style: refine Table Mate gold and typography`, 부모 `5032537`).** 골드를 샴페인/브론즈(`#C9A75A`/`#E3C98A`/`#8E6A2D`/`#B9924A`)로, 서체를 로컬 OFL 번들(TM Inter·웹 전용 TM Sans KR·Italiana)로 교체. 토큰·공통 컴포넌트·갤러리·폰트 로딩(App 루트 1줄)만 수정. 타입0·서버416·모바일131·디자인47·input/seat29/betting30/UX43·웹 export·릴리스/Pages 검사 PASS(클라우드 Node 22·사용자 PC VM Node 22, **Windows Node 24 미실행**). 컨셉 보드 원본 미열람(접근 거절)·Pretendard/Marcellus 미번들(오프라인). [6-2-1 절](../table-mate-design-system.md#6-2-1-시각-보정-ft-ui-010a). push/배포 없음.
+
 **최신: 2026-11-29 Codex · 6-2 FT-UI-010 공통 디자인 시스템 구현·로컬 검증 완료. feature/seat-management, 시작 f037ec0. 사용자 승인 로컬 커밋 `feat: add Table Mate shared design system`(부모 f037ec0, 정확한 SHA는 git log -1). 타입0·서버416·모바일131·웹/PWA·디자인28·input/seat29/UX43/betting30 PASS. 최초 서버 간헐 실패 FT-BUG-017 기록. 전체 화면/테이블 그래픽은 후속, 실기기는 FT-TEST-013. SQL SHA-256 불변·커밋 제외. push/배포/원격 변경 없음. [구조·사용법·파일·검증·후속](../table-mate-design-system.md).**
 
 **최신: 2026-11-29 Codex · 6-1단계 FT-BRAND-001 Table Mate 리브랜딩 구현·로컬 검증 완료.** 실제 저장소 Desktop/boardgame, 브랜치 feature/seat-management, 시작 HEAD `7dbe96f`. 사용자 지시로 로컬 커밋 `chore: rebrand user-facing service as Table Mate` 준비/저장(부모 `7dbe96f`, 정확한 SHA는 `git log -1`). 타입0·서버416·모바일131·웹/PWA·주요 E2E 모두 통과. [파일/검증/후속 상세](../table-mate-rebranding.md). 기존 미추적 `supabase/migrations/007_friend_stats_permission.sql` SHA-256 `89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49` 불변·커밋 제외. push·배포·원격 콘솔/DB 변경 없음. 아래 기준점은 과거 검증 이력이다.
@@ -351,6 +353,15 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-29 22:28~ KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 구현(6-2-1 FT-UI-010a 시각 보정)
+- 브랜치/HEAD/dirty: feature/seat-management / 시작 `5032537`(clean + 미추적 SQL) → 로컬 커밋 1개. 미추적 SQL SHA-256 `89CCBA7A…63C49` 불변·커밋 제외. push·배포·원격 변경 없음
+- 한 일 (변경 파일): `apps/mobile/src/design/{tokens.ts,components.tsx,index.ts}`, 신규 `src/design/{fonts.ts,fonts.web.ts}`, `App.tsx`(useDesignFonts 1줄), `apps/mobile/package.json`·`package-lock.json`(expo-font ~58.0.11 명시, 이미 설치된 동일 버전), 신규 `apps/mobile/assets/fonts/`(8개+OFL.txt), `test/browser/design-system-fixture.jsx`(타이포 표본·골드 스와치), 신규 `test/browser/expo-asset-stub.js`, `scripts/test-design-system.cjs`(폰트·굵기·골드·한 줄 검사), 신규 `scripts/serve-design-system.cjs`, 문서 `table-mate-design-system.md`·본 문서
+- 실행한 테스트와 결과: VM Node 22.23.5(작업본 사본) — tsc 3 workspace 0, 모바일 131/131, `expo export --platform web`(EXPO_NO_DOTENV=1) 성공, check-web-release PASS, checkPages PASS. 클라우드 Node 22.23.5 + Chrome headless — 서버 416/416, 모바일 131/131, 디자인 47/47(기존 28 + 신규), input PASS, seat 29/29, betting 30/30, table UX 43/43. 실제 export를 loopback으로 열어 폰트 3개만 로컬 요청·외부 요청 0·pageerror 0 확인
+- 실패 이력: 클라우드 첫 서버 실행 408/415(7건) — `supabase/` SQL을 묶음에서 빠뜨림(11-27 기록과 같은 원인), 추가 후 416/416. FT-BUG-017(runout `13d`) 이번엔 재현 안 됨. 갤러리 320px에서 CHECK 두 줄 꺾임 발견 → 자간·패딩 보정 후 검사 추가
+- 미실행·미검증: Windows Node 24 전체 재실행, 실기기 iOS/Android 폰트 로딩·스크린리더, 설치 PWA, 공식 컨셉 보드와의 직접 비교
+- 검수 요청 사항: 골드 값이 컨셉 보드와 맞는지(나란히 비교), `actionLabel` 규칙(영문 대문자 12자 이하만 자간), 네이티브 2.5초 폰트 대기, 웹 한글 폰트 약 310KB×3(쓰인 굵기만 지연 로드)이 허용 범위인지
+- 승인 대기: Pretendard/Marcellus 원본 제공 시 교체, push·배포
 
 ### 2026-11-29 03:03~ KST · Claude Code · 문서(5단계 완료 기록)
 - 브랜치/HEAD/dirty: feature/seat-management / `9da134b` → 문서 로컬 커밋 1개 / 커밋 후 미추적 SQL만. push 없음

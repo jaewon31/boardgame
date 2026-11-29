@@ -14,6 +14,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useRoom } from './src/hooks/useRoom';
 import HomeScreen from './src/screens/HomeScreen';
+import { useDesignFonts } from './src/design/fonts';
 import { LobbyScreen } from './src/screens/LobbyScreen';
 
 function Screens() {
@@ -82,5 +83,7 @@ function Screens() {
 }
 export default function App() {
   useWebLayout();
+  // Table Mate typefaces (local files). Native waits briefly; web swaps in without blocking.
+  if (!useDesignFonts()) return null;
   return <SafeAreaProvider><Screens /><WebDialogs /></SafeAreaProvider>;
 }

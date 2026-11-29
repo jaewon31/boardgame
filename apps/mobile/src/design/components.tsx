@@ -2,18 +2,23 @@ import { useId, useState, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View,
   type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { border, buttonBorders, colors, gradients, layout, opacity, radius, shadows, space, typography, type ButtonTone } from './tokens';
+import { border, buttonBorders, colors, gold, gradients, layout, opacity, radius, shadows, space, typography, type ButtonTone } from './tokens';
+
+// Short Latin caps labels (FOLD, CALL, ALL-IN) read as crisp tracked caps; Korean/long labels use the UI button style.
+const actionLabel = (title: string) => /^[A-Z][A-Z0-9 .+\-]{0,11}$/.test(title);
 
 /** SVG works on native + web without an additional gradient dependency. No bitmap controls. */
 export function Gradient({ tone = 'neutral' }: { tone?: keyof typeof gradients }) {
+  const metallic = tone === 'gold' || tone === 'raise';
   const id = `tm-gradient-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}>
     <Svg width="100%" height="100%" accessible={false} aria-hidden>
       <Defs><LinearGradient id={id} x1="0%" y1="0%" x2="0%" y2="100%">
-        {gradients[tone].map((color, i) => <Stop key={i} offset={`${i * 50}%`} stopColor={color} />)}
+        {gradients[tone].map((color, i, all) => <Stop key={i} offset={`${(i / (all.length - 1)) * 100}%`} stopColor={color} />)}
       </LinearGradient></Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      <Rect x="0" y="0" width="100%" height="1" fill="#FFFFFF" opacity={0.24} />
+      {metallic && <Rect x="0" y="0" width="100%" height="46%" fill="#FFFFFF" opacity={0.07} />}
+      <Rect x="0" y="0" width="100%" height="1" fill={metallic ? gold.light : '#FFFFFF'} opacity={metallic ? 0.7 : 0.24} />
       <Rect x="0" y="98%" width="100%" height="2%" fill="#000000" opacity={0.22} />
     </Svg>
   </View>;
@@ -32,14 +37,14 @@ export function Button({ title, detail, tone = 'gold', busy = false, selected, c
     accessibilityState={{ ...accessibilityState, selected, disabled: blocked, busy }} disabled={blocked}
     {...(Platform.OS === 'web' ? { 'aria-pressed': selected, 'aria-busy': busy, 'aria-disabled': blocked } : {})}
     onFocus={e => { setFocused(true); onFocus?.(e); }} onBlur={e => { setFocused(false); onBlur?.(e); }}
-    style={({ pressed }) => [styles.button, compact && styles.compact, { borderColor: buttonBorders[tone] },
+    style={({ pressed }) => [styles.button, compact && styles.compact, actionLabel(title) && styles.actionPadding, { borderColor: buttonBorders[tone] },
       style, (selected || focused) && styles.selected, blocked && styles.disabled, pressed && { opacity: opacity.pressed }]}>
     <Gradient tone={tone} />
     <View pointerEvents="none" style={styles.buttonContent}>
       {busy ? <ActivityIndicator color={ink} /> : icon}
-      <View style={styles.label}>{title !== '' && <Text style={[typography.button, { color: ink, textAlign: 'center' }]}>{title}</Text>}
-        {detail && <Text style={[typography.caption, { color: ink, textAlign: 'center' }]}>{detail}</Text>}</View>
-      {selected && <Text style={{ color: ink }}>✓</Text>}
+      <View style={styles.label}>{title !== '' && <Text style={[actionLabel(title) ? typography.action : typography.button, { color: ink, textAlign: 'center' }]}>{title}</Text>}
+        {detail && <Text style={[typography.caption, { color: ink, textAlign: 'center', fontVariant: ['tabular-nums'], opacity: 0.86 }]}>{detail}</Text>}</View>
+      {selected && <Text style={[typography.button, { color: ink }]}>✓</Text>}
     </View>
   </Pressable>;
 }
@@ -71,7 +76,7 @@ export function Panel({ children, active = false, style, testID }: { children: R
 }
 export function Badge({ label, tone = 'neutral', selected = false }: { label: string; tone?: ButtonTone; selected?: boolean }) {
   return <View style={[styles.badge, selected && { borderColor: colors.gold }]}>
-    <Gradient tone={tone} /><Text style={[typography.caption, { color: tone === 'gold' || tone === 'raise' ? colors.ink : colors.text }]}>{label}{selected ? ' ✓' : ''}</Text>
+    <Gradient tone={tone} /><Text style={[typography.label, { color: tone === 'gold' || tone === 'raise' ? colors.ink : colors.text }]}>{label}{selected ? ' ✓' : ''}</Text>
   </View>;
 }
 
@@ -86,12 +91,12 @@ export function TurnTimer({ remaining, total, active = false }: { remaining: num
       <Circle cx={22} cy={22} r={19} fill={colors.surface} stroke={colors.border} strokeWidth={2} />
       <Circle cx={22} cy={22} r={19} fill="none" stroke={active ? colors.gold : colors.textSecondary} strokeWidth={3}
         strokeDasharray={`${2 * Math.PI * 19}`} strokeDashoffset={(1 - ratio) * 2 * Math.PI * 19} rotation={-90} origin="22,22" />
-    </Svg><Text style={[typography.button, { color: colors.text }]}>{Math.ceil(seconds)}</Text>
+    </Svg><Text style={[typography.amount, { color: colors.text, fontSize: 15 }]}>{Math.ceil(seconds)}</Text>
   </View>;
 }
 export function PlayerPanel({ name, chips, active, status, children }: { name: string; chips: string; active?: boolean; status?: string; children?: ReactNode }) {
-  return <Panel active={active}><Text numberOfLines={1} style={[typography.button, { color: colors.text }]}>{name}</Text>
-    <Text style={[typography.amount, { color: colors.gold }]}>{chips}</Text>
+  return <Panel active={active}><Text numberOfLines={1} style={[typography.nickname, { color: colors.text }]}>{name}</Text>
+    <Text style={[typography.amount, { color: colors.amount }]}>{chips}</Text>
     {status && <Text style={[typography.caption, { color: colors.textSecondary }]}>{status}</Text>}{children}</Panel>;
 }
 export function Dialog({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: ReactNode }) {
@@ -110,6 +115,7 @@ const styles = StyleSheet.create({
   button: { minHeight: layout.buttonHeight, minWidth: layout.touchTarget, padding: space.md, borderRadius: radius.button,
     borderWidth: border.thin, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   compact: { minHeight: layout.touchTarget, padding: space.sm },
+  actionPadding: { paddingHorizontal: space.sm },
   buttonContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, maxWidth: '100%' },
   label: { flexShrink: 1 }, selected: { borderColor: colors.highlight, borderWidth: border.selected }, disabled: { opacity: opacity.disabled },
   panelOuter: { borderRadius: radius.panel, flexShrink: 1 },

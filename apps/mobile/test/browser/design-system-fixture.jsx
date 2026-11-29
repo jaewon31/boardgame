@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Text, View, useWindowDimensions } from 'react-native';
-import { Button, IconButton, Panel, PlayerPanel, Badge, Dialog, TurnTimer, colors, typography, responsiveLayout } from '../../src/design';
+import { Button, IconButton, Panel, PlayerPanel, Badge, Dialog, TurnTimer, colors, typography, responsiveLayout, loadDesignFonts } from '../../src/design';
+
+void loadDesignFonts();
+const swatches = ['background', 'surface', 'table', 'gold', 'goldLight', 'goldDeep', 'borderGold', 'text', 'textSecondary', 'ink'];
+const specimens = [['display', 'Table Mate'], ['title', '테이블 설정 · Table'], ['nickname', '재원 · Jaewon'], ['amount', '1,234,567'],
+  ['action', 'FOLD  CALL  RAISE'], ['button', '방 만들기'], ['body', '친구와 함께 즐기는 홀덤 테이블'], ['caption', '보조 정보 · 12:30'], ['label', 'ALL-IN · SB · BB']];
 import { ActionButton } from '../../src/components/ActionButton';
 
 function Gallery() {
@@ -10,11 +15,19 @@ function Gallery() {
   const row = { flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' };
   return <View style={{ backgroundColor: colors.background, minHeight: '100vh', padding: responsive.padding }}>
     <View style={{ width: '100%', maxWidth: responsive.contentMax, alignSelf: 'center', gap: 24 }}>
-      <Text accessibilityRole="header" style={[typography.display, { color: colors.gold }]}>Table Mate</Text>
-      <Text style={[typography.caption, { color: colors.textSecondary }]}>6-2 · COMPONENT REFERENCE · PLAY · LEARN · IMPROVE</Text>
-      <View style={row}>{Object.entries(colors).slice(0, 10).map(([name, color]) => <View key={name} style={{ gap: 4 }}>
-        <View style={{ backgroundColor: color, height: 32, width: 72, borderRadius: 6, borderWidth: 1, borderColor: colors.border }} />
-        <Text style={{ color: colors.textSecondary, fontSize: 10 }}>{name}</Text></View>)}</View>
+      <Text testID="brand" accessibilityRole="header" style={[typography.display, { color: colors.goldLight }]}>Table Mate</Text>
+      <Text style={[typography.label, { color: colors.textSecondary }]}>6-2-1 · COMPONENT REFERENCE · PLAY · LEARN · IMPROVE</Text>
+      <View style={row}>{swatches.map(name => <View key={name} style={{ gap: 4 }}>
+        <View style={{ backgroundColor: colors[name], height: 32, width: 72, borderRadius: 6, borderWidth: 1, borderColor: colors.border }} />
+        <Text style={[typography.caption, { color: colors.textSecondary, fontSize: 10, lineHeight: 14 }]}>{name}</Text>
+        <Text style={[typography.caption, { color: colors.textSecondary, fontSize: 10, lineHeight: 14 }]}>{colors[name]}</Text></View>)}</View>
+      <Panel><View testID="type-specimens" style={{ gap: 10 }}>
+        <Text style={[typography.title, { color: colors.text }]}>타이포그래피 / TYPE</Text>
+        {specimens.map(([role, sample]) => <View key={role} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+          <Text style={[typography.label, { color: colors.textSecondary, width: 72 }]}>{role.toUpperCase()}</Text>
+          <Text testID={`type-${role}`} style={[typography[role], { color: role === 'amount' || role === 'display' ? colors.goldLight : colors.text, flexShrink: 1 }]}>{sample}</Text>
+        </View>)}
+      </View></Panel>
       <Panel><View style={{ gap: 12 }}>
         <Text style={[typography.title, { color: colors.text }]}>액션 / ACTIONS</Text>
         <View testID="three-actions" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -26,7 +39,7 @@ function Gallery() {
           <Button compact title="ALL-IN" tone="allIn" /><Button compact title="2x" tone="neutral" /><Button compact title="3x" tone="neutral" /><Button compact title="4x" tone="neutral" /></View>
         <View style={row}><Button title="폴드 예약" tone="fold" selected={selected} onPress={() => setSelected(s => !s)} />
           <Button title="비활성" disabled onPress={() => setCount(c => c + 1)} /><Button title="처리 중" busy onPress={() => setCount(c => c + 1)} /></View>
-        <Text testID="count" style={{ color: colors.textSecondary }}>입력 {count}</Text>
+        <Text testID="count" style={[typography.caption, { color: colors.textSecondary }]}>입력 {count}</Text>
       </View></Panel>
       <View style={{ flexDirection: responsive.wide ? 'row' : 'column', gap: 16 }}>
         <View style={{ flex: 1, gap: 12 }}><PlayerPanel name="재원" chips="184,000" active status="내 차례"><TurnTimer remaining={15} total={30} active /></PlayerPanel>
