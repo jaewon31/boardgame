@@ -4,6 +4,8 @@
 
 ## 1. 기준점
 
+**최신: 2026-11-30 Claude Code · 6-3 FT-UI-011 인게임 UI 리뉴얼(로컬 커밋 `feat: renew Table Mate in-game table UI`, 부모 `d702f60`).** 제공된 세로 테이블 이미지를 실제 에셋으로 등록(contain, 비율 유지)하고 좌석·카드·팟·히어로를 이미지 좌표로 배치. 컨셉 보드 4번째 화면 기준. 타입0·서버416·모바일131·디자인47·capacity/seat29/UX43/betting30/information25/social42/game/input/review-focus PASS, 인게임 캡처 36장 겹침·잘림 0(클라우드·VM Node 22, **Windows Node 24 미실행**). [6-3 문서](../table-mate-ingame-ui.md). push/배포 없음.
+
 **최신: 2026-11-29 Claude Code · 6-2-1 FT-UI-010a 디자인 시스템 시각 보정 완료(로컬 커밋 `style: refine Table Mate gold and typography`, 부모 `5032537`).** 골드를 샴페인/브론즈(`#C9A75A`/`#E3C98A`/`#8E6A2D`/`#B9924A`)로, 서체를 로컬 OFL 번들(TM Inter·웹 전용 TM Sans KR·Italiana)로 교체. 토큰·공통 컴포넌트·갤러리·폰트 로딩(App 루트 1줄)만 수정. 타입0·서버416·모바일131·디자인47·input/seat29/betting30/UX43·웹 export·릴리스/Pages 검사 PASS(클라우드 Node 22·사용자 PC VM Node 22, **Windows Node 24 미실행**). 컨셉 보드 원본 미열람(접근 거절)·Pretendard/Marcellus 미번들(오프라인). [6-2-1 절](../table-mate-design-system.md#6-2-1-시각-보정-ft-ui-010a). push/배포 없음.
 
 **최신: 2026-11-29 Codex · 6-2 FT-UI-010 공통 디자인 시스템 구현·로컬 검증 완료. feature/seat-management, 시작 f037ec0. 사용자 승인 로컬 커밋 `feat: add Table Mate shared design system`(부모 f037ec0, 정확한 SHA는 git log -1). 타입0·서버416·모바일131·웹/PWA·디자인28·input/seat29/UX43/betting30 PASS. 최초 서버 간헐 실패 FT-BUG-017 기록. 전체 화면/테이블 그래픽은 후속, 실기기는 FT-TEST-013. SQL SHA-256 불변·커밋 제외. push/배포/원격 변경 없음. [구조·사용법·파일·검증·후속](../table-mate-design-system.md).**
@@ -353,6 +355,15 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-29 23:56~ KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 구현(6-3 FT-UI-011 인게임 UI 리뉴얼)
+- 브랜치/HEAD/dirty: feature/seat-management / 시작 `d702f60`(미추적 `docs/design/references/` 2장 + SQL) → 로컬 커밋 1개. 레퍼런스 2장은 문서 근거로 함께 커밋. 미추적 SQL은 그대로 두고 커밋하지 않음. push·배포 없음
+- 한 일: 테이블 에셋 `assets/tables/holdem-portrait.jpg`, 신규 `src/design/tableSkins.ts`·`src/services/tableStage.ts`, `PokerTable` 재작성(좌석 할당·순서·게임 데이터 그대로), `TableSeat` table 변형, `GameScreen`·`ActionBar`·`GameInformation`·`HandReview`·`SoundSettings`·`gameInformation.ts`·`useWebLayout.web.ts` 표현 수정, 브랜드 서체 Italiana → Libre Baskerville(OFL 원본), 캡처 하네스 `scripts/capture-ingame.cjs`(`--serve`로 로컬 확인). 테스트 조정 5건과 하네스 `.jpg` 로더(상세는 6-3 문서)
+- 실행한 테스트: VM Node 22.23.5 — tsc 3 workspace 0, 모바일 131/131, web export + check-web-release + checkPages PASS. 클라우드 Node 22.23.5 + Chrome headless — 서버 416/416, 모바일 131/131, 디자인 47/47, capacity 26, seat 29, table UX 43, betting 30, information 25, social 42, game(4인 7핸드), input, review-focus PASS, capture 36장 문제 0
+- 실패 이력: betting E2E 1차 실패(예약 강조색 기대값 라임) → 골드로 갱신. 모바일 단위 8건(새 import 스텁, 카드 크기로 카드를 찾던 방식, 배경 없는 라벨 조건) → 조정. 캡처 1~5차에서 320×568 좌석 겹침·잘림·상태 줄 충돌 → 간격·패널 높이·스크롤 시 상단 여백으로 해결. FT-BUG-017 재현 없음
+- 미실행·미검증: **Windows Node 24 전체 회귀**, `test-p2-browser.cjs`(git 이력 필요), iOS/Android 실기기(네이티브 이미지·폰트 로딩), 스크린리더, PWA 설치, 저사양 성능
+- 검수 요청: `tableStage` 앵커·간격·스크롤 기준, 베팅칩 회피 규칙, 조정한 테스트 5건이 조건을 약화하지 않았는지, 웹 CSS의 가로 짧은 화면(landscape) 그리드 단순화
+- 승인 대기: Windows Node 24 검증 결과, 후속 단계(조작 UI 영문 표기·상시 프리셋, 아바타·칩·카드 에셋), push·배포
 
 ### 2026-11-29 22:28~ KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 구현(6-2-1 FT-UI-010a 시각 보정)
 - 브랜치/HEAD/dirty: feature/seat-management / 시작 `5032537`(clean + 미추적 SQL) → 로컬 커밋 1개. 미추적 SQL SHA-256 `89CCBA7A…63C49` 불변·커밋 제외. push·배포·원격 변경 없음

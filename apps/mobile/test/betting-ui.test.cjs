@@ -1,4 +1,5 @@
 // FT-FEAT-009: betting math (presets, BB/chip conversion, gauge) and the action bar / raise panel behaviour.
+const { designModules } = require('./design-stubs.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -93,7 +94,7 @@ function renderer() {
   const RaiseGauge = compile('apps/mobile/src/components/RaiseGauge.tsx', { react, 'react-native': native, '../services/betting': betting });
   const RaisePanel = compile('apps/mobile/src/components/RaisePanel.tsx', { react, 'react-native': native, '../services/betting': betting,
     '../services/platformUI': { Alert: { alert: (...a) => alerts.push(a) } }, './RaiseGauge': RaiseGauge });
-  const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting });
+  const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules });
   const text = n => n == null || typeof n === 'boolean' ? '' : Array.isArray(n) ? n.map(text).join('') : typeof n === 'object' ? text(n.props.children) : String(n);
   function render(element) {
     cursor = 0; const nodes = [];

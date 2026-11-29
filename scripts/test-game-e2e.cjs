@@ -47,7 +47,7 @@ export const authClient = { auth: { getSession: async () => ({ data: { session: 
     resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.json'],
     alias: { '@react-native/assets-registry/registry': path.join(root, 'node_modules/react-native-web/dist/modules/AssetRegistry/index.js'),
       'react-native': path.join(root, 'apps/mobile/test/browser/native-web-shim.js'), 'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts') },
-    loader: { '.png': 'dataurl' }, logLevel: 'error' });
+    loader: { '.png': 'dataurl', '.jpg': 'dataurl' }, logLevel: 'error' });
   return result.outputFiles[0].text;
 }
 

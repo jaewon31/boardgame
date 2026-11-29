@@ -35,7 +35,7 @@ export const opacity = { disabled: 0.45, pressed: 0.84 } as const;
  * Bundled families (assets/fonts, SIL OFL 1.1, no CDN):
  * - TM Inter: Latin UI / action labels / numbers (Pretendard's own Latin design is Inter).
  * - TM Sans KR: web-only Hangul (KS X 1001 subset of Noto Sans CJK KR). Native uses the OS Korean font.
- * - TM Display: Italiana, brand title only.
+ * - TM Display: Libre Baskerville (steadier weight than the 6-2-1 Italiana), brand title only.
  * Installed Pretendard is preferred on web for Hangul. See docs/table-mate-design-system.md.
  */
 export type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold';
@@ -57,7 +57,7 @@ export function displayFont(): TextStyle {
 }
 // Weights differ by role on purpose: titles/amounts/buttons carry weight, supporting text stays regular.
 export const typography = {
-  display: { ...displayFont(), fontSize: 32, lineHeight: 40, letterSpacing: 1.2 },
+  display: { ...displayFont(), fontSize: 30, lineHeight: 40, letterSpacing: 0.4 },
   title: { ...font('semibold'), fontSize: 20, lineHeight: 28, letterSpacing: -0.2 },
   body: { ...font('regular'), fontSize: 15, lineHeight: 22 },
   button: { ...font('semibold'), fontSize: 15, lineHeight: 20 },

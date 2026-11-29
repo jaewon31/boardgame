@@ -3,6 +3,10 @@
 2026-11-29 KST · Codex · `feature/seat-management` · 시작 `f037ec0`.
 작업 ID **FT-UI-010**. 공통 기반 구현·로컬 검증 완료. 전체 화면 리뉴얼과 실제 그래픽 교체는 후속 단계.
 
+## 6-3 인게임 적용 (FT-UI-011)
+
+인게임 화면에 테이블 스킨(`src/design/tableSkins.ts`, 이미지 좌표 기반)과 무대 배치 함수(`src/services/tableStage.ts`)를 추가했다. 액션 버튼은 디자인 시스템 `Gradient`와 `buttonBorders`를 쓰고, 인게임 강조색은 골드(`#E3C98A`/`#C9A75A`)로 통일했다. 브랜드 타이틀 서체 `TM Display`는 Libre Baskerville(OFL, 원본 그대로)로 바꿨다. `TableSeat`에는 `variant="table"`을 추가했고 로비 좌석표는 그대로다. 상세 내용과 컨셉 보드와의 차이는 [6-3 문서](table-mate-ingame-ui.md)에 있다.
+
 ## 6-2-1 시각 보정 (FT-UI-010a)
 
 2026-11-29 KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 시작 `5032537`. 사용자 피드백: 골드가 노랗고 누리끼리함, 글씨체가 투박한 기본 웹 UI 느낌, 고급 포커룸 분위기 부족. 토큰·공통 컴포넌트·갤러리만 수정했고 화면 레이아웃·게임 로직·서버·인증·DB는 변경하지 않았다.

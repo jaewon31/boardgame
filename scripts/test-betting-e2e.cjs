@@ -54,7 +54,7 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     await C.getByRole('button', { name: '콜 예약', exact: true }).click();
     await handUntil(C, x => x.preAction?.action === 'call', 'C call reserved');
     const border = await C.getByRole('button', { name: '콜 예약 취소' }).evaluate(n => getComputedStyle(n).borderTopColor);
-    check('call reservation highlighted (label + highlight border)', border === 'rgb(214, 255, 148)', border);
+    check('call reservation highlighted (label + highlight border)', border === 'rgb(227, 201, 138)', border); // 6-3: gold highlight (was lime)
     check('unconditional call notice shown', await C.getByTestId('pre-action-notice').isVisible());
     await shot('C', 'call-reserved', '내 차례가 아닐 때 콜 예약: 버튼 강조 + 무조건 콜 안내(약 2초)');
     await sleep(2300);

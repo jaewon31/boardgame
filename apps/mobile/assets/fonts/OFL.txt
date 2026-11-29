@@ -12,8 +12,9 @@ TMSansKR-{Regular,Medium,Bold}.woff
   Copyright (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
   "Source" is not used in this derivative's file or CSS family names.
 
-Italiana-Regular.ttf  (unmodified original)
-  Copyright (c) 2011, Santiago Orozco (hi@typemade.mx), with Reserved Font Name "Italiana".
+LibreBaskerville-Regular.ttf  (unmodified original; brand title "TM Display" since 6-3, replacing Italiana)
+  Copyright 2012 The Libre Baskerville Project Authors (https://github.com/impallari/Libre-Baskerville),
+  with Reserved Font Name Libre Baskerville.
 
 Pretendard / Marcellus are not bundled (offline environment at 6-2-1). They can replace these files later;
 see docs/table-mate-design-system.md.

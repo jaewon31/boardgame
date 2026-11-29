@@ -3,8 +3,12 @@ import type { ImageSourcePropType } from 'react-native';
 export const assetCategories = ['brand', 'backgrounds', 'tables', 'cards', 'chips', 'avatars', 'icons', 'effects'] as const;
 export type AssetCategory = typeof assetCategories[number];
 export interface DesignAsset { source: ImageSourcePropType; aspectRatio: number; resizeMode: 'contain' | 'cover'; }
-// Intentionally empty: reference boards are not production sprites or replacement table assets.
-// Add static require('../../assets/tables/portrait.png') here when approved assets arrive.
+// Reference boards are never production sprites. Only approved, separately supplied artwork is registered here.
 export const assets: Record<AssetCategory, Record<string, DesignAsset>> = {
-  brand: {}, backgrounds: {}, tables: {}, cards: {}, chips: {}, avatars: {}, icons: {}, effects: {},
+  brand: {}, backgrounds: {},
+  tables: {
+    // docs/design/references/table-mate-table.png (941×1672, user-supplied 6-3) re-encoded as JPEG q86; pixels/aspect unchanged.
+    holdemPortrait: { source: require('../../assets/tables/holdem-portrait.jpg'), aspectRatio: 941 / 1672, resizeMode: 'contain' },
+  },
+  cards: {}, chips: {}, avatars: {}, icons: {}, effects: {},
 };

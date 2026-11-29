@@ -1,4 +1,5 @@
 // FT-FEAT-011 (5단계) client: chat panel, reactions, rabbit hunting, card showing and the hand review.
+const { designModules } = require('./design-stubs.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -74,7 +75,7 @@ test('table: rabbit icon, rabbit cards only in the viewer board, touchable own c
   const layout = compile('apps/mobile/src/services/tableLayout.ts');
   const tableSeat = compile('apps/mobile/src/components/TableSeat.tsx', { react: { useEffect() {}, useRef: v => ({ current: v }) }, 'react-native': native });
   const calls = [];
-  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { 'react-native': native, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' },
+  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { ...designModules, 'react-native': { ...native, Image: 'Image' }, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' },
     '../services/betting': { chipLabel: v => String(v) }, '../services/participation': compile('apps/mobile/src/services/participation.ts'), '../services/tableLayout': layout, './TableSeat': tableSeat,
     '../services/handStatus': compile('apps/mobile/src/services/handStatus.ts'), '../services/social': social, './Reactions': { ReactionLayer: 'ReactionLayer', ReactionPicker: 'ReactionPicker' } });
   const socialProps = (extra = {}) => ({ reactions: [], rabbit: null, reveals: {}, picker: null, reactionReady: true, onPicker: p => calls.push(['picker', p]),
@@ -89,7 +90,9 @@ test('table: rabbit icon, rabbit cards only in the viewer board, touchable own c
   v.nodes.find(n => n.props?.testID === 'seat-touch').props.onPress();
   v.nodes.find(n => n.props?.testID === 'hero-emote').props.onPress();
   eq(calls, [['rabbit'], ['show', 1], ['picker', { mode: 'throw', targetId: 'b', seat: 3 }], ['picker', { mode: 'emote' }]]);
-  const board = s => draw(room(settled()), socialProps(s)).nodes.filter(n => n.type === 'PlayingCard' && n.props.width > 24 && n.props.width !== 44).map(n => n.props.card);
+  // 6-3: the community cards are the PlayingCards inside the board-cards row (seat/hero card sizes follow the table geometry).
+  const inBoard = n => { const cards = []; (function down(x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(down); if (x.type === 'PlayingCard') cards.push(x.props.card); down(x.props?.children); })(n.props.children); return cards; };
+  const board = s => inBoard(draw(room(settled()), socialProps(s)).nodes.find(n => n.props?.testID === 'board-cards'));
   eq(board({ rabbit: { handId: 'h1', cards: ['2d', '3d', '4d', '5d', '6d'] } }), ['2d', '3d', '4d', '5d', '6d'], 'requester sees rabbit cards in board places');
   eq(board({}), [undefined, undefined, undefined, undefined, undefined], 'everyone else: the real (empty) board');
   v = draw(room(settled()), socialProps({ rabbit: { handId: 'h1', cards: ['2d', '3d', '4d', '5d', '6d'] } }));
@@ -105,7 +108,9 @@ test('table: rabbit icon, rabbit cards only in the viewer board, touchable own c
   v = draw(room(settled(), { chatSession: undefined }), undefined);
   assert.equal(v.nodes.some(n => n.type === 'ReactionLayer' || n.props?.testID === 'seat-touch'), false, 'older server: no social layer');
   v = draw(room(settled({ players: [hp('a', { cards: ['14s', '13s'] }), hp('b', { shownCards: ['9h', null] })] })), socialProps());
-  eq(v.nodes.filter(n => n.type === 'PlayingCard' && n.props.width === 24).map(n => n.props.card), ['9h', undefined], 'shown card face up, the other face down');
+  { // Opponent seat cards = every drawn card minus the five board places and the viewer's two hole cards (which come last).
+    const all = v.nodes.filter(n => n.type === 'PlayingCard').map(n => n.props.card), boardCount = inBoard(v.nodes.find(n => n.props?.testID === 'board-cards')).length;
+    eq(all.slice(0, all.length - boardCount - 2), ['9h', undefined], 'shown card face up, the other face down'); }
 });
 
 test('reveal motions: cards visible when first seen do not animate; a newly shown card and rabbit cards flip once', () => {

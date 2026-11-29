@@ -1,11 +1,13 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const { designModules } = require('./design-stubs.cjs');
 const root=path.resolve(__dirname,'../../..'),ts=require(require.resolve('typescript',{paths:[root]}));
 function compile(file,require){const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require,performance:{now:()=>100}});return exports;}
 const jsx=(type,props)=>({type,props:props||{}});
 test('rendered table gives all players identical hole motion and hides pending board faces',()=>{
  const {PokerTable}=compile('apps/mobile/src/components/PokerTable.tsx',id=>{
   if(id==='react/jsx-runtime')return {jsx,jsxs:jsx};
-  if(id==='react-native')return {Platform:{OS:'android'},View:'View',Text:'Text',Pressable:'Pressable',StyleSheet:{create:v=>v}};
+  if(id==='react-native')return {Platform:{OS:'android'},View:'View',Text:'Text',Pressable:'Pressable',Image:'Image',ScrollView:'ScrollView',StyleSheet:{create:v=>v}};
+  if(id in designModules)return designModules[id];
   if(id==='./GameInformation')return require('./game-information-harness.cjs').components;
   if(id==='./WinnerGlow')return {WinnerGlow:'WinnerGlow'};
   if(id==='./PokerCards')return {PlayingCard:'PlayingCard'};
@@ -26,7 +28,8 @@ test('rendered table gives all players identical hole motion and hides pending b
  const board={0:{id:'h:board:0',startedAt:100,durationMs:540}};
  const tree=PokerTable({room:{holdem:hand,players:players.map(p=>({...p,connected:true}))},playerId:'a',width:400,height:600,seconds:20,connected:true,onReveal(){},presentation:{handId:'h',hole,boardCount:1,board}});
  const cards=[];function walk(n){if(!n)return;if(Array.isArray(n))return n.forEach(walk);if(typeof n!=='object')return;if(typeof n.type==='function')return walk(n.type(n.props));if(n.type==='PlayingCard')cards.push(n.props);walk(n.props?.children);}walk(tree);
- const holes=cards.filter(p=>p.width===24||p.width===44&&p.motion===hole);
+ // 6-3: seat and hero card sizes follow the table geometry; hole cards are the ones carrying a hole motion.
+ const holes=cards.filter(p=>p.motion===hole);
  assert.equal(holes.length,6);assert.ok(holes.every(p=>p.motion===hole));assert.ok(holes.every(p=>!('delay' in p)));
  const community=cards.filter(p=>p.motion!==hole);assert.equal(community.length,5);assert.equal(community[0].card,'2s');assert.equal(community[1].card,undefined);assert.equal(community[2].card,undefined);
 });

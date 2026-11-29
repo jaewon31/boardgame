@@ -9,7 +9,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH ?? path.join(root, '.qa
     platform: 'browser', format: 'iife', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', global: 'globalThis' },
     resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.json'],
     // Fonts ship inline so the page stays loopback-only; the real app serves them as hashed local assets.
-    loader: { '.otf': 'dataurl', '.ttf': 'dataurl', '.woff': 'dataurl' },
+    loader: { '.otf': 'dataurl', '.ttf': 'dataurl', '.woff': 'dataurl', '.jpg': 'dataurl' },
     alias: { '@react-native/assets-registry/registry': path.join(root, 'node_modules/react-native-web/dist/modules/AssetRegistry/index.js'), 'react-native': path.join(root, 'apps/mobile/test/browser/native-web-shim.js'),
       'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts'),
       'expo-asset': path.join(root, 'apps/mobile/test/browser/expo-asset-stub.js') } });

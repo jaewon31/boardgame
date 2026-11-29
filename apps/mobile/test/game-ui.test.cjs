@@ -1,4 +1,5 @@
 const { test } = require('node:test');
+const { designModules } = require('./design-stubs.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -40,10 +41,10 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
   const react = { useMemo: fn => fn(), useEffect() {}, useRef: v => ({ current: v }), useState(initial) { const i = cursor++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial;
       return [states[i], value => { states[i] = typeof value === 'function' ? value(states[i]) : value; }]; } };
   // FT-FEAT-009: the action bar and the raise panel are their own components; render them for real.
-  const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting });
+  const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules });
   const RaisePanel = compile('apps/mobile/src/components/RaisePanel.tsx', { react, 'react-native': native, '../services/betting': betting,
     '../services/platformUI': { Alert: native.Alert }, './RaiseGauge': { RaiseGauge: 'RaiseGauge' } });
-  const { GameScreen } = compile('apps/mobile/src/screens/GameScreen.tsx', {
+  const { GameScreen } = compile('apps/mobile/src/screens/GameScreen.tsx', { ...designModules,
     '../hooks/useBettingUnit': { useBettingUnit: () => react.useState(false) },
     react,
     'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
@@ -139,10 +140,12 @@ test('fold, call and check keep their original actions', () => {
   }
 });
 
-test('pot stays above the board and player/bet/winner labels have no enclosing background', () => {
+// 6-3: on the table artwork the pot is a pill under the printed card slots and names/chips sit in seat panels
+// (concept board). The pot still renders before the board and keeps its touch target and exact text.
+test('pot renders with the board; names and chips sit on seat panels, only deliberate tags carry their own backing', () => {
   const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', {
-    'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', Pressable: 'Pressable', StyleSheet: { create: x => x } },
-    './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' },
+    'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', Pressable: 'Pressable', Image: 'Image', ScrollView: 'ScrollView', StyleSheet: { create: x => x } },
+    './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' }, ...designModules,
     '../services/betting': betting, ...physicalSeatStubs,
   });
   for (const won of [false, true]) {
@@ -168,12 +171,13 @@ test('pot stays above the board and player/bet/winner labels have no enclosing b
     assert.deepEqual(Array.from(pot.props.children), ['POT  ', '80']);
     assert.equal(pot.parent.props.accessibilityLabel, '팟 상세 정보');
     const name = nodes.find(n => n.type === 'Text' && n.props.children === 'friend');
-    const seatHeadStyle = flatStyle(name.parent.parent.props.style);
-    assert.equal(seatHeadStyle.backgroundColor, undefined); assert.equal(seatHeadStyle.borderWidth, undefined);
+    // The seat panel (name's parent) carries the backing; the name and chip texts themselves do not.
+    assert.ok(flatStyle(name.parent.props.style).backgroundColor);
+    const backed = new Set(['D', 'SB', 'BB']);
     for (const node of nodes.filter(n => n.type === 'Text')) {
       const style = flatStyle(node.props.style);
-      if (style.width === 26) continue; // Only circular initial avatars have a fill.
-      assert.equal(style.backgroundColor, undefined); assert.equal(style.borderWidth, undefined);
+      if (node.props.testID === 'current-hand' || backed.has(node.props.children) || String(node.props.children?.[0] ?? '').startsWith('★')) continue;
+      assert.equal(style.backgroundColor, undefined, JSON.stringify(node.props.children)); assert.equal(style.borderWidth, undefined);
     }
   }
 });

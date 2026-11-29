@@ -21,6 +21,9 @@ import { BuyInSheet } from '../components/BuyInSheet';
 import { ActionBar, type PreActionKind } from '../components/ActionBar';
 import { RaisePanel } from '../components/RaisePanel';
 import { TableChat } from '../components/TableChat';
+import { gold } from '../design/tokens';
+import { stageScrolls } from '../services/tableStage';
+import { tableSkinFor } from '../design/tableSkins';
 import { useRevealMotions } from '../hooks/useRevealMotions';
 import { socialSupported, type PickerState } from '../services/social';
 import type { Card, HandReview, ReactionId } from '@boardgame/shared';
@@ -59,7 +62,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   const [pickSeat, setPickSeat] = useState<number | null>(null);
   const hand = room.holdem!;
   const insets = useSafeAreaInsets();
-  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [size, setSize] = useState({ width: 0, height: 0, y: 0 });
   const [now, setNow] = useState(Date.now());
   const [panel, setPanel] = useState<'raise' | 'result' | null>(null);
   const [page, setPage] = useState(0);
@@ -93,12 +96,22 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
     ...hand.pots.map((p, i) => `${i ? `사이드 팟 ${i}` : '메인 팟'} ${p.amount} · ${p.winnerIds.map(name).join(', ')}`),
   ];
   const status = !connected ? '연결 복구 중…' : done ? ended ? '경기 종료' : room.nextHandAt ? `${nextSeconds}초 후 다음 판` : '접속 중인 플레이어 2명 대기' : runout ? runout.phase === 'squeezing' ? `${squeezeName}님 리버 째기 · ${runoutSeconds}초` : `${nextLabel} · ${runoutSeconds}초` : legal ? '● 내 차례' : actor ? `${actor.nickname}님 차례 · ${seconds}초` : '관전 중';
+  const seated = (room.players ?? []).filter(p => p.seat !== null && p.seat !== undefined).length;
+  // Table chrome lines up with the 900 px header on wide screens. When the table must scroll, the bottom
+  // corners hold seats, so chat and the history toggle move up into the status row.
+  const inset = Math.max(6, (size.width - 900) / 2);
+  const scrolls = size.height > 0 && stageScrolls(size.width, size.height, tableSkinFor('holdem'));
+  const chat = social ? <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} /> : null;
   function leave() { onLeave(); }
   return <View testID="web-game" style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-    <View testID="web-game-header" style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><View style={styles.grow}><Text style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind}</Text><Text style={styles.title}>홀덤 #{hand.number} · {streets[hand.street]}</Text></View><RoomRecords room={room} /><Pressable android_disableSound accessibilityRole="button" onPress={leave} style={styles.link}><Text style={styles.text}>나가기 ↗</Text></Pressable></View>
-    <View testID="web-game-ribbon" style={styles.ribbon}><Text numberOfLines={1} style={[styles.gold, { flex: 1 }]}>{status}</Text>{social && <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} />}<SoundSettings audio={audio} /><Pressable android_disableSound accessibilityRole="button" accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} style={styles.unit}><Text style={styles.gold}>{inBB ? 'BB' : '칩'} ⇄</Text></Pressable></View>
-    <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height?old:{width,height}); }}>
+    <View testID="web-game-header" style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} />
+      <View style={styles.grow}><Text numberOfLines={1} style={styles.title}>홀덤 #{hand.number} · {streets[hand.street]}</Text><Text numberOfLines={1} style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind} · 착석 {seated}/{room.seatCount ?? room.maxPlayers ?? hand.players.length}</Text></View>
+      <RoomRecords room={room} /><Pressable android_disableSound accessibilityRole="button" onPress={leave} style={styles.link}><Text style={styles.text}>나가기 ↗</Text></Pressable></View>
+    <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height,y}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height&&old.y===y?old:{width,height,y}); }}>
       {size.width > 0 && size.height > 0 && <PokerTable social={tableSocial} presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onReveal={onReveal} onPickSeat={setPickSeat} />}
+      {/* Status and table preferences float over the room backdrop above the table; chat sits at the lower-left corner. */}
+      <View testID="web-game-ribbon" pointerEvents="box-none" style={[styles.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}><Text numberOfLines={1} style={styles.status}>{status}</Text><View style={styles.grow} />{scrolls && chat}<SoundSettings audio={audio} /><Pressable android_disableSound accessibilityRole="button" accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} style={styles.unit}><Text style={styles.gold}>{inBB ? 'BB' : '칩'} ⇄</Text></Pressable></View>
+      {!scrolls && chat && <View style={[styles.chat, { left: inset }]}>{chat}</View>}
     </View>
     <View testID="web-game-footer" style={styles.footer}>
       {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={() => Alert.alert('게임 오류', error)}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={styles.error}>{error}</Text></Pressable>}
@@ -123,7 +136,8 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         </View>
       </KeyboardAvoidingView>
     </Modal>
-    <HandReviewButton room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed} />
+    <HandReviewButton room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed}
+      toggleStyle={size.height > 0 ? [styles.historyToggle, { right: inset, top: scrolls ? size.y + 4 : size.y + size.height - 52 }] : undefined} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
     <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
       onLeave={leave} onStandUp={onStandUp} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />
@@ -131,14 +145,20 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
 }
 const styles = StyleSheet.create({
   action: { flex: 1, height: 54, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
-  foldAction: { backgroundColor: '#172822' }, callAction: { backgroundColor: '#1C352C' }, raiseAction: { backgroundColor: '#D6FF94' },
+  foldAction: { backgroundColor: '#172822' }, callAction: { backgroundColor: '#1C352C' }, raiseAction: { backgroundColor: '#E3C98A' },
   actionText: { color: '#F3F7F2', fontSize: 15, fontWeight: '700' }, raiseText: { color: '#14251B' }, actionAmount: { color: '#BDD0C6', fontSize: 11, marginTop: 2 },
   panelAction: { minHeight: 52, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
   allInAction: { marginTop: 14, backgroundColor: '#492324' }, allInText: { color: '#FF9C9C', fontSize: 15, fontWeight: '700' },
-  disabled: { opacity: .4 }, screen: { flex: 1, backgroundColor: '#07130F' }, unit: { minHeight: 44, paddingHorizontal: 8, justifyContent: 'center' }, selected: { backgroundColor: '#3C5946' }, header: { paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  meta: { color: '#9CB6A9', fontSize: 10 }, title: { color: '#F3F7F2', fontSize: 15, fontWeight: '700' }, link: { padding: 12, minHeight: 44, justifyContent: 'center' },
-  ribbon: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 }, gold: { color: '#D6FF94', fontSize: 13, fontWeight: '700' },
-  table: { flex: 1, minHeight: 0, marginHorizontal: 12, maxWidth: 560, width: 'auto' }, footer: { minHeight: 72, paddingHorizontal: 12, paddingVertical: 9, gap: 8 },
+  disabled: { opacity: .4 }, screen: { flex: 1, backgroundColor: '#0B0908' }, unit: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' }, selected: { backgroundColor: '#3C5946' },
+  // 6-3 in-game chrome: one slim header, overlays on the room backdrop, the table fills everything between.
+  header: { height: 48, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: '#0B0908', borderBottomWidth: 1, borderBottomColor: 'rgba(185,146,74,0.18)' },
+  meta: { color: '#9CA7A3', fontSize: 10, lineHeight: 13 }, title: { color: '#F4F0E6', fontSize: 14, lineHeight: 18, fontWeight: '600' }, link: { paddingHorizontal: 8, minHeight: 44, justifyContent: 'center' },
+  ribbon: { position: 'absolute', top: 4, flexDirection: 'row', alignItems: 'center', gap: 4, zIndex: 4 },
+  status: { flexShrink: 1, color: gold.light, fontSize: 12, lineHeight: 16, fontWeight: '600', backgroundColor: 'rgba(6,10,9,0.66)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
+  gold: { color: gold.light, fontSize: 13, fontWeight: '600' },
+  chat: { position: 'absolute', bottom: 4, zIndex: 4 },
+  historyToggle: { width: 44, minHeight: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(9,12,11,0.82)', borderWidth: 1, borderColor: 'rgba(185,146,74,0.5)' },
+  table: { flex: 1, minHeight: 0, width: '100%' }, footer: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 6, backgroundColor: '#0B0908' },
   error: { color: '#FFB4AA', fontSize: 12 }, text: { color: '#B2C4B8', fontSize: 12 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between' }, grow: { flex: 1 },
   overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000B', paddingHorizontal: 16 }, panel: { width: '100%', maxWidth: 480, backgroundColor: '#14271F', padding: 16, borderRadius: 22, gap: 10 },

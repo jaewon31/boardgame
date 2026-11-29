@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { HandReview, LobbyRoom } from '@boardgame/shared';
 import { CardFace } from './PokerCards';
@@ -9,12 +9,14 @@ import { ACTION_NAME, STREET_NAME, actionAmount, finalHandName, positionLabels, 
 // Right slide hand review (FT-FEAT-011): one hand at a time with previous/next, built from saved data only.
 // Newer servers send only an index; the selected hand's details are fetched when the panel shows it
 // (cached by revision). Older servers still send every review in each update (`handReviews`).
-interface Props { room: LobbyRoom; playerId?: string | null; inBB?: boolean; details?: Record<string, HandReview>; onRequest?: (handId: string) => void;
+interface Props {
+  /** 6-3: the in-game screen places the toggle at the table's lower-right corner. */
+  toggleStyle?: StyleProp<ViewStyle>; room: LobbyRoom; playerId?: string | null; inBB?: boolean; details?: Record<string, HandReview>; onRequest?: (handId: string) => void;
   /** The panel closed: the client stops wanting a detail (no retry after reconnect). */
   onRelease?: () => void;
   /** Hand whose detail request failed or timed out (FT-BUG-016). */
   failed?: string | null }
-export function HandReviewButton({ room, playerId = null, inBB = false, details = {}, onRequest, onRelease, failed = null }: Props) {
+export function HandReviewButton({ room, playerId = null, inBB = false, details = {}, onRequest, onRelease, failed = null, toggleStyle }: Props) {
   const [open, setOpen] = useState(false), [selected, setSelected] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const lazy = !!room.handReviewIndex;
@@ -71,7 +73,7 @@ export function HandReviewButton({ room, playerId = null, inBB = false, details 
         </>}
       </ScrollView>
     </View>}
-    <Pressable testID="history-toggle" accessibilityRole="button" accessibilityLabel={open ? '핸드 히스토리 접기' : '핸드 히스토리 열기'} accessibilityState={{ expanded: open }} onPress={() => setOpen(v => !v)} style={styles.toggle}><Text style={styles.heading}>{open ? '›' : '‹'}</Text></Pressable>
+    <Pressable testID="history-toggle" accessibilityRole="button" accessibilityLabel={open ? '핸드 히스토리 접기' : '핸드 히스토리 열기'} accessibilityState={{ expanded: open }} onPress={() => setOpen(v => !v)} style={[styles.toggle, toggleStyle]}><Text style={styles.heading}>{open ? '›' : '‹'}</Text></Pressable>
   </View>;
 }
 const styles = StyleSheet.create({
@@ -82,12 +84,12 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   title: { color: '#FAF6E9', fontSize: 15, fontWeight: '800', flex: 1, textAlign: 'center' },
   text: { color: '#E8DBB9', fontSize: 12 }, note: { color: '#A8B6AD', fontSize: 11 }, dim: { opacity: .55 },
-  heading: { color: '#D6FF94', fontSize: 16, fontWeight: '700' },
+  heading: { color: '#E3C98A', fontSize: 16, fontWeight: '700' },
   button: { minHeight: 44, minWidth: 40, alignItems: 'center', justifyContent: 'center' }, off: { opacity: .3 },
   block: { backgroundColor: '#172A2D', padding: 10, borderRadius: 8, gap: 6 },
   player: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  position: { color: '#D6FF94', fontSize: 10, fontWeight: '700', width: 44 },
+  position: { color: '#E3C98A', fontSize: 10, fontWeight: '700', width: 44 },
   grow: { flex: 1, minWidth: 0 }, cards: { flexDirection: 'row', gap: 3 },
-  center: { textAlign: 'center' }, show: { color: '#D6FF94', fontSize: 9, fontWeight: '700' },
-  net: { color: '#E8DBB9', fontSize: 12, fontWeight: '700', minWidth: 52, textAlign: 'right' }, gain: { color: '#D6FF94' },
+  center: { textAlign: 'center' }, show: { color: '#E3C98A', fontSize: 9, fontWeight: '700' },
+  net: { color: '#E8DBB9', fontSize: 12, fontWeight: '700', minWidth: 52, textAlign: 'right' }, gain: { color: '#E3C98A' },
 });

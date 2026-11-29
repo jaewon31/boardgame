@@ -8,7 +8,7 @@ export const nativeFontFiles = {
   'TMInter-Medium': require('../../assets/fonts/TMInter-Medium.otf'),
   'TMInter-SemiBold': require('../../assets/fonts/TMInter-SemiBold.otf'),
   'TMInter-Bold': require('../../assets/fonts/TMInter-Bold.otf'),
-  'TMDisplay-Regular': require('../../assets/fonts/Italiana-Regular.ttf'),
+  'TMDisplay-Regular': require('../../assets/fonts/LibreBaskerville-Regular.ttf'),
 };
 let pending: Promise<void> | undefined;
 export function loadDesignFonts(): Promise<void> {

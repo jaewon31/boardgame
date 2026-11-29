@@ -46,7 +46,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH || path.join(root,'.qa-web/
     check('spectator sees ten players',await spectator.getByTestId('web-seat').count()===10);
     for(const [w,h] of [[375,667],[390,844],[1366,768]]){
       await host.setViewportSize({width:w,height:h});
-      const scroll=host.getByTestId('table-seat-scroll');await scroll.waitFor();
+      // 6-3: the table artwork fits the screen and scrolls only when it is too short for ten seats; either way seats must not overlap.
+      await host.waitForTimeout(300);
       const geometry=await host.getByTestId('web-seat').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
       const overlap=geometry.some((a,i)=>geometry.slice(i+1).some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h));
       if (overlap) { fs.writeFileSync(path.join(out,'overlap.json'),JSON.stringify(geometry,null,2)); await host.screenshot({path:path.join(out,'overlap.png')}); }

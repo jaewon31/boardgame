@@ -8,14 +8,18 @@ import { PlayingCard } from './PokerCards';
 
 export function CurrentHandLabel({ hand, playerId, boardCount, hidden }: { hand: HoldemView; playerId: string | null; boardCount?: number; hidden?: boolean }) {
   const best = hidden ? null : currentHand(hand, playerId, boardCount);
-  return best ? <Text testID="current-hand" style={styles.label}>{hand.street === 'complete' ? '최종' : '현재'} · {best.name}</Text> : null;
+  return best ? <Text testID="current-hand" style={styles.handLabel}>{hand.street === 'complete' ? '최종' : '현재'} · {best.name}</Text> : null;
 }
-export function TurnTimer({ hand, playerId, seconds, durationMs = 30000 }: { hand: HoldemView; playerId: string; seconds: number; durationMs?: number }) {
+export function TurnTimer({ hand, playerId, seconds, durationMs = 30000, compact = false }: { hand: HoldemView; playerId: string; seconds: number; durationMs?: number; compact?: boolean }) {
   if (hand.actorId !== playerId || hand.runout || hand.street === 'complete') return null;
   const { ratio, color } = turnVisual(seconds, hand.turnDurationMs ?? durationMs);
+  // Seat panels (6-3): a thin bar along the bottom edge of the panel (the seconds are in the status line), so the panel never grows.
+  if (compact) return <View testID="turn-timer" accessibilityLabel={`${seconds}초 남음`} pointerEvents="none" style={{ position: 'absolute', left: 6, right: 6, bottom: 2, height: 3, borderRadius: 2, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.14)' }}>
+    <View style={{ height: 3, width: `${ratio * 100}%`, backgroundColor: color }} />
+  </View>;
   return <View testID="turn-timer" accessibilityLabel={`${seconds}초 남음`} style={{ width: '100%', alignItems: 'center' }}>
-    <Text style={{ color, fontSize: 10, fontWeight: '700' }}>행동 중 · {seconds}초</Text>
-    <View style={styles.track}><View style={{ height: 4, width: `${ratio * 100}%`, backgroundColor: color }} /></View>
+    <Text style={{ color, fontSize: 9, lineHeight: 11, fontWeight: '600', fontVariant: ['tabular-nums'] }}>행동 중 · {seconds}초</Text>
+    <View style={styles.track}><View style={{ height: 3, width: `${ratio * 100}%`, backgroundColor: color }} /></View>
   </View>;
 }
 function Sheet({ title, close, children }: { title: string; close: () => void; children: React.ReactNode }) {
@@ -28,7 +32,7 @@ export function PotDetails({ hand, inBB }: { hand: HoldemView; inBB: boolean }) 
   const [opened, setOpened] = useState<string | null>(null);
   const name = (id: string) => hand.players.find(p => p.id === id)?.nickname ?? '플레이어';
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel="팟 상세 정보" onPress={() => setOpened(hand.id)} style={{ minHeight: 32, justifyContent: 'center' }}><Text style={styles.title}>POT  {chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB)}</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="팟 상세 정보" onPress={() => setOpened(hand.id)} style={{ minHeight: 28, justifyContent: 'center' }}><Text style={styles.pot}>POT  {chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB)}</Text></Pressable>
     {opened === hand.id && <Sheet title="팟 상세 정보" close={() => setOpened(null)}>
       {!hand.potDisplay && <Text style={styles.label}>서버 업데이트 후 상세 정보를 볼 수 있어요.</Text>}
       {hand.potDisplay?.pots.map((pot, i) => <View key={i} style={styles.section}><Text style={styles.label}>{i ? `사이드팟 ${i}` : '메인팟'} · {chipLabel(pot.amount, hand.bigBlind, inBB)}</Text><Text style={styles.detail}>승리 자격 · {pot.eligibleIds.map(name).join(', ')}</Text></View>)}
@@ -56,7 +60,7 @@ export function AllInEquity({ hand }: { hand: HoldemView }) {
   const name = (id: string) => hand.players.find(p => p.id === id)?.nickname ?? '플레이어';
   const percent = (n: number) => `${result?.mode === 'sampled' ? '약 ' : ''}${(n * 100).toFixed(1)}%`;
   return <View testID="all-in-equity">
-    <Pressable accessibilityRole="button" accessibilityLabel="올인 승률 상세" onPress={() => setOpened(hand.id)}><Text numberOfLines={2} style={styles.detail}>{result ? `기대 팟 지분 · ${result.shares.map(p => `${name(p.id)} ${percent(p.share)}`).join(' / ')}` : state?.key === key && state.failed ? '승률 계산 불가' : '공개 카드로 승률 계산 중…'}</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="올인 승률 상세" onPress={() => setOpened(hand.id)}><Text numberOfLines={2} style={styles.equity}>{result ? `기대 팟 지분 · ${result.shares.map(p => `${name(p.id)} ${percent(p.share)}`).join(' / ')}` : state?.key === key && state.failed ? '승률 계산 불가' : '공개 카드로 승률 계산 중…'}</Text></Pressable>
     {opened === hand.id && <Sheet title="올인 승률 상세" close={() => setOpened(null)}>
       <Text style={styles.detail}>승리: 해당 팟 단독 1위 · 무승부: 공동 1위 · 지분: 분할을 반영한 기대 팟 비율(홀수 칩 제외)</Text>
       <Text style={styles.detail}>{result ? result.mode === 'exact' ? `전수 계산 · ${result.samples}개 보드` : `근사 계산 · ${result.samples}회 · 개별 비율의 95% 오차 약 ±2.2%p 이하 (통계적 추정)` : state?.key === key && state.failed ? '승률 계산 불가' : '계산 중…'}</Text>
@@ -69,19 +73,24 @@ export function WinningFive({ hand }: { hand: HoldemView }) {
   const [opened, setOpened] = useState<string | null>(null);
   if (!winners.length) return null;
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel="승리 카드 5장 보기" onPress={() => setOpened(hand.id)}><Text style={styles.label}>승리 카드 5장 보기 ›</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="승리 카드 5장 보기" onPress={() => setOpened(hand.id)} style={{ minHeight: 24, justifyContent: 'center' }}><Text style={[styles.label, styles.backed]}>승리 카드 5장 보기 ›</Text></Pressable>
     {opened === hand.id && <Sheet title="승리 카드 5장" close={() => setOpened(null)}>{winners.map(({ player, best, pots }) => <View key={player.id} testID="winning-five" style={styles.section}>
       <Text style={styles.label}>{player.nickname} · {best.name}</Text><Text style={styles.detail}>{pots.map(i => i ? `사이드팟 ${i}` : '메인팟').join(' · ')}</Text>
       {[{ title: '홀 카드', cards: player.cards! }, { title: '커뮤니티 카드', cards: hand.board }].map(group => <View key={group.title}><Text style={styles.detail}>{group.title}</Text><View style={{ flexDirection: 'row', gap: 6 }}>{group.cards.map(card => {
         const used = best.cards.includes(card);
-        return <View key={card} testID={used ? 'winning-card' : 'unused-card'} accessibilityLabel={used ? '족보에 사용' : '사용 안 함'} style={{ padding: 2, borderWidth: 2, borderColor: used ? '#D6FF94' : 'transparent', opacity: used ? 1 : .3 }}><PlayingCard card={card} width={36} /></View>;
+        return <View key={card} testID={used ? 'winning-card' : 'unused-card'} accessibilityLabel={used ? '족보에 사용' : '사용 안 함'} style={{ padding: 2, borderWidth: 2, borderColor: used ? '#E3C98A' : 'transparent', opacity: used ? 1 : .3 }}><PlayingCard card={card} width={36} /></View>;
       })}</View></View>)}
     </View>)}</Sheet>}
   </>;
 }
 const styles = StyleSheet.create({
-  label: { color: '#D6FF94', fontSize: 12, textAlign: 'center' }, title: { color: '#F3F7F2', fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  label: { color: '#E3C98A', fontSize: 12, textAlign: 'center' }, title: { color: '#F3F7F2', fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  backed: { backgroundColor: 'rgba(6,10,9,0.78)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 1, overflow: 'hidden' },
+  // 6-3 on-table pieces: pot pill text, all-in share line and the hand-name tag under the hero cards.
+  pot: { color: '#E3C98A', fontSize: 14, lineHeight: 18, fontWeight: '600', textAlign: 'center', letterSpacing: 0.3, fontVariant: ['tabular-nums'] },
+  equity: { color: '#F4F0E6', fontSize: 11, lineHeight: 15, textAlign: 'center', backgroundColor: 'rgba(6,10,9,0.62)', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
+  handLabel: { color: '#E3C98A', fontSize: 11, lineHeight: 15, fontWeight: '600', textAlign: 'center', backgroundColor: 'rgba(6,10,9,0.72)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, marginTop: 2, overflow: 'hidden' },
   detail: { color: '#C6D9D0', fontSize: 11, textAlign: 'center', marginVertical: 3 }, section: { gap: 5, marginVertical: 12, alignItems: 'center' },
   backdrop: { flex: 1, backgroundColor: '#0009', justifyContent: 'center', alignItems: 'center', padding: 16 }, sheet: { width: '100%', maxWidth: 480, maxHeight: '90%', padding: 16, borderRadius: 16, backgroundColor: '#142D24' },
-  button: { minHeight: 44, justifyContent: 'center' }, track: { height: 4, width: '100%', backgroundColor: '#254438', borderRadius: 2, overflow: 'hidden' },
+  button: { minHeight: 44, justifyContent: 'center' }, track: { height: 3, width: '100%', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 2, overflow: 'hidden', marginTop: 1 },
 });

@@ -10,7 +10,7 @@ const port = Number(process.env.PORT || 4173);
   const result = await build({ entryPoints: [path.join(root, 'apps/mobile/test/browser/design-system-fixture.jsx')], bundle: true, write: false,
     platform: 'browser', format: 'iife', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', global: 'globalThis' },
     resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.json'],
-    loader: { '.otf': 'dataurl', '.ttf': 'dataurl', '.woff': 'dataurl' },
+    loader: { '.otf': 'dataurl', '.ttf': 'dataurl', '.woff': 'dataurl', '.jpg': 'dataurl' },
     alias: { '@react-native/assets-registry/registry': path.join(root, 'node_modules/react-native-web/dist/modules/AssetRegistry/index.js'),
       'react-native': path.join(root, 'apps/mobile/test/browser/native-web-shim.js'),
       'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts'),

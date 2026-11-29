@@ -9,7 +9,7 @@ export const webFontFaces: Face[] = [
   { family: 'TM Inter', weight: 500, src: require('../../assets/fonts/TMInter-Medium.otf'), format: 'opentype' },
   { family: 'TM Inter', weight: 600, src: require('../../assets/fonts/TMInter-SemiBold.otf'), format: 'opentype' },
   { family: 'TM Inter', weight: 700, src: require('../../assets/fonts/TMInter-Bold.otf'), format: 'opentype' },
-  { family: 'TM Display', weight: 400, src: require('../../assets/fonts/Italiana-Regular.ttf'), format: 'truetype' },
+  { family: 'TM Display', weight: 400, src: require('../../assets/fonts/LibreBaskerville-Regular.ttf'), format: 'truetype' },
   { family: 'TM Sans KR', weight: 400, src: require('../../assets/fonts/TMSansKR-Regular.woff'), format: 'woff', range: HANGUL_RANGE },
   { family: 'TM Sans KR', weight: 500, src: require('../../assets/fonts/TMSansKR-Medium.woff'), format: 'woff', range: HANGUL_RANGE },
   { family: 'TM Sans KR', weight: 700, src: require('../../assets/fonts/TMSansKR-Bold.woff'), format: 'woff', range: HANGUL_RANGE },

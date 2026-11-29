@@ -32,9 +32,11 @@ interface Props {
   onPress: (seat: number) => void;
   /** FT-FEAT-011: an occupied seat opens the reaction menu (your own: emotions, someone else's: throws). */
   onPressOccupied?: () => void;
+  /** 6-3 in-game table look (round empty seat, compact panel). The lobby seat map keeps the default look. */
+  variant?: 'grid' | 'table';
 }
 
-export function TableSeat({ info, pickable, blink, width, stack, onPress, onPressOccupied }: Props) {
+export function TableSeat({ info, pickable, blink, width, stack, onPress, onPressOccupied, variant = 'grid' }: Props) {
   const opacity = useRef(new Animated.Value(1)).current;
   const pulse = !!blink && pickable;
   useEffect(() => {
@@ -49,17 +51,19 @@ export function TableSeat({ info, pickable, blink, width, stack, onPress, onPres
   const empty = !info.occupied && !info.reserved;
   const enabled = empty && pickable;
   const touch = !empty && info.occupied && !!onPressOccupied;
+  const table = variant === 'table';
   return <Animated.View style={{ opacity, width }}>
     <Pressable testID={empty ? 'table-empty-seat' : 'table-seat'} android_disableSound accessibilityRole="button"
       accessibilityLabel={`${info.seat + 1}번 자리 ${info.label}`} accessibilityHint={enabled ? '눌러서 바이인 금액을 고르고 앉기' : undefined}
       accessibilityState={{ disabled: !enabled && !touch }} disabled={!enabled && !touch} onPress={() => touch ? onPressOccupied!() : onPress(info.seat)}
-      style={[styles.seat, empty && styles.empty, enabled && styles.open, info.reserved && styles.reserved, info.mine && styles.mine]}>
-      <View style={styles.number}><Text style={styles.numberText}>{info.seat + 1}</Text></View>
-      {!empty && <View style={styles.info}>
-        <Text numberOfLines={1} style={styles.name}>{info.label}</Text>
-        <Text numberOfLines={1} style={styles.detail}>{stack !== undefined && info.occupied ? `${stack.toLocaleString()} · ` : ''}{info.detail}</Text>
+      style={table ? [t.seat, empty ? [t.empty, { height: width, borderRadius: width / 2 }] : t.panel, enabled && t.open, info.reserved && t.reserved, info.mine && t.mine]
+        : [styles.seat, empty && styles.empty, enabled && styles.open, info.reserved && styles.reserved, info.mine && styles.mine]}>
+      {(!table || empty) && <View style={table ? t.number : styles.number}><Text style={table ? t.numberText : styles.numberText}>{info.seat + 1}</Text></View>}
+      {!empty && <View style={table ? t.info : styles.info}>
+        <Text numberOfLines={1} style={table ? t.name : styles.name}>{info.label}</Text>
+        <Text numberOfLines={1} style={table ? t.detail : styles.detail}>{stack !== undefined && info.occupied ? `${stack.toLocaleString()} · ` : ''}{info.detail}</Text>
       </View>}
-      {empty && enabled && <Text numberOfLines={1} style={styles.cta}>앉기</Text>}
+      {empty && enabled && <Text numberOfLines={1} style={table ? t.cta : styles.cta}>앉기</Text>}
     </Pressable>
   </Animated.View>;
 }
@@ -75,4 +79,19 @@ const styles = StyleSheet.create({
   name: { color: '#FAF6E9', fontSize: 11, fontWeight: '600' },
   detail: { color: '#A8B6AD', fontSize: 9, marginTop: 1 },
   cta: { color: '#D5BD7F', fontSize: 11, fontWeight: '700' },
+});
+// In-game table look (6-3): matches the seat panels drawn on the table artwork.
+const t = StyleSheet.create({
+  seat: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  empty: { backgroundColor: 'rgba(9,12,11,0.62)', borderWidth: 1, borderColor: 'rgba(110,104,90,0.55)', gap: 0 },
+  panel: { backgroundColor: 'rgba(9,12,11,0.86)', borderRadius: 8, borderWidth: 1, borderColor: 'rgba(110,104,90,0.45)', paddingHorizontal: 5, paddingVertical: 4 },
+  open: { borderColor: '#C9A75A', borderStyle: 'dashed' },
+  reserved: { borderColor: 'rgba(185,146,74,0.6)' },
+  mine: { borderColor: '#E3C98A', borderWidth: 1.5 },
+  number: { alignItems: 'center', justifyContent: 'center' },
+  numberText: { color: '#C9A75A', fontWeight: '600', fontSize: 12, lineHeight: 15 },
+  info: { alignItems: 'center', maxWidth: '100%' },
+  name: { color: '#F4F0E6', fontSize: 11, fontWeight: '500' },
+  detail: { color: '#9CA7A3', fontSize: 9, marginTop: 1 },
+  cta: { color: '#E3C98A', fontSize: 9, fontWeight: '600', lineHeight: 11 },
 });

@@ -21,7 +21,7 @@ export function turnRemaining(hand: HoldemView, serverNow: number) {
 }
 export function turnVisual(seconds: number, durationMs: number) {
   const ratio = Math.max(0, Math.min(1, seconds * 1000 / Math.max(1, durationMs)));
-  return { ratio, color: ratio <= .2 ? '#FF847C' : ratio <= .5 ? '#FFD479' : '#D6FF94' };
+  return { ratio, color: ratio <= .2 ? '#FF847C' : ratio <= .5 ? '#F0C97A' : '#C9A75A' };
 }
 
 /** Server epoch plus monotonic elapsed time; a local wall-clock correction cannot move a turn. */

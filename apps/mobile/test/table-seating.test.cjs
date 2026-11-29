@@ -1,4 +1,5 @@
 // Table seating UI (FT-FEAT-001~006 checks moved from the removed SeatPanel/RebuyButton, FT-FEAT-008).
+const { designModules } = require('./design-stubs.cjs');
 // Each test names the former check it carries over; the conditions are kept, only the component changed:
 // seat grid → TableSeatMap/TableSeat, status line → ParticipationBanner, host rows → ApprovalPanel,
 // stand-up and chip request buttons → left menu (SideMenuDrawer).
@@ -256,7 +257,7 @@ test('hand status: left (fold / all-in), disconnected, all-in then disconnected,
 
 test('table: the departed player stays at its hand seat with status and bets; the room seat state is separate', () => {
   const stub = { PlayingCard: 'PlayingCard' };
-  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { 'react-native': native, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': stub,
+  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { ...designModules, 'react-native': { ...native, Image: 'Image' }, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': stub,
     '../services/betting': { chipLabel: v => String(v) }, '../services/participation': participationModule, '../services/tableLayout': layout, './TableSeat': tableSeat,
     '../services/handStatus': handStatus, '../services/social': compile('apps/mobile/src/services/social.ts'), './Reactions': { ReactionLayer: 'ReactionLayer', ReactionPicker: 'ReactionPicker' } });
   const view = walk(PokerTable({ room: handRoom(), playerId: 'a', seconds: 9, connected: true, width: 390, height: 600, onReveal() {}, onPickSeat() {} }));
