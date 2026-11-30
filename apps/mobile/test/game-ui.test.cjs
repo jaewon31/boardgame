@@ -146,7 +146,7 @@ test('fold, call and check keep their original actions', () => {
 test('pot renders with the board; names and chips sit on seat panels, only deliberate tags carry their own backing', () => {
   const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', {
     'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', Pressable: 'Pressable', Image: 'Image', ScrollView: 'ScrollView', StyleSheet: { create: x => x } },
-    './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' }, ...designModules,
+    './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' }, './PokerChip': { ChipStack: 'ChipStack' }, ...designModules,
     '../services/betting': betting, ...physicalSeatStubs,
   });
   for (const won of [false, true]) {

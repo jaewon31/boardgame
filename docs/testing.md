@@ -588,3 +588,28 @@ Windows Node 24.19.0, Chrome 157.0.8103.80, feature/seat-management, `7dbe96f` +
 ## 2026-11-29 6-2 공통 디자인 시스템 (Codex)
 
 Windows Node24.19.0·Chrome157, f037ec0+작업본. 타입0·서버416/416·모바일131/131·웹/PWA·input·seat29·UX43·betting30·신규 `node scripts/test-design-system.cjs` 28/28 PASS. 신규 스크립트는 loopback 갤러리, 외부 요청 차단, `.qa-web/design-system`에 상태/반응형/모달/확대 캡처와 report.json 저장. 최초 서버415/416 및 하네스/접근성/확대 보완 내역, 실행 명령과 미검증 범위는 [보고서](table-mate-design-system.md). 실기기/원격 배포 검증 아님.
+
+## 2026-11-30 FT-UI-021 카드·칩 게임 적용 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0) |
+| --- | --- |
+| `node scripts/test-ingame-card-chip.cjs after --expect-new` (신규) | 126장(2~10인 × 6개 폭 + 엣지 상황), 문제 1장(변경 전부터 있던 것), 기능 확인 5/5 |
+| `node scripts/test-card-chip-preview.cjs` | 62/62 |
+| `node scripts/capture-ingame.cjs .qa-web/ingame-after` | 43장, 레이아웃 문제 0 |
+| 타입 · 서버 단위 · 모바일 단위 | 0 · 416/416 · 138/138 |
+| 기존 E2E | input·game·seat 통과, betting 30, capacity 26, table-ux 43, information 25, social 42, review-focus 통과 |
+| `test-design-system` · `test-p2-browser` | 실패. HEAD 소스에서도 재현(FT-BUG-019·FT-BUG-020) |
+
+엣지 하네스는 `--serve`로 실행해 http://127.0.0.1:4175/?seats=10&scenario=bets 를 열 수 있다(scenario: bets|sidepot|runout|showdown|rabbit). 상세는 [디자인 시스템 6-3-2](table-mate-design-system.md).
+
+### FT-UI-021 Codex 독립 검증 (2026-11-30)
+
+| 항목 | 결과 |
+| --- | --- |
+| 신규 치명적 문제 · 카드 적용 누락 · 칩 금액 오류 | 없음 |
+| 서버 · 프로토콜 · 게임 로직 변경 | 없음 |
+| 타입 검사 · 모바일 단위 | 0 · 138/138 |
+| `node scripts/test-ingame-card-chip.cjs` | 126장 중 겹침 1장(기존 320×568 6인 사이드팟, 종료 코드 1), 기능 확인 5/5 |
+| 나머지 E2E · 전체 스크린샷 검토 | Codex 사용량 제한으로 생략. 해당 범위는 위 Claude Code 실행 결과만 있음 |
+
+판정: 로컬 검증 범위 완료(FT-UI-021 VERIFIED). 실기기·설치형 PWA는 9단계 FT-TEST-013, 남은 겹침은 FT-UI-016, FT-BUG-019·020은 기존 결함으로 유지한다.

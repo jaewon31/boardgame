@@ -13,7 +13,8 @@ import type { ReactionId, Card } from '@boardgame/shared';
 import type { LiveReaction } from '../services/RoomClient';
 import { boardCards, canEmote, canShowCard, rabbitAvailable, throwTarget, visibleCards, type PickerState } from '../services/social';
 import { ReactionLayer, ReactionPicker, type SeatPoints } from './Reactions';
-import { stageLayout, type StageLayout, type StageSlot } from '../services/tableStage';
+import { BET_PILL, stageLayout, type StageLayout, type StageSlot } from '../services/tableStage';
+import { ChipStack } from './PokerChip';
 import { tableSkinFor } from '../design/tableSkins';
 import { colors, font, gold } from '../design/tokens';
 
@@ -45,11 +46,19 @@ function Avatar({ name, size, lit }: { name: string; size: number; lit?: boolean
     <Text style={[styles.initial, { fontSize: Math.round(size * 0.42), lineHeight: Math.round(size * 0.5) }]}>{name.slice(0, 1).toUpperCase()}</Text>
   </View>;
 }
-/** Bet in front of a seat, on the side facing the felt. */
-function BetChip({ amount, side, pod }: { amount: string; side: StageSlot['bet']; pod: { width: number; height: number } }) {
-  const place: ViewStyle = side === 'right' ? { left: pod.width + 2, top: pod.height / 2 - 10 } : side === 'left' ? { right: pod.width + 2, top: pod.height / 2 - 10 }
-    : side === 'below' ? { top: pod.height + 2, left: 0, right: 0, alignItems: 'center' } : { bottom: pod.height + 2, left: 0, right: 0, alignItems: 'center' };
-  return <View pointerEvents="none" style={[styles.betWrap, place]}><View style={styles.bet}><View style={styles.chipDot} /><Text numberOfLines={1} style={styles.betText}>{amount}</Text></View></View>;
+/** FT-UI-021 bet pill: a mini chip pile (one svg, capped columns) and the unchanged amount label (chips or BB). */
+function BetPill({ chips, label, testID }: { chips: number; label: string; testID: string }) {
+  return <View testID={testID} style={styles.bet}>
+    <ChipStack amount={chips} chipSize={BET_PILL.chip} maxColumns={BET_PILL.columns} maxPerColumn={BET_PILL.perColumn} label={false} />
+    <Text numberOfLines={1} style={styles.betText}>{label}</Text>
+  </View>;
+}
+/** Bet in front of a seat, on the side facing the felt (stageLayout picks a side clear of cards, hero and other seats). */
+function BetChip({ chips, label, side, align = 'center', pod }: { chips: number; label: string; side: StageSlot['bet']; align?: StageSlot['betAlign']; pod: { width: number; height: number } }) {
+  const half = BET_PILL.h / 2, alignItems = align === 'start' ? 'flex-start' : align === 'end' ? 'flex-end' : 'center';
+  const place: ViewStyle = side === 'right' ? { left: pod.width + 2, top: pod.height / 2 - half } : side === 'left' ? { right: pod.width + 2, top: pod.height / 2 - half }
+    : side === 'below' ? { top: pod.height + 2, left: 0, right: 0, alignItems } : { bottom: pod.height + 2, left: 0, right: 0, alignItems };
+  return <View pointerEvents="none" style={[styles.betWrap, place]}><BetPill testID="seat-bet" chips={chips} label={label} /></View>;
 }
 
 function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole, reveals, onPress, layout }: { hideHole?: boolean; holeMotion?: CardMotion; inBB: boolean; player: HandPlayer; hand: HoldemView; room: LobbyRoom; seconds: number;
@@ -136,7 +145,7 @@ function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visua
   const { hero } = stage;
   const note = myWin ? `지급 ${chipLabel(myWin.amount, hand.bigBlind, inBB)} · ${myWin.handName}` : me.folded ? '이번 판 폴드' : hand.street === 'complete' && me.revealed ? '모두에게 공개된 패' : '';
   return <View testID="web-hero" style={[styles.hero, { width: hero.width, left: hero.centerX - hero.width / 2, bottom: stage.height - hero.bottom }]}>
-    {me.roundBet > 0 && hand.street !== 'complete' && <View pointerEvents="none" style={styles.heroBet}><View style={styles.bet}><View style={styles.chipDot} /><Text style={styles.betText}>{chipLabel(me.roundBet, hand.bigBlind, inBB)}</Text></View></View>}
+    {me.roundBet > 0 && hand.street !== 'complete' && <View pointerEvents="none" style={styles.heroBet}><BetPill testID="hero-bet" chips={me.roundBet} label={chipLabel(me.roundBet, hand.bigBlind, inBB)} /></View>}
     <View style={[styles.heroCards, { gap: Math.round(hero.cardWidth * 0.12) }, me.folded && styles.folded]}>{[0, 1].map(i => { const index = i as 0 | 1, card = <PlayingCard card={visual?.holePending ? undefined : me.cards?.[i]} width={hero.cardWidth} motion={visual?.hole} />;
       // Settled hand: touch a card to show it; a shown card stays lifted (it cannot be hidden again).
       const shown = !!me.shownCards?.[i] || (me.revealed && hand.street === 'complete');
@@ -177,7 +186,7 @@ function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal
       const slot = stage.slots[i];
       return <View key={p.id} testID="web-seat" accessibilityLabel={`${p.nickname} 자리`} style={[styles.position, podBox(slot, stage.pod)]}>
         <Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} layout={stage.pod} />
-        {p.roundBet > 0 && <BetChip amount={chipLabel(p.roundBet, hand.bigBlind, inBB)} side={slot.bet} pod={stage.pod} />}
+        {p.roundBet > 0 && <BetChip chips={p.roundBet} label={chipLabel(p.roundBet, hand.bigBlind, inBB)} side={slot.bet} align={slot.betAlign} pod={stage.pod} />}
       </View>;
     })}
     <Community room={room} hand={hand} stage={stage} inBB={inBB} visual={visual} connected={connected} />
@@ -215,7 +224,7 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onRev
       points[seat] = { x: slot.x, y: slot.y - stage.pod.height / 2 + stage.pod.avatar / 2 };
       if (dealt) return <View key={seat} testID="web-seat" accessibilityLabel={`${dealt.nickname} 자리`} style={[styles.position, podBox(slot, stage.pod)]}>
         <Seat player={dealt} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} reveals={social?.reveals} onPress={throwAt(dealt.id, seat)} layout={stage.pod} />
-        {dealt.roundBet > 0 && <BetChip amount={chipLabel(dealt.roundBet, hand.bigBlind, inBB)} side={slot.bet} pod={stage.pod} />}
+        {dealt.roundBet > 0 && <BetChip chips={dealt.roundBet} label={chipLabel(dealt.roundBet, hand.bigBlind, inBB)} side={slot.bet} align={slot.betAlign} pod={stage.pod} />}
       </View>;
       const occupant = room.players.find(p => p.seat === seat);
       const box = info.occupied || info.reserved ? podBox(slot, stage.pod) : { width: w, left: slot.x - w / 2, top: slot.y - w / 2 };
@@ -259,8 +268,7 @@ const styles = StyleSheet.create({
   folded: { opacity: 0.45 },
   center: { textAlign: 'center' },
   betWrap: { position: 'absolute' },
-  bet: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 5, height: 18, borderRadius: 9, backgroundColor: 'rgba(6,10,9,0.72)' },
-  chipDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: gold.base, borderWidth: 1.5, borderColor: '#F4F0E6' },
+  bet: { flexDirection: 'row', alignItems: 'center', gap: BET_PILL.gap, paddingLeft: BET_PILL.padLeft, paddingRight: BET_PILL.padRight, height: BET_PILL.h, borderRadius: BET_PILL.h / 2, backgroundColor: 'rgba(6,10,9,0.72)' },
   betText: { color: colors.text, fontSize: 10, lineHeight: 13, ...font('semibold'), fontVariant: ['tabular-nums'] },
   potRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 },
   pot: { borderRadius: 999, backgroundColor: 'rgba(6,10,9,0.62)', borderWidth: 1, borderColor: 'rgba(185,146,74,0.45)', paddingHorizontal: 12 },

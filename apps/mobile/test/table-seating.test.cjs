@@ -257,7 +257,7 @@ test('hand status: left (fold / all-in), disconnected, all-in then disconnected,
 
 test('table: the departed player stays at its hand seat with status and bets; the room seat state is separate', () => {
   const stub = { PlayingCard: 'PlayingCard' };
-  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { ...designModules, 'react-native': { ...native, Image: 'Image' }, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': stub,
+  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { ...designModules, 'react-native': { ...native, Image: 'Image' }, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': stub, './PokerChip': { ChipStack: 'ChipStack' },
     '../services/betting': { chipLabel: v => String(v) }, '../services/participation': participationModule, '../services/tableLayout': layout, './TableSeat': tableSeat,
     '../services/handStatus': handStatus, '../services/social': compile('apps/mobile/src/services/social.ts'), './Reactions': { ReactionLayer: 'ReactionLayer', ReactionPicker: 'ReactionPicker' } });
   const view = walk(PokerTable({ room: handRoom(), playerId: 'a', seconds: 9, connected: true, width: 390, height: 600, onReveal() {}, onPickSeat() {} }));

@@ -5,7 +5,9 @@ import type { NormRect, TableSkin } from '../design/tableSkins';
 // Seat order/assignment stays with the server and seatRing(); this only says where each slot is drawn.
 
 export type BetSide = 'left' | 'right' | 'above' | 'below';
-export interface StageSlot { x: number; y: number; bet: BetSide }
+/** `betAlign`: for above/below bets, which pod edge the pill lines up with (edge seats keep a wide pill on screen). */
+export interface StageSlot { x: number; y: number; bet: BetSide; betAlign?: BetAlign }
+export type BetAlign = 'start' | 'center' | 'end';
 export interface StageLayout {
   /** Drawn height (≥ viewport height; larger means the table scrolls). */
   height: number; scroll: boolean;
@@ -32,6 +34,14 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const SIDE_GAP = 0.155;
 /** Status/controls row height reserved above a scrolling table. */
 const STATUS_ROW = 48;
+/**
+ * FT-UI-021 bet pill (PokerTable BetPill): mini ChipStack (14 px chips, ≤ 2 columns × 4) + the amount label.
+ * `w` is the collision estimate for a typical wide bet (2 chip columns + a 7-character amount such as 999,400);
+ * longer amounts still render in full, and the layout check (scripts/test-ingame-card-chip.cjs) measures them.
+ */
+export const BET_PILL = { h: 20, w: 84, chip: 14, columns: 2, perColumn: 4, gap: 3, padLeft: 3, padRight: 6 } as const;
+/** Height of the viewer's block above its own hole cards' height: own bet (20 + 4), hand label, panel and timer. */
+const HERO_EXTRA = 100;
 
 export function podMetrics(imageWidth: number) {
   const width = clamp(Math.round(imageWidth * 0.2), 64, 88);
@@ -64,25 +74,41 @@ export function stageLayout(width: number, viewportHeight: number, skin: TableSk
   // Cards cover the printed slot (slightly taller than it), centred on it.
   const cardWidth = Math.min(...boxes.map(b => b.width * 0.92));
   const cards = boxes.map(b => ({ left: b.left + (b.width - cardWidth) / 2, top: b.top + (b.height - cardWidth * 1.4) / 2 }));
-  // Areas a bet chip must not cover: the five cards and the pot pill under them.
-  const keepOut = [{ x: boxes[0].left, y: boxes[0].top, w: boxes[4].left + boxes[4].width - boxes[0].left, h: boxes[0].height },
-    { x: width / 2 - 64, y: boxes[0].top + boxes[0].height, w: 128, h: 34 }];
-  const CHIP = { w: 58, h: 18 };
-  const chipAt = (x: number, y: number, side: BetSide) => side === 'right' ? { x: x + pod.width / 2 + 2, y: y - CHIP.h / 2, ...CHIP } : side === 'left' ? { x: x - pod.width / 2 - 2 - CHIP.w, y: y - CHIP.h / 2, ...CHIP }
-    : side === 'below' ? { x: x - CHIP.w / 2, y: y + pod.height / 2 + 2, ...CHIP } : { x: x - CHIP.w / 2, y: y - pod.height / 2 - 2 - CHIP.h, ...CHIP };
-  const hits = (a: { x: number; y: number; w: number; h: number }) => keepOut.some(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h);
-  const slots = ringAnchors(skin, ringCount, !viewerSeated).map(anchor => {
-    const p = at(anchor), [nx, ny] = anchor;
-    const x = clamp(p.x, pod.width / 2 + 2, width - pod.width / 2 - 2), y = p.y;
-    // Prefer the side facing the felt; fall back to above/below when that would cover the cards or the pot.
-    const inward: BetSide = nx < 0.35 ? 'right' : nx > 0.65 ? 'left' : ny < 0.5 ? 'below' : 'above';
-    const bet = ([inward, ny < 0.5 ? 'below' : 'above', ny < 0.5 ? 'above' : 'below'] as BetSide[]).find(side => !hits(chipAt(x, y, side))) ?? inward;
-    return { x, y, bet };
-  });
   const heroCard = clamp(Math.round(image.width * 0.11), 32, 54);
+  const heroWidth = Math.max(pod.width + 24, heroCard * 2 + 40), heroBottom = image.top + skin.heroBottom * image.height;
+  // Areas a bet pill must not cover: the five cards, the pot pill under them, and (FT-UI-021) the viewer's block
+  // (own bet + hole cards + hand label + panel) and every seat pod, so wider chip pills never sit on a player.
+  type Box = { x: number; y: number; w: number; h: number };
+  const keepOut: Box[] = [{ x: boxes[0].left, y: boxes[0].top, w: boxes[4].left + boxes[4].width - boxes[0].left, h: boxes[0].height },
+    { x: width / 2 - 64, y: boxes[0].top + boxes[0].height, w: 128, h: 34 }];
+  if (viewerSeated) { const h = heroCard * 1.4 + HERO_EXTRA, w = Math.max(heroWidth, heroCard * 2.12 + 8); keepOut.push({ x: width / 2 - w / 2, y: heroBottom - h, w, h }); }
+  const CHIP = { w: BET_PILL.w, h: BET_PILL.h };
+  const alignedX = (x: number, align: BetAlign) => align === 'start' ? x - pod.width / 2 : align === 'end' ? x + pod.width / 2 - CHIP.w : x - CHIP.w / 2;
+  const chipAt = (x: number, y: number, side: BetSide, align: BetAlign): Box => side === 'right' ? { x: x + pod.width / 2 + 2, y: y - CHIP.h / 2, ...CHIP } : side === 'left' ? { x: x - pod.width / 2 - 2 - CHIP.w, y: y - CHIP.h / 2, ...CHIP }
+    : side === 'below' ? { x: alignedX(x, align), y: y + pod.height / 2 + 2, ...CHIP } : { x: alignedX(x, align), y: y - pod.height / 2 - 2 - CHIP.h, ...CHIP };
+  const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const centres = ringAnchors(skin, ringCount, !viewerSeated).map(anchor => {
+    const p = at(anchor);
+    return { anchor, x: clamp(p.x, pod.width / 2 + 2, width - pod.width / 2 - 2), y: p.y };
+  });
+  const pods: Box[] = centres.map(c => ({ x: c.x - pod.width / 2, y: c.y - pod.height / 2, w: pod.width, h: pod.height }));
+  const placed: Box[] = [];
+  const slots = centres.map(({ anchor: [nx, ny], x, y }, i) => {
+    // Prefer the side facing the felt, then above/below, then the outer side; a side is free when the pill stays on
+    // screen and clear of the cards, the pot, the viewer's block, the other seats and the pills already placed.
+    const inward: BetSide = nx < 0.35 ? 'right' : nx > 0.65 ? 'left' : ny < 0.5 ? 'below' : 'above';
+    const outward: BetSide = inward === 'right' ? 'left' : inward === 'left' ? 'right' : inward === 'below' ? 'above' : 'below';
+    const order = [...new Set<BetSide>([inward, ny < 0.5 ? 'below' : 'above', ny < 0.5 ? 'above' : 'below', outward])];
+    // Above/below a side seat, the pill starts at the pod edge nearest the screen edge and grows toward the felt.
+    const betAlign: BetAlign = nx < 0.35 ? 'start' : nx > 0.65 ? 'end' : 'center';
+    const free = (box: Box) => box.x >= 0 && box.x + box.w <= width && !keepOut.some(b => overlaps(box, b)) && !pods.some((b, j) => j !== i && overlaps(box, b)) && !placed.some(b => overlaps(box, b));
+    const bet = order.find(side => free(chipAt(x, y, side, betAlign))) ?? inward;
+    placed.push(chipAt(x, y, bet, betAlign));
+    return { x, y, bet, betAlign };
+  });
   return {
     height, scroll: height > viewportHeight + 0.5, image, pod, slots,
     board: { cardWidth, cards, top: boxes[0].top, bottom: boxes[0].top + boxes[0].height, left: boxes[0].left, right: boxes[4].left + boxes[4].width },
-    hero: { centerX: width / 2, bottom: image.top + skin.heroBottom * image.height, cardWidth: heroCard, width: Math.max(pod.width + 24, heroCard * 2 + 40) },
+    hero: { centerX: width / 2, bottom: heroBottom, cardWidth: heroCard, width: heroWidth },
   };
 }

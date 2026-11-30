@@ -4,6 +4,10 @@
 
 ## 1. 기준점
 
+**최신: 2026-11-30 Claude Code · FT-UI-021 마감.** Codex 독립 검증(신규 치명적 문제 없음)을 기록하고 FT-UI-021을 VERIFIED(로컬 검증 범위)로 바꿨다. 사용자 지시로 로컬 커밋 2개를 만들었다: `docs: record UI UX improvement roadmap`(UI/UX 개선 계획 문서), `feat: integrate classic cards and poker chip artwork`(카드·칩 구현과 마감 문서). 정확한 SHA는 `git log -2`. `.agents/`와 007 SQL은 커밋에서 제외했다. push·배포 없음. 다음 단계는 6-4(FT-UI-012~019·FT-BUG-018)이며 사용자 착수 지시를 기다린다.
+
+**최신: 2026-11-30 Claude Code · 6-3-2 FT-UI-021 카드·칩 실제 게임 적용(미커밋).** 확정 카드(`ClassicCardArtwork`)를 카드가 보이는 모든 영역에 적용하고, 베팅 표시를 미니 칩 알약으로 바꾸고, `stageLayout`의 충돌 기준을 조정했다. 로컬 자동 검증 완료(5절 기록). 미커밋 변경은 두 묶음이다. (1) 이전 UI/UX 계획 문서: `docs/decisions.md`의 "UI/UX Pro Max 분석 반영 정책" 절, 체크리스트 6-4·6-5 항목(FT-UI-012~020·FT-BUG-018)·로드맵·FT-UI-006/007/FT-ANIM-011 이력. (2) FT-UI-021 카드·칩: 5절 기록의 파일 목록. push·배포 없음.
+
 **최신: 2026-11-30 Claude Code · UI/UX 개선 계획 문서화(문서만, 미커밋).** 6-4 인게임 디자인 시스템 완성(FT-UI-012~019·FT-BUG-018)과 6-5 홈·로비 적용(FT-UI-020)을 체크리스트에 등록하고, 정책을 [decisions.md](../decisions.md#2026-11-30--uiux-pro-max-분석-반영-정책)에 기록. 제품 코드 무변경, 6-4는 착수 지시 대기.
 
 **최신: 2026-11-30 Claude Code · 6-3-1 FT-UI-011a 테이블 배경·버튼 시각 보정(로컬 커밋 `style: chairless table and premium action buttons`, 부모 `a173d54`).** 의자 없는 테이블로 교체(좌표 ±2px 일치, 그대로 사용). 공통 `Gradient` 버튼 마감과 `ActionSurface`를 추가해 액션 바·레이즈 패널·공통 Button에 적용. 클라우드·VM Node 22 전 회귀 PASS, 캡처 변경 전후 각 43장 문제 0. **Windows Node 24 미실행**(스크립트 준비). [6-3-1 절](../table-mate-ingame-ui.md#6-3-1-테이블-배경버튼-시각-보정-ft-ui-011a). push/배포 없음.
@@ -359,6 +363,50 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-30 KST · Claude Code · 마감(FT-UI-021 독립 검증 기록 + 분리 커밋)
+- 브랜치/HEAD: feature/seat-management, 부모 `4091fff` 위에 로컬 커밋 2개(계획 문서 → 카드·칩). push·배포 없음
+- Codex 독립 검증(사용자 전달): 신규 치명적 문제 없음, 카드 적용 누락·칩 금액 오류 없음, 서버·프로토콜·게임 로직 변경 없음, 타입 0, 모바일 138/138, 극단 상황 126장 중 기존 겹침 1장(320×568 6인 사이드팟, 종료 코드 1), 기능 5/5. 사용량 제한으로 나머지 E2E와 전체 스크린샷 검토는 생략
+- 한 일: 체크리스트(FT-UI-021 VERIFIED·로컬 범위, FT-UI-016에 320px 사이드팟 겹침 등록, 작업 이력), `docs/testing.md`, 이 문서, `docs/PROJECT_STATUS.md` 갱신. 추가 기능·디자인 변경과 전체 회귀 재실행은 하지 않음(지시)
+- 커밋 분리: 첫 커밋에는 계획 문서 변경만 넣었다(`docs/decisions.md`의 UI/UX Pro Max 정책 절, 체크리스트의 FT-UI-010·011 누락 행 보완, 6-4·6-5 항목, 로드맵, FT-UI-006/007/FT-ANIM-011 이력, 계획 작업 이력, 이 문서의 계획 기록). 나머지는 둘째 커밋에 넣었다
+- 유지: FT-BUG-019·FT-BUG-020은 기존 결함(BACKLOG)
+- 미검증: iOS/Android 실기기, 설치형 PWA, 저사양 기기, 실제 다인원 실플레이 → 9단계 FT-TEST-013
+- 승인 대기: 6-4 착수, push(별도 승인)
+
+### 2026-11-30 KST · Claude Code · 구현(FT-UI-021 4차: 카드·칩 실제 게임 적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `4091fff`. 미커밋. `.agents/`와 007 SQL은 미접촉. push·배포 없음
+- 한 일 (FT-UI-021 묶음 전체):
+  - 앱: 신규 `components/ClassicCard.tsx`·`PokerChip.tsx`·`services/chipStack.ts`. `PokerCards.tsx`(기본 아트를 클래식 카드로, 선택 prop `Artwork`), `RiverSqueeze.tsx`(클래식 카드 그림), `PokerTable.tsx`(BetPill: 미니 ChipStack + 기존 금액 문구, 베팅 testID `seat-bet`·`hero-bet`), `services/tableStage.ts`(`BET_PILL` 84×20, 내 영역·다른 좌석·먼저 놓인 알약·화면 밖 회피, `betAlign`)
+  - 테스트: 신규 `test/card-chip.test.cjs`·`test/table-stage-bets.test.cjs`. 기존 VM 스텁 4개(`card-animation`·`game-ui`·`social-ui`·`table-seating`)에는 신규 import 스텁만 추가(검사 항목 무변경). `test/browser/card-chip-preview-fixture.jsx`·`ingame-card-chip-fixture.jsx`, `scripts/test-card-chip-preview.cjs`·`test-ingame-card-chip.cjs`
+  - 문서: 체크리스트 FT-UI-021·FT-BUG-019·FT-BUG-020, `docs/decisions.md` 6-3-2 절, 디자인 시스템 문서 6-3-2 4차 절, `docs/testing.md`, 이 기록
+- 실행한 테스트(Windows Node 24.19.0, 로그 `.qa-web/verify-ui021/`): 타입 0, 서버 416/416, 모바일 138/138, 웹 export·릴리스·Pages 통과. E2E input·game·seat 통과, betting 30, capacity 26, table-ux 43, information 25, social 42, review-focus 통과, 카드칩 프리뷰 62/62. 실서버 인게임 캡처 43장 문제 0. 인게임 엣지 126장 중 문제 1장(변경 전 25장, 남은 1장은 변경 전부터 있던 것)
+- 실패(기존 결함, HEAD 소스로 재현): `test-design-system` 320px 라벨(FT-BUG-019), `test-p2-browser` 쇼다운 미니 카드 겹침 판정(FT-BUG-020)
+- 미검증: iOS/Android 실기기(SVG 카드 서체·칩 렌더 성능), 설치형 PWA, 저사양 기기 프레임, 실제 다인원 실플레이. 실서버 캡처의 변경 전 이미지는 만들지 않았다(변경 전후 비교는 합성 상태 하네스로 함)
+- 작업 중 사고: 문서 기록 명령에서 셸 역따옴표가 명령으로 해석돼 로컬 검사 3개(프리뷰·엣지·실서버 캡처)가 한 번 더 실행됐다. 원격 변경은 없었고, 깨진 문서 문구는 바로 고쳤다
+- 검수 요청: `stageLayout` 베팅 위치 선택 순서와 `BET_PILL.w` 추정치(1,000,000 같은 긴 금액은 실측 검사로 확인), RiverSqueeze 카드 모양
+- 승인 대기: 결과 검토 후 커밋(계획 문서 묶음과 FT-UI-021 묶음을 나눠 커밋하는 것을 권장)
+
+### 2026-11-30 KST · Claude Code · 구현(FT-UI-021 3차: 채택 앞면 지정 + 뒷면 단순화, 게임 미적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `4091fff`. 미커밋. `.agents/`와 007 SQL은 미접촉. push·배포 없음
+- 한 일: `ClassicCard.tsx`의 `ClassicCardArtwork`가 채택 앞면 `faceAdopted`(= `faceTunedBold`)를 쓰도록 바꿨다. 1차 앞면은 비교용 `ClassicCardArtworkRound1`로 남겼다. 뒷면은 아이보리 테두리와 네이비 바탕만 남기고 패턴·메달리온을 없앴다. 프리뷰 fixture와 검사 스크립트, `card-chip.test.cjs`를 이에 맞게 갱신했다. 칩은 무변경
+- 실행한 테스트: 프리뷰 62/62, 모바일 단위 136/136, 타입 0. 게임 코드는 바꾸지 않아 게임 E2E는 다시 돌리지 않음
+- 미검증: 실기기·PWA
+- 승인 대기: 게임 적용(`stageLayout` 칩 회피 상자 조정 포함), 커밋
+
+### 2026-11-30 KST · Claude Code · 구현(FT-UI-021 2차: 카드 미세 조정 + 6·10인 테이블 프리뷰, 게임 미적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `4091fff`. 미커밋. `.agents/`와 007 SQL은 미접촉. push·배포 없음
+- 한 일: `ClassicCard.tsx`에 `ClassicFaceSpec`·`faceRound1`/`faceTuned`/`faceTunedBold`, `classicCardArtwork(spec)`, `ClassicCardArtworkTuned`/`TunedBold`를 추가했다(`ClassicCardArtwork`는 1차 그대로). 프리뷰 fixture에 조정 비교 섹션과 실제 테이블 이미지·`stageLayout` 기반 6인·10인 정적 테이블(카드 변형 전환 포함)을 추가했다. 검증 스크립트에 테이블 검사와 캡처를, `card-chip.test.cjs`에 조정 사양 테스트를 추가했다. 칩은 무변경이며 1·5·25 액면은 승인됐다
+- 실행한 테스트: 프리뷰 61/61, 모바일 단위 136/136, 타입 0. 게임 코드(`PokerTable`·`PokerCards` 등)는 이번에 바꾸지 않아 게임 E2E는 다시 돌리지 않음
+- 미검증: 실기기·PWA. 게임 적용 시 `stageLayout` 칩 회피 상자(58×18)와 신규 베팅 알약(높이 22)의 차이를 반영해야 함
+- 승인 대기: 굵기 시안 선택(조정 / 조정+굵게), 게임 적용, 커밋
+
+### 2026-11-30 KST · Claude Code · 구현(FT-UI-021 카드·칩 프리뷰, 게임 미적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `4091fff`. 미커밋. `.agents/`와 007 SQL은 보존하고 손대지 않음. push·배포 없음
+- 한 일: 신규 `apps/mobile/src/components/ClassicCard.tsx`·`PokerChip.tsx`, `src/services/chipStack.ts`, `test/browser/card-chip-preview-fixture.jsx`, `test/card-chip.test.cjs`, `scripts/test-card-chip-preview.cjs`. `PokerCards.tsx`에 선택 prop `Artwork` 추가(기본값은 기존 아트라 게임 동작 무변경). 문서: 체크리스트 FT-UI-021·FT-BUG-019, 디자인 시스템 문서 6-3-2 절
+- 실행한 테스트: Windows Node 24.19.0 — 타입 검사 0, 모바일 단위 135/135, 프리뷰 19/19(360/390/430/1440), information 25, social 42, review-focus 통과
+- 실패: `test-design-system.cjs`의 "320: action labels stay on one line"이 2회 실패. 입력 파일을 바꾸지 않았으므로 기존 결함으로 보고 FT-BUG-019로 등록
+- 미검증: iOS/Android 실기기(SVG 서체·Pattern), 설치형 PWA, 저사양 기기 성능. 첨부 레퍼런스가 없어 컨셉 보드로 대체했으므로 레퍼런스 대조가 필요
+- 승인 대기: 디자인 승인(보완 액면 1·5·25 포함), 게임 적용, 커밋
 
 ### 2026-11-30 KST · Claude Code · 문서(UI/UX Pro Max 분석 반영 계획)
 - 브랜치/HEAD/dirty: feature/seat-management / `4091fff`. 시작 시 미추적은 `.agents/`(작성자 미상, 보존·미접촉)와 `supabase/migrations/007_friend_stats_permission.sql`(보존). 이번 작업으로 문서 3개가 수정됐고 커밋하지 않음

@@ -11,6 +11,7 @@ test('rendered table gives all players identical hole motion and hides pending b
   if(id==='./GameInformation')return require('./game-information-harness.cjs').components;
   if(id==='./WinnerGlow')return {WinnerGlow:'WinnerGlow'};
   if(id==='./PokerCards')return {PlayingCard:'PlayingCard'};
+  if(id==='./PokerChip')return {ChipStack:'ChipStack'};
   if(id==='../services/betting')return {chipLabel:v=>String(v)};
   // FT-FEAT-008 physical-seat helpers; this room has no seatCount, so the dealt-player table is drawn.
   if(id==='../services/participation')return {canPickSeat:()=>false,handRunning:()=>false,legacySeats:()=>true,viewerSeat:()=>null};
@@ -39,7 +40,7 @@ test('PlayingCard runs 360/540ms motion, static restore does not animate, reduce
   const {PlayingCard}=compile('apps/mobile/src/components/PokerCards.tsx',id=>{
    if(id==='react/jsx-runtime')return {jsx,jsxs:jsx};
    if(id==='react')return {useRef:v=>({current:v}),useState:()=>[reduced,()=>{}],useEffect:fn=>fn(),useLayoutEffect:fn=>fn()};
-   if(id==='./CardArtwork')return {CardArtwork:'CardArtwork'};
+   if(id==='./ClassicCard')return {ClassicCardArtwork:'ClassicCardArtwork'};
    if(id==='react-native')return {View:'View',AccessibilityInfo:{isReduceMotionEnabled:async()=>reduced,addEventListener:()=>({remove(){}})},Easing:{out:v=>v,cubic:'cubic'},Animated:{View:'AnimatedView',Value:class{setValue(v){values.push(v);}interpolate(){return 1;}},timing(_v,config){timings.push(config);return {start(){},stop(){}};}}};
    throw Error(id);
   });

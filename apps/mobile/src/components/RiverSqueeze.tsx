@@ -3,7 +3,7 @@ import { Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-na
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Card } from '@boardgame/shared';
-import { CardDrawing } from './CardArtwork';
+import { ClassicCardDrawing as CardDrawing } from './ClassicCard';
 
 interface Props { card: Card; deadline: number; connected: boolean; onReveal: () => void }
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
