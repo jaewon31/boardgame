@@ -18,6 +18,7 @@ function compile(file, imports = {}) {
   vm.runInNewContext(code, { exports, performance: { now: () => 1000 }, Date, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
+    if (id === '../design/MetalIcon') return designModules['../design/MetalIcon']; // 6-4-2 in-game metal icons (real)
     if (id === './GameInformation') return require('./game-information-harness.cjs').components;
     if (id === '../services/gameInformation') return require('./game-information-harness.cjs').info;
     throw Error(`Unexpected import: ${id}`);
@@ -320,4 +321,38 @@ test('review panel (FT-BUG-016): a failed update keeps the cached review and off
   v = draw(at(6), { h2: make(6, true) }, null);
   assert.ok(!has(v, 'review-retry') && has(v, 'review-show'), 'latest review with SHOW after the retry');
   assert.ok(v.nodes.filter(n => n.type === 'CardFace').some(n => n.props.card === '8h'), 'shown card visible');
+});
+
+test('[6-4-2 metal] chat and hand review keep names, testIDs, unread badge and previous/next limits in the in-game look', () => {
+  const states = []; const refs = []; let cursor = 0;
+  const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; },
+    useRef(v) { const i = cursor++; return refs[i] ??= { current: v }; }, useEffect() {} };
+  const { TableChat } = compile('apps/mobile/src/components/TableChat.tsx', { react, 'react-native': native, '@boardgame/shared': shared, '../services/social': social });
+  const chat = { session: 's1', loading: false, hasMore: false, messages: [{ seq: 1, senderId: 'b', nickname: 'B', text: 'hi', at: 0 }] };
+  const drawChat = (c, connected = true) => { cursor = 0; return walk(TableChat({ chat: c, playerId: 'a', connected, metal: true, onSend: () => true, onLoadOlder() {} })); };
+  let v = drawChat(chat);
+  assert.equal(v.nodes.some(n => n.props?.testID === 'chat-unread'), false);
+  v = drawChat({ ...chat, messages: [...chat.messages, { seq: 2, senderId: 'b', nickname: 'B', text: 'new', at: 1 }] });
+  const toggle = v.nodes.find(n => n.props?.testID === 'chat-toggle');
+  assert.equal(toggle.props.accessibilityLabel, '채팅 새 메시지 1개');
+  assert.ok(v.nodes.find(n => n.props?.testID === 'chat-unread'), 'unread badge keeps its testID');
+  assert.ok(v.nodes.some(n => n.props?.accessibilityLabel === '채팅 닫기'));
+  assert.equal(v.nodes.find(n => n.props?.testID === 'chat-send').props.disabled, true, 'empty text cannot be sent');
+
+  const effects = []; const rstates = []; let rc = 0;
+  const rreact = { useState(x) { const i = rc++; if (!(i in rstates)) rstates[i] = x; return [rstates[i], y => { rstates[i] = typeof y === 'function' ? y(rstates[i]) : y; }]; }, useEffect: fn => effects.push(fn) };
+  const betting = compile('apps/mobile/src/services/betting.ts');
+  const { HandReviewButton } = compile('apps/mobile/src/components/HandReview.tsx', { react: rreact, 'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
+    './PokerCards': { CardFace: 'CardFace' }, '../services/betting': betting, '../services/handReview': review });
+  const make = n => ({ hand: settled({ id: 'h' + n, number: n }), netChips: { a: -10, b: 10 }, startingStacks: { a: 1000, b: 1000 }, events: [] });
+  const r = room(settled(), { handReviews: [make(1), make(2)] });
+  const draw = () => { rc = 0; return walk(HandReviewButton({ room: r, playerId: 'a', metal: true })); };
+  v = draw();
+  const t = v.nodes.find(n => n.props?.testID === 'history-toggle');
+  assert.equal(t.props.accessibilityLabel, '핸드 히스토리 열기'); assert.equal(t.props.accessibilityState.expanded, false);
+  t.props.onPress(); v = draw();
+  assert.equal(v.nodes.find(n => n.props?.testID === 'history-toggle').props.accessibilityLabel, '핸드 히스토리 접기');
+  assert.equal(v.nodes.find(n => n.props?.testID === 'review-newer').props.disabled, true, 'newest: no next');
+  assert.equal(v.nodes.find(n => n.props?.testID === 'review-older').props.disabled, false);
+  assert.ok(v.nodes.some(n => n.props?.accessibilityLabel === '히스토리 닫기'));
 });

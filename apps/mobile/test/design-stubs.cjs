@@ -36,9 +36,15 @@ const PlayerPanel = load('apps/mobile/src/components/PlayerPanel.tsx', {
   './AnimalAvatar': { AnimalAvatar: 'AnimalAvatar' },
   '../services/playerPanel': playerPanel, '../design/tokens': tokens,
 });
+// 6-4-2 (FT-UI-012): the real metal icon buttons (Pressable with the caller's name, testID, handler and disabled); SVG is opaque.
+const functionIcons = load('apps/mobile/src/design/functionIcons.ts', {});
+const metal = load('apps/mobile/src/design/MetalIcon.tsx', { './tokens': tokens, './functionIcons': functionIcons,
+  react: { useId: () => 'id', useState: v => [typeof v === 'function' ? v() : v, () => {}] },
+  'react-native': { ...reactNative, Pressable: 'Pressable', Text: 'Text', View: 'View' },
+  'react-native-svg': { default: 'Svg', Defs: 'Defs', G: 'G', LinearGradient: 'LinearGradient', Path: 'Path', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' } });
 /** Import map entries for components/screens that use the design system and the table stage. */
 const designModules = {
   '../design/tokens': tokens, '../design/tableSkins': tableSkins, '../services/tableStage': tableStage,
-  '../design/components': components, '../services/playerPanel': playerPanel, './PlayerPanel': PlayerPanel, '../services/betPlacement': betPlacement,
+  '../design/components': components, '../design/MetalIcon': metal, '../design/functionIcons': functionIcons, '../services/playerPanel': playerPanel, './PlayerPanel': PlayerPanel, '../services/betPlacement': betPlacement,
 };
-module.exports = { designModules, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };
+module.exports = { designModules, metal, functionIcons, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };

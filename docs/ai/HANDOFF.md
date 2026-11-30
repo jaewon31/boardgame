@@ -4,6 +4,12 @@
 
 ## 1. 기준점
 
+**최신: 2026-12-01 Claude Code · 6-4-2 FT-UI-012 마감(로컬 커밋 `feat: unify in-game controls with metallic SVG icons`, 부모 `8991de5`, 정확한 SHA는 `git log -1`).** 사용자 승인으로 VERIFIED(로컬 검증 범위). 프리뷰·게임 적용·테스트·레퍼런스 PNG를 한 커밋으로 묶었다. `.agents/`·007 SQL 제외, push·배포 없음. 다음은 6-4-3(레이즈 패널, 결과·레이즈 패널 닫기 버튼 검토 포함)이며 착수 지시를 기다린다.
+
+**이전: 2026-12-01 Claude Code · 6-4-2 FT-UI-012 기능성 아이콘 인게임 적용(미커밋).**
+
+**이전: 2026-11-30 Claude Code · 6-4-2 FT-UI-012 기능성 아이콘 독립 프리뷰(미커밋, 게임 미적용).** 공식 레퍼런스 `docs/design/references/icon-design-prototype.png`(미추적, 보존) 기준 금속 아이콘 23종과 프리뷰를 만들었다. 디자인 승인과 결정 5건을 기다린다. push·배포 없음.
+
 **최신: 2026-11-30 Claude Code · 6-4-1 FT-UI-022 묶음 마감(로컬 커밋 `feat: redesign player panels and optimize table bet placement`, 부모 `72eab3d`, 정확한 SHA는 `git log -1`).** 플레이어 패널, FT-BUG-022 발광 성능, FT-UI-025 베팅 배치를 한 커밋으로 묶었다. FT-UI-022·FT-BUG-022는 VERIFIED(로컬 범위)이고, FT-UI-025는 잔여(320px·9~10인)를 남겨 진행 중이다. `.agents/`·007 SQL은 미포함, push·배포 없음. 다음은 6-4-2이며 착수 지시를 기다린다.
 
 **최신: 2026-11-30 Claude Code · FT-UI-022 플레이어 패널 실제 게임 적용 + FT-BUG-022 성능 보완(미커밋, 커밋 승인 대기).** 프리뷰와 게임 적용을 FT-UI-022 한 작업 단위로 묶었다. 웹 발광을 단계형 CSS로 바꾸고 화면이 숨겨지면 멈추게 해서 capacity E2E가 6/6 연속 통과했다. FT-UI-024는 정책만 기록했고, 베팅 겹침은 FT-UI-025(6-4-6)로 등록했다. push·배포 없음.
@@ -369,6 +375,28 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-01 KST · Claude Code · 마감(6-4-2 FT-UI-012 커밋)
+- 브랜치/HEAD: feature/seat-management, 부모 `8991de5` 위 로컬 커밋 1개. push·배포 없음
+- 사용자 결정: 금속 아이콘 최종 채택, 400px 미만 헤더 아이콘만, 접근성 이름 변경 2건 승인, 결과·레이즈 패널 닫기는 6-4-3, 6-4-4·6-4-5·6-5 정책 유지, FT-BUG-020·FT-UI-025 미해결 유지, 실기기·PWA·스크린리더는 FT-TEST-013
+- 테스트: 추가 회귀 없음(사용자 지시). 결과는 아래 "인게임 적용" 기록이 최종 코드 기준
+- 남은 일: 6-4-3~6-4-6, 6-5, FT-UI-025 잔여, FT-BUG-019·020·021, 9단계 FT-TEST-013
+
+### 2026-12-01 KST · Claude Code · 구현(6-4-2 FT-UI-012 인게임 적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `8991de5`. 미커밋(프리뷰 파일 포함). push·배포 없음. `.agents/`·007 SQL 미변경
+- 한 일: `metal` 선택 속성(SideMenu·TableChat·HandReview·RoomRecords·SoundSettings), `GameScreen` 헤더·리본(`NARROW_HEADER = 400`), `MetalIcon`의 `badgeTestID`. 테스트: `design-stubs.cjs`에 실제 MetalIcon, `table-seating`·`social-ui` 금속 모드 동등성 테스트, `game-ui`·`sound-settings` import 맵, `ingame-card-chip-fixture.jsx`의 `?chat=1`, 신규 `scripts/test-ingame-icons.cjs`. 문서: 체크리스트(FT-UI-012·023·014), 디자인 시스템, testing, PROJECT_STATUS, 이 기록
+- 테스트: 타입 0, 모바일 159/159, 아이콘 프리뷰 46/46, 인게임 아이콘 115/115, 카드·칩 126장 중 2장(기존), 실서버 캡처 43장 문제 0, E2E 8종 통과, p2-browser 기존 FT-BUG-020
+- 미검증: iOS/Android 실기기, PWA 설치, 스크린리더
+- 검수 요청: 대기실이 이전 모습인지(`metal` 미전달), 이름 변경 2건("나가기 ↗"→"나가기", 결과 창 "닫기 ✕"→"닫기"), 좁은 화면 기준 400px
+- 승인 대기: 커밋(이번 프리뷰+적용 묶음), 이후 6-4-3
+
+### 2026-11-30 KST · Claude Code · 구현(6-4-2 FT-UI-012 독립 프리뷰)
+- 브랜치/HEAD/dirty: feature/seat-management / `8991de5`. 미커밋. push·배포 없음. `.agents/`·007 SQL은 건드리지 않음
+- 한 일 (신규 파일만, 기존 게임 코드 무변경): `apps/mobile/src/design/functionIcons.ts`, `apps/mobile/src/design/MetalIcon.tsx`, `apps/mobile/test/browser/icon-preview-fixture.jsx`, `scripts/test-icon-preview.cjs`, `apps/mobile/test/function-icons.test.cjs`. 레퍼런스 PNG 보존. 문서: 체크리스트 FT-UI-012·6-4-2, 디자인 시스템 6-4-2 절, 이 기록
+- 테스트: `npm.cmd run typecheck` 0, 모바일 `node --test test/*.test.cjs` 157/157, `node scripts/test-icon-preview.cjs` 46/46
+- 미실행·미검증: 실기기(iOS/Android), 서버·E2E(게임 코드 무변경이라 생략), 레퍼런스와의 픽셀 비교(눈으로 비교만)
+- 검수 요청: 심볼이 프레임 위에 그려지는지(웹에서 절대 위치 프레임이 심볼을 가렸던 문제를 View 감싸기로 고침), 320px 헤더 공간, 네이티브 RadialGradient 표현
+- 승인 대기: 디자인 승인, 결정 5건(디자인 시스템 문서 6-4-2 절), 이후 게임 적용·커밋
 
 ### 2026-11-30 KST · Claude Code · 마감(6-4-1 FT-UI-022 묶음 커밋)
 - 브랜치/HEAD: feature/seat-management, 부모 `72eab3d` 위 로컬 커밋 1개. push·배포 없음

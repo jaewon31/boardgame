@@ -32,7 +32,7 @@ const physicalSeatStubs = { '../services/participation': { canPickSeat: () => fa
 function harness({ legal = {}, connected = true, error = null } = {}) {
   const states = [], actions = [], alerts = [];
   let cursor = 0, nodes = [];
-  const native = Object.fromEntries(['View', 'Text', 'Pressable', 'TextInput', 'Modal', 'KeyboardAvoidingView'].map(x => [x, x]));
+  const native = { ...Object.fromEntries(['View', 'Text', 'Pressable', 'TextInput', 'Modal', 'KeyboardAvoidingView'].map(x => [x, x])), useWindowDimensions: () => ({ width: 390, height: 844 }) };
   Object.assign(native, { StyleSheet: { create: x => x }, Platform: { OS: 'android' }, Alert: { alert: (...args) => alerts.push(args) } });
   const hand = { id: 'h', revision: 1, number: 1, street: 'preflop', smallBlind: 10, bigBlind: 20, pot: 30,
     players: [{ id: 'me', nickname: 'ME', roundBet: 10, stack: 990 }], payouts: [], refunds: [], pots: [],

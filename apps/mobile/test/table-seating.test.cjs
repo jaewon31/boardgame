@@ -43,7 +43,7 @@ const profitBoard = compile('apps/mobile/src/components/ProfitBoard.tsx', { 'rea
 const { SideMenuDrawer } = compile('apps/mobile/src/components/SideMenu.tsx', { react: hooks, 'react-native': native,
   'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }, '../services/shareInvite': { shareInvite: async () => {} },
   '../services/platformUI': { copyText: async () => {} }, '../services/participation': participationModule, './ActionButton': { ActionButton },
-  './ApprovalPanel': approvals, './ProfitBoard': profitBoard, './RebuyPanel': rebuyPanel });
+  './ApprovalPanel': approvals, './ProfitBoard': profitBoard, './RebuyPanel': rebuyPanel, '../design/MetalIcon': designModules['../design/MetalIcon'] });
 const { seatsOf, viewerSeat: mySeat } = participationModule;
 
 const text = node => node == null || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props.children) : String(node);
@@ -69,9 +69,9 @@ function render(room, playerId, connected = true) {
   const button = title => banner.button(title) ?? host.button(title);
   return { calls, seat, button, map, host, all: [map.all, banner.all, host.all].join('\n') };
 }
-function menu(room, playerId, connected = true) {
+function menu(room, playerId, connected = true, metal = false) {
   const calls = [];
-  const view = walk(SideMenuDrawer({ room, playerId, connected, open: true, onClose() {}, onLeave() {}, onStandUp: () => calls.push(['stand']), onResolveSeat() {},
+  const view = walk(SideMenuDrawer({ room, playerId, connected, open: true, metal, onClose() {}, onLeave() {}, onStandUp: () => calls.push(['stand']), onResolveSeat() {},
     onRequestRebuy: v => calls.push(['rebuy', v]), onCancelRebuy() {}, onResolveRebuy() {} }));
   return { ...view, calls };
 }
@@ -292,4 +292,19 @@ test('chip reset warnings: settings that reset chips (and the ranking) are detec
   assert.match(editor, /칩 증감 순위표\(순수익\)도 0부터 다시 시작/);
   assert.match(fs.readFileSync(path.join(root, 'apps/mobile/src/screens/LobbyScreen.tsx'), 'utf8'), /<RoomSettingsEditor existingRoom /);
   assert.match(fs.readFileSync(path.join(root, 'apps/mobile/src/screens/GameScreen.tsx'), 'utf8'), /새 경기를 준비할까요\?[^\n]*칩 증감 순위표\(순수익\)도 0부터 다시 시작/);
+});
+
+test('[6-4-2 metal menu] the in-game look keeps every menu button, its title, disabled rule and handler', () => {
+  // Metal buttons render a Pressable (name = title) around the metal pill; the previous look renders ActionButtons.
+  const metalButtons = view => view.nodes.filter(n => n.type === 'Pressable' && JSON.stringify(n.props.children ?? null).includes('metal-pill'))
+    .map(n => [n.props.accessibilityLabel, !!n.props.disabled]);
+  for (const [room, who] of [[held(), 'g'], [held(), 'x'], [{ ...held(), rebuyRequests: [] }, 'g']]) for (const connected of [true, false]) {
+    const before = menu(room, who, connected).nodes.filter(n => n.type === 'ActionButton' && !['거절', '승인', '칩 지급 승인'].includes(n.props.title)).map(n => [n.props.title, !!n.props.disabled]);
+    assert.ok(before.length >= 3, `${who}: ${before.length} buttons`);
+    assert.deepEqual(metalButtons(menu(room, who, connected, true)), before, `${who} connected=${connected}`);
+  }
+  const view = menu(held(), 'g', true, true);
+  view.nodes.find(n => n.type === 'Pressable' && n.props.accessibilityLabel === '자리에서 일어나기').props.onPress();
+  assert.deepEqual(view.calls, [['stand']]);
+  assert.ok(view.nodes.some(n => n.type === 'Pressable' && n.props.accessibilityLabel === '메뉴 닫기'), 'round close keeps its name');
 });

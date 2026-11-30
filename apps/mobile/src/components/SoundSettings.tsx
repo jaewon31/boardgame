@@ -2,14 +2,17 @@ import { soundCatalog, type GameSound } from '../services/soundCatalog';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { GameAudio } from '../hooks/useGameAudio';
-export function SoundSettings({audio}:{audio:GameAudio}) {
+import { MetalIconButton } from '../design/MetalIcon';
+/** 6-4-2: `metal` = in-game round speaker icon (label stays 소리 / 소리 꺼짐 as the accessible name). */
+export function SoundSettings({audio,metal=false}:{audio:GameAudio;metal?:boolean}) {
   const [open,setOpen]=useState(false);
   const {setPreviewMode} = audio;
   useEffect(() => () => setPreviewMode(false), [setPreviewMode]);
   function changeOpen(value: boolean) { setPreviewMode(value); setOpen(value); }
   const button=(label:string,action:()=>void,selected=false,accessibilityLabel=label)=><Pressable android_disableSound accessibilityLabel={accessibilityLabel} accessibilityRole="button" accessibilityState={{selected}} disabled={!audio.loaded} onPress={action} style={[styles.button,selected&&styles.selected]}><Text style={styles.text}>{label}</Text></Pressable>;
   return <>
-    {button(audio.muted || audio.level===0?'소리 꺼짐':'소리',()=>changeOpen(true))}
+    {metal ? <MetalIconButton testID="sound-toggle" icon={audio.muted || audio.level===0?'soundOff':'soundOn'} label={audio.muted || audio.level===0?'소리 꺼짐':'소리'} shape="round" size={38} disabled={!audio.loaded} onPress={()=>changeOpen(true)} />
+      : button(audio.muted || audio.level===0?'소리 꺼짐':'소리',()=>changeOpen(true))}
     <Modal visible={open} transparent animationType="fade" onRequestClose={()=>changeOpen(false)}>
       <View testID="web-modal-overlay" style={styles.overlay}><View testID="web-modal-panel" style={styles.panel}>
         <Text style={styles.title}>게임 효과음</Text>

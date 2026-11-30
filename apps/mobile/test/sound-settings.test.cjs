@@ -9,7 +9,7 @@ test('rendered preview buttons route all 15 named events and disable Android cli
   if(id==='react')return {useState:()=>[open,v=>{open=v;}],useEffect:()=>{}};
   if(id==='react/jsx-runtime')return {jsx,jsxs:jsx,Fragment:'Fragment'};
   if(id==='react-native')return {...Object.fromEntries(['Modal','Pressable','ScrollView','Text','View'].map(v=>[v,v])),StyleSheet:{create:v=>v}};
-  if(id==='../services/soundCatalog')return {soundCatalog};throw Error(id);
+  if(id==='../services/soundCatalog')return {soundCatalog};if(id==='../design/MetalIcon')return require('./design-stubs.cjs').metal;throw Error(id);
  }});
  const audio={loaded:true,muted:false,level:.5,gains:defaultSoundGains,error:null,setMuted(){},setLevel(){},setSoundGain(){},setPreviewMode:v=>modes.push(v),preview:s=>calls.push(s)};
  function render(){nodes.length=0;function walk(n){if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(walk);return;}nodes.push(n);walk(n.props?.children);}walk(exports.SoundSettings({audio}));}

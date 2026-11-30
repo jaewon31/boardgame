@@ -3,14 +3,17 @@ import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, Vi
 import { CHAT_MAX_LENGTH } from '@boardgame/shared';
 import type { ChatState } from '../services/RoomClient';
 import { unreadCount } from '../services/social';
+import { MetalGlyph, MetalIconButton } from '../design/MetalIcon';
 
 // FT-FEAT-011 table chat. The panel is a modal over the table: the table keeps its layout while the
 // keyboard is open (useWebLayout holds the table viewport for focused inputs).
 
 interface Props { chat: ChatState | null | undefined; playerId: string | null; connected: boolean;
-  onSend: (text: string) => boolean; onLoadOlder: () => void }
+  onSend: (text: string) => boolean; onLoadOlder: () => void;
+  /** 6-4-2: in-game metal icons (toggle, close, send). The lobby keeps the previous look until 6-5. */
+  metal?: boolean }
 
-export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Props) {
+export function TableChat({ chat, playerId, connected, onSend, onLoadOlder, metal = false }: Props) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const seen = useRef<{ session?: string; seq: number }>({ seq: 0 });
@@ -26,16 +29,19 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
   if (!chat) return null;
   function send() { if (onSend(text)) setText(''); }
   return <>
-    <Pressable testID="chat-toggle" android_disableSound accessibilityRole="button" accessibilityLabel={unread ? `채팅 새 메시지 ${unread}개` : '채팅'} onPress={() => setOpen(true)} style={styles.toggle}>
+    {metal ? <MetalIconButton testID="chat-toggle" icon="chat" shape="round" size={40} label={unread ? `채팅 새 메시지 ${unread}개` : '채팅'}
+        badge={unread > 0} badgeTestID="chat-unread" onPress={() => setOpen(true)} />
+      : <Pressable testID="chat-toggle" android_disableSound accessibilityRole="button" accessibilityLabel={unread ? `채팅 새 메시지 ${unread}개` : '채팅'} onPress={() => setOpen(true)} style={styles.toggle}>
       <Text style={styles.icon}>💬</Text>
       {unread > 0 && <View testID="chat-unread" style={styles.dot} />}
-    </Pressable>
+    </Pressable>}
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
       <View testID="web-modal-overlay" style={styles.overlay}>
         <Pressable accessibilityLabel="채팅 닫기" style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
         {/* FT-BUG-014: on web the panel fits the visible viewport (useWebLayout: min(280px, 100%)); only the list shrinks. */}
         <View testID="web-modal-panel" {...({ dataSet: { chatPanel: 'true' } } as object)} style={[styles.panel, Platform.OS !== 'web' && styles.nativeMin]}>
-          <View style={styles.head}><Text style={styles.title}>💬</Text><Pressable accessibilityRole="button" accessibilityLabel="채팅 닫기" onPress={() => setOpen(false)} style={styles.close}><Text style={styles.closeText}>✕</Text></Pressable></View>
+          <View style={styles.head}>{metal ? <View accessibilityLabel="채팅"><MetalGlyph name="chat" size={22} /></View> : <Text style={styles.title}>💬</Text>}{metal ? <MetalIconButton icon="close" label="채팅 닫기" shape="round" size={36} onPress={() => setOpen(false)} />
+            : <Pressable accessibilityRole="button" accessibilityLabel="채팅 닫기" onPress={() => setOpen(false)} style={styles.close}><Text style={styles.closeText}>✕</Text></Pressable>}</View>
           <ScrollView testID="chat-list" ref={list as never} style={styles.list} contentContainerStyle={styles.items} scrollEventThrottle={100}
             onScroll={e => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
               atBottom.current = contentOffset.y + layoutMeasurement.height >= contentSize.height - 40;
@@ -50,7 +56,8 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
           <View style={styles.inputRow}>
             <TextInput testID="chat-input" value={text} onChangeText={setText} maxLength={CHAT_MAX_LENGTH} placeholder="메시지" placeholderTextColor="#6F877B"
               returnKeyType="send" onSubmitEditing={send} blurOnSubmit={false} editable={connected} style={styles.input} />
-            <Pressable testID="chat-send" accessibilityRole="button" accessibilityLabel="보내기" disabled={!connected || !text.trim()} onPress={send} style={[styles.send, (!connected || !text.trim()) && styles.disabled]}><Text style={styles.sendText}>➤</Text></Pressable>
+            {metal ? <MetalIconButton testID="chat-send" icon="send" label="보내기" shape="round" size={44} disabled={!connected || !text.trim()} onPress={send} />
+              : <Pressable testID="chat-send" accessibilityRole="button" accessibilityLabel="보내기" disabled={!connected || !text.trim()} onPress={send} style={[styles.send, (!connected || !text.trim()) && styles.disabled]}><Text style={styles.sendText}>➤</Text></Pressable>}
           </View>
         </View>
       </View>

@@ -75,7 +75,10 @@ function Fixture() {
   const [actor, setActor] = useState(q.has('actor') ? q.get('actor') : undefined);
   window.setActor = setActor;
   const room = build(actor);
-  const social = { chat: null, reactions: [], rabbit: scenario === 'rabbit' ? { handId: room.holdem.id, cards: ['12d', '8s'] } : null,
+  // 6-4-2: ?chat=1 adds a chat with one message from another player (chat button + unread badge on the table).
+  const [chat, setChat] = useState(q.get('chat') === '1' ? { session: 'chat-1', loading: false, hasMore: false, messages: [] } : null);
+  window.addChat = text => setChat(c => c && { ...c, messages: [...c.messages, { seq: c.messages.length + 1, senderId: 'p1', nickname: 'B', text, at: Date.now() }] });
+  const social = { chat, reactions: [], rabbit: scenario === 'rabbit' ? { handId: room.holdem.id, cards: ['12d', '8s'] } : null,
     sendChat: () => true, loadOlderChat: noop, react: () => true, reactionReady: () => true, rabbitHunt: noop, showCard: noop };
   return <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: innerWidth, height: innerHeight }, insets: { top: 0, bottom: 0, left: 0, right: 0 } }}>
     <GameScreen room={room} playerId="me" connected audio={{ loaded: true, level: .5, muted: false, gains: {}, setPreviewMode: noop }} social={social}

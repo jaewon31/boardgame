@@ -614,6 +614,18 @@ Windows Node24.19.0·Chrome157, f037ec0+작업본. 타입0·서버416/416·모�
 
 판정: 로컬 검증 범위 완료(FT-UI-021 VERIFIED). 실기기·설치형 PWA는 9단계 FT-TEST-013, 남은 겹침은 FT-UI-016, FT-BUG-019·020은 기존 결함으로 유지한다.
 
+## 2026-12-01 FT-UI-012 기능성 아이콘 인게임 적용 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0) |
+| --- | --- |
+| `npm run typecheck` · 모바일 단위 | 0 · 159/159 |
+| `node scripts/test-icon-preview.cjs` (6-4-2 신규) | 46/46 |
+| `node scripts/test-ingame-icons.cjs after` (신규) | 115/115 |
+| `node scripts/test-ingame-card-chip.cjs after-icons --expect-new` | 126장 중 2장(320px 9·10인 베팅, 변경 전과 같음), 기능 5/5 |
+| `CAPTURE_ONLY=1 node scripts/capture-ingame.cjs .qa-web/ingame-after-icons` | 43장, 문제 0 |
+| E2E table-ux · social · seat · game · review-focus · input · betting · capacity | 43 · 42 · 통과 · 통과 · 통과 · 통과 · 30 · 26 |
+| `test-p2-browser` | 기존 실패(FT-BUG-020, 쇼다운 미니 카드 겹침) |
+
 ## 2026-11-30 FT-UI-022 플레이어 패널 게임 적용 (Claude Code)
 
 | 명령 | 결과 (Windows Node 24.19.0) |

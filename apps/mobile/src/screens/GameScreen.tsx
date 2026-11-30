@@ -9,7 +9,8 @@ import { DEFAULT_SETTINGS } from '@boardgame/shared';
 import { RoomRecords } from '../components/RoomRecords';
 import { RiverSqueeze } from '../components/RiverSqueeze';
 import { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
 import { Alert } from '../services/platformUI';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LobbyRoom, PokerAction } from '@boardgame/shared';
@@ -56,12 +57,17 @@ interface Props {
   onPreAction?: (action: PreActionKind | null) => void;
   social?: SocialProps;
 }
+/** Below this window width the header shows icon-only records/leave buttons (6-4-2). */
+export const NARROW_HEADER = 400;
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
 export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onReveal, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickSeat, setPickSeat] = useState<number | null>(null);
   const hand = room.holdem!;
   const insets = useSafeAreaInsets();
+  // 6-4-2: on narrow screens the header's function buttons show only their icons so the room line is not cut.
+  // Measured: with text labels the room line is cut at 360 px; 400 px keeps it whole up to 390 px (430 px+ shows labels).
+  const narrowHeader = useWindowDimensions().width < NARROW_HEADER;
   const [size, setSize] = useState({ width: 0, height: 0, y: 0 });
   const [now, setNow] = useState(Date.now());
   const [panel, setPanel] = useState<'raise' | 'result' | null>(null);
@@ -101,16 +107,18 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   // corners hold seats, so chat and the history toggle move up into the status row.
   const inset = Math.max(6, (size.width - 900) / 2);
   const scrolls = size.height > 0 && stageScrolls(size.width, size.height, tableSkinFor('holdem'));
-  const chat = social ? <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} /> : null;
+  const chat = social ? <TableChat metal chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} /> : null;
   function leave() { onLeave(); }
   return <View testID="web-game" style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-    <View testID="web-game-header" style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} />
+    <View testID="web-game-header" style={styles.header}><SideMenuButton metal room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} />
       <View style={styles.grow}><Text numberOfLines={1} style={styles.title}>홀덤 #{hand.number} · {streets[hand.street]}</Text><Text numberOfLines={1} style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind} · 착석 {seated}/{room.seatCount ?? room.maxPlayers ?? hand.players.length}</Text></View>
-      <RoomRecords room={room} /><Pressable android_disableSound accessibilityRole="button" onPress={leave} style={styles.link}><Text style={styles.text}>나가기 ↗</Text></Pressable></View>
+      <RoomRecords metal iconOnly={narrowHeader} room={room} />
+      {narrowHeader ? <MetalIconButton testID="game-leave" icon="leave" label="나가기" size={36} danger onPress={leave} />
+        : <MetalLabelButton testID="game-leave" icon="leave" title="나가기" height={34} compact danger onPress={leave} />}</View>
     <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height,y}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height&&old.y===y?old:{width,height,y}); }}>
       {size.width > 0 && size.height > 0 && <PokerTable social={tableSocial} presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onReveal={onReveal} onPickSeat={setPickSeat} />}
       {/* Status and table preferences float over the room backdrop above the table; chat sits at the lower-left corner. */}
-      <View testID="web-game-ribbon" pointerEvents="box-none" style={[styles.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}><Text numberOfLines={1} style={styles.status}>{status}</Text><View style={styles.grow} />{scrolls && chat}<SoundSettings audio={audio} /><Pressable android_disableSound accessibilityRole="button" accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} style={styles.unit}><Text style={styles.gold}>{inBB ? 'BB' : '칩'} ⇄</Text></Pressable></View>
+      <View testID="web-game-ribbon" pointerEvents="box-none" style={[styles.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}><Text numberOfLines={1} style={styles.status}>{status}</Text><View style={styles.grow} />{scrolls && chat}<SoundSettings metal audio={audio} /><MetalLabelButton testID="unit-toggle" icon="unitSwap" title={inBB ? 'BB' : '칩'} height={34} compact accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} /></View>
       {!scrolls && chat && <View style={[styles.chat, { left: inset }]}>{chat}</View>}
     </View>
     <View testID="web-game-footer" style={styles.footer}>
@@ -136,10 +144,10 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         </View>
       </KeyboardAvoidingView>
     </Modal>
-    <HandReviewButton room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed}
-      toggleStyle={size.height > 0 ? [styles.historyToggle, { right: inset, top: scrolls ? size.y + 4 : size.y + size.height - 52 }] : undefined} />
+    <HandReviewButton metal room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed}
+      toggleStyle={size.height > 0 ? [{ right: inset, top: scrolls ? size.y + 4 : size.y + size.height - 52 }] : undefined} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
-    <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
+    <SideMenuDrawer metal room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
       onLeave={leave} onStandUp={onStandUp} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />
   </View>;
 }
@@ -149,15 +157,14 @@ const styles = StyleSheet.create({
   actionText: { color: '#F3F7F2', fontSize: 15, fontWeight: '700' }, raiseText: { color: '#14251B' }, actionAmount: { color: '#BDD0C6', fontSize: 11, marginTop: 2 },
   panelAction: { minHeight: 52, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
   allInAction: { marginTop: 14, backgroundColor: '#492324' }, allInText: { color: '#FF9C9C', fontSize: 15, fontWeight: '700' },
-  disabled: { opacity: .4 }, screen: { flex: 1, backgroundColor: '#0B0908' }, unit: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' }, selected: { backgroundColor: '#3C5946' },
+  disabled: { opacity: .4 }, screen: { flex: 1, backgroundColor: '#0B0908' }, selected: { backgroundColor: '#3C5946' },
   // 6-3 in-game chrome: one slim header, overlays on the room backdrop, the table fills everything between.
-  header: { height: 48, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: '#0B0908', borderBottomWidth: 1, borderBottomColor: 'rgba(185,146,74,0.18)' },
+  header: { height: 48, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0B0908', borderBottomWidth: 1, borderBottomColor: 'rgba(185,146,74,0.18)' },
   meta: { color: '#9CA7A3', fontSize: 10, lineHeight: 13 }, title: { color: '#F4F0E6', fontSize: 14, lineHeight: 18, fontWeight: '600' }, link: { paddingHorizontal: 8, minHeight: 44, justifyContent: 'center' },
   ribbon: { position: 'absolute', top: 4, flexDirection: 'row', alignItems: 'center', gap: 4, zIndex: 4 },
   status: { flexShrink: 1, color: gold.light, fontSize: 12, lineHeight: 16, fontWeight: '600', backgroundColor: 'rgba(6,10,9,0.66)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
   gold: { color: gold.light, fontSize: 13, fontWeight: '600' },
   chat: { position: 'absolute', bottom: 4, zIndex: 4 },
-  historyToggle: { width: 44, minHeight: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(9,12,11,0.82)', borderWidth: 1, borderColor: 'rgba(185,146,74,0.5)' },
   table: { flex: 1, minHeight: 0, width: '100%' }, footer: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 6, backgroundColor: '#0B0908' },
   error: { color: '#FFB4AA', fontSize: 12 }, text: { color: '#B2C4B8', fontSize: 12 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between' }, grow: { flex: 1 },

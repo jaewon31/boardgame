@@ -9,9 +9,12 @@ import { ActionButton } from './ActionButton';
 import { ApprovalPanel, pendingApprovals } from './ApprovalPanel';
 import { ProfitBoard } from './ProfitBoard';
 import { RebuyForm, RebuyPanel, rebuySupported, roomRebuyLimit } from './RebuyPanel';
+import { MetalGlyph, MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
+import type { FunctionIconName } from '../design/functionIcons';
 
 // Left slide menu, independent of the right-hand hand history panel. It opens only when the
 // player asks; new requests show a badge on the button instead of a popup over the game.
+// 6-4-2 (FT-UI-012): `metal` = the in-game look (metal icons). The lobby keeps the previous look until 6-5.
 
 export interface MenuActions {
   onLeave: () => void;
@@ -22,8 +25,10 @@ export interface MenuActions {
   onResolveRebuy?: (requestId: string, approve: boolean) => void;
 }
 
-export function SideMenuButton({ room, playerId, onOpen }: { room: LobbyRoom; playerId: string | null; onOpen: () => void }) {
+export function SideMenuButton({ room, playerId, onOpen, metal = false }: { room: LobbyRoom; playerId: string | null; onOpen: () => void; metal?: boolean }) {
   const count = pendingApprovals(room, playerId);
+  const label = count > 0 ? `메뉴 열기 · 승인 요청 ${count}건` : '메뉴 열기';
+  if (metal) return <MetalIconButton testID="side-menu-toggle" icon="menu" label={label} size={40} badge={count} badgeTestID="side-menu-badge" onPress={onOpen} />;
   return <Pressable testID="side-menu-toggle" android_disableSound accessibilityRole="button"
     accessibilityLabel={count > 0 ? `메뉴 열기 · 승인 요청 ${count}건` : '메뉴 열기'} onPress={onOpen} style={styles.toggle}>
     <Text style={styles.toggleText}>☰</Text>
@@ -31,8 +36,8 @@ export function SideMenuButton({ room, playerId, onOpen }: { room: LobbyRoom; pl
   </Pressable>;
 }
 
-interface DrawerProps extends MenuActions { room: LobbyRoom; playerId: string | null; connected: boolean; open: boolean; onClose: () => void }
-export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLeave, onStandUp, onResolveSeat, onRequestRebuy, onCancelRebuy, onResolveRebuy }: DrawerProps) {
+interface DrawerProps extends MenuActions { room: LobbyRoom; playerId: string | null; connected: boolean; open: boolean; onClose: () => void; metal?: boolean }
+export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLeave, onStandUp, onResolveSeat, onRequestRebuy, onCancelRebuy, onResolveRebuy, metal = false }: DrawerProps) {
   const insets = useSafeAreaInsets();
   const [rebuyOpen, setRebuyOpen] = useState(false);
   const [amount, setAmount] = useState('');
@@ -47,44 +52,51 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
   const showStand = !!onStandUp && canStandUp(room, playerId) && !me?.standingUp;
   const approvals = pendingApprovals(room, playerId);
   function close() { setRebuyOpen(false); onClose(); }
+  // Same titles, handlers and disabled rules in both looks; metal adds the symbol and the metal pill.
+  const button = (icon: FunctionIconName, title: string, onPress: () => void, extra: { disabled?: boolean; danger?: boolean } = {}) => metal
+    ? <MetalLabelButton icon={icon} title={title} onPress={onPress} disabled={extra.disabled} danger={extra.danger} style={styles.metalButton} />
+    : <ActionButton compact secondary title={title} disabled={extra.disabled} onPress={onPress} />;
+  const heading = (icon: FunctionIconName, text: string) => <View style={styles.headingRow}>
+    {metal && <View style={styles.headingIcon}><MetalGlyph name={icon} size={20} /></View>}<Text style={styles.heading}>{text}</Text></View>;
   async function share() {
     setShareError(null);
     try { await shareInvite(room.code); } catch { setShareError('공유 창을 열지 못했어요. 초대 코드를 직접 전달해 주세요.'); }
   }
   return <View testID="side-menu" style={styles.layer}>
     <Pressable accessibilityRole="button" accessibilityLabel="메뉴 바깥 눌러 닫기" onPress={close} style={styles.backdrop} />
-    <View style={[styles.panel, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 10 }]}>
+    <View style={[styles.panel, metal && styles.metalPanel, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 10 }]}>
       <View style={styles.header}>
         <View><Text style={styles.title}>메뉴</Text><Text style={styles.meta}>{room.code} · 착석 {room.players.filter(p => p.seat !== null && p.seat !== undefined).length}/{room.maxPlayers} · 입장 {room.players.length}/{room.maxMembers ?? room.maxPlayers}</Text></View>
-        <Pressable accessibilityRole="button" accessibilityLabel="메뉴 닫기" onPress={close} style={styles.close}><Text style={styles.gold}>닫기 ✕</Text></Pressable>
+        {metal ? <MetalIconButton icon="close" label="메뉴 닫기" shape="round" size={36} onPress={close} />
+          : <Pressable accessibilityRole="button" accessibilityLabel="메뉴 닫기" onPress={close} style={styles.close}><Text style={styles.gold}>닫기 ✕</Text></Pressable>}
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <Text accessibilityLiveRegion="polite" style={styles.state}>{state.text}</Text>
         {host && <View style={styles.section}>
-          <Text style={styles.heading}>승인 요청{approvals > 0 ? ` ${approvals}건` : ''}</Text>
+          {heading('approve', `승인 요청${approvals > 0 ? ` ${approvals}건` : ''}`)}
           <ApprovalPanel room={room} playerId={playerId} connected={connected} onResolveSeat={onResolveSeat} onResolveRebuy={onResolveRebuy} />
         </View>}
         <View style={styles.section}>
-          <Text style={styles.heading}>내 자리 · 칩</Text>
+          {heading('seat', '내 자리 · 칩')}
           {onCancelRebuy && onResolveRebuy && <RebuyPanel room={{ ...room, rebuyRequests: (room.rebuyRequests ?? []).filter(r => r.playerId === playerId) }} playerId={playerId} connected={connected} onCancel={onCancelRebuy} onResolve={onResolveRebuy} />}
           {showRebuy && !rebuyPending && (rebuyOpen
             ? <RebuyForm stack={me!.stack ?? 0} pending={me!.pendingChips ?? 0} amount={amount} connected={connected} onChange={setAmount}
                 limit={roomRebuyLimit(room)} host={host} onClose={() => setRebuyOpen(false)}
                 onSubmit={value => { setRebuyOpen(false); onRequestRebuy!(value); }} />
-            : <ActionButton compact secondary title={host ? '칩 추가' : '칩 추가 요청'} disabled={!connected} onPress={() => { setAmount(''); setRebuyOpen(true); }} />)}
-          {showStand && <ActionButton compact secondary title="자리에서 일어나기" disabled={!connected} onPress={onStandUp!} />}
+            : button('rebuy', host ? '칩 추가' : '칩 추가 요청', () => { setAmount(''); setRebuyOpen(true); }, { disabled: !connected }))}
+          {showStand && button('standUp', '자리에서 일어나기', onStandUp!, { disabled: !connected })}
         </View>
         <View style={styles.section}>
-          <Text style={styles.heading}>초대</Text>
-          <ActionButton compact secondary title="초대 링크 공유" disabled={!connected} onPress={() => void share()} />
-          {Platform.OS === 'web' && <ActionButton compact secondary title="초대 코드 복사" onPress={() => void copyText(room.code)} />}
+          {heading('invite', '초대')}
+          {button('invite', '초대 링크 공유', () => void share(), { disabled: !connected })}
+          {Platform.OS === 'web' && button('copy', '초대 코드 복사', () => void copyText(room.code))}
           {shareError && <Text accessibilityRole="alert" style={styles.error}>{shareError}</Text>}
         </View>
         <View style={styles.section}>
-          <Text style={styles.heading}>칩 증감 순위표</Text>
+          {heading('rank', '칩 증감 순위표')}
           <ProfitBoard room={room} playerId={playerId} />
         </View>
-        <ActionButton compact secondary title="방 나가기" disabled={!connected} onPress={() => { close(); onLeave(); }} />
+        {button('leave', '방 나가기', () => { close(); onLeave(); }, { disabled: !connected, danger: true })}
       </ScrollView>
     </View>
   </View>;
@@ -107,5 +119,9 @@ const styles = StyleSheet.create({
   state: { color: '#D5BD7F', fontSize: 12, lineHeight: 18 },
   section: { gap: 8 },
   heading: { color: '#FAF6E9', fontSize: 14, fontWeight: '700' },
+  headingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headingIcon: { width: 22, alignItems: 'center' },
+  metalPanel: { borderRightColor: 'rgba(185,146,74,0.45)' },
+  metalButton: { alignSelf: 'stretch' },
   error: { color: '#FFC09E', fontSize: 12 },
 });
