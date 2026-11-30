@@ -15,6 +15,7 @@ const out = path.resolve(root, args.find(a => !a.startsWith('--')) ?? '.qa-web/i
 const { chromium } = require(process.env.PLAYWRIGHT_PATH ?? path.join(root, '.qa-web/node_modules', 'playwright'));
 const VIEWPORTS = [[320, 568], [390, 844], [430, 932], [768, 1024], [1440, 900]];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const { FELT, feltViolations } = require('./felt-check.cjs');
 // Fixed deck so every run shows the same cards (seeded shuffle, no crypto).
 function deck() {
   const cards = ['s', 'h', 'd', 'c'].flatMap(s => Array.from({ length: 13 }, (_, i) => `${i + 2}${s}`));
@@ -35,7 +36,11 @@ const MEASURE = () => {
   for (const [kind, sel] of [['seat', '[data-testid="web-seat"]'], ['empty', '[data-testid="table-empty-seat"],[data-testid="table-seat"]'], ['hero', '[data-testid="web-hero"],[data-testid="web-hero-waiting"]'],
     ['board', '[data-testid="board-cards"]'], ['actions', '[data-testid="web-game-actions"],[data-testid="web-game-preactions"]'], ['header', '[data-testid="web-game-header"]'],
     ['control', '[data-testid="side-menu-toggle"],[data-testid="history-toggle"],[data-testid="chat-toggle"],[data-testid="web-game-ribbon"] > *']])
-    for (const e of all(sel)) { const r = clip(e, box(e)); if (r) items.push({ kind, label: label(e), ...r }); }
+    for (const e of all(sel)) {
+      // FT-UI-022 panels: measure the visible parts (a whole-seat box would include the empty space beside the card strip).
+      const parts = (kind === 'seat' || kind === 'empty' || kind === 'hero') ? [...e.querySelectorAll('[data-testid="panel-box"],[data-testid="panel-avatar"],[data-testid="panel-cards"],[data-testid="panel-badges"],[data-testid="panel-status"] > *,[data-testid="empty-ring"]')].filter(p => { const b = p.getBoundingClientRect(); return b.width > 0 && b.height > 0; }) : [];
+      for (const part of parts.length ? parts : [e]) { const r = clip(part, box(part)); if (r) items.push({ kind, label: label(e), ...r }); }
+    }
   const table = document.querySelector('[data-testid="web-game-table"]')?.getBoundingClientRect();
   return { vw: innerWidth, vh: innerHeight, docW: document.documentElement.scrollWidth, docH: document.documentElement.scrollHeight, table: table && { w: Math.round(table.width), h: Math.round(table.height) }, scroll: !!document.querySelector('[data-testid="table-seat-scroll"]'), items };
 };
@@ -46,6 +51,7 @@ function analyse(m) {
   for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
     const a = items[i], b = items[j];
     if ([a.kind, b.kind].includes('header') && [a.kind, b.kind].includes('control')) continue;
+    if (a.kind === b.kind && a.label === b.label) continue; // parts of one seat
     if (hit(a, b)) problems.push(`overlap ${a.kind}:${a.label} × ${b.kind}:${b.label}`);
   }
   if (!m.scroll) for (const i of items) if (i.x < -1 || i.y < -1 || i.x + i.w > m.vw + 1 || i.y + i.h > m.vh + 1) problems.push(`clipped ${i.kind}:${i.label} ${JSON.stringify(i)}`);
@@ -77,6 +83,7 @@ function analyse(m) {
       await p.screenshot({ path: path.join(out, file) });
       if (m.docW > m.vw + 1) problems.push(`horizontal overflow ${m.docW}>${m.vw}`);
       if (m.docH > m.vh + 1) problems.push(`vertical overflow ${m.docH}>${m.vh}`);
+      for (const t of (await p.evaluate(feltViolations, FELT)).outside) problems.push(`bet outside felt: ${t}`);
       shots.push({ file, user, name, viewport: `${w}x${h}`, problems, scroll: m.scroll, table: m.table, items: m.items.length });
     }
   };

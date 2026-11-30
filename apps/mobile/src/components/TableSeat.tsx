@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LobbyRoom } from '@boardgame/shared';
 
@@ -34,9 +34,11 @@ interface Props {
   onPressOccupied?: () => void;
   /** 6-3 in-game table look (round empty seat, compact panel). The lobby seat map keeps the default look. */
   variant?: 'grid' | 'table';
+  /** 6-4-1 (FT-UI-022): draw this instead of the table-variant look (empty seat ring / player panel). Press, labels and pulse are unchanged. */
+  panel?: ReactNode;
 }
 
-export function TableSeat({ info, pickable, blink, width, stack, onPress, onPressOccupied, variant = 'grid' }: Props) {
+export function TableSeat({ info, pickable, blink, width, stack, onPress, onPressOccupied, variant = 'grid', panel }: Props) {
   const opacity = useRef(new Animated.Value(1)).current;
   const pulse = !!blink && pickable;
   useEffect(() => {
@@ -56,14 +58,15 @@ export function TableSeat({ info, pickable, blink, width, stack, onPress, onPres
     <Pressable testID={empty ? 'table-empty-seat' : 'table-seat'} android_disableSound accessibilityRole="button"
       accessibilityLabel={`${info.seat + 1}번 자리 ${info.label}`} accessibilityHint={enabled ? '눌러서 바이인 금액을 고르고 앉기' : undefined}
       accessibilityState={{ disabled: !enabled && !touch }} disabled={!enabled && !touch} onPress={() => touch ? onPressOccupied!() : onPress(info.seat)}
-      style={table ? [t.seat, empty ? [t.empty, { height: width, borderRadius: width / 2 }] : t.panel, enabled && t.open, info.reserved && t.reserved, info.mine && t.mine]
+      style={panel ? t.custom : table ? [t.seat, empty ? [t.empty, { height: width, borderRadius: width / 2 }] : t.panel, enabled && t.open, info.reserved && t.reserved, info.mine && t.mine]
         : [styles.seat, empty && styles.empty, enabled && styles.open, info.reserved && styles.reserved, info.mine && styles.mine]}>
-      {(!table || empty) && <View style={table ? t.number : styles.number}><Text style={table ? t.numberText : styles.numberText}>{info.seat + 1}</Text></View>}
-      {!empty && <View style={table ? t.info : styles.info}>
+      {panel}
+      {!panel && (!table || empty) && <View style={table ? t.number : styles.number}><Text style={table ? t.numberText : styles.numberText}>{info.seat + 1}</Text></View>}
+      {!panel && !empty && <View style={table ? t.info : styles.info}>
         <Text numberOfLines={1} style={table ? t.name : styles.name}>{info.label}</Text>
         <Text numberOfLines={1} style={table ? t.detail : styles.detail}>{stack !== undefined && info.occupied ? `${stack.toLocaleString()} · ` : ''}{info.detail}</Text>
       </View>}
-      {empty && enabled && <Text numberOfLines={1} style={table ? t.cta : styles.cta}>앉기</Text>}
+      {!panel && empty && enabled && <Text numberOfLines={1} style={table ? t.cta : styles.cta}>앉기</Text>}
     </Pressable>
   </Animated.View>;
 }
@@ -83,6 +86,7 @@ const styles = StyleSheet.create({
 // In-game table look (6-3): matches the seat panels drawn on the table artwork.
 const t = StyleSheet.create({
   seat: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  custom: { minHeight: 44, alignItems: 'center' },
   empty: { backgroundColor: 'rgba(9,12,11,0.62)', borderWidth: 1, borderColor: 'rgba(110,104,90,0.55)', gap: 0 },
   panel: { backgroundColor: 'rgba(9,12,11,0.86)', borderRadius: 8, borderWidth: 1, borderColor: 'rgba(110,104,90,0.45)', paddingHorizontal: 5, paddingVertical: 4 },
   open: { borderColor: '#C9A75A', borderStyle: 'dashed' },

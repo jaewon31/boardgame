@@ -12,7 +12,10 @@ export interface StageLayout {
   /** Drawn height (≥ viewport height; larger means the table scrolls). */
   height: number; scroll: boolean;
   image: { left: number; top: number; width: number; height: number };
-  pod: { width: number; height: number; avatar: number; empty: number };
+  /** `offset` (optional, 6-4-1 preview): the seat footprint is centred at anchor y + offset (default 0 = centred on the anchor). */
+  pod: { width: number; height: number; avatar: number; empty: number; offset?: number;
+    /** FT-UI-022 panel: card-back strip above the panel row and the card width (bets may use the strip beside the cards). */
+    overhang?: number; card?: number };
   slots: StageSlot[];
   board: { cardWidth: number; cards: { left: number; top: number }[]; top: number; bottom: number; left: number; right: number };
   hero: { centerX: number; bottom: number; cardWidth: number; width: number };
@@ -57,7 +60,15 @@ export function stageScrolls(width: number, viewportHeight: number, skin: TableS
   return Math.min(Math.max(fitHeight, needed), width / aspect) > viewportHeight + 0.5;
 }
 
-export function stageLayout(width: number, viewportHeight: number, skin: TableSkin, ringCount: number, viewerSeated: boolean): StageLayout {
+/** Seat footprint used for spacing and bet placement. */
+export type PodSize = StageLayout['pod'];
+/**
+ * `podOf` (optional, 6-4-1 preview): seat size for the drawn table, e.g. the new player panel. The table size
+ * itself is still chosen with the current podMetrics, so the game layout is unchanged when it is omitted.
+ */
+/** `heroOf` (optional, 6-4-1): size of the viewer's panel, so its block (bet + hole cards + hand label + panel + note) is kept clear of bets. */
+export function stageLayout(width: number, viewportHeight: number, skin: TableSkin, ringCount: number, viewerSeated: boolean, podOf?: (imageWidth: number) => PodSize,
+  heroOf?: (imageWidth: number) => { width: number; height: number }): StageLayout {
   const aspect = skin.size.width / skin.size.height;
   const fitHeight = Math.min(viewportHeight, width / aspect);
   // Smallest image height that keeps side pods apart; below that the stage scrolls instead of overlapping.
@@ -67,7 +78,7 @@ export function stageLayout(width: number, viewportHeight: number, skin: TableSk
   const scrolling = imageHeight > viewportHeight + 0.5;
   const height = scrolling ? imageHeight + STATUS_ROW : viewportHeight;
   const image = { width: imageHeight * aspect, height: imageHeight, left: (width - imageHeight * aspect) / 2, top: scrolling ? STATUS_ROW : (height - imageHeight) / 2 };
-  const pod = podMetrics(image.width);
+  const pod: StageLayout['pod'] = podOf ? podOf(image.width) : podMetrics(image.width);
   const at = ([nx, ny]: [number, number]) => ({ x: image.left + nx * image.width, y: image.top + ny * image.height });
   const rect = (r: NormRect) => ({ left: image.left + r.x * image.width, top: image.top + r.y * image.height, width: r.w * image.width, height: r.h * image.height });
   const boxes = skin.boardSlots.map(rect);
@@ -75,13 +86,16 @@ export function stageLayout(width: number, viewportHeight: number, skin: TableSk
   const cardWidth = Math.min(...boxes.map(b => b.width * 0.92));
   const cards = boxes.map(b => ({ left: b.left + (b.width - cardWidth) / 2, top: b.top + (b.height - cardWidth * 1.4) / 2 }));
   const heroCard = clamp(Math.round(image.width * 0.11), 32, 54);
-  const heroWidth = Math.max(pod.width + 24, heroCard * 2 + 40), heroBottom = image.top + skin.heroBottom * image.height;
+  const heroPanel = heroOf?.(image.width);
+  const heroWidth = Math.max(pod.width + 24, heroCard * 2 + 40, heroPanel?.width ?? 0), heroBottom = image.top + skin.heroBottom * image.height;
+  // Viewer's block above heroBottom: own bet (20 + 4), cards (+2), hand label (~18), panel, note line (~15).
+  const heroExtra = heroPanel ? 24 + 2 + 18 + heroPanel.height + 15 : HERO_EXTRA;
   // Areas a bet pill must not cover: the five cards, the pot pill under them, and (FT-UI-021) the viewer's block
   // (own bet + hole cards + hand label + panel) and every seat pod, so wider chip pills never sit on a player.
   type Box = { x: number; y: number; w: number; h: number };
   const keepOut: Box[] = [{ x: boxes[0].left, y: boxes[0].top, w: boxes[4].left + boxes[4].width - boxes[0].left, h: boxes[0].height },
     { x: width / 2 - 64, y: boxes[0].top + boxes[0].height, w: 128, h: 34 }];
-  if (viewerSeated) { const h = heroCard * 1.4 + HERO_EXTRA, w = Math.max(heroWidth, heroCard * 2.12 + 8); keepOut.push({ x: width / 2 - w / 2, y: heroBottom - h, w, h }); }
+  if (viewerSeated) { const h = heroCard * 1.4 + heroExtra, w = Math.max(heroWidth, heroCard * 2.12 + 8); keepOut.push({ x: width / 2 - w / 2, y: heroBottom - h, w, h }); }
   const CHIP = { w: BET_PILL.w, h: BET_PILL.h };
   const alignedX = (x: number, align: BetAlign) => align === 'start' ? x - pod.width / 2 : align === 'end' ? x + pod.width / 2 - CHIP.w : x - CHIP.w / 2;
   const chipAt = (x: number, y: number, side: BetSide, align: BetAlign): Box => side === 'right' ? { x: x + pod.width / 2 + 2, y: y - CHIP.h / 2, ...CHIP } : side === 'left' ? { x: x - pod.width / 2 - 2 - CHIP.w, y: y - CHIP.h / 2, ...CHIP }
@@ -91,7 +105,8 @@ export function stageLayout(width: number, viewportHeight: number, skin: TableSk
     const p = at(anchor);
     return { anchor, x: clamp(p.x, pod.width / 2 + 2, width - pod.width / 2 - 2), y: p.y };
   });
-  const pods: Box[] = centres.map(c => ({ x: c.x - pod.width / 2, y: c.y - pod.height / 2, w: pod.width, h: pod.height }));
+  const dy = pod.offset ?? 0;
+  const pods: Box[] = centres.map(c => ({ x: c.x - pod.width / 2, y: c.y + dy - pod.height / 2, w: pod.width, h: pod.height }));
   const placed: Box[] = [];
   const slots = centres.map(({ anchor: [nx, ny], x, y }, i) => {
     // Prefer the side facing the felt, then above/below, then the outer side; a side is free when the pill stays on
@@ -102,8 +117,14 @@ export function stageLayout(width: number, viewportHeight: number, skin: TableSk
     // Above/below a side seat, the pill starts at the pod edge nearest the screen edge and grows toward the felt.
     const betAlign: BetAlign = nx < 0.35 ? 'start' : nx > 0.65 ? 'end' : 'center';
     const free = (box: Box) => box.x >= 0 && box.x + box.w <= width && !keepOut.some(b => overlaps(box, b)) && !pods.some((b, j) => j !== i && overlaps(box, b)) && !placed.some(b => overlaps(box, b));
-    const bet = order.find(side => free(chipAt(x, y, side, betAlign))) ?? inward;
-    placed.push(chipAt(x, y, bet, betAlign));
+    // No free side. Game (podOf omitted): the side facing the felt, as before. 6-4-1 preview (podOf given): the
+    // least-covering side — cards, pot, viewer, seats and off-screen weigh 3× an overlap with another pill.
+    const area = (a: Box, b: Box) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    const cost = (box: Box) => 3 * (keepOut.reduce((s, b) => s + area(box, b), 0) + pods.reduce((s, b, j) => s + (j === i ? 0 : area(box, b)), 0)
+      + Math.max(0, -box.x) * box.h + Math.max(0, box.x + box.w - width) * box.h) + placed.reduce((s, b) => s + area(box, b), 0);
+    const bet = order.find(side => free(chipAt(x, y + dy, side, betAlign)))
+      ?? (podOf ? order.reduce((best, side) => cost(chipAt(x, y + dy, side, betAlign)) < cost(chipAt(x, y + dy, best, betAlign)) ? side : best, inward) : inward);
+    placed.push(chipAt(x, y + dy, bet, betAlign));
     return { x, y, bet, betAlign };
   });
   return {

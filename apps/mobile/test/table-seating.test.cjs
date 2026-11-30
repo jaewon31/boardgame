@@ -264,10 +264,17 @@ test('table: the departed player stays at its hand seat with status and bets; th
   const seatView = label => view.nodes.find(n => n.props?.testID === 'web-seat' && n.props.accessibilityLabel === label);
   const c = seatView('C 자리');
   assert.ok(c, 'C is drawn although no longer a room member');
-  assert.match(walk(c).all, /퇴장 · 폴드/);
-  assert.match(walk(c).all, /팟 기여 20/);
-  assert.match(walk(seatView('B 자리')).all, /ALL IN · 연결 끊김[\s\S]*팟 기여 120/);
-  assert.match(walk(seatView('E 자리')).all, /생각 중/);
+  // FT-UI-022 panel: one status pill (+ connection mark on the avatar); the contribution moves to the seat's bet spot.
+  assert.match(walk(c).all, /퇴장 · FOLD/);
+  // FT-UI-022 bet layer: every bet/contribution pill is placed on the felt by betPlacement (not inside the seat box).
+  const betTexts = view.nodes.filter(n => n.props?.testID === 'seat-bet').map(n => walk(n).all.replace(/\s+/g, ' ').trim());
+  assert.ok(betTexts.some(t => /^팟 기여 20( |$)/.test(t)), `C's contribution is on the table (${betTexts.join(' | ')})`);
+  const b = seatView('B 자리');
+  assert.match(walk(b).all, /ALL-IN/);
+  assert.ok(betTexts.some(t => /^팟 기여 120( |$)/.test(t)), "B's contribution is on the table");
+  assert.ok(walk(b).nodes.some(n => /^avatar-mark-(offline|reconnect)$/.test(n.props?.testID ?? '')), 'B shows the connection mark (offline or reconnect-waiting)');
+  const e = seatView('E 자리');
+  assert.ok(walk(e).nodes.some(n => n.props?.testID === 'turn-timer' && /9초 남음/.test(n.props.accessibilityLabel)), 'E is on the clock');
   assert.equal(view.nodes.some(n => String(n.props?.accessibilityLabel).startsWith('8번 자리 N')), false, 'seat 8 shows the hand player until the hand ends');
   assert.ok(view.nodes.some(n => n.props?.testID === 'web-hero'));
 });

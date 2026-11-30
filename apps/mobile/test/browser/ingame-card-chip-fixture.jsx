@@ -2,7 +2,7 @@
 // state, so extreme cases render deterministically without a server — max bets (1,000,000), long nicknames,
 // everyone betting at once, all-in with side pots, all-in runout, showdown, rabbit hunting and the review panel.
 // URL: ?seats=2..10&scenario=bets|sidepot|runout|showdown|rabbit
-import React from 'react';
+import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GameScreen } from '../../src/screens/GameScreen';
@@ -29,7 +29,7 @@ function playerRows() {
   return ids.map((_, i) => scenario === 'rabbit' ? (i === 0 ? [0, 400, 2_400, false, false] : [0, 200, 1_800, false, true])
     : i < 3 ? [0, [120_000, 120_000, 40_000][i], [0, 280_000, 0][i], false, false, true] : [0, 0, 5_000, false, true]);
 }
-function build() {
+function build(actorOverride) {
   const rows = playerRows();
   const players = ids.map((id, i) => {
     const [roundBet, totalBet, stack, allIn, folded, revealed = false] = rows[i];
@@ -44,7 +44,7 @@ function build() {
     : scenario === 'runout' || scenario === 'showdown' ? [{ amount: 120_000, eligibleIds: live }, { amount: Math.max(0, total - 120_000), eligibleIds: live.slice(0, 2) }] : [{ amount: total, eligibleIds: live }];
   const settled = street === 'complete';
   const payouts = scenario === 'showdown' ? [{ playerId: 'p1', amount: pots[0].amount + pots[1].amount, handName: '트리플' }] : scenario === 'rabbit' ? [{ playerId: 'me', amount: total, handName: '폴드 승리' }] : [];
-  const actorId = scenario === 'bets' ? 'me' : scenario === 'sidepot' ? (ids[4] && !players[4].folded ? ids[4] : null) : null;
+  const actorId = actorOverride !== undefined ? actorOverride : scenario === 'bets' ? 'me' : scenario === 'sidepot' ? (ids[4] && !players[4].folded ? ids[4] : null) : null;
   const hand = {
     id: `h-${scenario}`, number: 12, revision: 1, street, board, players, pot: total,
     smallBlind: 100, bigBlind: 200, dealerId: ids[seats - 1], smallBlindId: 'me', bigBlindId: ids[1],
@@ -69,8 +69,12 @@ function build() {
 }
 
 function Fixture() {
+  window.renders = (window.renders ?? 0) + 1;
   useWebLayout();
-  const room = build();
+  // FT-UI-022 turn checks: window.setActor(id) moves the clock live (no reload), like a server update.
+  const [actor, setActor] = useState(q.has('actor') ? q.get('actor') : undefined);
+  window.setActor = setActor;
+  const room = build(actor);
   const social = { chat: null, reactions: [], rabbit: scenario === 'rabbit' ? { handId: room.holdem.id, cards: ['12d', '8s'] } : null,
     sendChat: () => true, loadOlderChat: noop, react: () => true, reactionReady: () => true, rabbitHunt: noop, showCard: noop };
   return <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: innerWidth, height: innerHeight }, insets: { top: 0, bottom: 0, left: 0, right: 0 } }}>

@@ -4,6 +4,12 @@
 
 ## 1. 기준점
 
+**최신: 2026-11-30 Claude Code · 6-4-1 FT-UI-022 묶음 마감(로컬 커밋 `feat: redesign player panels and optimize table bet placement`, 부모 `72eab3d`, 정확한 SHA는 `git log -1`).** 플레이어 패널, FT-BUG-022 발광 성능, FT-UI-025 베팅 배치를 한 커밋으로 묶었다. FT-UI-022·FT-BUG-022는 VERIFIED(로컬 범위)이고, FT-UI-025는 잔여(320px·9~10인)를 남겨 진행 중이다. `.agents/`·007 SQL은 미포함, push·배포 없음. 다음은 6-4-2이며 착수 지시를 기다린다.
+
+**최신: 2026-11-30 Claude Code · FT-UI-022 플레이어 패널 실제 게임 적용 + FT-BUG-022 성능 보완(미커밋, 커밋 승인 대기).** 프리뷰와 게임 적용을 FT-UI-022 한 작업 단위로 묶었다. 웹 발광을 단계형 CSS로 바꾸고 화면이 숨겨지면 멈추게 해서 capacity E2E가 6/6 연속 통과했다. FT-UI-024는 정책만 기록했고, 베팅 겹침은 FT-UI-025(6-4-6)로 등록했다. push·배포 없음.
+
+**최신: 2026-11-30 Claude Code · 6-4-1 FT-UI-022 플레이어 패널 독립 프리뷰(미커밋).** 사용자 승인으로 `feature/seat-management`를 `72eab3d`까지 백업 push했다. 자동 배포는 없음을 확인했다(GitHub Actions 대상 브랜치 아님, Railway 운영은 `main`·자동 배포 꺼짐, Cloudflare Pages 자동 배포 꺼짐·Preview None). 6-4 세부 단계 6-4-1~6-4-6을 체크리스트에 등록했다. 패널은 게임 미적용이며 커밋은 디자인 승인 후 한다.
+
 **최신: 2026-11-30 Claude Code · FT-UI-021 마감.** Codex 독립 검증(신규 치명적 문제 없음)을 기록하고 FT-UI-021을 VERIFIED(로컬 검증 범위)로 바꿨다. 사용자 지시로 로컬 커밋 2개를 만들었다: `docs: record UI UX improvement roadmap`(UI/UX 개선 계획 문서), `feat: integrate classic cards and poker chip artwork`(카드·칩 구현과 마감 문서). 정확한 SHA는 `git log -2`. `.agents/`와 007 SQL은 커밋에서 제외했다. push·배포 없음. 다음 단계는 6-4(FT-UI-012~019·FT-BUG-018)이며 사용자 착수 지시를 기다린다.
 
 **최신: 2026-11-30 Claude Code · 6-3-2 FT-UI-021 카드·칩 실제 게임 적용(미커밋).** 확정 카드(`ClassicCardArtwork`)를 카드가 보이는 모든 영역에 적용하고, 베팅 표시를 미니 칩 알약으로 바꾸고, `stageLayout`의 충돌 기준을 조정했다. 로컬 자동 검증 완료(5절 기록). 미커밋 변경은 두 묶음이다. (1) 이전 UI/UX 계획 문서: `docs/decisions.md`의 "UI/UX Pro Max 분석 반영 정책" 절, 체크리스트 6-4·6-5 항목(FT-UI-012~020·FT-BUG-018)·로드맵·FT-UI-006/007/FT-ANIM-011 이력. (2) FT-UI-021 카드·칩: 5절 기록의 파일 목록. push·배포 없음.
@@ -363,6 +369,113 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-30 KST · Claude Code · 마감(6-4-1 FT-UI-022 묶음 커밋)
+- 브랜치/HEAD: feature/seat-management, 부모 `72eab3d` 위 로컬 커밋 1개. push·배포 없음
+- 사용자 결정: 묶음 승인, 베팅 배치 알고리즘 채택(모두 펠트 안, 칩 축소·금액만 허용). 320px·9~10인 겹침은 알려진 미해결로 FT-UI-025에 유지하고 6-4-6 또는 7단계에서 해결한다. FT-BUG-022는 로컬 검증 완료로 처리한다. 실기기·PWA는 FT-TEST-013으로 넘긴다.
+- 문서: 체크리스트(상태·FT-TEST-013 이관 항목·작업 이력), `docs/decisions.md` 6-4-1 마감 절, 디자인 시스템, `PROJECT_STATUS.md`, 이 기록
+- 테스트: 마감 단계에서는 전체 회귀를 다시 돌리지 않았다. 최종 코드 기준 실행 결과는 바로 아래 "베팅 배치 재설계" 기록과 같다.
+- 남은 일:
+  - 6-4-2~6-4-6
+  - FT-UI-025 잔여, FT-UI-024 서버 필드 구현
+  - FT-BUG-019·020·021
+  - 9단계 실기기(FT-TEST-013)
+
+### 2026-11-30 KST · Claude Code · 베팅 배치 재설계(FT-UI-022 커밋 전, FT-UI-025 앞당김)
+- 브랜치/HEAD/dirty: feature/seat-management / `72eab3d`. 미커밋. push·배포 없음
+- 문제와 원인: 실제 화면에서 일부 베팅 칩이 테이블 밖에 놓였다. 기존 배치가 펠트 경계를 모른 채 4방향 후보 중 화면 안이면 고르는 방식이었고, 폭도 84px 추정치였다. 변경 전 극단 상황 검사에서 126장 중 54장에 문제가 있었다.
+- 한 일:
+  - `design/tableSkins.ts`: `felt` 볼록 다각형(이미지 초록 픽셀 측정, 레일 안쪽 10px)을 추가했다.
+  - 신규 `services/betPlacement.ts`: 격자 탐색으로 펠트 안, 자기 좌석에서 보드 방향, 실제 크기 충돌 검사, 패널 상자 기준 소유 판정, 4단계 크기 축소(금액 글자 유지), 순서 3가지 중 최선, 최선 노력 대체 위치, 결과 캐시를 넣었다.
+  - `PokerTable.tsx`: `TableBets`가 모든 베팅을 테이블 좌표에 그린다(`data-bet-variant`, Felt 이미지 `table-art`).
+  - `tableStage.ts`: pod 타입에 `overhang`·`card`(선택)를 추가했다.
+  - 테스트:
+    - 신규 `bet-placement.test.cjs`와 `scripts/felt-check.cjs`.
+    - 두 인게임 검사에 펠트 검사를 추가했다.
+    - `design-stubs.cjs`에 실제 `betPlacement`를 추가했다.
+    - `table-seating.test.cjs`의 팟 기여 검사를 테이블 베팅 층 기준으로 바꿨다(같은 금액·같은 정보).
+- 검증:
+  - 극단 상황 126장 중 문제 2장(320px·9~10인 아래 모서리), 펠트 밖 0.
+  - 실서버 43장 문제 0.
+  - 모바일 153/153, 타입 0, E2E game·seat·betting·capacity·table-ux·information·social 통과, 패널 동작 13/13.
+- 유지: FT-BUG-022 성능 최적화, 게임 로직·서버·금액 계산 무변경
+- 남은 예외: 320px·9~10인 아래 모서리 좌석은 빈 자리가 없다(펠트 안 최선 노력 배치).
+- 미검증: 실기기, 칩 이동 애니메이션(기존에 없음, 8단계)
+- 승인 대기: FT-UI-022 묶음 커밋
+
+### 2026-11-30 KST · Claude Code · 성능 보완(FT-BUG-022, FT-UI-022 커밋 전)
+- 브랜치/HEAD/dirty: feature/seat-management / `72eab3d`. 미커밋. push·배포 없음
+- 원인 분석:
+  - 최대 인원 E2E는 21개 페이지가 한 Chrome에서 돈다. 부드러운 CSS 애니메이션은 페이지마다 매 화면 갱신마다 새 프레임을 합성하게 만든다.
+  - 부하 측정(신규 `scripts/test-player-panel-load.cjs`)에서 Chrome CPU는 1.57코어(정적 0.04)였다. 턴 표시 지연 자체는 6~11ms로 작았다. 실패 시점에는 화면이 비활성 "폴드 예약"에 머물렀다.
+- 조치(`PlayerPanel.tsx`):
+  - 웹 호흡·회전을 단계형 타이밍으로 바꿨다(`GLOW_STEPS` 10/48). CPU가 0.26코어로 줄었다.
+  - `usePageVisible`(웹 `document.visibilityState`, 네이티브 `AppState`)로 화면이 숨겨지면 장식용 움직임만 멈춘다.
+  - 디자인 값(색·크기·글로우 3겹·그림자·세기)은 바꾸지 않았다. `design-stubs.cjs`에 `useSyncExternalStore`·`AppState` 스텁을 추가했다.
+- 지키지 않은 우회: 테스트 조건 변경, 동작 줄이기 강제, 테스트 환경을 저사양으로 판정하는 처리는 하지 않았다.
+- 검증(Windows Node 24.19.0):
+  - `test-capacity-e2e.cjs` 6회 연속 6/6 통과(테스트 무수정). 이전에는 약 50% 통과였다.
+  - `test-player-panel-game.cjs` 13/13: 숨김·복귀 시 움직임 정지·재개, 숨긴 동안에도 턴·타이머가 서버 상태를 따름, 복귀 후 현재 액터에게만 발광.
+  - 패널 프리뷰 88/88, 모바일 단위 148/148, 타입 0. 전체 회귀는 지시대로 반복하지 않았다.
+- 기타:
+  - 극단 상황 베팅 겹침은 FT-UI-025(6-4-6)로 등록했고, 레이아웃은 추가로 바꾸지 않았다.
+  - 같은 테이블의 같은 동물 아바타는 허용한다(사용자 결정).
+- 미검증: 실기기에서 단계형 움직임의 체감, 설치형 PWA 백그라운드 전환, 저사양 Android
+- 승인 대기: FT-UI-022(+FT-BUG-022) 커밋
+
+### 2026-11-30 KST · Claude Code · 구현(FT-UI-022 실제 게임 적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `72eab3d`. 미커밋. `.agents/`·007 SQL 미접촉. push·배포 없음
+- 한 일:
+  - 앱:
+    - `PokerTable.tsx`: 좌석·내 패널·대기 내 자리를 `PlayerPanel`로 바꿨다. "팟 기여"는 베팅 자리로 옮겼고, `stageLayout`에 `panelMetrics`·`heroMetrics`를 넘기며, 반응 기준점을 아바타로 했다.
+    - `TableSeat.tsx`: 선택 속성 `panel`을 추가했다.
+    - `tableStage.ts`: 선택 인자 `heroOf`를 추가했다.
+    - `PlayerPanel.tsx`: `renderCard`, `decorative`, `turn-timer` 연결점, 웹 CSS keyframes, 공유 호흡 루프를 넣었다.
+    - `playerPanel.ts`: `panelStateFor`, 퇴장 표기, 연결 상태 글자를 추가했다.
+  - 테스트:
+    - `design-stubs.cjs`에 실제 패널을 넣었다.
+    - `table-seating.test.cjs`의 퇴장 좌석 검사를 새 표시로 바꿨다. 같은 정보(퇴장·폴드, 팟 기여, 연결 표식, 턴 타이머)를 확인한다.
+    - `player-panel.test.cjs`에 테스트를 추가했다.
+    - 신규 `scripts/test-player-panel-game.cjs`. 인게임 fixture에는 `setActor`를 넣었다.
+    - 두 인게임 검사 스크립트가 패널을 부분 단위로 잰다.
+  - 문서: 체크리스트(FT-UI-022·016·008·024, FT-BUG-022), `decisions.md`, 디자인 시스템 6-4-1 게임 적용 절, `testing.md`, 이 기록
+- 실행한 테스트(Windows Node 24.19.0, 로그 `.qa-web/verify-ui022/`·`r2`·`r3`): 타입 0(3 workspace), 서버 416/416, 모바일 148/148, 웹 export·릴리스·Pages 통과, 패널 프리뷰 88/88, 패널 게임 동작 9/9, 실서버 인게임 캡처 43장 레이아웃 문제 0, E2E input·game·seat·betting·table-ux·information 25·social 42·review-focus·카드칩 프리뷰 통과
+- 실패와 비교:
+  - design-system(FT-BUG-019)과 p2(FT-BUG-020)는 변경 전과 같다.
+  - capacity E2E는 간헐 실패한다(FT-BUG-022). HEAD 3/3, 정적 발광 3/3, 호흡만 2/3, 채택안 약 50% 통과다.
+  - 극단 상황 베팅 4장: 320·10인(임시 허용), 320·9인, 360·7인.
+- 비교를 위해 HEAD 소스로 잠시 바꿔 실행한 뒤 같은 파일로 되돌렸다(바이트 비교 확인). 정적 발광 실험과 회전 제거 실험도 같은 방식으로 되돌렸다.
+- 미검증: iOS/Android 실기기(네온, native driver 호흡·회전, SVG 아바타 성능), 설치형 PWA, 저사양 실기기, 실제 다인원 실플레이
+- 승인 대기: 결과 검토 후 커밋, FT-BUG-022 처리 방식, 극단 상황 베팅 겹침 처리, FT-UI-024 착수
+
+### 2026-11-30 KST · Claude Code · 결정 반영(6-4-1 FT-UI-022, 게임 미적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `72eab3d`. 미커밋. push·배포 없음
+- 사용자 결정 5건 반영:
+  - 턴 강조는 강화 + 애니메이션이 기본이며, 동작 줄이기·저사양에서는 정적 강화(`resolveGlow`·`lowPowerHint`).
+  - 줄임 표기는 공간이 부족할 때만 쓰고 1M·12.5M·123.5M 형식이다.
+  - 마지막 액션은 FT-UI-024로 분리했다(조사 결과: 진행 중인 핸드에는 좌석별 값이 없고, 복기 기록은 끝난 핸드만 열림).
+  - 320px·10인 베팅 예외를 임시 허용했다(FT-UI-008·6-4-6 재검토).
+  - 아바타는 코드 SVG를 유지한다.
+- 변경 파일: `services/playerPanel.ts`, `components/PlayerPanel.tsx`, 프리뷰 fixture·검사 스크립트·`test/player-panel.test.cjs`. 문서는 체크리스트(FT-UI-022 결정, FT-UI-024 신규, FT-UI-008 이력, 로드맵 6-4-6), `docs/decisions.md` 6-4-1 절, 디자인 시스템 6-4-1 결정 반영 절, 이 기록
+- 실행한 테스트(Windows Node 24.19.0): 타입 0, 모바일 단위 146/146, `test-player-panel-preview.cjs` 88/88(KNOWN 1건은 임시 허용)
+- 미검증: 실기기 발광·애니메이션 부하, 네이티브 저사양 판단(신호 없음)
+- 승인 대기: 6-4-1 커밋, 게임 적용 시점, FT-UI-024 데이터 출처(A 서버 추가 필드 / B 클라이언트 추정 / C 표시 안 함)
+
+### 2026-11-30 KST · Claude Code · 구현(6-4-1 FT-UI-022 2차: 현재 턴 발광 강화 시안, 게임 미적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `72eab3d`. 미커밋. push·배포 없음
+- 한 일: `services/playerPanel.ts`에 `GlowStyle`·`turnGlow`·`haloLayers` 추가. `PlayerPanel.tsx`에 `glow` 속성(basic/strong/animated)을 추가해 코어 테두리, 소프트 글로우 3겹, 웹·iOS 그림자를 넣었다. 애니메이션은 투명도 호흡과 아바타 테두리 빛 회전이며 동작 줄이기 시 정지한다. 프리뷰에 "현재 턴 강조 비교" 섹션과 테이블 발광 전환을 추가했고, 검사 스크립트와 단위 테스트(`turnGlow`)도 추가했다. 디자인 시스템 6-4-1 2차 절, 체크리스트 FT-UI-022 이력을 남겼다
+- 실행한 테스트(Windows Node 24.19.0): 타입 0, 모바일 단위 145/145, `test-player-panel-preview.cjs` 86/86(알려진 1건은 이전과 같음)
+- 미검증: 실기기 발광 표현(Android는 그림자가 없음), 저사양 기기 애니메이션 부하
+- 승인 대기: 기존 / 강화 / 강화+애니메이션 중 선택, 1차 보고의 결정 사항, 이후 커밋
+
+### 2026-11-30 KST · Claude Code · 구현(6-4-1 FT-UI-022 플레이어 패널 프리뷰, 게임 미적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `72eab3d`(원격과 동일, 백업 push). 미커밋. `.agents/`·007 SQL 미접촉. 추가 push·배포 없음
+- 백업 push 전 확인: `.github/workflows`의 두 워크플로는 `main`·`codex/**` 등만 대상이고 배포 단계가 없다. Railway 운영은 `main` 연결·자동 배포 꺼짐(2026-11-26 직접 확인), Cloudflare Pages는 Production 자동 배포 꺼짐·Preview None(사용자 변경, AI 대시보드 직접 확인은 못 함). fast-forward 확인 후 일반 push
+- 한 일: 신규 `services/playerPanel.ts`·`components/AnimalAvatar.tsx`·`components/PlayerPanel.tsx`, `tableStage.ts`에 선택 인자 `podOf`·`pod.offset`과 프리뷰 경로 전용 대체 위치 규칙 추가(생략 시 게임 동일). 프리뷰 fixture·검사 스크립트·단위 테스트. 레퍼런스 `docs/design/references/player-panel-prototype.png` 보존(미추적). 문서: 체크리스트(6-4 세부 단계, FT-UI-022·023·FT-BUG-021, FT-UI-004·016 이력), 디자인 시스템 6-4-1 절, 이 기록
+- 실행한 테스트(Windows Node 24.19.0): 타입 0(3 workspace), 모바일 단위 144/144, `test-player-panel-preview.cjs` 79/79(알려진 1건: 320px·10인 베팅이 카드 뒷면에 약 6px), `test-ingame-card-chip.cjs` 이전과 같음(게임 배치 무변경 확인). 전체 E2E는 지시대로 재실행하지 않음
+- 미검증: 실기기·PWA, 네이티브의 네온(Android는 그림자 없이 두 겹 테두리만), SVG 아바타 렌더 성능, 실제 게임 연결(`handPlayerStatus` → `PanelState` 변환)
+- 작업 중 사고: 셸 역따옴표 문제로 검사 스크립트에 깨진 코드가 한 번 들어갔고, 곧바로 찾아 지웠다(원격 영향 없음)
+- 승인 대기: 패널 디자인 승인, 줄임 표기·마지막 액션 표시·320px·10인 허용 여부·동물 일러스트 에셋 결정, 이후 커밋
 
 ### 2026-11-30 KST · Claude Code · 마감(FT-UI-021 독립 검증 기록 + 분리 커밋)
 - 브랜치/HEAD: feature/seat-management, 부모 `4091fff` 위에 로컬 커밋 2개(계획 문서 → 카드·칩). push·배포 없음

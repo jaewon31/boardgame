@@ -1,21 +1,24 @@
-import { AllInEquity, CurrentHandLabel, PotDetails, TurnTimer, WinningFive } from './GameInformation';
+import { AllInEquity, CurrentHandLabel, PotDetails, WinningFive } from './GameInformation';
 import type { CardPresentationState, CardMotion } from '../services/cardPresentation';
 import { chipLabel } from '../services/betting';
 import type { ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { HandPlayer, HoldemView, LobbyRoom } from '@boardgame/shared';
 import { PlayingCard } from './PokerCards';
 import { canPickSeat, handRunning, legacySeats, viewerSeat } from '../services/participation';
 import { seatRing } from '../services/tableLayout';
 import { seatInfo, TableSeat } from './TableSeat';
-import { handPlayerStatus, handSeatOf, showContribution } from '../services/handStatus';
+import { handSeatOf, showContribution } from '../services/handStatus';
 import type { ReactionId, Card } from '@boardgame/shared';
 import type { LiveReaction } from '../services/RoomClient';
 import { boardCards, canEmote, canShowCard, rabbitAvailable, throwTarget, visibleCards, type PickerState } from '../services/social';
 import { ReactionLayer, ReactionPicker, type SeatPoints } from './Reactions';
-import { BET_PILL, stageLayout, type StageLayout, type StageSlot } from '../services/tableStage';
+import { stageLayout, type StageLayout, type StageSlot } from '../services/tableStage';
+import { placeBets, type BetBox, type BetEntry, type BetVariant } from '../services/betPlacement';
 import { ChipStack } from './PokerChip';
 import { tableSkinFor } from '../design/tableSkins';
+import { EmptySeatPanel, PlayerPanel, type Badge } from './PlayerPanel';
+import { animalFor, compactChips, heroMetrics, panelMetrics, panelStateFor, type PanelMetrics } from '../services/playerPanel';
 import { colors, font, gold } from '../design/tokens';
 
 // 6-3 in-game table: the supplied portrait table artwork drawn at its own aspect ratio, with seat
@@ -36,62 +39,53 @@ export interface TableSocial {
   onShowCard: (index: 0 | 1) => void;
 }
 
-const QUIET = new Set(['대기']);
-function Badges({ player, hand }: { player: HandPlayer; hand: HoldemView }) {
-  const marks = [player.id === hand.dealerId && 'D', player.id === hand.smallBlindId && 'SB', player.id === hand.bigBlindId && 'BB'].filter(Boolean) as string[];
-  return marks.length ? <View pointerEvents="none" style={styles.badges}>{marks.map(m => <Text key={m} style={[styles.badge, m === 'D' && styles.dealer]}>{m}</Text>)}</View> : null;
-}
-function Avatar({ name, size, lit }: { name: string; size: number; lit?: boolean }) {
-  return <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }, lit && styles.avatarLit]}>
-    <Text style={[styles.initial, { fontSize: Math.round(size * 0.42), lineHeight: Math.round(size * 0.5) }]}>{name.slice(0, 1).toUpperCase()}</Text>
-  </View>;
-}
-/** FT-UI-021 bet pill: a mini chip pile (one svg, capped columns) and the unchanged amount label (chips or BB). */
-function BetPill({ chips, label, testID }: { chips: number; label: string; testID: string }) {
-  return <View testID={testID} style={styles.bet}>
-    <ChipStack amount={chips} chipSize={BET_PILL.chip} maxColumns={BET_PILL.columns} maxPerColumn={BET_PILL.perColumn} label={false} />
+/** D / SB / BB of a hand player. */
+const badgesOf = (player: HandPlayer, hand: HoldemView) => [player.id === hand.dealerId && 'D', player.id === hand.smallBlindId && 'SB', player.id === hand.bigBlindId && 'BB'].filter(Boolean) as Badge[];
+/** Stack label; the short form (1M, 12.5M) is used by the panel only when the full number does not fit. */
+const stackText = (value: number, hand: HoldemView, inBB: boolean) => ({ stack: chipLabel(value, hand.bigBlind, inBB), stackShort: inBB ? undefined : compactChips(value) });
+const turnMs = (hand: HoldemView, room: LobbyRoom) => hand.turnDurationMs ?? (room.settings?.turnSeconds ?? 30) * 1000;
+
+/** FT-UI-021 bet pill: a chip pile (one svg, capped columns) and the unchanged amount label (chips or BB); size from the placement variant. */
+function BetPill({ chips, label, testID, variant }: { chips: number; label: string; testID: string; variant: BetVariant }) {
+  return <View testID={testID} {...({ dataSet: { betVariant: variant.name } } as object)} style={[styles.bet, { height: variant.h, borderRadius: variant.h / 2, gap: variant.gap, paddingLeft: variant.padLeft, paddingRight: variant.padRight }]}>
+    {variant.chip > 0 && <ChipStack amount={chips} chipSize={variant.chip} maxColumns={variant.columns} maxPerColumn={variant.perColumn} label={false} />}
     <Text numberOfLines={1} style={styles.betText}>{label}</Text>
   </View>;
 }
-/** Bet in front of a seat, on the side facing the felt (stageLayout picks a side clear of cards, hero and other seats). */
-function BetChip({ chips, label, side, align = 'center', pod }: { chips: number; label: string; side: StageSlot['bet']; align?: StageSlot['betAlign']; pod: { width: number; height: number } }) {
-  const half = BET_PILL.h / 2, alignItems = align === 'start' ? 'flex-start' : align === 'end' ? 'flex-end' : 'center';
-  const place: ViewStyle = side === 'right' ? { left: pod.width + 2, top: pod.height / 2 - half } : side === 'left' ? { right: pod.width + 2, top: pod.height / 2 - half }
-    : side === 'below' ? { top: pod.height + 2, left: 0, right: 0, alignItems } : { bottom: pod.height + 2, left: 0, right: 0, alignItems };
-  return <View pointerEvents="none" style={[styles.betWrap, place]}><BetPill testID="seat-bet" chips={chips} label={label} /></View>;
+/**
+ * A seat's bet spot: this street's bet, or — when there is none — the pot contribution of a player whose own
+ * client may not show it any more (left / disconnected, handStatus.showContribution). Keeps the panel one line high.
+ */
+function betEntry(player: HandPlayer, hand: HoldemView, room: LobbyRoom, inBB: boolean): BetEntry | null {
+  if (player.roundBet > 0) return { amount: player.roundBet, label: chipLabel(player.roundBet, hand.bigBlind, inBB) };
+  if (showContribution(player, room)) return { amount: player.totalBet, label: `팟 기여 ${chipLabel(player.totalBet, hand.bigBlind, inBB)}` };
+  return null;
 }
-
-function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole, reveals, onPress, layout }: { hideHole?: boolean; holeMotion?: CardMotion; inBB: boolean; player: HandPlayer; hand: HoldemView; room: LobbyRoom; seconds: number;
-  reveals?: Record<string, CardMotion>; onPress?: () => void; layout: StageLayout['pod'] }) {
-  const active = player.id === hand.actorId;
-  const winner = hand.payouts.some(p => p.playerId === player.id && p.amount > 0);
-  const cards = visibleCards(player);
-  const status = handPlayerStatus(player, hand, room, seconds);
-  // Plain "waiting" adds nothing on a crowded table.
-  const quiet = QUIET.has(status);
-  const faceUp = cards.some(Boolean);
-  const cardWidth = Math.round(layout.avatar * (faceUp ? 0.66 : 0.5));
+/**
+ * All bets of the table, placed together (services/betPlacement): inside the felt, toward the board from their own
+ * seat, clear of cards, pot, panels, the viewer's block and each other, at their real rendered size.
+ */
+function TableBets({ stage, hand, inBB, seats, hero, heroPanelHeight }: { stage: StageLayout; hand: HoldemView; inBB: boolean; seats: (BetEntry | null)[]; hero: BetEntry | null; heroPanelHeight?: number }) {
+  const potLabel = chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB);
+  // placeBets caches its last results, so the one-second timer re-render does not search again.
+  const placed = placeBets({ stage, felt: tableSkinFor('holdem').felt, seats, hero, heroPanelHeight, potLabel });
+  const pill = (box: BetBox | null, entry: BetEntry | null, testID: string, key: string) => box && entry
+    ? <View key={key} pointerEvents="none" style={[styles.betSpot, { left: box.x, top: box.y + (box.h - box.variant.h) / 2 }]}><BetPill testID={testID} chips={entry.amount} label={entry.label} variant={box.variant} /></View> : null;
+  return <>{placed.seats.map((box, i) => pill(box, seats[i], 'seat-bet', `b${i}`))}{pill(placed.hero, hero, 'hero-bet', 'hero')}</>;
+}
+/** 6-4-1 (FT-UI-022) dealt seat: animal avatar + black panel, one status pill, fixed size; cards keep their deal/reveal motion. */
+function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole, reveals, onPress, layout, cardSide }: { hideHole?: boolean; holeMotion?: CardMotion; inBB: boolean; player: HandPlayer; hand: HoldemView; room: LobbyRoom; seconds: number;
+  reveals?: Record<string, CardMotion>; onPress?: () => void; layout: PanelMetrics; cardSide: 'start' | 'end' }) {
+  const cards = visibleCards(player), faceUp = cards.some(Boolean);
+  // Card policy unchanged: a folded player's backs are hidden; shown/revealed faces stay visible.
   const showCards = !player.folded || faceUp;
-  const body = <View style={[styles.pod, { width: layout.width }, player.folded && styles.folded]}>
-    <View style={[styles.head, { height: layout.avatar / 2 }]}>
-      <View style={[styles.avatarSlot, { top: 0 }]}><Avatar name={player.nickname} size={layout.avatar} lit={active || winner} /></View>
-      {showCards && <View style={[styles.mini, { left: layout.width / 2 + layout.avatar / 2 - 4, top: faceUp ? -cardWidth * 0.5 : -cardWidth * 0.2 }]}>
-        {[0, 1].map(i => <View key={i} style={i ? { marginLeft: -cardWidth * (faceUp ? 0.2 : 0.55) } : undefined}><PlayingCard card={hideHole ? undefined : cards[i]} width={cardWidth} motion={reveals?.[`p:${player.id}:${i}`] ?? holeMotion} /></View>)}
-      </View>}
-      <View style={[styles.badgeSlot, { right: layout.width / 2 + layout.avatar / 2 - 6 }]}><Badges player={player} hand={hand} /></View>
-    </View>
-    <View style={[styles.box, active && styles.boxActive, winner && styles.boxWinner, { paddingTop: layout.avatar / 2 }]}>
-      <Text testID="web-seat-name" accessibilityLabel={player.nickname} numberOfLines={1} style={[styles.name, styles.center]}>{player.nickname}</Text>
-      <Text numberOfLines={1} style={[styles.stack, styles.center]}>{chipLabel(player.stack, hand.bigBlind, inBB)}</Text>
-      <TurnTimer compact durationMs={(room.settings?.turnSeconds ?? 30) * 1000} hand={hand} playerId={player.id} seconds={seconds} />
-    </View>
-    {!quiet && <Text numberOfLines={1} style={[styles.status, winner && styles.winnerLabel]}>{status}</Text>}
-    {showContribution(player, room) && <Text numberOfLines={1} style={styles.status}>팟 기여 {chipLabel(player.totalBet, hand.bigBlind, inBB)}</Text>}
-  </View>;
+  const state = panelStateFor(player, hand, room, seconds);
+  const body = <PlayerPanel name={player.nickname} {...stackText(player.stack, hand, inBB)} metrics={layout} state={state} animal={animalFor(player.id)} badges={badgesOf(player, hand)}
+    cards={showCards ? [0, 1].map(i => hideHole ? undefined : cards[i]) : []} durationMs={turnMs(hand, room)} cardSide={cardSide} decorative={!!onPress}
+    renderCard={(card, i, w) => <PlayingCard card={card} width={w} motion={reveals?.[`p:${player.id}:${i}`] ?? holeMotion} />} />;
   // Touching another player's seat opens the throw menu (FT-FEAT-011).
   return onPress ? <Pressable testID="seat-touch" accessibilityRole="button" accessibilityLabel={`${player.nickname} 에게 이모티콘`} android_disableSound onPress={onPress}>{body}</Pressable> : body;
 }
-
 type TableProps = {
   social?: TableSocial;
   presentation?: CardPresentationState; room: LobbyRoom; playerId: string | null; seconds: number; inBB?: boolean; connected: boolean; width: number; height: number;
@@ -109,7 +103,7 @@ function Felt({ stage, width }: { stage: StageLayout; width: number }) {
   const skin = tableSkinFor('holdem'), { image } = stage;
   const fade = Math.min(48, Math.max(0, image.left));
   return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-    <Image accessibilityIgnoresInvertColors source={skin.asset.source} resizeMode="contain" style={{ position: 'absolute', left: image.left, top: image.top, width: image.width, height: image.height }} />
+    <Image testID="table-art" accessibilityIgnoresInvertColors source={skin.asset.source} resizeMode="contain" style={{ position: 'absolute', left: image.left, top: image.top, width: image.width, height: image.height }} />
     {/* Soften the artwork's left/right edges into the room colour when the screen is wider than the table. */}
     {fade > 0 && [0, 1, 2, 3].map(i => <View key={i} style={{ position: 'absolute', top: image.top, height: image.height, width: fade / 4, left: image.left + i * fade / 4, backgroundColor: colors.background, opacity: 0.8 - i * 0.24 }} />)}
     {fade > 0 && [0, 1, 2, 3].map(i => <View key={'r' + i} style={{ position: 'absolute', top: image.top, height: image.height, width: fade / 4, left: Math.min(width, image.left + image.width) - (i + 1) * fade / 4, backgroundColor: colors.background, opacity: 0.8 - i * 0.24 }} />)}
@@ -141,11 +135,9 @@ function Community({ room, hand, stage, inBB, visual, social, connected }: { roo
 function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visual, social, onReveal, emote }: { hand: HoldemView; room: LobbyRoom; me: HandPlayer; playerId: string | null; seconds: number; inBB: boolean; connected: boolean;
   stage: StageLayout; visual?: CardPresentationState; social?: TableSocial; onReveal: (handId: string) => void; emote?: () => void }) {
   const myWin = hand.payouts.find(p => p.amount > 0 && p.playerId === playerId);
-  const active = hand.actorId === me.id;
   const { hero } = stage;
   const note = myWin ? `지급 ${chipLabel(myWin.amount, hand.bigBlind, inBB)} · ${myWin.handName}` : me.folded ? '이번 판 폴드' : hand.street === 'complete' && me.revealed ? '모두에게 공개된 패' : '';
   return <View testID="web-hero" style={[styles.hero, { width: hero.width, left: hero.centerX - hero.width / 2, bottom: stage.height - hero.bottom }]}>
-    {me.roundBet > 0 && hand.street !== 'complete' && <View pointerEvents="none" style={styles.heroBet}><BetPill testID="hero-bet" chips={me.roundBet} label={chipLabel(me.roundBet, hand.bigBlind, inBB)} /></View>}
     <View style={[styles.heroCards, { gap: Math.round(hero.cardWidth * 0.12) }, me.folded && styles.folded]}>{[0, 1].map(i => { const index = i as 0 | 1, card = <PlayingCard card={visual?.holePending ? undefined : me.cards?.[i]} width={hero.cardWidth} motion={visual?.hole} />;
       // Settled hand: touch a card to show it; a shown card stays lifted (it cannot be hidden again).
       const shown = !!me.shownCards?.[i] || (me.revealed && hand.street === 'complete');
@@ -154,12 +146,10 @@ function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visua
         ? <Pressable key={i} testID={`show-card-${i}`} accessibilityRole="button" accessibilityLabel={`${i + 1}번째 카드 공개`} android_disableSound onPress={() => social.onShowCard(index)} style={style}>{card}</Pressable>
         : <View key={i} testID={shown ? `shown-card-${i}` : undefined} style={style}>{card}</View>; })}</View>
     <CurrentHandLabel hand={hand} playerId={playerId} boardCount={visual?.boardCount} hidden={visual?.holePending} />
-    <Pressable testID="hero-emote" accessibilityRole="button" accessibilityLabel="내 이모티콘" android_disableSound disabled={!emote} onPress={emote}
-      style={[styles.heroBox, { minWidth: stage.pod.width + 16 }, active && styles.boxActive, !!myWin && styles.boxWinner]}>
-      <View style={styles.heroName}><Text numberOfLines={1} style={styles.name}>{me.nickname}</Text>{myWin ? <Text style={styles.winnerLabel}>★ WINNER</Text> : null}<Badges player={me} hand={hand} /></View>
-      <Text style={[styles.stack, styles.heroStack]}>{chipLabel(me.stack, hand.bigBlind, inBB)}</Text>
+    <Pressable testID="hero-emote" accessibilityRole="button" accessibilityLabel="내 이모티콘" android_disableSound disabled={!emote} onPress={emote} style={styles.heroPress}>
+      <PlayerPanel variant="hero" decorative name={me.nickname} {...stackText(me.stack, hand, inBB)} metrics={heroMetrics(stage.image.width)} state={panelStateFor(me, hand, room, seconds)}
+        animal={animalFor(me.id)} badges={badgesOf(me, hand)} durationMs={turnMs(hand, room)} />
     </Pressable>
-    <TurnTimer durationMs={(room.settings?.turnSeconds ?? 30) * 1000} hand={hand} playerId={me.id} seconds={seconds} />
     {hand.canReveal && !social && <Pressable accessibilityRole="button" disabled={!connected} onPress={() => onReveal(hand.id)} style={styles.reveal}><Text style={styles.heroStatus}>내 패 모두에게 공개</Text></Pressable>}
     {!!note && <Text numberOfLines={1} style={[styles.heroStatus, myWin && styles.gold]}>{note}</Text>}
   </View>;
@@ -169,7 +159,9 @@ function Stage({ stage, width, viewportHeight, children }: { stage: StageLayout;
   const table = <View style={[styles.arena, { height: stage.height, width }]}>{children}</View>;
   return stage.scroll ? <ScrollView testID="table-seat-scroll" style={{ width, height: viewportHeight }}>{table}</ScrollView> : table;
 }
-const podBox = (slot: StageSlot, pod: StageLayout['pod'], w = pod.width) => ({ width: w, left: slot.x - w / 2, top: slot.y - pod.height / 2 });
+// Seat footprint; the panel row (not the card strip above it) sits on the anchor (pod.offset, FT-UI-022).
+const podBox = (slot: StageSlot, pod: StageLayout['pod'], w = pod.width) => ({ width: w, left: slot.x - w / 2, top: slot.y + (pod.offset ?? 0) - pod.height / 2 });
+const cardSideOf = (slot: StageSlot): 'start' | 'end' => slot.betAlign === 'end' ? 'end' : 'start';
 
 function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal, width, height, presentation }: TableProps) {
   const hand = room.holdem!;
@@ -178,18 +170,20 @@ function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal
   const me = hand.players[index];
   // Preserve clockwise server seat order while rotating the local player to the bottom.
   const ordered = index >= 0 ? [...hand.players.slice(index + 1), ...hand.players.slice(0, index)] : hand.players;
-  const stage = stageLayout(width, height, tableSkinFor('holdem'), ordered.length, !!me);
+  const stage = stageLayout(width, height, tableSkinFor('holdem'), ordered.length, !!me, panelMetrics, heroMetrics);
+  const pod = panelMetrics(stage.image.width);
   return <Stage stage={stage} width={width} viewportHeight={height}>
     <Felt stage={stage} width={width} />
     {ordered.map((p, i) => {
       // Each participant has a distinct clockwise position, including spectators viewing all ten.
       const slot = stage.slots[i];
       return <View key={p.id} testID="web-seat" accessibilityLabel={`${p.nickname} 자리`} style={[styles.position, podBox(slot, stage.pod)]}>
-        <Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} layout={stage.pod} />
-        {p.roundBet > 0 && <BetChip chips={p.roundBet} label={chipLabel(p.roundBet, hand.bigBlind, inBB)} side={slot.bet} align={slot.betAlign} pod={stage.pod} />}
+        <Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} layout={pod} cardSide={cardSideOf(slot)} />
       </View>;
     })}
     <Community room={room} hand={hand} stage={stage} inBB={inBB} visual={visual} connected={connected} />
+    <TableBets stage={stage} hand={hand} inBB={inBB} seats={ordered.map(p => betEntry(p, hand, room, inBB))} hero={me && me.roundBet > 0 && hand.street !== 'complete' ? betEntry(me, hand, room, inBB) : null}
+      heroPanelHeight={me ? heroMetrics(stage.image.width).height + 16 : undefined} />
     {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} onReveal={onReveal} />}
   </Stage>;
 }
@@ -206,7 +200,8 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onRev
   const mine = own !== null && handBySeat.has(own) && handBySeat.get(own)!.id !== playerId ? null : own;
   const me = hand.players.find(p => p.id === playerId);
   const ring = seatRing(room.seatCount!, mine);
-  const stage = stageLayout(width, viewportHeight, tableSkinFor('holdem'), ring.length, mine !== null);
+  const stage = stageLayout(width, viewportHeight, tableSkinFor('holdem'), ring.length, mine !== null, panelMetrics, heroMetrics);
+  const pod = panelMetrics(stage.image.width);
   const pickable = !!onPickSeat && canPickSeat(room, playerId, connected);
   const blink = handRunning(room);
   // FT-FEAT-011: where each seat is on screen (reaction start/end points and picker anchor).
@@ -220,22 +215,30 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onRev
       const slot = stage.slots[i];
       const dealt = handBySeat.get(seat);
       const info = seatInfo(room, seat, playerId);
-      const w = dealt || info.occupied || info.reserved ? stage.pod.width : stage.pod.empty;
-      points[seat] = { x: slot.x, y: slot.y - stage.pod.height / 2 + stage.pod.avatar / 2 };
+      // Reactions start/end at the avatar, which sits on the seat anchor.
+      points[seat] = { x: slot.x, y: slot.y };
       if (dealt) return <View key={seat} testID="web-seat" accessibilityLabel={`${dealt.nickname} 자리`} style={[styles.position, podBox(slot, stage.pod)]}>
-        <Seat player={dealt} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} reveals={social?.reveals} onPress={throwAt(dealt.id, seat)} layout={stage.pod} />
-        {dealt.roundBet > 0 && <BetChip chips={dealt.roundBet} label={chipLabel(dealt.roundBet, hand.bigBlind, inBB)} side={slot.bet} align={slot.betAlign} pod={stage.pod} />}
+        <Seat player={dealt} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} reveals={social?.reveals} onPress={throwAt(dealt.id, seat)} layout={pod} cardSide={cardSideOf(slot)} />
       </View>;
       const occupant = room.players.find(p => p.seat === seat);
-      const box = info.occupied || info.reserved ? podBox(slot, stage.pod) : { width: w, left: slot.x - w / 2, top: slot.y - w / 2 };
-      return <View key={seat} style={[styles.position, box]}><TableSeat variant="table" info={info} pickable={pickable} blink={blink} width={w} stack={occupant?.stack} onPress={s => onPickSeat?.(s)}
-        onPressOccupied={occupant ? occupant.id === playerId ? emote : throwAt(occupant.id, seat) : undefined} /></View>;
+      // Seats without a hand player keep TableSeat's button (labels, buy-in press, pulse) with the new look inside.
+      const look = info.occupied && occupant
+        ? <PlayerPanel decorative name={occupant.nickname} stack={(occupant.stack ?? 0).toLocaleString()} stackShort={compactChips(occupant.stack ?? 0)} metrics={pod} animal={animalFor(occupant.id)}
+            state={{ connected: occupant.connected, held: !!occupant.seatHeldUntil, standingUp: !!occupant.standingUp }} />
+        : <EmptySeatPanel decorative metrics={pod} kind={info.reserved ? 'pending' : pickable ? 'open' : 'idle'} />;
+      return <View key={seat} style={[styles.position, podBox(slot, stage.pod)]}><TableSeat variant="table" info={info} pickable={pickable} blink={blink} width={pod.width} stack={occupant?.stack} onPress={s => onPickSeat?.(s)}
+        onPressOccupied={occupant ? occupant.id === playerId ? emote : throwAt(occupant.id, seat) : undefined} panel={look} /></View>;
     })}
     <Community room={room} hand={hand} stage={stage} inBB={inBB} visual={visual} social={social} connected={connected} />
+    <TableBets stage={stage} hand={hand} inBB={inBB} seats={ring.map(seat => { const d = handBySeat.get(seat); return d ? betEntry(d, hand, room, inBB) : null; })}
+      hero={me && me.roundBet > 0 && hand.street !== 'complete' ? betEntry(me, hand, room, inBB) : null} heroPanelHeight={mine !== null ? heroMetrics(stage.image.width).height + 16 : undefined} />
     {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} social={social} onReveal={onReveal} emote={emote} />}
-    {!me && mine !== null && <View testID="web-hero-waiting" style={[styles.position, { width: stage.pod.width + 16, left: stage.hero.centerX - stage.pod.width / 2 - 8, top: stage.hero.bottom - 52 }]}>
-      <TableSeat variant="table" info={seatInfo(room, mine, playerId)} pickable={false} width={stage.pod.width + 16} stack={room.players.find(p => p.id === playerId)?.stack} onPress={() => {}} onPressOccupied={emote} />
-    </View>}
+    {!me && mine !== null && (() => { const hm = heroMetrics(stage.image.width), self = room.players.find(p => p.id === playerId);
+      return <View testID="web-hero-waiting" style={[styles.position, { width: hm.width, left: stage.hero.centerX - hm.width / 2, top: stage.hero.bottom - hm.height }]}>
+        <TableSeat variant="table" info={seatInfo(room, mine, playerId)} pickable={false} width={hm.width} stack={self?.stack} onPress={() => {}} onPressOccupied={emote}
+          panel={self ? <PlayerPanel variant="hero" decorative name={self.nickname} stack={(self.stack ?? 0).toLocaleString()} stackShort={compactChips(self.stack ?? 0)} metrics={hm} animal={animalFor(self.id)}
+            state={{ connected: self.connected, standingUp: !!self.standingUp }} /> : undefined} />
+      </View>; })()}
     {social && <ReactionLayer reactions={social.reactions} points={mine === null ? points : { ...points, [mine]: heroPoint }} />}
     {social?.picker && (() => { const at = social.picker.mode === 'emote' ? (mine === null ? undefined : heroPoint) : points[social.picker.seat];
       const target = social.picker.mode === 'throw' ? social.picker.targetId : undefined;
@@ -267,8 +270,8 @@ const styles = StyleSheet.create({
   winnerLabel: { color: gold.light, fontSize: 9, lineHeight: 12, ...font('bold'), letterSpacing: 0.4 },
   folded: { opacity: 0.45 },
   center: { textAlign: 'center' },
-  betWrap: { position: 'absolute' },
-  bet: { flexDirection: 'row', alignItems: 'center', gap: BET_PILL.gap, paddingLeft: BET_PILL.padLeft, paddingRight: BET_PILL.padRight, height: BET_PILL.h, borderRadius: BET_PILL.h / 2, backgroundColor: 'rgba(6,10,9,0.72)' },
+  betSpot: { position: 'absolute', zIndex: 2 },
+  bet: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(6,10,9,0.72)' },
   betText: { color: colors.text, fontSize: 10, lineHeight: 13, ...font('semibold'), fontVariant: ['tabular-nums'] },
   potRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 },
   pot: { borderRadius: 999, backgroundColor: 'rgba(6,10,9,0.62)', borderWidth: 1, borderColor: 'rgba(185,146,74,0.45)', paddingHorizontal: 12 },
@@ -280,9 +283,7 @@ const styles = StyleSheet.create({
   hero: { position: 'absolute', alignItems: 'center', zIndex: 3 },
   heroBet: { marginBottom: 4 },
   heroCards: { flexDirection: 'row', marginBottom: 2 },
-  heroBox: { alignItems: 'center', backgroundColor: panel, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(110,104,90,0.5)', paddingHorizontal: 10, paddingVertical: 3, marginTop: 3 },
-  heroName: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  heroStack: { fontSize: 13, lineHeight: 17 },
+  heroPress: { marginTop: 3 },
   reveal: { minHeight: 44, justifyContent: 'center' },
   heroStatus: { marginTop: 2, color: colors.textSecondary, fontSize: 11, ...font('regular') },
   gold: { color: gold.light, ...font('semibold') },

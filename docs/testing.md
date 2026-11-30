@@ -613,3 +613,31 @@ Windows Node24.19.0·Chrome157, f037ec0+작업본. 타입0·서버416/416·모�
 | 나머지 E2E · 전체 스크린샷 검토 | Codex 사용량 제한으로 생략. 해당 범위는 위 Claude Code 실행 결과만 있음 |
 
 판정: 로컬 검증 범위 완료(FT-UI-021 VERIFIED). 실기기·설치형 PWA는 9단계 FT-TEST-013, 남은 겹침은 FT-UI-016, FT-BUG-019·020은 기존 결함으로 유지한다.
+
+## 2026-11-30 FT-UI-022 플레이어 패널 게임 적용 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0) |
+| --- | --- |
+| `npm run typecheck` · 서버 · 모바일 단위 | 0 · 416/416 · 148/148(`player-panel.test.cjs` 11건, 기존 VM 스텁은 `design-stubs.cjs`에 실제 패널 추가) |
+| `npm run export:web --workspace=@boardgame/mobile` · `check-web-release` | 통과 |
+| `node scripts/test-player-panel-preview.cjs` | 88/88(KNOWN 1건, 임시 허용) |
+| `node scripts/test-player-panel-game.cjs` (신규) | 9/9: 턴 이동 20회 네온 위치, 턴 없음, 애니메이션 프레임 수 일정, 동작 줄이기·저사양 대체, 정산 후 발광 없음 |
+| `node scripts/test-ingame-card-chip.cjs after-022 --expect-new` | 126장 중 4장 베팅 겹침(320·10인, 320·9인, 360·7인), 320 6인 사이드팟 해결, 기능 5/5 |
+| `node scripts/capture-ingame.cjs .qa-web/ingame-after-022` | 43장, 레이아웃 문제 0(패널은 보이는 부분 단위로 측정) |
+| E2E input·game·seat·betting·table-ux·information·social·review-focus·카드칩 프리뷰 | 통과 |
+| `test-capacity-e2e` | 간헐 실패(FT-BUG-022). HEAD 3/3·정적 발광 3/3 통과, 애니메이션 약 50% |
+| `test-design-system` · `test-p2-browser` | 변경 전과 같은 실패(FT-BUG-019·020) |
+
+두 인게임 검사 스크립트(`test-ingame-card-chip.cjs`, `capture-ingame.cjs`)는 이제 새 패널을 보이는 부분(패널·아바타·카드 뒷면·배지·상태 알약·빈자리 원) 단위로 잰다. 좌석 전체 사각형으로 재면 카드 뒷면 줄 옆의 빈 공간까지 겹침으로 잡히기 때문이다. 부분이 없는 요소는 이전처럼 전체 상자로 잰다.
+
+### FT-UI-022 베팅 배치 재설계 (2026-11-30, FT-UI-025 앞당김)
+
+| 명령 | 결과 (Windows Node 24.19.0) |
+| --- | --- |
+| `node scripts/test-ingame-card-chip.cjs after-placement --expect-new` | 126장 중 문제 2장(변경 전 54장, `before-placement`), 펠트 밖 베팅 0 |
+| `node scripts/capture-ingame.cjs .qa-web/ingame-after-placement` | 43장, 문제 0(펠트 검사 포함) |
+| `node --test apps/mobile/test/bet-placement.test.cjs` (신규) | 5/5 |
+| 모바일 단위 · 타입 | 153/153 · 0 |
+| E2E game·seat·betting·capacity·table-ux·information·social, `test-player-panel-game` | 통과(capacity 26, information 25, social 42, 패널 13/13) |
+
+두 인게임 검사 스크립트는 `scripts/felt-check.cjs`로 베팅 알약의 네 모서리가 펠트 다각형(`tableSkins.ts`의 `felt`) 안에 있는지 검사한다.

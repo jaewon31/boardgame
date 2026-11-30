@@ -18,6 +18,11 @@ export interface TableSkin {
   heroBottom: number;
   /** Hole cards per player for this game (Omaha would register its own skin with 4). */
   holeCards: number;
+  /**
+   * Playable felt as a convex polygon (normalised, 10 px inside the gold rail of the source art). Bets are only
+   * placed fully inside it (services/betPlacement). Measured from the artwork's green pixels (FT-UI-022).
+   */
+  felt: [number, number][];
 }
 const W = 941, H = 1672;
 const slot = (x: number, right: number): NormRect => ({ x: x / W, y: 741 / H, w: (right - x) / W, h: (853 - 741) / H });
@@ -31,6 +36,7 @@ export const holdemPortrait: TableSkin = {
   bottom: [0.5, 0.815],
   heroBottom: 0.9,
   holeCards: 2,
+  felt: [[0.1467,0.4581],[0.152,0.4294],[0.169,0.3433],[0.1722,0.3289],[0.1807,0.3002],[0.187,0.2859],[0.2147,0.2428],[0.2635,0.2141],[0.3018,0.1998],[0.3953,0.1854],[0.627,0.1854],[0.6939,0.1998],[0.7322,0.2141],[0.7535,0.2285],[0.7864,0.2572],[0.8098,0.2859],[0.8193,0.3146],[0.8385,0.3864],[0.8565,0.5299],[0.8544,0.573],[0.8438,0.6447],[0.8257,0.6734],[0.7885,0.7022],[0.7365,0.7309],[0.7035,0.7452],[0.6493,0.7596],[0.56,0.7739],[0.4123,0.7739],[0.3507,0.7596],[0.3156,0.7452],[0.2487,0.7165],[0.1934,0.6734],[0.1817,0.6591],[0.1626,0.6304],[0.1467,0.5873]],
 };
 /** One entry per table artwork. Omaha gets its own skin (asset + holeCards: 4) when its artwork is supplied. */
 export const tableSkins: Record<'holdem', TableSkin> = { holdem: holdemPortrait };

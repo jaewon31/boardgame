@@ -20,9 +20,25 @@ const components = load('apps/mobile/src/design/components.tsx', { './tokens': t
   react: { useId: () => 'id', useState: v => [typeof v === 'function' ? v() : v, () => {}] },
   'react-native': { ...reactNative, ActivityIndicator: 'ActivityIndicator', KeyboardAvoidingView: 'KeyboardAvoidingView', Modal: 'Modal', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View' },
   'react-native-svg': { default: 'Svg', Circle: 'Circle', Defs: 'Defs', LinearGradient: 'LinearGradient', Path: 'Path', Rect: 'Rect', Stop: 'Stop' } });
+// 6-4-1 (FT-UI-022): the real player panel (pure service + component). Hooks/animation are inert stand-ins so the
+// render tests see the actual panel tree (names, status pill, turn-timer, PlayingCard from renderCard).
+const playerPanel = load('apps/mobile/src/services/playerPanel.ts', {});
+// FT-UI-022 bet placement (real, pure): bets inside the felt, toward the board, clear of everything.
+const chipStack = load('apps/mobile/src/services/chipStack.ts', {});
+const betPlacement = load('apps/mobile/src/services/betPlacement.ts', { './chipStack': chipStack, './playerPanel': playerPanel });
+const inertValue = class { constructor(v) { this.v = v; } setValue(v) { this.v = v; } interpolate() { return 1; } };
+const PlayerPanel = load('apps/mobile/src/components/PlayerPanel.tsx', {
+  react: { memo: f => f, useEffect: () => {}, useRef: v => ({ current: v }), useSyncExternalStore: (_s, get) => get() },
+  'react-native': { ...reactNative, StyleSheet: { create: x => x, absoluteFill: {} }, Platform: { OS: 'android', select: o => o.android ?? o.default }, Text: 'Text', View: 'View',
+    AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) }, Animated: { View: 'AnimatedView', Value: inertValue, loop: () => ({ start() {}, stop() {} }), sequence: () => ({}), timing: () => ({}) }, Easing: { inOut: f => f, sin: 0, linear: 0 } },
+  'react-native-svg': { default: 'Svg', Circle: 'Circle', G: 'G', Path: 'Path' },
+  './PokerCards': { CardFace: 'CardFace', useReducedMotion: () => false },
+  './AnimalAvatar': { AnimalAvatar: 'AnimalAvatar' },
+  '../services/playerPanel': playerPanel, '../design/tokens': tokens,
+});
 /** Import map entries for components/screens that use the design system and the table stage. */
 const designModules = {
   '../design/tokens': tokens, '../design/tableSkins': tableSkins, '../services/tableStage': tableStage,
-  '../design/components': components,
+  '../design/components': components, '../services/playerPanel': playerPanel, './PlayerPanel': PlayerPanel, '../services/betPlacement': betPlacement,
 };
-module.exports = { designModules, tokens, tableSkins, tableStage, components };
+module.exports = { designModules, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };

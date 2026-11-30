@@ -12,6 +12,7 @@ const { build } = require(process.env.ESBUILD_PATH ?? path.join(root, '.qa-web/n
 const VIEWPORTS = [[320, 568], [360, 800], [390, 844], [430, 932], [768, 1024], [1440, 900]];
 const MATRIX = [['bets', [2, 3, 4, 5, 6, 7, 8, 9, 10]], ['sidepot', [4, 6, 10]], ['runout', [3, 6, 10]], ['showdown', [3, 6, 10]], ['rabbit', [2, 6, 10]]];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const { FELT, feltViolations } = require('./felt-check.cjs');
 
 const MEASURE = () => {
   const rect = e => { const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; };
@@ -24,14 +25,19 @@ const MEASURE = () => {
     ['board', '[data-testid="board-cards"]'], ['bet', '[data-testid="seat-bet"]'], ['herobet', '[data-testid="hero-bet"]'],
     ['actions', '[data-testid="web-game-actions"],[data-testid="web-game-preactions"]'], ['header', '[data-testid="web-game-header"]'],
     ['control', '[data-testid="side-menu-toggle"],[data-testid="history-toggle"],[data-testid="chat-toggle"],[data-testid="web-game-ribbon"] > *']])
-    all(sel).forEach((e, i) => { const r = clip(e, rect(e)); if (r) items.push({ kind, label: e.getAttribute('aria-label') ?? `${kind}${i}`, ...r }); });
+    all(sel).forEach((e, i) => { const lab = e.getAttribute('aria-label') ?? `${kind}${i}`;
+      // FT-UI-022 panels: measure the visible parts (a whole-seat box would include the empty space beside the card strip).
+      const parts = (kind === 'seat' || kind === 'empty' || kind === 'hero') ? [...e.querySelectorAll('[data-testid="panel-box"],[data-testid="panel-avatar"],[data-testid="panel-cards"],[data-testid="panel-badges"],[data-testid="panel-status"] > *,[data-testid="empty-ring"]')].filter(p => { const b = p.getBoundingClientRect(); return b.width > 0 && b.height > 0; }) : [];
+      for (const part of parts.length ? parts : [e]) { const r = clip(part, rect(part)); if (r) items.push({ kind, label: lab, ...r }); } });
   // Bet labels must show the whole amount (numberOfLines=1 would otherwise cut it with an ellipsis).
   const truncated = all('[data-testid="seat-bet"] div[dir], [data-testid="hero-bet"] div[dir]').filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.textContent);
   const tableSvgs = all('[data-testid="web-game-table"] svg');
   const cardSvgs = tableSvgs.filter(s => s.getAttribute('viewBox') === '0 0 100 140');
   const ivory = cardSvgs.filter(s => [...s.querySelectorAll('rect')].some(r => (r.getAttribute('fill') || '').toUpperCase() === '#F4EEDD')).length;
-  const betSvgs = all('[data-testid="seat-bet"] svg, [data-testid="hero-bet"] svg').length;
-  const bets = all('[data-testid="seat-bet"], [data-testid="hero-bet"]').length;
+  // Text-only pills (data-bet-variant=text, last-resort size on a crowded small table) carry no chip art by design.
+  const pills = all('[data-testid="seat-bet"], [data-testid="hero-bet"]').filter(e => e.getAttribute('data-bet-variant') !== 'text');
+  const betSvgs = pills.filter(e => e.querySelector('svg')).length;
+  const bets = pills.length;
   return { vw: innerWidth, vh: innerHeight, docW: document.documentElement.scrollWidth, scroll: !!scroller, items, truncated, cards: cardSvgs.length, ivory, bets, betSvgs,
     betTexts: all('[data-testid="seat-bet"], [data-testid="hero-bet"]').map(e => e.textContent) };
 };
@@ -45,6 +51,7 @@ function analyse(m) {
     if ([a.kind, b.kind].includes('header') && [a.kind, b.kind].includes('control')) continue;
     // The hero's own bet sits inside the hero block by design.
     if ((a.kind === 'herobet' && b.kind === 'hero') || (b.kind === 'herobet' && a.kind === 'hero') || inside(a, b) || inside(b, a)) continue;
+    if (a.kind === b.kind && a.label === b.label) continue; // parts of one seat
     if (hit(a, b)) problems.push(`overlap ${a.kind}:${a.label} × ${b.kind}:${b.label}`);
   }
   if (!m.scroll) for (const i of items) if (i.x < -1 || i.y < -1 || i.x + i.w > m.vw + 1 || i.y + i.h > m.vh + 1) problems.push(`clipped ${i.kind}:${i.label}`);
@@ -96,6 +103,9 @@ function analyse(m) {
     };
     for (const [scenario, seatList] of MATRIX) for (const seats of seatList) for (const [w, h] of VIEWPORTS) {
       const m = await open(scenario, seats, w, h), problems = analyse(m), file = `${scenario}-${seats}p-${w}.png`;
+      // Bets (chip pile + amount) fully inside the felt.
+      const felt = await page.evaluate(feltViolations, FELT);
+      for (const t of felt.outside) problems.push(`bet outside felt: ${t}`);
       if (expectNew) {
         // Classic faces and backs both carry the ivory card rect; the old artwork never does.
         if (m.cards === 0 || m.ivory < m.cards) problems.push(`cards not in the classic design ${m.ivory}/${m.cards}`);
