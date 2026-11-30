@@ -4,6 +4,8 @@
 
 ## 1. 기준점
 
+**최신: 2026-11-30 Claude Code · UI/UX 개선 계획 문서화(문서만, 미커밋).** 6-4 인게임 디자인 시스템 완성(FT-UI-012~019·FT-BUG-018)과 6-5 홈·로비 적용(FT-UI-020)을 체크리스트에 등록하고, 정책을 [decisions.md](../decisions.md#2026-11-30--uiux-pro-max-분석-반영-정책)에 기록. 제품 코드 무변경, 6-4는 착수 지시 대기.
+
 **최신: 2026-11-30 Claude Code · 6-3-1 FT-UI-011a 테이블 배경·버튼 시각 보정(로컬 커밋 `style: chairless table and premium action buttons`, 부모 `a173d54`).** 의자 없는 테이블로 교체(좌표 ±2px 일치, 그대로 사용). 공통 `Gradient` 버튼 마감과 `ActionSurface`를 추가해 액션 바·레이즈 패널·공통 Button에 적용. 클라우드·VM Node 22 전 회귀 PASS, 캡처 변경 전후 각 43장 문제 0. **Windows Node 24 미실행**(스크립트 준비). [6-3-1 절](../table-mate-ingame-ui.md#6-3-1-테이블-배경버튼-시각-보정-ft-ui-011a). push/배포 없음.
 
 **최신: 2026-11-30 Claude Code · 6-3 FT-UI-011 인게임 UI 리뉴얼(로컬 커밋 `feat: renew Table Mate in-game table UI`, 부모 `d702f60`).** 제공된 세로 테이블 이미지를 실제 에셋으로 등록(contain, 비율 유지)하고 좌석·카드·팟·히어로를 이미지 좌표로 배치. 컨셉 보드 4번째 화면 기준. 타입0·서버416·모바일131·디자인47·capacity/seat29/UX43/betting30/information25/social42/game/input/review-focus PASS, 인게임 캡처 36장 겹침·잘림 0(클라우드·VM Node 22, **Windows Node 24 미실행**). [6-3 문서](../table-mate-ingame-ui.md). push/배포 없음.
@@ -357,6 +359,14 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-30 KST · Claude Code · 문서(UI/UX Pro Max 분석 반영 계획)
+- 브랜치/HEAD/dirty: feature/seat-management / `4091fff`. 시작 시 미추적은 `.agents/`(작성자 미상, 보존·미접촉)와 `supabase/migrations/007_friend_stats_permission.sql`(보존). 이번 작업으로 문서 3개가 수정됐고 커밋하지 않음
+- 한 일: `docs/DEVELOPMENT_CHECKLIST.md`에 6-4 항목(FT-UI-012~019, FT-BUG-018)과 6-5 항목(FT-UI-020)을 등록. 요약표·로드맵에 6-2~6-5 행 추가. FT-UI-006·007·FT-ANIM-011에 변경 이력 추가. 체크리스트에서 빠져 있던 FT-UI-010·011 행을 보완. `docs/decisions.md`에 "2026-11-30 — UI/UX Pro Max 분석 반영 정책" 절 추가. 이 인계 기록 추가
+- 실행한 테스트: 없음(문서만). 분석의 근거는 정적 코드 확인이며 앱 실행·실기기 확인은 하지 않음
+- 미실행·미검증: FT-UI-019 미사용 코드 후보는 정적 검색 결과뿐이라 실제 참조 확인이 필요. `PROJECT_STATUS.md`는 이미 6-2 기준으로 오래되어 있어 이번에 갱신하지 않음(FT-OPS-007 범위)
+- 검수 요청: 새 항목이 7단계 FT-UI-004·007·008, 8단계 FT-ANIM-011·015와 겹치지 않는지, 단계 경계 기술 확인
+- 승인 대기: 6-4 착수 지시, FT-UI-018 안내 표시 시간 결정, 문서 커밋
 
 ### 2026-11-30 10:25~ KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 구현(6-3-1 FT-UI-011a)
 - 브랜치/HEAD/dirty: feature/seat-management / 시작 `a173d54`(clean + 미추적 SQL) → 로컬 커밋 1개. SQL은 그대로 두고 커밋하지 않음. push·배포 없음
