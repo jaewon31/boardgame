@@ -92,7 +92,7 @@ function renderer() {
   const native = { View: 'View', Text: 'Text', Pressable: 'Pressable', TextInput: 'TextInput', StyleSheet: { create: x => x }, Platform: { OS: 'web' },
     PanResponder: { create: c => ({ panHandlers: { __responder: c } }) } };
   const RaiseGauge = compile('apps/mobile/src/components/RaiseGauge.tsx', { react, 'react-native': native, '../services/betting': betting });
-  const RaisePanel = compile('apps/mobile/src/components/RaisePanel.tsx', { react, 'react-native': native, '../services/betting': betting,
+  const RaisePanel = compile('apps/mobile/src/components/RaisePanel.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules,
     '../services/platformUI': { Alert: { alert: (...a) => alerts.push(a) } }, './RaiseGauge': RaiseGauge });
   const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules });
   const text = n => n == null || typeof n === 'boolean' ? '' : Array.isArray(n) ? n.map(text).join('') : typeof n === 'object' ? text(n.props.children) : String(n);

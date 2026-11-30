@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   wrap: { width: 64, alignItems: 'center', gap: 6, alignSelf: 'stretch' },
   track: { flex: 1, minHeight: 160, width: 36, borderRadius: 18, backgroundColor: '#0B1A13', borderWidth: 1, borderColor: '#3C5946', overflow: 'visible', justifyContent: 'flex-end' },
   fill: { position: 'absolute', left: 0, right: 0, bottom: 0, borderRadius: 18, backgroundColor: '#3C5946' },
-  thumb: { position: 'absolute', left: -6, right: -6, height: 14, marginBottom: -7, borderRadius: 7, backgroundColor: '#D6FF94' },
+  thumb: { position: 'absolute', left: -6, right: -6, height: 14, marginBottom: -7, borderRadius: 7, backgroundColor: '#E3C98A' },
   edge: { color: '#9CB6A9', fontSize: 10, textAlign: 'center' },
   disabled: { opacity: .4 },
   // Web: keep touch drags on the gauge from scrolling or zooming the page.

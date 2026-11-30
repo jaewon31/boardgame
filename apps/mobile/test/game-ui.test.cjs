@@ -42,7 +42,7 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
       return [states[i], value => { states[i] = typeof value === 'function' ? value(states[i]) : value; }]; } };
   // FT-FEAT-009: the action bar and the raise panel are their own components; render them for real.
   const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules });
-  const RaisePanel = compile('apps/mobile/src/components/RaisePanel.tsx', { react, 'react-native': native, '../services/betting': betting,
+  const RaisePanel = compile('apps/mobile/src/components/RaisePanel.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules,
     '../services/platformUI': { Alert: native.Alert }, './RaiseGauge': { RaiseGauge: 'RaiseGauge' } });
   const { GameScreen } = compile('apps/mobile/src/screens/GameScreen.tsx', { ...designModules,
     '../hooks/useBettingUnit': { useBettingUnit: () => react.useState(false) },
@@ -119,7 +119,8 @@ test('all-in is a separate red row below raise and requires explicit confirmatio
   assert.notEqual(flatStyle(raise.parent.props.style).flexDirection, 'row');
   assert.ok(h.nodes().indexOf(allIn) > h.nodes().indexOf(raise));
   assert.ok(flatStyle(allIn.props.style).marginTop >= 14);
-  assert.equal(flatStyle(allIn.props.style).backgroundColor, '#492324');
+  // 6-3-1: ALL-IN uses the shared button finish in the all-in tone (was a flat #492324 fill).
+  assert.equal(flatStyle(allIn.props.style).backgroundColor, designModules['../design/tokens'].gradients.allIn[2]);
   h.press('올인'); assert.deepEqual(h.actions, []);
   assert.equal(h.alerts[0][2][0].style, 'cancel');
   assert.equal(h.alerts[0][2][1].style, 'destructive');

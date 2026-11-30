@@ -7,7 +7,7 @@ export interface DesignAsset { source: ImageSourcePropType; aspectRatio: number;
 export const assets: Record<AssetCategory, Record<string, DesignAsset>> = {
   brand: {}, backgrounds: {},
   tables: {
-    // docs/design/references/table-mate-table.png (941×1672, user-supplied 6-3) re-encoded as JPEG q86; pixels/aspect unchanged.
+    // docs/design/references/table-mate-table.png (941×1672; 6-3-1 chairless version) re-encoded as JPEG q86; pixels/aspect unchanged.
     holdemPortrait: { source: require('../../assets/tables/holdem-portrait.jpg'), aspectRatio: 941 / 1672, resizeMode: 'contain' },
   },
   cards: {}, chips: {}, avatars: {}, icons: {}, effects: {},

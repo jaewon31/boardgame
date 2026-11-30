@@ -99,3 +99,23 @@ node scripts/capture-ingame.cjs .qa-web/ingame-local --serve
 브라우저에서 열면 그 테스트 플레이어로 접속한다(봇 화면에서 자리를 넘겨받는 다른 기기 접속과 같음). 개발자 도구의 기기 모드로 폭을 바꿔 볼 수 있다. 10인 테이블은 캡처 마지막 단계에서 핸드가 끝난 결과 화면이다. 루프백 전용 테스트 신원이며 실서비스 인증·DB에는 접속하지 않는다. `--serve` 없이 실행하면 PNG와 `report.json`만 남긴다.
 
 디자인 시스템 갤러리는 `node scripts/serve-design-system.cjs` → http://127.0.0.1:4173/ 이다.
+
+## 6-3-1 테이블 배경·버튼 시각 보정 (FT-UI-011a)
+
+2026-11-30 KST · Claude Code · 시작 `a173d54`.
+
+**테이블 에셋.** 사용자가 제공한 의자 없는 버전으로 교체했다(`docs/design/references/table-mate-table.png`도 같은 파일로 갱신, `assets/tables/holdem-portrait.jpg`는 같은 방식인 JPEG q86으로 146KB → 139KB). 이미지 크기(941×1672), 원근, 레일·배경은 같다. 픽셀 비교 결과 카드 슬롯은 x 196/309/422/535/645 ±2px, y 742~852(기존 741~853), 레일 금색 테두리는 y 500/900/1200에서 ±1px이라 `tableSkins.ts` 좌표를 그대로 쓴다. 좌석은 동적 UI로만 그린다.
+
+**버튼.** 컨셉 보드 버튼(FOLD/CHECK/CALL/RAISE/ALL-IN)의 세로 색 프로파일을 샘플링해 같은 구조로 만들었다. 이미지 버튼이 아니라 공통 SVG 마감이다.
+- `design/components.tsx`의 `Gradient`에 `finish="button"` 모드를 추가했다. 5단계 그라데이션 본체, 상단 48% 반사광(위에서 아래로 사라짐), 얇은 내부 하이라이트 테두리(위쪽이 밝음), 하단 45% 음영, 하단 가운데의 은은한 반사선(톤별 색, 불투명도 0.42)으로 구성된다.
+- 신규 공통 `ActionSurface`: 이 마감을 쓰는 Pressable. 누르면 1px 내려가고 어두워지며 반사광이 사라진다(투명도 깜빡임 없음). 비활성은 기존처럼 흐리게 표시되고 눌리지 않는다. 기존 `Button`도 같은 마감과 눌림 효과를 쓰고, busy·disabled·selected·focus 동작은 그대로다.
+- 글자: 밝은 톤은 흰 글자에 아래쪽 어두운 그림자, 샴페인 골드는 진한 글자에 아주 옅은 밝은 테두리(새긴 느낌). 골드에 흰 글자를 쓰면 대비가 약 3:1로 떨어져서 진한 글자를 유지했다.
+- 색(`tokens.gradients`): 폴드 `#E0605C→#7A1A19`, 체크·콜 `#2BA36E→#05472C`, 베팅·레이즈 샴페인 `#E2C887→#7E5E29`(채도를 높이지 않음), 올인 `#A45CC6→#461C61`, gold `#E6CF98→#86652C`.
+- 적용 범위: 인게임 액션 바(내 차례 3개, 예약 3개. 레이즈가 막히면 세 번째 버튼이 올인 톤), 레이즈 패널의 베팅·레이즈·올인 버튼, 공통 `Button`/`ActionButton`. 레이즈 게이지 손잡이와 프리셋 금액의 라임색도 골드로 바꿨다. 메인 버튼 3개, 예약, 프리셋·게이지·직접 입력, 비활성·로딩 동작은 바꾸지 않았다.
+
+**검증** (변경 전 `a173d54`와 변경 후를 같은 하네스로 촬영: 각 43장)
+- `capture-ingame.cjs`에 내 차례(390/320/1440), FOLD 누름 상태, 레이즈 패널(390/1440), 남의 차례 예약(390/1440), 폴드 후 전부 비활성(390/1440) 장면을 추가했다. 누름 장면은 버튼을 누른 채 밖으로 옮긴 뒤 놓아서 실제 폴드는 보내지 않는다.
+- 결과 `.qa-web/ingame-631-before/`, `.qa-web/ingame-631-after/`: 양쪽 모두 겹침·잘림·브라우저 오류 0. 비교 이미지 `.qa-web/compare-631/`(전체 화면 7장 + 버튼 상태 4종 `buttons-states-390.png`).
+- 클라우드 Node 22.23.5: 서버 416/416, 모바일 131/131, 디자인 48/48(버튼 마감 레이어 검사 추가), capacity 26, seat 29, table UX 43, betting 30, information 25, social 42, game, input, review-focus PASS. VM Node 22.23.5: tsc 3 workspace 0, 모바일 131/131, web export, check-web-release, checkPages PASS.
+- 테스트 조정: `game-ui`의 올인 배경색 기대값(`#492324` → 올인 톤 색), `design-system`의 기준 그라데이션 색. 테스트 하네스는 실제 공통 컴포넌트를 컴파일해 쓰도록 바꿨다(`test/design-stubs.cjs`).
+- **Windows Node 24:** 연결된 셸은 Linux VM이고, PC 화면 제어로는 터미널에 입력할 수 없어서 직접 실행하지 못했다. `.qa-web\claude-6-3-1\run-631-windows-checks.cmd`를 준비했다(타입 검사, 서버·모바일 테스트, 브라우저 E2E 11종, 인게임 캡처, 웹 export·릴리스 검사. 결과는 `win-summary.log`).

@@ -43,7 +43,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH ?? path.join(root, '.qa
     check('amount tabular numerals', fontState.amount.weight === '600' && fontState.amount.numeric.includes('tabular-nums'));
     check('action label tracked semibold', fontState.fold?.weight === '600' && parseFloat(fontState.fold.tracking) > 0);
     const goldStops = await page.locator('stop').evaluateAll(nodes => nodes.map(n => n.getAttribute('stop-color')));
-    check('champagne gold gradient', goldStops.includes('#CDAD66') && goldStops.includes('#8E6A2D'));
+    check('champagne gold gradient', goldStops.includes('#D2B26C') && goldStops.includes('#86652C'));
     check('legacy yellow gold removed', !goldStops.some(c => ['#E9B766', '#F0BF6E', '#955E16'].includes(c)));
     for (const [width, height] of [[320, 740], [390, 844], [768, 1024], [1440, 1000]]) {
       await page.setViewportSize({ width, height });
@@ -73,7 +73,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH ?? path.join(root, '.qa
     await page.screenshot({ path: path.join(out, 'selected-focus.png'), fullPage: true });
     const ids = await page.locator('linearGradient').evaluateAll(nodes => nodes.map(n => n.id));
     check('independent SVG gradient IDs', ids.length > 10 && new Set(ids).size === ids.length);
-    check('gradient reference colors', await page.locator('stop[stop-color="#D74542"]').count() > 0 && await page.locator('stop[stop-color="#881D1D"]').count() > 0);
+    check('gradient reference colors', await page.locator('stop[stop-color="#C93B39"]').count() > 0 && await page.locator('stop[stop-color="#7A1A19"]').count() > 0);
+    // 6-3-1 button finish: sheen, inner highlight edge, base shade and reflection layers on every button.
+    check('button finish layers', await page.locator('linearGradient[id$="-sheen"]').count() > 3 && await page.locator('linearGradient[id$="-edge"]').count() > 3 && await page.locator('linearGradient[id$="-glow"]').count() > 3);
     await page.setViewportSize({ width: 320, height: 568 });
     await page.getByRole('button', { name: '공통 모달 열기' }).click();
     await page.getByRole('dialog', { name: '공통 모달' }).waitFor();

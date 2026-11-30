@@ -4,6 +4,8 @@
 
 ## 1. 기준점
 
+**최신: 2026-11-30 Claude Code · 6-3-1 FT-UI-011a 테이블 배경·버튼 시각 보정(로컬 커밋 `style: chairless table and premium action buttons`, 부모 `a173d54`).** 의자 없는 테이블로 교체(좌표 ±2px 일치, 그대로 사용). 공통 `Gradient` 버튼 마감과 `ActionSurface`를 추가해 액션 바·레이즈 패널·공통 Button에 적용. 클라우드·VM Node 22 전 회귀 PASS, 캡처 변경 전후 각 43장 문제 0. **Windows Node 24 미실행**(스크립트 준비). [6-3-1 절](../table-mate-ingame-ui.md#6-3-1-테이블-배경버튼-시각-보정-ft-ui-011a). push/배포 없음.
+
 **최신: 2026-11-30 Claude Code · 6-3 FT-UI-011 인게임 UI 리뉴얼(로컬 커밋 `feat: renew Table Mate in-game table UI`, 부모 `d702f60`).** 제공된 세로 테이블 이미지를 실제 에셋으로 등록(contain, 비율 유지)하고 좌석·카드·팟·히어로를 이미지 좌표로 배치. 컨셉 보드 4번째 화면 기준. 타입0·서버416·모바일131·디자인47·capacity/seat29/UX43/betting30/information25/social42/game/input/review-focus PASS, 인게임 캡처 36장 겹침·잘림 0(클라우드·VM Node 22, **Windows Node 24 미실행**). [6-3 문서](../table-mate-ingame-ui.md). push/배포 없음.
 
 **최신: 2026-11-29 Claude Code · 6-2-1 FT-UI-010a 디자인 시스템 시각 보정 완료(로컬 커밋 `style: refine Table Mate gold and typography`, 부모 `5032537`).** 골드를 샴페인/브론즈(`#C9A75A`/`#E3C98A`/`#8E6A2D`/`#B9924A`)로, 서체를 로컬 OFL 번들(TM Inter·웹 전용 TM Sans KR·Italiana)로 교체. 토큰·공통 컴포넌트·갤러리·폰트 로딩(App 루트 1줄)만 수정. 타입0·서버416·모바일131·디자인47·input/seat29/betting30/UX43·웹 export·릴리스/Pages 검사 PASS(클라우드 Node 22·사용자 PC VM Node 22, **Windows Node 24 미실행**). 컨셉 보드 원본 미열람(접근 거절)·Pretendard/Marcellus 미번들(오프라인). [6-2-1 절](../table-mate-design-system.md#6-2-1-시각-보정-ft-ui-010a). push/배포 없음.
@@ -355,6 +357,14 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-11-30 10:25~ KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 구현(6-3-1 FT-UI-011a)
+- 브랜치/HEAD/dirty: feature/seat-management / 시작 `a173d54`(clean + 미추적 SQL) → 로컬 커밋 1개. SQL은 그대로 두고 커밋하지 않음. push·배포 없음
+- 한 일: `assets/tables/holdem-portrait.jpg`와 `docs/design/references/table-mate-table.png`를 의자 없는 버전으로 교체. `design/tokens.ts`(5단계 버튼 그라데이션, `buttonGlow`, `buttonInk`/`inkFor`, `pressedShift`), `design/components.tsx`(`Gradient finish="button"`, 신규 `ActionSurface`, `Button` 눌림 효과), `ActionBar`·`RaisePanel`이 `ActionSurface` 사용, `RaiseGauge` 손잡이 골드. 테스트 `design-stubs.cjs`(실제 컴포넌트 컴파일)·`game-ui`·`betting-ui`, 스크립트 `test-design-system.cjs`·`capture-ingame.cjs`(상태 장면 추가)
+- 실행한 테스트: 6-3-1 문서 절 참조. 실패 이력 없음(사전 조정 2건: 올인 배경 기대값, 디자인 기준색)
+- 미실행·미검증: **Windows Node 24**(`.qa-web\claude-6-3-1\run-631-windows-checks.cmd` 준비), 실기기 터치 눌림감, 스크린리더
+- 검수 요청: 골드 버튼에 진한 글자를 유지한 판단(흰 글자는 대비 약 3:1), 반사선 세기, `ActionSurface` 접근성 속성 전달
+- 승인 대기: Windows 실행 결과, push·배포
 
 ### 2026-11-29 23:56~ KST · Claude Code(클라우드 세션 + 사용자 PC VM) · 구현(6-3 FT-UI-011 인게임 UI 리뉴얼)
 - 브랜치/HEAD/dirty: feature/seat-management / 시작 `d702f60`(미추적 `docs/design/references/` 2장 + SQL) → 로컬 커밋 1개. 레퍼런스 2장은 문서 근거로 함께 커밋. 미추적 SQL은 그대로 두고 커밋하지 않음. push·배포 없음

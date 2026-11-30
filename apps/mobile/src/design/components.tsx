@@ -2,27 +2,71 @@ import { useId, useState, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View,
   type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { border, buttonBorders, colors, gold, gradients, layout, opacity, radius, shadows, space, typography, type ButtonTone } from './tokens';
+import { border, buttonBorders, buttonGlow, colors, gold, gradients, inkFor, layout, opacity, pressedShift, radius, shadows, space, typography, type ButtonTone } from './tokens';
 
 // Short Latin caps labels (FOLD, CALL, ALL-IN) read as crisp tracked caps; Korean/long labels use the UI button style.
 const actionLabel = (title: string) => /^[A-Z][A-Z0-9 .+\-]{0,11}$/.test(title);
 
-/** SVG works on native + web without an additional gradient dependency. No bitmap controls. */
-export function Gradient({ tone = 'neutral' }: { tone?: keyof typeof gradients }) {
+/** SVG works on native + web without an additional gradient dependency. No bitmap controls.
+ * `finish="button"` (6-3-1, concept-board buttons): multi-stop body, soft top sheen, thin inner highlight
+ * edge, shaded base and a faint reflection line; `pressed` darkens it and drops the sheen. Decorative only. */
+export function Gradient({ tone = 'neutral', finish = 'flat', pressed = false, radius: r = 0 }: { tone?: keyof typeof gradients; finish?: 'flat' | 'button'; pressed?: boolean; radius?: number }) {
   const metallic = tone === 'gold' || tone === 'raise';
   const id = `tm-gradient-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const stops = gradients[tone];
+  const button = finish === 'button' && tone !== 'panel';
+  const glow = button ? buttonGlow[tone as keyof typeof buttonGlow] : '#FFFFFF';
   return <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}>
     <Svg width="100%" height="100%" accessible={false} aria-hidden>
-      <Defs><LinearGradient id={id} x1="0%" y1="0%" x2="0%" y2="100%">
-        {gradients[tone].map((color, i, all) => <Stop key={i} offset={`${(i / (all.length - 1)) * 100}%`} stopColor={color} />)}
-      </LinearGradient></Defs>
+      <Defs>
+        <LinearGradient id={id} x1="0%" y1="0%" x2="0%" y2="100%">
+          {stops.map((color, i, all) => <Stop key={i} offset={`${(i / (all.length - 1)) * 100}%`} stopColor={color} />)}
+        </LinearGradient>
+        {button && <>
+          <LinearGradient id={`${id}-sheen`} x1="0%" y1="0%" x2="0%" y2="100%"><Stop offset="0%" stopColor="#FFFFFF" stopOpacity={metallic ? 0.3 : 0.22} /><Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} /></LinearGradient>
+          <LinearGradient id={`${id}-shade`} x1="0%" y1="0%" x2="0%" y2="100%"><Stop offset="0%" stopColor="#000000" stopOpacity={0} /><Stop offset="100%" stopColor="#000000" stopOpacity={0.32} /></LinearGradient>
+          <LinearGradient id={`${id}-edge`} x1="0%" y1="0%" x2="0%" y2="100%"><Stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.42} /><Stop offset="55%" stopColor="#FFFFFF" stopOpacity={0.1} /><Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0.05} /></LinearGradient>
+          <LinearGradient id={`${id}-glow`} x1="0%" y1="0%" x2="100%" y2="0%"><Stop offset="0%" stopColor={glow} stopOpacity={0} /><Stop offset="50%" stopColor={glow} stopOpacity={pressed ? 0.16 : 0.42} /><Stop offset="100%" stopColor={glow} stopOpacity={0} /></LinearGradient>
+        </>}
+      </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      {metallic && <Rect x="0" y="0" width="100%" height="46%" fill="#FFFFFF" opacity={0.07} />}
-      <Rect x="0" y="0" width="100%" height="1" fill={metallic ? gold.light : '#FFFFFF'} opacity={metallic ? 0.7 : 0.24} />
-      <Rect x="0" y="98%" width="100%" height="2%" fill="#000000" opacity={0.22} />
+      {button ? <>
+        {/* Sheen: upper half only, fading downwards (reflection of the room light, not a plastic gloss). */}
+        {!pressed && <Rect x="3%" y="1" width="94%" height="48%" rx={Math.max(0, r - 2)} fill={`url(#${id}-sheen)`} />}
+        <Rect x="0" y="55%" width="100%" height="45%" fill={`url(#${id}-shade)`} />
+        <Rect x="18%" y="88%" width="64%" height="1.5" fill={`url(#${id}-glow)`} />
+        <Rect x="1" y="1" width="99%" height="96%" rx={Math.max(0, r - 1.5)} fill="none" stroke={`url(#${id}-edge)`} strokeWidth={1} />
+        {pressed && <Rect width="100%" height="100%" fill="#000000" opacity={0.16} />}
+      </> : <>
+        {metallic && <Rect x="0" y="0" width="100%" height="46%" fill="#FFFFFF" opacity={0.07} />}
+        <Rect x="0" y="0" width="100%" height="1" fill={metallic ? gold.light : '#FFFFFF'} opacity={metallic ? 0.7 : 0.24} />
+        <Rect x="0" y="98%" width="100%" height="2%" fill="#000000" opacity={0.22} />
+      </>}
     </Svg>
   </View>;
 }
+
+/**
+ * Pressable with the shared button finish, for screens that lay out their own label rows (in-game action
+ * bar, raise panel). Accessibility props and children pass through unchanged. Pressed = sinks 1 px and
+ * darkens; disabled = dimmed and not pressable. The caller decides tone, size and text.
+ */
+export function ActionSurface({ tone, selected = false, disabled, style, children, onPressIn, onPressOut, ...props }:
+  Omit<PressableProps, 'style' | 'children'> & { tone: ButtonTone; selected?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const [pressed, setPressed] = useState(false);
+  const down = pressed && !disabled;
+  const corner = radius.button;
+  return <Pressable android_disableSound accessibilityRole="button" {...props} disabled={disabled}
+    onPressIn={e => { setPressed(true); onPressIn?.(e); }} onPressOut={e => { setPressed(false); onPressOut?.(e); }}
+    style={[styles.surface, { borderColor: buttonBorders[tone], backgroundColor: gradients[tone][2], borderRadius: corner }, style,
+      selected && styles.selected, down && styles.down, disabled && styles.disabled]}>
+    <Gradient tone={tone} finish="button" pressed={down} radius={corner} />
+    {children}
+  </Pressable>;
+}
+/** Label style for a button tone (colour + legibility shadow). */
+export const buttonLabel = (tone: ButtonTone) => inkFor(tone);
+
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   title: string; detail?: string; tone?: ButtonTone; busy?: boolean; selected?: boolean;
   compact?: boolean; icon?: ReactNode; style?: StyleProp<ViewStyle>;
@@ -31,20 +75,22 @@ export function Button({ title, detail, tone = 'gold', busy = false, selected, c
   icon, disabled, style, accessibilityState, onFocus, onBlur, ...props }: ButtonProps) {
   const [focused, setFocused] = useState(false);
   const blocked = !!disabled || busy;
-  const ink = tone === 'gold' || tone === 'raise' ? colors.ink : colors.text;
+  const ink = inkFor(tone);
+  const [down, setDown] = useState(false);
   return <Pressable {...props} android_disableSound accessibilityRole="button"
     accessibilityLabel={props.accessibilityLabel ?? [title, detail].filter(Boolean).join(' ')}
     accessibilityState={{ ...accessibilityState, selected, disabled: blocked, busy }} disabled={blocked}
     {...(Platform.OS === 'web' ? { 'aria-pressed': selected, 'aria-busy': busy, 'aria-disabled': blocked } : {})}
     onFocus={e => { setFocused(true); onFocus?.(e); }} onBlur={e => { setFocused(false); onBlur?.(e); }}
-    style={({ pressed }) => [styles.button, compact && styles.compact, actionLabel(title) && styles.actionPadding, { borderColor: buttonBorders[tone] },
-      style, (selected || focused) && styles.selected, blocked && styles.disabled, pressed && { opacity: opacity.pressed }]}>
-    <Gradient tone={tone} />
+    onPressIn={e => { setDown(true); props.onPressIn?.(e); }} onPressOut={e => { setDown(false); props.onPressOut?.(e); }}
+    style={[styles.button, compact && styles.compact, actionLabel(title) && styles.actionPadding, { borderColor: buttonBorders[tone], backgroundColor: gradients[tone][2] },
+      style, (selected || focused) && styles.selected, blocked && styles.disabled, down && !blocked && styles.down]}>
+    <Gradient tone={tone} finish="button" pressed={down && !blocked} radius={radius.button} />
     <View pointerEvents="none" style={styles.buttonContent}>
-      {busy ? <ActivityIndicator color={ink} /> : icon}
-      <View style={styles.label}>{title !== '' && <Text style={[actionLabel(title) ? typography.action : typography.button, { color: ink, textAlign: 'center' }]}>{title}</Text>}
-        {detail && <Text style={[typography.caption, { color: ink, textAlign: 'center', fontVariant: ['tabular-nums'], opacity: 0.86 }]}>{detail}</Text>}</View>
-      {selected && <Text style={[typography.button, { color: ink }]}>✓</Text>}
+      {busy ? <ActivityIndicator color={ink.color} /> : icon}
+      <View style={styles.label}>{title !== '' && <Text style={[actionLabel(title) ? typography.action : typography.button, ink, { textAlign: 'center' }]}>{title}</Text>}
+        {detail && <Text style={[typography.caption, ink, { textAlign: 'center', fontVariant: ['tabular-nums'], opacity: 0.88 }]}>{detail}</Text>}</View>
+      {selected && <Text style={[typography.button, ink]}>✓</Text>}
     </View>
   </Pressable>;
 }
@@ -118,6 +164,8 @@ const styles = StyleSheet.create({
   actionPadding: { paddingHorizontal: space.sm },
   buttonContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, maxWidth: '100%' },
   label: { flexShrink: 1 }, selected: { borderColor: colors.highlight, borderWidth: border.selected }, disabled: { opacity: opacity.disabled },
+  surface: { borderWidth: border.thin, overflow: 'hidden' },
+  down: { transform: [{ translateY: pressedShift }] },
   panelOuter: { borderRadius: radius.panel, flexShrink: 1 },
   panel: { borderRadius: radius.panel, borderWidth: border.thin, borderColor: colors.border, padding: space.lg, overflow: 'hidden', flexShrink: 1, backgroundColor: colors.surface },
   badge: { alignSelf: 'flex-start', borderRadius: radius.badge, paddingHorizontal: space.sm, paddingVertical: space.xs, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },

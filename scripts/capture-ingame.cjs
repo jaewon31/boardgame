@@ -127,7 +127,16 @@ function analyse(m) {
     await shot('A', '10p-preflop');
     await shot('K', '10p-spectator', [[390, 844], [320, 568]]);
     const actor = async () => { for (const u of groups.ten) if ((await hand(pages[u]))?.legal) return u; return null; };
-    const first = await actor(); if (first) await shot(first, '10p-myturn', [[390, 844], [320, 568]]);
+    const first = await actor();
+    if (first) {
+      await shot(first, '10p-myturn', [[390, 844], [320, 568], [1440, 900]]);
+      // Pressed look: hold the pointer on FOLD, then leave the button before releasing (no click is sent).
+      await shot(first, '10p-pressed', [[390, 844]], async p => { const b = await p.getByRole('button', { name: '폴드', exact: true }).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await sleep(150); });
+      await pages[first].mouse.move(5, 5); await pages[first].mouse.up();
+      // Raise panel: BET/RAISE and ALL-IN with the same finish.
+      await shot(first, '10p-raise-panel', [[390, 844], [1440, 900]], async p => { if (!(await p.getByTestId('raise-panel').count())) await p.getByRole('button', { name: /금액 선택$/ }).click(); await p.getByTestId('raise-panel').waitFor(); });
+      await pages[first].getByRole('button', { name: '닫기 ✕' }).click().catch(() => {});
+    }
     await advance(groups.ten, 'A', h => h.board.length === 3, 'flop');
     await shot('A', '10p-flop', [[390, 844], [1440, 900]]);
     await advance(groups.ten, 'A', h => h.board.length === 4, 'turn');
@@ -151,7 +160,9 @@ function analyse(m) {
     await pages.L.getByRole('button', { name: '홀덤 시작', exact: true }).click();
     await waitHand(pages.L, h => h.players.length === 6, '6p hand');
     await shot('L', '6p-preflop');
-    for (const u of groups.six) if (!(await hand(pages[u]))?.legal) { await shot(u, '6p-offturn', [[390, 844]]); break; }
+    for (const u of groups.six) if (!(await hand(pages[u]))?.legal) { await shot(u, '6p-offturn', [[390, 844], [1440, 900]]); break; }
+    // Disabled state: the first actor folds; their own action bar is then entirely disabled.
+    for (const u of groups.six) if ((await hand(pages[u]))?.legal) { await pages[u].evaluate(() => window.e2e.room.act('fold')); await waitHand(pages[u], h => !h.legal, 'folded'); await shot(u, '6p-folded-disabled', [[390, 844], [1440, 900]]); break; }
     await advance(groups.six, 'L', h => h.board.length === 3, '6p flop');
     await shot('L', '6p-flop', [[390, 844], [768, 1024]]);
     // --- 2 players, all-in showdown ---

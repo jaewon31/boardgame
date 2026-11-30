@@ -3,6 +3,10 @@
 2026-11-29 KST · Codex · `feature/seat-management` · 시작 `f037ec0`.
 작업 ID **FT-UI-010**. 공통 기반 구현·로컬 검증 완료. 전체 화면 리뉴얼과 실제 그래픽 교체는 후속 단계.
 
+## 6-3-1 버튼 마감 (FT-UI-011a)
+
+`Gradient`에 `finish="button"`(반사광, 내부 하이라이트 테두리, 하단 음영, 반사선, 눌림 상태)을 추가하고, 이 마감을 쓰는 공통 Pressable `ActionSurface`를 만들었다. `Button`도 같은 마감을 쓰며, 누르면 투명도 대신 1px 내려가고 어두워진다. 버튼 그라데이션은 5단계이고, 글자 색·그림자는 `buttonInk`/`inkFor`로 정한다. 상세는 [6-3 문서의 6-3-1 절](table-mate-ingame-ui.md)에 있다.
+
 ## 6-3 인게임 적용 (FT-UI-011)
 
 인게임 화면에 테이블 스킨(`src/design/tableSkins.ts`, 이미지 좌표 기반)과 무대 배치 함수(`src/services/tableStage.ts`)를 추가했다. 액션 버튼은 디자인 시스템 `Gradient`와 `buttonBorders`를 쓰고, 인게임 강조색은 골드(`#E3C98A`/`#C9A75A`)로 통일했다. 브랜드 타이틀 서체 `TM Display`는 Libre Baskerville(OFL, 원본 그대로)로 바꿨다. `TableSeat`에는 `variant="table"`을 추가했고 로비 좌석표는 그대로다. 상세 내용과 컨셉 보드와의 차이는 [6-3 문서](table-mate-ingame-ui.md)에 있다.
