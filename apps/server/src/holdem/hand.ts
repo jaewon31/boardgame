@@ -27,7 +27,7 @@ export class HoldemHand {
   }
   reviewFor(id: string): import('@boardgame/shared').HandReview {
     if(!this.complete) throw new Error('완료된 핸드만 복기할 수 있어요.');
-    return {netChips:Object.fromEntries(this.players.filter(p=>this.initialStacks[p.id]!==undefined).map(p=>[p.id,p.stack-this.initialStacks[p.id]])), hand:this.viewFor(id), events:structuredClone(this.reviewEvents),
+    return {netChips:Object.fromEntries(this.players.filter(p=>this.initialStacks[p.id]!==undefined).map(p=>[p.id,p.stack-this.initialStacks[p.id]])), hand:this.viewFor(id, false, true), events:structuredClone(this.reviewEvents),
       ...(Object.keys(this.initialStacks).length ? { startingStacks: { ...this.initialStacks } } : {}), ...(this.sourcesKnown ? { revealSourcesKnown: true } : {})};
   }
   readonly id = randomUUID();
@@ -50,8 +50,10 @@ export class HoldemHand {
   private actorIndex = -1;
   private showdown = false;
   private revealed = new Set<string>();
-  /** FT-FEAT-011: hole card indexes a player chose to show after the hand settled (never hidden again). */
+  /** FT-FEAT-011: hole card indexes a player ever showed after the hand settled (history: kept for the review). */
   private shown = new Map<string, number[]>();
+  /** FT-UI-026: indexes of those voluntarily shown cards that are on the table right now (hide / show again until the next hand). */
+  private visible = new Map<string, number[]>();
   /**
    * FT-BUG-015: every voluntary reveal of this hand was recorded in `shown` (true for hands created by
    * this server version). A restored older checkpoint of a settled hand may hold reveals whose source
@@ -102,7 +104,8 @@ export class HoldemHand {
   // Server-only durable state. Never send this object to a client.
   checkpoint() {
     return structuredClone({ initialStacks:this.initialStacks, reviewEvents: this.reviewEvents, version: 1 as const, id: this.id, number: this.number, players: this.players, dealerIndex: this.dealerIndex, smallBlindIndex: this.smallBlindIndex, bigBlindIndex: this.bigBlindIndex, smallBlind: this.smallBlind, bigBlind: this.bigBlind, deck: this.deck, turnMs: this.turnMs, runoutMs: this.runoutMs, riverSqueezeMs: this.riverSqueezeMs, runout: this.runout, board: this.board, currentBet: this.currentBet, fullRaise: this.fullRaise, street: this.street, actorIndex: this.actorIndex, showdown: this.showdown, revision: this.revision, deadline: this.deadline, lastEvent: this.lastEvent, payouts: this.payouts, refunds: this.refunds, pots: this.pots, revealed: [...this.revealed],
-      shown: this.shown.size ? Object.fromEntries(this.shown) as Record<string, number[]> : undefined, sourcesKnown: this.sourcesKnown });
+      shown: this.shown.size ? Object.fromEntries(this.shown) as Record<string, number[]> : undefined,
+      visible: Object.fromEntries(this.visible) as Record<string, number[]>, sourcesKnown: this.sourcesKnown });
   }
   static restore(saved: ReturnType<HoldemHand['checkpoint']>) {
     if (saved.version !== 1 || !Array.isArray(saved.players) || saved.players.length < 2 || saved.players.length > TABLE_SEAT_COUNT
@@ -120,6 +123,16 @@ export class HoldemHand {
       const indexes = [...new Set(list.filter(i => i === 0 || i === 1))].sort();
       if (indexes.length) hand.shown.set(id, indexes);
     }
+    // FT-UI-026: older checkpoints had no hiding, so every shown card is still on the table. A visible card must be a shown one.
+    hand.visible = new Map();
+    if (saved.visible && typeof saved.visible === 'object') {
+      for (const [id, list] of Object.entries(saved.visible)) {
+        const shown = hand.shown.get(id);
+        if (!shown || !Array.isArray(list)) continue;
+        const indexes = [...new Set(list.filter(i => shown.includes(i)))].sort();
+        if (indexes.length) hand.visible.set(id, indexes);
+      }
+    } else for (const [id, list] of hand.shown) hand.visible.set(id, [...list]);
     // Only an explicit marker makes the sources known. Without it (older checkpoint) a settled hand may
     // carry unrecorded voluntary reveals; an unfinished one cannot (reveals need a settled hand), so
     // everything it reveals from now on is recorded exactly.
@@ -374,33 +387,63 @@ export class HoldemHand {
     const player = this.players.find(p => p.id === id);
     return this.complete && this.showdown && !!player && !player.folded && !this.isRevealed(id);
   }
-  private isRevealed(id: string) {
-    return this.revealed.has(id) || (this.showdown && this.payouts.some(p => p.playerId === id)) || (this.shown.get(id)?.length ?? 0) >= 2;
+  /** Made public by the game (all-in exposure, showdown winner): never hidden again. */
+  private forced(id: string) {
+    return this.revealed.has(id) || (this.showdown && this.payouts.some(p => p.playerId === id));
+  }
+  /** `history` (the saved review) counts every card ever shown; the live table only the ones shown right now. */
+  private isRevealed(id: string, history = false) {
+    return this.forced(id) || ((history ? this.shown : this.visible).get(id)?.length ?? 0) >= 2;
   }
   revealCards(id: string) {
     if (this.isRevealed(id)) return;
     if (!this.canReveal(id)) throw new Error('쇼다운에 참여한 자신의 패만 공개할 수 있어요.');
-    this.revealed.add(id);
     // FT-BUG-015: the legacy whole-hand reveal is a voluntary show of both cards (one may already be shown).
+    // 6-4-4 wrap-up: kept only for older clients (new ones touch the cards). It is the same voluntary show as
+    // setShownCards([0, 1]) — not a game reveal — so a newer client can hide / show those cards again. A reveal saved in
+    // an older checkpoint's `revealed` set cannot be told apart from an all-in exposure and stays fixed.
     this.shown.set(id, [0, 1]);
+    this.visible.set(id, [0, 1]);
     this.revision++;
     this.lastEvent = this.players.find(p => p.id === id)!.nickname + ': 패 공개';
   }
 
   /**
    * FT-FEAT-011: after the hand settled, a dealt player may show one hole card at a time (winner,
-   * loser or folded). Cards already public (showdown/all-in exposure) cannot be shown again, a shown
-   * card stays shown. The card value always comes from the server's own hole cards.
+   * loser or folded). Cards already public (showdown/all-in exposure) cannot be shown again. The card
+   * value always comes from the server's own hole cards.
+   * FT-UI-026: a voluntarily shown card can be hidden and shown again until the next hand. Hiding only
+   * changes the table (`visible`); the review keeps every card that was ever shown (`shown`).
    */
   canShowCard(id: string, index: number) {
     const player = this.players.find(p => p.id === id);
-    return this.complete && !!player && (index === 0 || index === 1) && player.hole.length === 2 && !this.isRevealed(id)
-      && !(this.shown.get(id) ?? []).includes(index);
+    return this.complete && !!player && (index === 0 || index === 1) && player.hole.length === 2 && !this.forced(id)
+      && !(this.visible.get(id) ?? []).includes(index);
+  }
+  canHideCard(id: string, index: number) {
+    return this.complete && (index === 0 || index === 1) && !this.forced(id) && (this.visible.get(id) ?? []).includes(index);
   }
   showCard(id: string, index: number) {
     if (!this.canShowCard(id, index)) throw new Error('공개할 수 없는 카드예요.');
-    this.shown.set(id, [...(this.shown.get(id) ?? []), index].sort());
+    this.setShownCards(id, [index], true);
+  }
+  /**
+   * FT-UI-026: one show / hide event for one or both cards (one revision, so clients play one flip).
+   * Cards already in the asked state are skipped, so a repeated request changes nothing (returns false).
+   * Throws when the cards may not change (hand running, forced public, not dealt, bad index).
+   */
+  setShownCards(id: string, indexes: number[], shown: boolean) {
+    const want = [...new Set(indexes)].sort();
+    if (!want.length || want.some(i => i !== 0 && i !== 1)) throw new Error('공개할 수 없는 카드예요.');
+    if (!this.complete || this.forced(id) || !this.players.some(p => p.id === id && p.hole.length === 2)) throw new Error('공개할 수 없는 카드예요.');
+    const now = this.visible.get(id) ?? [];
+    const change = want.filter(i => now.includes(i) !== shown);
+    if (!change.length) return false;
+    const next = shown ? [...now, ...change].sort() : now.filter(i => !change.includes(i));
+    if (next.length) this.visible.set(id, next); else this.visible.delete(id);
+    if (shown) this.shown.set(id, [...new Set([...(this.shown.get(id) ?? []), ...change])].sort());
     this.revision++;
+    return true;
   }
   /**
    * FT-FEAT-011 rabbit hunting: the community cards this deck would have dealt after the hand ended
@@ -420,7 +463,8 @@ export class HoldemHand {
     return cards;
   }
 
-  viewFor(id: string, includeAudio = false): HoldemView {
+  viewFor(id: string, includeAudio = false, history = false): HoldemView {
+    const open = history ? this.shown : this.visible;
     const structure = potStructure(this.players);
     // Derive completion metadata from existing settlement fields so old checkpoints need no migration.
     const allInShowdown = !!this.runout || (this.complete && this.showdown && this.players.some(p => {
@@ -443,10 +487,10 @@ export class HoldemHand {
       pot: this.players.reduce((sum, p) => sum + p.totalBet, 0), lastEvent: this.lastEvent,
       players: this.players.map(p => ({ id: p.id, nickname: p.nickname, stack: p.stack, roundBet: p.roundBet,
         totalBet: p.totalBet, folded: p.folded, allIn: p.stack === 0 && !p.folded,
-        revealed: this.isRevealed(p.id),
-        cards: p.id === id || this.isRevealed(p.id) ? [...p.hole] : null,
-        // Only the shown indexes carry a value; the other card is never sent (FT-FEAT-011).
-        ...(this.shown.has(p.id) && !this.isRevealed(p.id) ? { shownCards: [0, 1].map(i => this.shown.get(p.id)!.includes(i) ? p.hole[i] : null) } : {}),
+        revealed: this.isRevealed(p.id, history),
+        cards: p.id === id || this.isRevealed(p.id, history) ? [...p.hole] : null,
+        // Only the shown indexes carry a value; the other card is never sent (FT-FEAT-011). A hidden card is not sent again (FT-UI-026).
+        ...(open.has(p.id) && !this.isRevealed(p.id, history) ? { shownCards: [0, 1].map(i => open.get(p.id)!.includes(i) ? p.hole[i] : null) } : {}),
         ...(this.shown.has(p.id) ? { voluntaryShown: [...this.shown.get(p.id)!] } : {}) })),
       payouts: this.payouts.map(p => ({ ...p })), refunds: this.refunds.map(p => ({ ...p })),
       pots: this.pots.map(p => ({ ...p, winnerIds: [...p.winnerIds] })),

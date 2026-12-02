@@ -156,3 +156,16 @@ test('result order: pot, then victory, then shuffle; actions cannot cut result s
   a.listeners.get('potCollect')!();a.scheduler.tick();await flush();assert.equal(a.played.at(-1),'check','victory yields briefly to a running action');
   a.advance(400);await flush();assert.equal(a.played.at(-1),'victory');
 });
+test('FT-UI-026 flip: a new flip restarts the one still playing (one voice, no stacking) and never stops other sounds',async()=>{
+  const a=setup();a.scheduler.enqueue([cue('potCollect'),cue('check')]);await flush();
+  a.scheduler.enqueue([cue('cardShow','show:1')]);await flush();
+  assert.deepEqual(a.played,['check','cardShow'],'the flip starts at once (the result waits on the action as before)');
+  a.scheduler.enqueue([cue('cardShow','show:2')]);await flush();
+  assert.deepEqual(a.played,['check','cardShow','cardShow'],'the second flip plays from the start, no wait');
+  assert.equal(a.paused.filter(s=>s==='cardShow').length,3,'the first flip is stopped (cancel + pause before seek) before the second starts');
+  assert.equal(a.paused.filter(s=>s==='check').length,1,'the action sound is not stopped by flips');
+  a.scheduler.enqueue([cue('cardShow','show:2')]);await flush();
+  assert.equal(a.played.filter(s=>s==='cardShow').length,2,'the same event plays once');
+  a.gains.cardShow=0;a.scheduler.enqueue([cue('cardShow','show:3')]);await flush();
+  assert.equal(a.played.filter(s=>s==='cardShow').length,2,'muted flips do not play');
+});

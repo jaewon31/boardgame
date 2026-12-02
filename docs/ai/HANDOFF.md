@@ -4,7 +4,19 @@
 
 ## 1. 기준점
 
-**최신: 2026-12-01 Claude Code · 6-4-2 FT-UI-012 마감(로컬 커밋 `feat: unify in-game controls with metallic SVG icons`, 부모 `8991de5`, 정확한 SHA는 `git log -1`).** 사용자 승인으로 VERIFIED(로컬 검증 범위). 프리뷰·게임 적용·테스트·레퍼런스 PNG를 한 커밋으로 묶었다. `.agents/`·007 SQL 제외, push·배포 없음. 다음은 6-4-3(레이즈 패널, 결과·레이즈 패널 닫기 버튼 검토 포함)이며 착수 지시를 기다린다.
+**최신: 2026-12-02 Claude Code · 6-4-4 마무리 FT-UI-027(미커밋).** HEAD `f1c123a`. '내 패 모두에게 공개' 버튼·문구·클라이언트 진입 경로 제거(카드 터치로 통일), 서버 `revealCards`는 두 장 자발 공개로 처리(새 클라이언트가 숨길 수 있음), 쇼다운 패배자 공개·숨기기. 인게임 좌측 메뉴 버튼 보이는 높이 44→36·누를 때 이동 0, 승인·거절 `ApprovalButtons`(샴페인·어두운 루비, 처리 중 잠금). 중복 점검 원칙을 AGENTS·decisions·체크리스트에 등록, FT-UI-028·029·FT-ANIM-019 등록. 검증: 타입 0, 서버 428/428, 모바일 168/168, 메뉴·승인 53/53, E2E 회귀 통과. 커밋·push·배포 없음.
+
+**이전: 2026-12-01 Claude Code · FT-UI-026 카드 공개·숨기기·재공개 완성(서버·프로토콜 변경 포함, 미커밋).** HEAD `f1c123a`. 사용자 승인으로 서버에 `setShownCards`(한 이벤트 1~2장, 중복 무변경, 초당 12회)와 `cardVisibility` 표시를 더하고 테이블 공개 상태(`visible`)와 복기 이력(`shown`)을 분리했다. 쇼다운·올인 카드는 숨길 수 없다. 클라이언트는 예약 카드를 정산 때 한 이벤트로 보내고, 이후 터치로 숨기기·재공개한다(상대 화면 앞면↔뒷면 뒤집기). `cardShow`는 400ms 묶음을 없애고 전용 `flip` 레인에서 재시작한다. FT-ANIM-018(8단계 전체 사운드 점검) 등록. 검증: 타입 0, 서버 426/426, 모바일 168/168, social E2E 65/65, 회귀 E2E 통과. 서버 변경이므로 배포 시 Railway 재배포 필요. 커밋·push·배포 없음.
+
+**그 전: 2026-12-01 Claude Code · FT-UI-026 폴드·카드 공개 게임 적용(미커밋).** HEAD `f1c123a`. 프리뷰 승인 후 최종 정책 반영: 폴드 회색·88%(상대 회색 뒷면), 핸드 중 예약·취소(기기 저장·새로고침 복구), 종료 시 기존 `showCard` 1회, 무쇼다운 승자 공개, 골드 강화, `cardShow` 효과음. 서버 무변경. 공개 후 숨기기·재공개는 서버 미지원 → [변경안](../table-mate-design-system.md#폴드카드-공개-연출-ft-ui-026-게임-적용)만 보고(승인 대기). 공통 버튼 터치음 없음 → FT-ANIM-017 등록.
+
+**그 전: 2026-12-01 Claude Code · 6-4-3·6-4-4 게임 적용 + FT-BUG-023 + FT-UI-026 카드 공개 프리뷰(미커밋).** HEAD `f1c123a`. 사용자 최종 승인에 따라 레이즈 A안·분리 게이지·광택 v2를 `GameScreen`에 적용했다. 테이블 절대 고정·안내 문구 제거 원칙을 decisions에 등록했다. 검증: 타입 0, 모바일 165/165, 인게임 레이즈 93/93, betting 31/31, game·input·capacity 26·table-ux 43 통과. 카드 공개는 프리뷰 27/27이고 서버 무변경(예약은 기기 저장 방식으로 가능). 커밋·push·배포 없음. 다음: 사용자 확인, 카드 공개 결정 2건(예약 서버 저장 여부·효과음), 커밋 승인.
+
+**이전: 2026-12-01 Claude Code · 6-4-3·6-4-4 독립 프리뷰 보완(미커밋, 게임 미적용).** HEAD `f1c123a`. 사용자: 방향 승인, A안·보라 올인·원형 X 채택, **테이블 고정·부가 UI 오버레이 원칙**. 테이블 고정 인터랙티브 프리뷰(`/table`), 패널 밖 세로 게이지, 키보드 [완료](베팅 없음), 광택 v2를 반영했다. 프리뷰 130/130, 모바일 165/165, 타입 0. 신규 FT-BUG-023(폴드 시 내 패널 이동, 게임 코드). 결정 5건은 [보완 절](../table-mate-design-system.md#6-4-36-4-4-보완-2026-12-01-독립-프리뷰만--게임-미적용--미커밋). push·배포·커밋 없음.
+
+**이전: 2026-12-01 Claude Code · 6-4-3 FT-UI-017 레이즈 시트 + 6-4-4 FT-UI-023 보석 액션 버튼 독립 프리뷰(미커밋, 게임 미적용).** HEAD `f1c123a`. 디자인 승인과 결정 7건([디자인 시스템 6-4-3 절](../table-mate-design-system.md#6-4-3-레이즈-패널-ft-ui-017--6-4-4-액션-버튼-ft-ui-023-독립-프리뷰))을 기다린다. push·배포 없음. `.agents/`·007 SQL·레퍼런스 PNG는 미추적 상태로 보존했다.
+
+**이전: 2026-12-01 Claude Code · 6-4-2 FT-UI-012 마감(로컬 커밋 `feat: unify in-game controls with metallic SVG icons`, 부모 `8991de5`, 정확한 SHA는 `git log -1`).** 사용자 승인으로 VERIFIED(로컬 검증 범위). 프리뷰·게임 적용·테스트·레퍼런스 PNG를 한 커밋으로 묶었다. `.agents/`·007 SQL 제외, push·배포 없음. 다음은 6-4-3(레이즈 패널, 결과·레이즈 패널 닫기 버튼 검토 포함)이며 착수 지시를 기다린다.
 
 **이전: 2026-12-01 Claude Code · 6-4-2 FT-UI-012 기능성 아이콘 인게임 적용(미커밋).**
 
@@ -376,11 +388,78 @@
 - 승인 대기:
 ```
 
-### 2026-12-01 KST · Claude Code · 마감(6-4-2 FT-UI-012 커밋)
-- 브랜치/HEAD: feature/seat-management, 부모 `8991de5` 위 로컬 커밋 1개. push·배포 없음
-- 사용자 결정: 금속 아이콘 최종 채택, 400px 미만 헤더 아이콘만, 접근성 이름 변경 2건 승인, 결과·레이즈 패널 닫기는 6-4-3, 6-4-4·6-4-5·6-5 정책 유지, FT-BUG-020·FT-UI-025 미해결 유지, 실기기·PWA·스크린리더는 FT-TEST-013
-- 테스트: 추가 회귀 없음(사용자 지시). 결과는 아래 "인게임 적용" 기록이 최종 코드 기준
-- 남은 일: 6-4-3~6-4-6, 6-5, FT-UI-025 잔여, FT-BUG-019·020·021, 9단계 FT-TEST-013
+### 2026-12-02 KST · Claude Code · 구현(6-4-4 마무리 FT-UI-027: 카드 공개 통일, 좌측 메뉴, 승인 버튼)
+- 브랜치/HEAD/dirty: feature/seat-management / `f1c123a`. 미커밋. push·배포 없음. `.agents/`·007 SQL 미변경
+- 한 일:
+  - 카드 공개: `PokerTable`(공개 버튼·'모두에게 공개된 패' 줄·`onReveal` 제거), `GameScreen`·`App.tsx`·`useRoom`·`RoomClient`(`revealCards` 진입 경로 제거), 서버 `hand.ts` `revealCards` = 두 장 자발 공개(`revealed`에 넣지 않음)
+  - 메뉴: `MetalIcon.tsx`(`MetalLabelButton still`), `SideMenu.tsx`(인게임 36px 버튼, 간격, `menu-section`)
+  - 승인: 신규 `ApprovalButtons.tsx`(`useDecisionLock`), `ApprovalPanel`·`RebuyPanel` 적용, `actionFinish.ts`(`approve`·`decline` 톤), `GemSurface.tsx`(`dim`)
+  - 테스트: `card-visibility.test.ts`(+2, 1건 정책 갱신), `reveal-source.test.ts`(구 체크포인트 모양 보정), `fold-reveal.test.cjs`(패배자·버튼 없음), `design-stubs.cjs`(`approvalButtons` 대역) + `rebuy-panel`·`seat-ux`·`table-seating` 연결, 신규 `scripts/test-menu-approval.cjs`, 픽스처 `ingame-card-chip-fixture.jsx ?approvals=1`, `game-e2e-fixture.jsx`(`onReveal` 제거)
+  - 문서: AGENTS(중복 점검 원칙 한 단락), decisions(6-4-4 마무리·중복 점검 원칙), 체크리스트(1.4 7-1, FT-UI-027·028·029, FT-ANIM-019), 디자인 시스템, testing, 현황
+- 테스트: testing.md "2026-12-02 6-4-4 마무리" 절. 전부 통과(ingame-card-chip 기존 2장, p2-browser "overlapping cards"는 기존 FT-BUG-020)
+- 미검증: 실기기 메뉴·승인 버튼 터치감·색, 실서버 지연 중 처리 중 잠금, 로비 화면의 새 승인 버튼 캡처
+- 검수 요청: `revealCards` 의미 변경(구 클라이언트 공개를 새 클라이언트가 숨길 수 있음)과 구 체크포인트 처리, `useDecisionLock`의 8초 해제, `MetalLabelButton still`이 인게임 메뉴에만 적용(헤더 버튼은 여전히 1px 이동)
+- 승인 대기: 커밋, 배포, 중복 점검 결과의 권장안(보고서)
+
+### 2026-12-01 KST · Claude Code · 구현(FT-UI-026 카드 공개·숨기기·재공개 완성, 서버 변경 포함)
+- 브랜치/HEAD/dirty: feature/seat-management / `f1c123a`. 미커밋. push·배포 없음. `.agents/`·007 SQL 미변경
+- 한 일:
+  - 서버: `holdem/hand.ts`(`visible`·`shown` 분리, `forced`, `canHideCard`, `setShownCards`, `viewFor(history)`, 체크포인트 `visible`·구 체크포인트 호환, 복기는 이력 기준), `lobby.ts`(`setShownCards` 파싱·처리, 초당 12회 `showRatePerSecond`, `cardVisibility: true`), `packages/shared/src/index.ts`(메시지·표시·거절 타입)
+  - 클라이언트: `RoomClient`·`useRoom`·`App.tsx`·`GameScreen`(전송 연결), `social.ts`(`chosenOpen`·`forcedPublic`·`cardVisibilitySupported`), `useShowReservations`(정산 한 이벤트, `tap`·`canTap`, 대기 의도), `PokerTable`(공개 카드 터치 = 숨기기, 좌석 `flipBack`), `FoldRevealCard`(숨길 때 앞면→뒷면 회전), `showReserve`(`cardsToSend` 제거)
+  - 효과음: `soundEvents`(400ms 묶음 제거, 공개 상태 변화 revision당 1회), `soundCatalog`(`cardShow` → `flip` 레인), `audioScheduler`(`flip` 레인 최신 우선)
+  - 테스트: 신규 `apps/server/test/card-visibility.test.ts`(8), `audioScheduler.test.ts` +1, `soundEvents.test.ts` FT-UI-026 재작성, `fold-reveal.test.cjs` 갱신(3), `game-ui` 스텁, `game-e2e-fixture.jsx`에 `setShownCards` 연결(빠뜨리면 정산 전송이 사라짐), social E2E 숨기기·재공개·회전
+  - 문서: decisions(완성 결정, 이전 결정 3항목 대체 표시), 디자인 시스템, 체크리스트(FT-UI-026 갱신, FT-ANIM-018 신규), testing, 현황
+- 테스트: testing.md "FT-UI-026 카드 공개·숨기기·재공개 완성" 절. 전부 통과(ingame-card-chip은 기존 잔여 2장 동일)
+- 미검증: 실기기 터치·Reduce Motion·SecureStore, 효과음 청취(재시작·겹침 없음은 단위 테스트만), 테스트 서버 배포
+- 검수 요청: `setShownCards`의 권한(소켓 회원만)·중복·순서·rate, `isRevealed(history)` 복기 경로가 숨긴 카드를 유지하는지, 구 체크포인트 복원, `useShowReservations`의 대기 의도(`pending`)가 거절 시 남는 경우(다음 터치에서 정리됨), 쇼다운에서 진 사람이 `revealCards`로 공개한 카드는 클라이언트가 골드로 그리지만 서버가 숨김을 거절하는 점
+- 승인 대기: 커밋, 테스트 서버·운영 배포(서버 변경 포함)
+
+### 2026-12-01 KST · Claude Code · 구현(FT-UI-026 폴드·카드 공개 게임 적용)
+- 브랜치/HEAD/dirty: feature/seat-management / `f1c123a`. 미커밋. push·배포 없음. 서버 코드·`.agents/`·007 SQL 미변경
+- 한 일:
+  - `FoldRevealCard.tsx`(게임용으로 전환: 자식 `PlayingCard`, 골드 3/2px·후광 두 줄·그림자, 공개 순간 반짝임), `PokerTable.tsx`(좌석 폴드 회색 뒷면, 내 카드 예약 토글·공개, 쇼다운 카드는 live), `PlayerPanel.tsx`(`dimCards`)
+  - 신규 `services/showReserve.ts`·`hooks/useShowReservations.ts`(기기 저장 `table-show-reserve`, 플래그만, 정산 시 `showCard` 1회), `browserStorage.ts` 검증 추가, `GameScreen.tsx` 연결
+  - 효과음: `soundCatalog` `cardShow`, `useGameAudio`(마지막 플레이어로 추가), `soundEvents`(공개 1회, 400ms 묶음)
+  - 테스트: 신규 `fold-reveal.test.cjs`, `soundEvents.test.ts` +1, social E2E 예약·새로고침 단계, 프리뷰 취소·묶음·골드 검사. `sound-settings`·`audio-hook` 기대값 15→16
+  - 문서: decisions(최종 정책·숨기기 서버 미지원), 디자인 시스템(게임 적용 절 + 숨기기 서버 변경안), 체크리스트(FT-UI-026 IMPLEMENTED, FT-ANIM-017 신규), testing, 현황
+- 테스트: testing.md 해당 절. 전부 통과
+- 미검증: 실기기 터치·SecureStore·Android 후광, 효과음 청취, 다른 기기 재접속(범위 밖)
+- 검수 요청: `useShowReservations`의 정산 전송 effect(매 렌더 실행, `sent` 집합으로 1회 보장), `soundEvents` 400ms 묶음이 빠른 연속 수동 공개를 1회로 합칠 수 있는 점, 폴드 좌석에 뒷면을 새로 그리는 것의 10인 성능(capacity 26/26은 통과)
+- 승인 대기: 숨기기·재공개 서버 변경, 커밋
+
+### 2026-12-01 KST · Claude Code · 구현(6-4-3·6-4-4 게임 적용, FT-BUG-023, FT-UI-026 프리뷰)
+- 브랜치/HEAD/dirty: feature/seat-management / `f1c123a`. 미커밋. push·배포 없음. `.agents/`·007 SQL 미변경
+- 한 일:
+  - 게임: `ActionBar.tsx`(GemSurface, 바 확정 모드), 신규 `RaiseControls.tsx`(바+패널+게이지 레이어, 게이지 길이 측정, 키보드 위 이동), `RaiseSheet.tsx`("보유 N"), `GameScreen.tsx`(모달 레이즈 제거, 하단 68px 고정, 부가 문구 레이어, 결과 창 원형 X), `PokerTable.tsx`(FT-BUG-023)
+  - 프리뷰: 신규 `FoldRevealCard.tsx`, `card-reveal-preview-fixture.jsx`, `scripts/test-card-reveal-preview.cjs`
+  - 검사: 신규 `scripts/test-raise-ingame.cjs`, `ingame-card-chip-fixture.jsx`에 `scenario=raise`·`setMine` 추가, `design-stubs.cjs`(actionFinish·GemSurface)
+  - 테스트 갱신(승인된 동작 변경): `game-ui.test.cjs` 레이즈 4건, betting·game·input E2E, capture-ingame 닫기 선택자
+  - 문서: decisions(최종 승인, 테이블 절대 고정, 안내 문구 제거, 카드 공개 요구·서버 조사), 디자인 시스템, 체크리스트(FT-UI-026 신규), testing, 현황
+- 테스트: 위 testing 절 참조. 전부 통과. 서버 테스트는 서버 무변경이라 미실행
+- 미검증: 실기기 키보드·IME, 네이티브 게이지 길이(160 고정), 가로 휴대폰 실기기, 카드 공개의 실제 게임 결합
+- 검수 요청: `RaiseControls`의 visualViewport 기반 위치 계산과 가로(grid) 배치, 하단 고정으로 관전자·경기 종료 화면의 테이블 높이가 바뀐 점(기존보다 커지거나 작아질 수 있음), `PokerTable` 고정 줄 칸으로 내 영역이 최대 17px 위로 올라간 점, E2E 기대값 변경의 타당성
+- 승인 대기: 사용자 화면 확인, 카드 공개 결정 2건, 커밋
+
+### 2026-12-01 KST · Claude Code · 구현(6-4-3·6-4-4 독립 프리뷰 보완)
+- 브랜치/HEAD/dirty: feature/seat-management / `f1c123a`. 미커밋. push·배포 없음. `.agents/`·007 SQL·레퍼런스 PNG 미변경
+- 한 일:
+  - 신규: `test/browser/raise-table-preview-fixture.jsx`(실제 `PokerTable` 고정 크기 + 오버레이, `window.__geom()`), `test/browser/raise-preview-parts.jsx`(GemBar 공용)
+  - 변경(미추적 프리뷰 파일): `RaiseSheet.tsx`(`gaugeOutside`·`oneRow`·`onFocusChange`, 입력란 [완료], A 모드 Enter = 키보드 닫기), `RaiseGaugeMetal.tsx`(`RaiseGaugeDock`), `GemSurface.tsx`(광택 v2 기본, v1 비교용), `actionFinish.ts`(`GEM_BODY_STOPS_V2`·`GEM_FINISH`·`gaugeDock`), 컴포넌트 프리뷰(옛 dock/float 모의 제거, 광택 전후 절), 검사 스크립트 재작성, 단위 테스트 +2
+  - 게임 화면·`PokerTable`·`RaisePanel`·`RaiseGauge`·서버·프로토콜·베팅 계산 무변경
+- 테스트: 프리뷰 130/130, 모바일 단위 165/165, 모바일 타입 0. betting 등 E2E는 게임 코드 무변경이라 미실행
+- 미검증: 실기기 키보드·IME·visualViewport(키보드는 가정 레이어), 실제 GameScreen 결합
+- 검수 요청: `gaugeDock` 장애물 목록(좌석 카드 줄 포함 여부), A 모드 Enter 동작 변경, 광택 대비 측정 방식(텍스트 숨김 스크린샷 최저 대비)
+- 승인 대기: 결정 5건(보완 절), FT-BUG-023 수정 시점, 이후 게임 적용·커밋
+
+### 2026-12-01 KST · Claude Code · 구현(6-4-3 FT-UI-017 · 6-4-4 FT-UI-023 독립 프리뷰)
+- 브랜치/HEAD/dirty: feature/seat-management / `f1c123a`. 미커밋. push·배포 없음. `.agents/`·007 SQL 미변경. 레퍼런스 `docs/design/references/raise-panel-prototype.png`는 미추적으로 보존
+- 한 일:
+  - 신규: `src/design/actionFinish.ts`, `src/design/GemSurface.tsx`, `src/components/RaiseSheet.tsx`, `src/components/RaiseGaugeMetal.tsx`, `test/browser/raise-panel-preview-fixture.jsx`, `scripts/test-raise-panel-preview.cjs`, `test/action-finish.test.cjs`
+  - 변경: `RaiseGauge.tsx`에 선택 속성 `look`(그림 교체)만 추가. 미지정 시 기존 DOM과 같다
+  - 게임 화면, 서버, 프로토콜, 베팅 계산은 무변경
+- 테스트: 프리뷰 154/154, 모바일 단위 163/163, 모바일 타입 0, betting E2E 30/30. 서버·shared 타입 검사와 다른 E2E는 돌리지 않았다(해당 코드 무변경)
+- 미검증: 실기기, 실제 화면 키보드·IME, 실제 GameScreen 결합
+- 승인 대기: 디자인 승인, 결정 7건(디자인 시스템 6-4-3 절), 이후 게임 적용·커밋
 
 ### 2026-12-01 KST · Claude Code · 구현(6-4-2 FT-UI-012 인게임 적용)
 - 브랜치/HEAD/dirty: feature/seat-management / `8991de5`. 미커밋(프리뷰 파일 포함). push·배포 없음. `.agents/`·007 SQL 미변경

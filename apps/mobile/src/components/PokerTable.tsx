@@ -5,13 +5,15 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { HandPlayer, HoldemView, LobbyRoom } from '@boardgame/shared';
 import { PlayingCard } from './PokerCards';
+import { FoldRevealCard, type CardLook } from './FoldRevealCard';
+import { canReserve } from '../services/showReserve';
 import { canPickSeat, handRunning, legacySeats, viewerSeat } from '../services/participation';
 import { seatRing } from '../services/tableLayout';
 import { seatInfo, TableSeat } from './TableSeat';
 import { handSeatOf, showContribution } from '../services/handStatus';
 import type { ReactionId, Card } from '@boardgame/shared';
 import type { LiveReaction } from '../services/RoomClient';
-import { boardCards, canEmote, canShowCard, rabbitAvailable, throwTarget, visibleCards, type PickerState } from '../services/social';
+import { boardCards, canEmote, canShowCard, chosenOpen, rabbitAvailable, throwTarget, visibleCards, type PickerState } from '../services/social';
 import { ReactionLayer, ReactionPicker, type SeatPoints } from './Reactions';
 import { stageLayout, type StageLayout, type StageSlot } from '../services/tableStage';
 import { placeBets, type BetBox, type BetEntry, type BetVariant } from '../services/betPlacement';
@@ -36,8 +38,18 @@ export interface TableSocial {
   onPicker: (picker: PickerState | null) => void;
   onReact: (kind: ReactionId, targetId?: string) => void;
   onRabbit: () => void;
+  /** After settlement: show a hidden own card, or hide a shown one (FT-UI-026; older servers: show only). */
   onShowCard: (index: 0 | 1) => void;
+  /** Whether own card `index` takes that touch now (absent: the older show-only rule). */
+  canTapCard?: (index: 0 | 1) => boolean;
+  /** FT-UI-026: my local "show after the hand" choices (folded, hand running) and their toggle. */
+  reserved?: [boolean, boolean];
+  onReserve?: (index: 0 | 1) => void;
 }
+/** A card on the table because its owner chose to show it (fold, win without showdown) — drawn with the gold "shown" look. Showdown cards are not. */
+const chosenShown = chosenOpen;
+/** FT-UI-026 look of a seat card for everyone else: grey back after a fold, gold once shown. */
+const seatLook = (p: HandPlayer, hand: HoldemView, i: number): CardLook => chosenShown(p, hand, i) ? 'shown' : p.folded ? 'folded' : 'live';
 
 /** D / SB / BB of a hand player. */
 const badgesOf = (player: HandPlayer, hand: HoldemView) => [player.id === hand.dealerId && 'D', player.id === hand.smallBlindId && 'SB', player.id === hand.bigBlindId && 'BB'].filter(Boolean) as Badge[];
@@ -76,20 +88,18 @@ function TableBets({ stage, hand, inBB, seats, hero, heroPanelHeight }: { stage:
 /** 6-4-1 (FT-UI-022) dealt seat: animal avatar + black panel, one status pill, fixed size; cards keep their deal/reveal motion. */
 function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole, reveals, onPress, layout, cardSide }: { hideHole?: boolean; holeMotion?: CardMotion; inBB: boolean; player: HandPlayer; hand: HoldemView; room: LobbyRoom; seconds: number;
   reveals?: Record<string, CardMotion>; onPress?: () => void; layout: PanelMetrics; cardSide: 'start' | 'end' }) {
-  const cards = visibleCards(player), faceUp = cards.some(Boolean);
-  // Card policy unchanged: a folded player's backs are hidden; shown/revealed faces stay visible.
-  const showCards = !player.folded || faceUp;
+  const cards = visibleCards(player);
+  // FT-UI-026: a folded player's cards stay on the seat as grey, smaller backs (faces only when shown), so nobody's seat changes on a fold.
   const state = panelStateFor(player, hand, room, seconds);
   const body = <PlayerPanel name={player.nickname} {...stackText(player.stack, hand, inBB)} metrics={layout} state={state} animal={animalFor(player.id)} badges={badgesOf(player, hand)}
-    cards={showCards ? [0, 1].map(i => hideHole ? undefined : cards[i]) : []} durationMs={turnMs(hand, room)} cardSide={cardSide} decorative={!!onPress}
-    renderCard={(card, i, w) => <PlayingCard card={card} width={w} motion={reveals?.[`p:${player.id}:${i}`] ?? holeMotion} />} />;
+    cards={[0, 1].map(i => hideHole ? undefined : cards[i])} durationMs={turnMs(hand, room)} cardSide={cardSide} decorative={!!onPress}
+    dimCards={false} renderCard={(card, i, w) => <FoldRevealCard look={seatLook(player, hand, i)} width={w} card={card} flipBack={hand.street === 'complete'}><PlayingCard card={card} width={w} motion={reveals?.[`p:${player.id}:${i}`] ?? holeMotion} /></FoldRevealCard>} />;
   // Touching another player's seat opens the throw menu (FT-FEAT-011).
   return onPress ? <Pressable testID="seat-touch" accessibilityRole="button" accessibilityLabel={`${player.nickname} 에게 이모티콘`} android_disableSound onPress={onPress}>{body}</Pressable> : body;
 }
 type TableProps = {
   social?: TableSocial;
   presentation?: CardPresentationState; room: LobbyRoom; playerId: string | null; seconds: number; inBB?: boolean; connected: boolean; width: number; height: number;
-  onReveal: (handId: string) => void;
   /** Empty physical seat pressed (opens the buy-in sheet). */
   onPickSeat?: (seat: number) => void;
 };
@@ -132,26 +142,36 @@ function Community({ room, hand, stage, inBB, visual, social, connected }: { roo
   </View>;
 }
 
-function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visual, social, onReveal, emote }: { hand: HoldemView; room: LobbyRoom; me: HandPlayer; playerId: string | null; seconds: number; inBB: boolean; connected: boolean;
-  stage: StageLayout; visual?: CardPresentationState; social?: TableSocial; onReveal: (handId: string) => void; emote?: () => void }) {
+function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visual, social, emote }: { hand: HoldemView; room: LobbyRoom; me: HandPlayer; playerId: string | null; seconds: number; inBB: boolean; connected: boolean;
+  stage: StageLayout; visual?: CardPresentationState; social?: TableSocial; emote?: () => void }) {
   const myWin = hand.payouts.find(p => p.amount > 0 && p.playerId === playerId);
   const { hero } = stage;
-  const note = myWin ? `지급 ${chipLabel(myWin.amount, hand.bigBlind, inBB)} · ${myWin.handName}` : me.folded ? '이번 판 폴드' : hand.street === 'complete' && me.revealed ? '모두에게 공개된 패' : '';
+  // FT-BUG-023: no fold note (the dimmed cards already say it). The label and note lines keep fixed slots, so nothing
+  // that appears or disappears (hand label hidden on fold, payout note) moves my cards or panel.
+  // 6-4-4 wrap-up: no '모두에게 공개된 패' line (the cards themselves show it: gold = my choice, plain = showdown).
+  const note = myWin ? `지급 ${chipLabel(myWin.amount, hand.bigBlind, inBB)} · ${myWin.handName}` : '';
   return <View testID="web-hero" style={[styles.hero, { width: hero.width, left: hero.centerX - hero.width / 2, bottom: stage.height - hero.bottom }]}>
-    <View style={[styles.heroCards, { gap: Math.round(hero.cardWidth * 0.12) }, me.folded && styles.folded]}>{[0, 1].map(i => { const index = i as 0 | 1, card = <PlayingCard card={visual?.holePending ? undefined : me.cards?.[i]} width={hero.cardWidth} motion={visual?.hole} />;
-      // Settled hand: touch a card to show it; a shown card stays lifted (it cannot be hidden again).
-      const shown = !!me.shownCards?.[i] || (me.revealed && hand.street === 'complete');
-      const style = { transform: [{ translateY: shown ? -6 : 0 }] };
-      return social && connected && canShowCard(room, playerId, index)
-        ? <Pressable key={i} testID={`show-card-${i}`} accessibilityRole="button" accessibilityLabel={`${i + 1}번째 카드 공개`} android_disableSound onPress={() => social.onShowCard(index)} style={style}>{card}</Pressable>
-        : <View key={i} testID={shown ? `shown-card-${i}` : undefined} style={style}>{card}</View>; })}</View>
-    <CurrentHandLabel hand={hand} playerId={playerId} boardCount={visual?.boardCount} hidden={visual?.holePending} />
+    <View style={[styles.heroCards, { gap: Math.round(hero.cardWidth * 0.12) }]}>{[0, 1].map(i => { const index = i as 0 | 1, own = visual?.holePending ? undefined : me.cards?.[i];
+      // FT-UI-026: folded → grey and smaller; while the hand runs a touch toggles the local "show after the hand" choice
+      // (lift + gold, seen only here); after settlement, until the next hand, a touch shows a hidden card or hides a shown
+      // one (one server event each). The look follows the server; my pending request only lifts the card until it lands.
+      const shown = chosenShown(me, hand, i), reserved = !!social?.reserved?.[i];
+      const look: CardLook = shown ? 'shown' : reserved ? 'reserved' : me.folded ? 'folded' : 'live';
+      const card = <FoldRevealCard look={look} width={hero.cardWidth} card={own}><PlayingCard card={own} width={hero.cardWidth} motion={visual?.hole} /></FoldRevealCard>;
+      const box = { width: hero.cardWidth, height: hero.cardWidth * 1.4 };
+      if (social?.onReserve && canReserve(hand, me) && !visual?.holePending) return <Pressable key={i} testID={`reserve-card-${i}`} accessibilityRole="button" accessibilityState={{ selected: reserved }}
+        accessibilityLabel={`${i + 1}번째 카드 ${reserved ? '공개 예약 취소' : '핸드 후 공개 예약'}`} android_disableSound onPress={() => social.onReserve!(index)} style={box}>{card}</Pressable>;
+      const tappable = social && connected && (social.canTapCard ? social.canTapCard(index) : canShowCard(room, playerId, index) && !reserved);
+      return tappable
+        ? <Pressable key={i} testID={shown ? `shown-card-${i}` : `show-card-${i}`} accessibilityRole="button" accessibilityState={{ selected: shown }}
+          accessibilityLabel={`${i + 1}번째 카드 ${shown ? '다시 숨기기' : '공개'}`} android_disableSound onPress={() => social.onShowCard(index)} style={box}>{card}</Pressable>
+        : <View key={i} testID={shown ? `shown-card-${i}` : undefined} style={box}>{card}</View>; })}</View>
+    <View testID="hero-label-slot" style={styles.labelSlot}><CurrentHandLabel hand={hand} playerId={playerId} boardCount={visual?.boardCount} hidden={visual?.holePending} /></View>
     <Pressable testID="hero-emote" accessibilityRole="button" accessibilityLabel="내 이모티콘" android_disableSound disabled={!emote} onPress={emote} style={styles.heroPress}>
       <PlayerPanel variant="hero" decorative name={me.nickname} {...stackText(me.stack, hand, inBB)} metrics={heroMetrics(stage.image.width)} state={panelStateFor(me, hand, room, seconds)}
         animal={animalFor(me.id)} badges={badgesOf(me, hand)} durationMs={turnMs(hand, room)} />
     </Pressable>
-    {hand.canReveal && !social && <Pressable accessibilityRole="button" disabled={!connected} onPress={() => onReveal(hand.id)} style={styles.reveal}><Text style={styles.heroStatus}>내 패 모두에게 공개</Text></Pressable>}
-    {!!note && <Text numberOfLines={1} style={[styles.heroStatus, myWin && styles.gold]}>{note}</Text>}
+    <View testID="hero-note-slot" style={styles.noteSlot}>{!!note && <Text numberOfLines={1} style={[styles.heroStatus, myWin && styles.gold]}>{note}</Text>}</View>
   </View>;
 }
 
@@ -163,7 +183,7 @@ function Stage({ stage, width, viewportHeight, children }: { stage: StageLayout;
 const podBox = (slot: StageSlot, pod: StageLayout['pod'], w = pod.width) => ({ width: w, left: slot.x - w / 2, top: slot.y + (pod.offset ?? 0) - pod.height / 2 });
 const cardSideOf = (slot: StageSlot): 'start' | 'end' => slot.betAlign === 'end' ? 'end' : 'start';
 
-function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal, width, height, presentation }: TableProps) {
+function DealtTable({ room, playerId, seconds, inBB = false, connected, width, height, presentation }: TableProps) {
   const hand = room.holdem!;
   const visual = presentation?.handId === hand.id ? presentation : undefined;
   const index = hand.players.findIndex(p => p.id === playerId);
@@ -184,12 +204,12 @@ function DealtTable({ room, playerId, seconds, inBB = false, connected, onReveal
     <Community room={room} hand={hand} stage={stage} inBB={inBB} visual={visual} connected={connected} />
     <TableBets stage={stage} hand={hand} inBB={inBB} seats={ordered.map(p => betEntry(p, hand, room, inBB))} hero={me && me.roundBet > 0 && hand.street !== 'complete' ? betEntry(me, hand, room, inBB) : null}
       heroPanelHeight={me ? heroMetrics(stage.image.width).height + 16 : undefined} />
-    {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} onReveal={onReveal} />}
+    {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} />}
   </Stage>;
 }
 
 /** All physical seats around the felt; the viewer's own seat is the hero area at the bottom centre. */
-function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onReveal, onPickSeat, width, height: viewportHeight, presentation, social }: TableProps) {
+function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onPickSeat, width, height: viewportHeight, presentation, social }: TableProps) {
   const hand = room.holdem!;
   const visual = presentation?.handId === hand.id ? presentation : undefined;
   const handBySeat = new Map<number, HandPlayer>();
@@ -232,7 +252,7 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onRev
     <Community room={room} hand={hand} stage={stage} inBB={inBB} visual={visual} social={social} connected={connected} />
     <TableBets stage={stage} hand={hand} inBB={inBB} seats={ring.map(seat => { const d = handBySeat.get(seat); return d ? betEntry(d, hand, room, inBB) : null; })}
       hero={me && me.roundBet > 0 && hand.street !== 'complete' ? betEntry(me, hand, room, inBB) : null} heroPanelHeight={mine !== null ? heroMetrics(stage.image.width).height + 16 : undefined} />
-    {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} social={social} onReveal={onReveal} emote={emote} />}
+    {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} social={social} emote={emote} />}
     {!me && mine !== null && (() => { const hm = heroMetrics(stage.image.width), self = room.players.find(p => p.id === playerId);
       return <View testID="web-hero-waiting" style={[styles.position, { width: hm.width, left: stage.hero.centerX - hm.width / 2, top: stage.hero.bottom - hm.height }]}>
         <TableSeat variant="table" info={seatInfo(room, mine, playerId)} pickable={false} width={hm.width} stack={self?.stack} onPress={() => {}} onPressOccupied={emote}
@@ -268,7 +288,6 @@ const styles = StyleSheet.create({
   stack: { color: gold.light, fontSize: 11, lineHeight: 13, ...font('semibold'), fontVariant: ['tabular-nums'] },
   status: { color: colors.textSecondary, fontSize: 9, lineHeight: 12, marginTop: 1, ...font('regular'), maxWidth: '100%' },
   winnerLabel: { color: gold.light, fontSize: 9, lineHeight: 12, ...font('bold'), letterSpacing: 0.4 },
-  folded: { opacity: 0.45 },
   center: { textAlign: 'center' },
   betSpot: { position: 'absolute', zIndex: 2 },
   bet: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(6,10,9,0.72)' },
@@ -284,7 +303,8 @@ const styles = StyleSheet.create({
   heroBet: { marginBottom: 4 },
   heroCards: { flexDirection: 'row', marginBottom: 2 },
   heroPress: { marginTop: 3 },
-  reveal: { minHeight: 44, justifyContent: 'center' },
+  // Fixed line slots in the viewer's block: hand label 2 + 15 + 2, note 2 + 15 (stageLayout already budgets both).
+  labelSlot: { height: 19, alignItems: 'center', justifyContent: 'flex-end' }, noteSlot: { height: 17, alignItems: 'center' },
   heroStatus: { marginTop: 2, color: colors.textSecondary, fontSize: 11, ...font('regular') },
   gold: { color: gold.light, ...font('semibold') },
 });

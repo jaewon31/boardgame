@@ -189,6 +189,8 @@ export interface PlayerPanelProps {
   lowPower?: boolean;
   /** Draws one hole card (the table passes PlayingCard with its deal/reveal motion). Default: a static CardFace. */
   renderCard?: (card: Card | undefined, index: number, width: number) => ReactNode;
+  /** Fade the card strip with a folded / left panel (default). The table passes false: FoldRevealCard greys the cards itself. */
+  dimCards?: boolean;
   /** Inside a labelled button (seat press targets): the button carries the label, the panel stays out of the tree. */
   decorative?: boolean;
 }
@@ -201,7 +203,7 @@ function PanelHalo({ left, top, right, height, radius, look, pulse }: { left: nu
   </Animated.View>;
 }
 
-export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, metrics: m, state, animal, avatar, badges = [], cards, durationMs = 30000, variant = 'seat', cardSide = 'start', glow = 'animated', lowPower, renderCard, decorative = false }: PlayerPanelProps) {
+export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, metrics: m, state, animal, avatar, badges = [], cards, durationMs = 30000, variant = 'seat', cardSide = 'start', glow = 'animated', lowPower, renderCard, dimCards = true, decorative = false }: PlayerPanelProps) {
   const hero = variant === 'hero';
   const st = panelStatus(state), p = presence(state);
   const turn = st.kind === 'timer';
@@ -240,7 +242,7 @@ export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, 
     <View testID="panel-avatar" style={{ position: 'absolute', left: 0, top: avatarTop }}>
       <AvatarFrame size={A} tone={tone} ring={ring} dim={muted} mark={p.mark} glow={effective} look={look} pulse={pulse}>{avatar ?? <AnimalAvatar kind={animal} size={A} />}</AvatarFrame>
     </View>
-    {!!cards?.length && <View testID="panel-cards" pointerEvents="none" style={[{ position: 'absolute', flexDirection: 'row', top: panelTop - cw * 1.4 + 1, opacity: muted ? 0.55 : 1 }, cardSide === 'end' ? { right: GLOW + 6 } : { left: GLOW + A * 0.78 }]}>
+    {!!cards?.length && <View testID="panel-cards" pointerEvents="none" style={[{ position: 'absolute', flexDirection: 'row', top: panelTop - cw * 1.4 + 1, opacity: muted && dimCards ? 0.55 : 1 }, cardSide === 'end' ? { right: GLOW + 6 } : { left: GLOW + A * 0.78 }]}>
       {cards.map((card, i) => <View key={i} style={i ? { marginLeft: -cw * (faceUp ? 0.18 : 0.45) } : undefined}>{renderCard ? renderCard(card, i, cw) : <CardFace card={card} back={!card} width={cw} />}</View>)}
     </View>}
     {badges.length > 0 && <View testID="panel-badges" pointerEvents="none" style={[styles.badges, { left: 0, top: avatarTop + GLOW + A - 12 }]}>{badges.map(b => <BadgeDisc key={b} badge={b} />)}</View>}

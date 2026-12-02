@@ -3,8 +3,7 @@ import { useBettingUnit } from '../hooks/useBettingUnit';
 import { SoundSettings } from '../components/SoundSettings';
 import type { GameAudio } from '../hooks/useGameAudio';
 import { HandReviewButton } from '../components/HandReview';
-import { chipLabel, raiseKind } from '../services/betting';
-const raiseKindLabel = (hand: Parameters<typeof raiseKind>[0]) => raiseKind(hand) === 'bet' ? '베팅' : '레이즈';
+import { chipLabel } from '../services/betting';
 import { DEFAULT_SETTINGS } from '@boardgame/shared';
 import { RoomRecords } from '../components/RoomRecords';
 import { RiverSqueeze } from '../components/RiverSqueeze';
@@ -19,13 +18,14 @@ import { ActionButton } from '../components/ActionButton';
 import { SideMenuButton, SideMenuDrawer } from '../components/SideMenu';
 import { ParticipationBanner } from '../components/ParticipationBanner';
 import { BuyInSheet } from '../components/BuyInSheet';
-import { ActionBar, type PreActionKind } from '../components/ActionBar';
-import { RaisePanel } from '../components/RaisePanel';
+import type { PreActionKind } from '../components/ActionBar';
+import { TurnActions } from '../components/RaiseControls';
 import { TableChat } from '../components/TableChat';
 import { gold } from '../design/tokens';
 import { stageScrolls } from '../services/tableStage';
 import { tableSkinFor } from '../design/tableSkins';
 import { useRevealMotions } from '../hooks/useRevealMotions';
+import { useShowReservations } from '../hooks/useShowReservations';
 import { socialSupported, type PickerState } from '../services/social';
 import type { Card, HandReview, ReactionId } from '@boardgame/shared';
 import type { ChatState, LiveReaction } from '../services/RoomClient';
@@ -36,6 +36,8 @@ export interface SocialProps {
   sendChat: (text: string) => boolean; loadOlderChat: () => void;
   react: (kind: ReactionId, targetId?: string) => boolean; reactionReady: () => boolean;
   rabbitHunt: () => void; showCard: (index: 0 | 1) => void;
+  /** FT-UI-026: show / hide my cards as one event (servers with `cardVisibility`). */
+  setShownCards?: (indexes: (0 | 1)[], shown: boolean) => void;
   reviewDetails?: Record<string, HandReview>; requestReview?: (handId: string) => void; releaseReview?: () => void; reviewFailed?: string | null;
 }
 
@@ -43,7 +45,7 @@ interface Props {
   audio: GameAudio;
   room: LobbyRoom; playerId: string | null; connected: boolean; error: string | null;
   onRevealRiver: (handId: string) => void;
-  onLeave: () => void; onReset: () => void; onReveal: (handId: string) => void;
+  onLeave: () => void; onReset: () => void;
   onAct: (action: PokerAction, amount?: number) => void;
   /** Seat and chip commands (the server decides; these only send requests). */
   onRequestSeat: (seat: number, extraChips?: number) => void;
@@ -60,7 +62,7 @@ interface Props {
 /** Below this window width the header shows icon-only records/leave buttons (6-4-2). */
 export const NARROW_HEADER = 400;
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
-export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onReveal, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
+export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickSeat, setPickSeat] = useState<number | null>(null);
   const hand = room.holdem!;
@@ -76,8 +78,10 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   const chips = (value: number) => chipLabel(value, hand.bigBlind, inBB);
   const [picker, setPicker] = useState<PickerState | null>(null);
   const reveals = useRevealMotions(hand, social?.rabbit, playerId);
+  // FT-UI-026: local "show after the hand" choices, sent as one event once the hand settled; then a touch shows / hides a card.
+  const shows = useShowReservations(room, playerId, connected, !!social && socialSupported(room), { showCard: index => social?.showCard(index), setShownCards: social?.setShownCards });
   const tableSocial = social && socialSupported(room) ? { reactions: social.reactions ?? [], rabbit: social.rabbit ?? null, reveals, picker, reactionReady: social.reactionReady(),
-    onPicker: setPicker, onReact: (kind: ReactionId, targetId?: string) => { social.react(kind, targetId); }, onRabbit: social.rabbitHunt, onShowCard: social.showCard } : undefined;
+    onPicker: setPicker, onReact: (kind: ReactionId, targetId?: string) => { social.react(kind, targetId); }, onRabbit: social.rabbitHunt, onShowCard: shows.tap, canTapCard: shows.canTap, reserved: shows.cards, onReserve: shows.toggle } : undefined;
   useEffect(() => { const timer = setInterval(() => { const value=Date.now(); setNow(old=>Platform.OS==='web' && Math.floor(old/1000)===Math.floor(value/1000)?old:value); }, 250); return () => clearInterval(timer); }, []);
   // Close the amount panel only when this turn ends or a new hand starts — not on other server updates
   // (a timer or presence change must not wipe what is being typed).
@@ -116,27 +120,29 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
       {narrowHeader ? <MetalIconButton testID="game-leave" icon="leave" label="나가기" size={36} danger onPress={leave} />
         : <MetalLabelButton testID="game-leave" icon="leave" title="나가기" height={34} compact danger onPress={leave} />}</View>
     <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height,y}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height&&old.y===y?old:{width,height,y}); }}>
-      {size.width > 0 && size.height > 0 && <PokerTable social={tableSocial} presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onReveal={onReveal} onPickSeat={setPickSeat} />}
+      {size.width > 0 && size.height > 0 && <PokerTable social={tableSocial} presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onPickSeat={setPickSeat} />}
       {/* Status and table preferences float over the room backdrop above the table; chat sits at the lower-left corner. */}
       <View testID="web-game-ribbon" pointerEvents="box-none" style={[styles.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}><Text numberOfLines={1} style={styles.status}>{status}</Text><View style={styles.grow} />{scrolls && chat}<SoundSettings metal audio={audio} /><MetalLabelButton testID="unit-toggle" icon="unitSwap" title={inBB ? 'BB' : '칩'} height={34} compact accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} /></View>
       {!scrolls && chat && <View style={[styles.chat, { left: inset }]}>{chat}</View>}
     </View>
-    <View testID="web-game-footer" style={styles.footer}>
-      {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={() => Alert.alert('게임 오류', error)}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={styles.error}>{error}</Text></Pressable>}
+    <View testID="web-game-footer" style={[styles.footer, panel === 'raise' && styles.footerRaised]}>
+      {/* Table-fixed policy: lines that come and go sit over the table above the bar instead of growing the footer. */}
+      <View testID="web-game-footer-notes" pointerEvents="box-none" style={styles.notes}>
+        {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={() => Alert.alert('게임 오류', error)}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={[styles.error, styles.noteBox]}>{error}</Text></Pressable>}
+        {done && (ended || me?.stack === 0) && <Text numberOfLines={1} style={[styles.text, styles.noteBox]}>{ended ? '칩이 남은 플레이어가 승리했어요.' : '칩을 모두 잃었어요. 다음 판부터 관전합니다.'}</Text>}
+        <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />
+      </View>
       {done ? <>
-        {(ended || me?.stack === 0) && <Text numberOfLines={1} style={styles.text}>{ended ? '칩이 남은 플레이어가 승리했어요.' : '칩을 모두 잃었어요. 다음 판부터 관전합니다.'}</Text>}
         <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><ActionButton compact title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', onPress: onReset }])} /></View>}</View>
-      </> : me ? <ActionBar hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.action : null}
-        onAct={action => onAct(action)} onOpenRaise={() => setPanel('raise')} onPreAction={action => onPreAction?.(action)} /> : null}
-      <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />
+      </> : me ? <TurnActions hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.action : null}
+        open={panel === 'raise'} onOpen={() => setPanel('raise')} onClose={() => setPanel(null)}
+        onAct={(action, amount) => { if (amount === undefined) onAct(action); else onAct(action, amount); }} onPreAction={action => onPreAction?.(action)} /> : null}
     </View>
     {runout?.phase === 'squeezing' && runout.playerId === playerId && runout.card && <RiverSqueeze key={hand.id} card={runout.card} deadline={runout.deadline} connected={connected} onReveal={() => onRevealRiver(hand.id)} />}
-    <Modal visible={panel !== null} transparent animationType="fade" onRequestClose={() => setPanel(null)}>
+    <Modal visible={panel === 'result'} transparent animationType="fade" onRequestClose={() => setPanel(null)}>
       <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-modal-overlay" behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.overlay, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
         <View testID="web-modal-panel" style={styles.panel}>
-          <View style={styles.row}><Text style={styles.title}>{panel === 'raise' ? (raiseKindLabel(hand) + ' 금액') : '이번 판 결과'}</Text><Pressable android_disableSound accessibilityRole="button" onPress={() => setPanel(null)} style={styles.link}><Text style={styles.gold}>닫기 ✕</Text></Pressable></View>
-          {panel === 'raise' && legal && <RaisePanel key={`${hand.id}:${hand.street}:${legal.minRaiseTo}:${legal.maxRaiseTo}`} hand={hand} legal={legal} inBB={inBB} connected={connected}
-            onSubmit={(action, amount) => { setPanel(null); if (amount === undefined) onAct(action); else onAct(action, amount); }} />}
+          <View style={styles.row}><Text style={styles.title}>이번 판 결과</Text><MetalIconButton icon="close" label="닫기" shape="round" size={36} onPress={() => setPanel(null)} /></View>
           {panel === 'result' && <>
             {results.slice(page * 3, page * 3 + 3).map((line, i) => <Text key={i} style={styles.result}>{line}</Text>)}
             <View style={styles.row}><View style={styles.grow}><ActionButton compact title="이전" secondary disabled={page === 0} onPress={() => setPage(p => p - 1)} /></View><Text style={styles.text}>{page + 1}/{Math.max(1, Math.ceil(results.length / 3))}</Text><View style={styles.grow}><ActionButton compact title="다음" secondary disabled={(page + 1) * 3 >= results.length} onPress={() => setPage(p => p + 1)} /></View></View>
@@ -165,7 +171,13 @@ const styles = StyleSheet.create({
   status: { flexShrink: 1, color: gold.light, fontSize: 12, lineHeight: 16, fontWeight: '600', backgroundColor: 'rgba(6,10,9,0.66)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
   gold: { color: gold.light, fontSize: 13, fontWeight: '600' },
   chat: { position: 'absolute', bottom: 4, zIndex: 4 },
-  table: { flex: 1, minHeight: 0, width: '100%' }, footer: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 6, backgroundColor: '#0B0908' },
+  table: { flex: 1, minHeight: 0, width: '100%' },
+  // Fixed bar area (8 + 52 + 8): nothing a button opens changes it, so the table keeps its size.
+  footer: { minHeight: 68, paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 6, backgroundColor: '#0B0908', position: 'relative', zIndex: 5 },
+  // While the raise sheet is open it must sit above the table's own corner buttons (history toggle layer is 30).
+  footerRaised: { zIndex: 35 },
+  notes: { position: 'absolute', left: 10, right: 10, bottom: '100%', marginBottom: 6, gap: 6, alignItems: 'stretch' },
+  noteBox: { backgroundColor: 'rgba(6,10,9,0.86)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
   error: { color: '#FFB4AA', fontSize: 12 }, text: { color: '#B2C4B8', fontSize: 12 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between' }, grow: { flex: 1 },
   overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000B', paddingHorizontal: 16 }, panel: { width: '100%', maxWidth: 480, backgroundColor: '#14271F', padding: 16, borderRadius: 22, gap: 10 },

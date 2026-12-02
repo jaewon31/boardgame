@@ -25,6 +25,21 @@ export const unreadCount = (messages: ChatMessage[], lastSeen: number, me: strin
 export function visibleCards(player: HandPlayer): (Card | undefined)[] {
   return [0, 1].map(i => player.cards?.[i] ?? player.shownCards?.[i] ?? undefined);
 }
+/** FT-UI-026: the server can hide a shown card again (`setShownCards`). */
+export const cardVisibilitySupported = (room: LobbyRoom) => room.cardVisibility === true;
+/** Live players at the end: more than one means a showdown. */
+const showdownHand = (hand: HoldemView) => hand.players.filter(p => !p.folded).length > 1;
+/** Public by the game (showdown winner, all-in exposure): never hidden, never drawn as a chosen show. */
+export const forcedPublic = (p: HandPlayer, hand: HoldemView) => showdownHand(hand) && !p.folded && (!!hand.allInShowdown || hand.payouts.some(w => w.playerId === p.id));
+/**
+ * FT-UI-026: card `i` of `p` is on the table right now because its owner chose to show it (fold, win without showdown,
+ * a mucked showdown loser). Both shown arrive as `revealed` + `voluntaryShown`; one as `shownCards`.
+ */
+export function chosenOpen(p: HandPlayer, hand: HoldemView, i: number) {
+  if (hand.street !== 'complete') return false;
+  if (p.shownCards?.[i]) return true;
+  return p.revealed && !forcedPublic(p, hand) && (p.folded || !showdownHand(hand) || !!p.voluntaryShown?.includes(i));
+}
 /** Whether the viewer may tap own hole card `index` to show it (settled hand, not public yet, not shown). */
 export function canShowCard(room: LobbyRoom, playerId: string | null, index: 0 | 1) {
   const hand = room.holdem, me = hand?.players.find(p => p.id === playerId);

@@ -1,6 +1,7 @@
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MAX_REBUY_CHIPS, rebuyLimit, DEFAULT_SETTINGS, type LobbyRoom } from '@boardgame/shared';
 import { ActionButton } from './ActionButton';
+import { ApprovalButtons, useDecisionLock } from './ApprovalButtons';
 
 // Rebuy (policy C): the player types the extra chips, the host approves or rejects.
 // The server alone grants chips; these components only send requests and show server state.
@@ -47,6 +48,7 @@ interface PanelProps { room: LobbyRoom; playerId: string | null; connected: bool
   onCancel: () => void; onResolve: (requestId: string, approve: boolean) => void }
 /** Status for the viewer's own request/decision and, for the host, the approve/reject rows. Renders nothing when idle. */
 export function RebuyPanel({ room, playerId, connected, compact, onCancel, onResolve }: PanelProps) {
+  const { locked, lock } = useDecisionLock(room.hostId === playerId ? (room.rebuyRequests ?? []).map(r => r.id) : []);
   if (!rebuySupported(room)) return null;
   const host = room.hostId === playerId;
   const me = room.players.find(p => p.id === playerId);
@@ -72,10 +74,7 @@ export function RebuyPanel({ room, playerId, connected, compact, onCancel, onRes
         {r.nickname}{r.playerId === playerId ? ' (나)' : ''} · 칩 추가 요청{'\n'}보유 {n(r.stack)}{r.pendingChips > 0 ? ` (+${n(r.pendingChips)} 대기)` : ''} · 요청 +{n(r.amount)} · 승인 후 {n(r.expectedStack)}
         {compact && requests.length > 1 ? ` · 외 ${requests.length - 1}건` : ''}
       </Text>
-      <View style={styles.actions}>
-        <View style={styles.grow}><ActionButton compact secondary title="거절" disabled={!connected} onPress={() => onResolve(r.id, false)} /></View>
-        <View style={styles.grow}><ActionButton compact title="칩 지급 승인" disabled={!connected} onPress={() => onResolve(r.id, true)} /></View>
-      </View>
+      <ApprovalButtons id={r.id} connected={connected} approveTitle="칩 지급 승인" choice={locked[r.id]} onLock={lock} onDecide={approve => onResolve(r.id, approve)} />
     </View>)}
   </View>;
 }

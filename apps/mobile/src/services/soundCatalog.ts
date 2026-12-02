@@ -12,6 +12,9 @@ export const soundCatalog = {
   flopReveal: { maxWaitMs: 500, label: '플롭 공개', gain: 0.8, priority: 60, lane: 'board' },
   turnReveal: { maxWaitMs: 500, label: '턴 공개', gain: 0.8, priority: 60, lane: 'board' },
   riverReveal: { maxWaitMs: 500, label: '리버 공개', gain: 0.8, priority: 60, lane: 'board' },
+  // FT-UI-026: a card a player chose to show / hide turns over (fold / win without showdown). Own 'flip' lane: a new flip
+  // stops the one still playing and starts from the beginning (one voice, no stacking); other sounds are never touched.
+  cardShow: { maxWaitMs: 500, label: '카드 공개', gain: 0.8, priority: 55, lane: 'flip' },
   // Result cues play in order (pot, then victory, then shuffle) and survive each other; cancelled on hand change.
   potCollect: { maxWaitMs: 5000, label: '팟 획득', gain: 0.8, priority: 80, lane: 'result' },
   victory: { maxWaitMs: 5000, label: '승리', gain: 0.2, priority: 70, lane: 'result' },

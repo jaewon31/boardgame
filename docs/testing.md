@@ -624,6 +624,85 @@ Windows Node24.19.0·Chrome157, f037ec0+작업본. 타입0·서버416/416·모�
 | `node scripts/test-ingame-card-chip.cjs after-icons --expect-new` | 126장 중 2장(320px 9·10인 베팅, 변경 전과 같음), 기능 5/5 |
 | `CAPTURE_ONLY=1 node scripts/capture-ingame.cjs .qa-web/ingame-after-icons` | 43장, 문제 0 |
 | E2E table-ux · social · seat · game · review-focus · input · betting · capacity | 43 · 42 · 통과 · 통과 · 통과 · 통과 · 30 · 26 |
+
+## 2026-12-02 6-4-4 마무리 FT-UI-027 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0, Chrome) |
+| --- | --- |
+| `npm run typecheck` | 0 (mobile·server·shared) |
+| `npm test` (서버 전체) | 428/428 (`card-visibility.test.ts` 10: 쇼다운 패배자 공개·숨기기·재공개·정산 불변 신규, 구 `revealCards` = 자발 공개라 숨김 가능으로 갱신, 방 단위 구·신 메시지 상호 호환 신규) |
+| `npm run test --workspace=@boardgame/mobile` | 168/168 (`fold-reveal`에 쇼다운 패배자 터치·골드, 공개 버튼·문구 없음 추가. `rebuy-panel`·`seat-ux`·`table-seating`은 `ApprovalButtons` 계약 대역(`design-stubs.cjs approvalButtons`)으로 기존 승인·거절 호출 검사 유지) |
+| `node scripts/test-menu-approval.cjs [label]` (신규, 320·360·390·1440) | after 53/53. before는 같은 검사로 이전 상태 기록(누를 때 1px 이동, 승인 버튼 보석 마감·처리 중 상태 없음) |
+| `test-seat-e2e` · `test-social-e2e` · `test-table-ux-e2e` · `test-capacity-e2e` · `test-game-e2e` · `test-betting-e2e` · `test-raise-ingame` · `test-ingame-icons` · `test-review-focus-browser` · `test-card-reveal-preview` · `test-input-browser` | 통과 · 65/65 · 43/43 · 26/26 · 통과 · 31/31 · 93/93 · 115/115 · 통과 · 36/36 · 통과 |
+| `node scripts/test-ingame-card-chip.cjs` | 126장 중 2장(320px 9·10인 베팅, 기존 잔여 FT-UI-025 동일), 기능 5/5 |
+
+- 기존 테스트 변경: `reveal-source.test.ts`의 "구 체크포인트" 검사가 새 체크포인트에서 필드를 지워 옛 데이터를 흉내 냈는데, 이제 `revealCards`가 `revealed`에 넣지 않으므로 옛 버전이 실제로 저장하던 모양(`revealed`에 공개자 포함, `visible` 없음)으로 맞췄다. 검사 내용(출처 미상 유지·여전히 공개)은 그대로다. `card-visibility.test.ts`의 "구 패 공개는 숨길 수 없음"을 새 정책(숨길 수 있음)으로 바꿨다.
+- 미검증: 실기기(iOS·Android) 메뉴·승인 버튼 터치감과 색, 처리 중 잠금의 실서버 지연 상황(브라우저 대역으로만 확인), 로비 화면의 승인 버튼 모양(같은 컴포넌트, 로비 배경에서 미캡처).
+
+## 2026-12-01 FT-UI-026 카드 공개·숨기기·재공개 완성 (Claude Code)
+
+서버·프로토콜 변경 포함(`setShownCards`, `cardVisibility`). 정책은 [완성 결정](decisions.md#2026-12-01--카드-공개숨기기재공개-서버-변경과-뒤집기-효과음-사용자-승인--ft-ui-026-완성).
+
+| 명령 | 결과 (Windows Node 24.19.0, Chrome) |
+| --- | --- |
+| `npm run typecheck` | 0 (mobile·server·shared) |
+| `npm test` (서버 전체, `apps/server`) | 426/426 (신규 `card-visibility.test.ts` 8, `audioScheduler` 1) |
+| `cd apps/server && node --test test/card-visibility.test.ts` | 8/8 (신규: 폴드·무쇼다운 승자 공개·숨기기·재공개, 왼쪽·오른쪽 독립, 두 장 한 이벤트 = revision 1, 중복 무변경, 쇼다운 승자·올인·기존 패 공개 숨김 거절, 핸드 중 거절, 체크포인트 왕복·구 체크포인트 = 모두 공개, 방 프로토콜: 정산 전 `not_settled`, 관전자 `not_allowed`, 다른 플레이어 지정 불가, 숨긴 카드 미전송, 복기 이력 유지, 형식 오류 `INVALID_REQUEST`, 빠른 7연속 순서 적용, 재접속·새 관전자 현재 상태, 초당 제한 `rate`, 다음 핸드 `stale_hand`·초기화, 대기 시간 불변, 정산 결과 불변) |
+| `node --test test/soundEvents.test.ts test/audioScheduler.test.ts` | 11/11 · 19/19 (갱신: 400ms 묶음 제거, 0ms 간격 두 터치 = 2회, 두 장 한 이벤트 = 1회, 숨기기·재공개 각 1회, 중복·이전 revision·복원·재접속 무음. 신규: `flip` 레인이 재생 중인 뒤집기를 멈추고 처음부터 재생, 다른 효과음 미중단, 같은 이벤트 1회, 음소거 시 없음) |
+| `npm run test --workspace=@boardgame/mobile` | 168/168 (`fold-reveal.test.cjs` 3: 공개 카드 터치 = 숨기기 라벨·selected, 숨긴 폴드 카드 회색, 숨긴 승자 카드 일반 앞면, 이력만으로 앞면 미표시, 게임 공개와 자발 공개 구분) |
+| `node scripts/test-social-e2e.cjs` (실서버 4브라우저) | 65/65 (신규: 예약 카드를 한 `setShownCards` 이벤트로 전송, 공개 카드 터치 → 숨기기 → 모든 화면에서 숨김·본인 회색 88%·상대 회색 뒷면, 다시 공개, 숨기기·재공개 = 카드 하나씩 두 이벤트, **다른 화면에서 숨기기·재공개 때 rotateY 회전 확인**, 숨기는 동안 다른 카드 미전송, 대기 시간 불변. 기존: 예약·취소·새로고침 복원, 핸드 중 미전송, 미예약 카드 미전달, 관전자) |
+| `test-game-e2e` · `test-betting-e2e` · `test-capacity-e2e` · `test-table-ux-e2e` · `test-raise-ingame` · `test-review-focus-browser` · `test-seat-e2e` · `test-card-reveal-preview` | 통과 · 31/31 · 26/26 · 43/43 · 93/93 · 통과 · 통과 · 36/36 |
+| `node scripts/test-ingame-card-chip.cjs` | 126장 중 2장(320px 9·10인 베팅 겹침, 이전 기록과 같은 기존 잔여 FT-UI-025), 기능 5/5, 종료 코드 1 |
+
+- 기존 테스트 변경: `soundEvents.test.ts`의 FT-UI-026 테스트를 새 규칙으로 다시 썼다(400ms 묶음 → 이벤트당 1회). `fold-reveal.test.cjs`에서 없앤 `cardsToSend` 검사를 지우고 공개·숨기기 검사를 더했다. 다른 기존 테스트는 바꾸지 않았다.
+- 미검증: 실기기(iOS·Android) 터치·Reduce Motion·SecureStore, 효과음 실제 청취(재시작 체감·겹침 없음은 스케줄러 단위 테스트로만 확인), Android 금빛 그림자, 다른 기기 재접속 복구(범위 밖), 테스트 서버(Railway Preview) 배포 검증.
+
+## 2026-12-01 FT-UI-026 폴드·카드 공개 게임 적용 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0, Chrome) |
+| --- | --- |
+| `npx tsc -p apps/mobile --noEmit` · `npm run test --workspace=@boardgame/mobile` | 0 · 167/167 (신규 `fold-reveal.test.cjs` 2: 시점별 카드 상태·예약 토글·저장 규칙. `sound-settings`·`audio-hook` 기대값에 `cardShow` 추가(15→16 효과음, 플레이어 순서 유지). `design-stubs`에 `FoldRevealCard`·`showReserve` 추가, `game-ui` 하네스에 `useShowReservations` 스텁) |
+| `cd apps/server && node --test test/soundEvents.test.ts test/cardPresentation.test.ts test/client-game-timing.test.ts` | 26/26 (신규 1: 공개 효과음 1회, 예약 2장 묶음 1회, 순차 2회, 중복·복원·쇼다운 무음) |
+| `node scripts/test-card-reveal-preview.cjs` (`--serve` = :4179) | 36/36 (+예약 취소, 두 장 예약 = 소리 1회, 골드 3/2px·후광) |
+| `node scripts/test-social-e2e.cjs` (실서버 4브라우저) | 58 통과 (신규: 폴드 회색, 상대 회색 뒷면, 예약·취소, **새로고침 복원**, 저장값에 카드 없음, 핸드 중 `showCard` 미전송·상대 프레임에 카드 없음, 종료 시 1회 전송, 미예약 카드 미전달, 관전자 반영) |
+| `node scripts/test-raise-ingame.cjs` · `test-game-e2e` · `test-betting-e2e` · `test-capacity-e2e` · `test-table-ux-e2e` · `test-review-focus-browser` | 93/93 · 통과 · 31/31 · 26/26 · 43/43 · 통과 |
+
+- 서버 코드는 바뀌지 않았다(`soundEvents.ts`는 모바일 파일, 테스트만 서버 폴더에 있음). 전체 서버 테스트는 돌리지 않았다.
+- 미검증: 실기기(iOS·Android) 터치·Reduce Motion·SecureStore 저장, 네이티브 금빛 그림자(Android는 두 줄 후광만), 효과음 실제 청취.
+
+## 2026-12-01 FT-UI-017 · FT-UI-023 게임 적용 · FT-BUG-023 · FT-UI-026 프리뷰 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0, Chrome) |
+| --- | --- |
+| `npx tsc -p apps/mobile --noEmit` · `npm run test --workspace=@boardgame/mobile` | 0 · 165/165 (`game-ui.test.cjs` 레이즈 4건을 A안 동작으로 갱신: 바 확정, Enter 미전송, 올인 확인, 원형 X) |
+| `node scripts/test-raise-ingame.cjs` (신규, 실제 GameScreen) | 93/93. 2·6·10인 × 5화면 15단계 테이블 변화 0, 게이지 위치·가림, "보유 N", 폴드 전후 Δ0(FT-BUG-023), 실제 바 광택·누름 |
+| `node scripts/test-raise-panel-preview.cjs` | 130/130 |
+| `node scripts/test-card-reveal-preview.cjs` (신규, `--serve` = :4179) | 27/27 (390·1280·390 Reduce Motion) |
+| `node scripts/test-betting-e2e.cjs` | 31/31 (갱신: 2×/3×/4×, 한계 = 게이지 알약, 확정 = "레이즈 N 확정", Enter 미전송 신규, 예약 표시 = 샴페인 링) |
+| `node scripts/test-game-e2e.cjs` · `node scripts/test-input-browser.cjs` | 통과 · 통과 (갱신: 레이즈 확정 = 바 버튼, Enter 미전송, 닫기 = `raise-close`) |
+| `node scripts/test-capacity-e2e.cjs` (FT-BUG-022 성능 유지 확인) · `node scripts/test-table-ux-e2e.cjs` | 26/26 · 43/43 |
+
+- 서버·shared 코드는 바뀌지 않아 서버 테스트는 돌리지 않았다. seat·social·information·review-focus E2E도 영향 범위 밖이라 생략했다.
+- `capture-ingame.cjs`는 닫기 선택자만 갱신하고 실행하지 않았다(대체 캡처: `.qa-web/raise-ingame/`).
+
+## 2026-12-01 FT-UI-017 · FT-UI-023 보완 — 테이블 고정·게이지 분리·광택 v2 (Claude Code)
+
+| 명령 | 결과 (Windows, Chrome) |
+| --- | --- |
+| `npx tsc -p apps/mobile --noEmit` · `npm run test --workspace=@boardgame/mobile` | 0 · 165/165 (`action-finish.test.cjs` +2: v2 정지점, `gaugeDock`) |
+| `node scripts/test-raise-panel-preview.cjs` | 130/130. 컴포넌트 페이지(광택 v1/v2 대비·밝기 분포, 동기화, Enter·[완료] = 베팅 없음) + 테이블 페이지 6·10인 × 5화면(단계별 테이블 좌표 변화 0, 게이지 가림, 키보드 레이어) |
+| `node scripts/test-raise-panel-preview.cjs --serve` | 수동 보기: `/` 컴포넌트, `/table` 휴대폰 4종 + PC iframe, `/frame?seats=6` |
+
+- 게임 코드(`GameScreen`·`PokerTable`·`RaisePanel`·`RaiseGauge`)는 이번 보완에서 바꾸지 않아 betting 등 E2E는 다시 돌리지 않았다.
+- 폴드 단계의 내 영역 이동은 INFO로 분리 보고(FT-BUG-023). 키보드는 가정 레이어이며 실기기 미검증.
+
+## 2026-12-01 FT-UI-017 · FT-UI-023 레이즈 시트·보석 버튼 독립 프리뷰 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0) |
+| --- | --- |
+| `npx tsc --noEmit` (apps/mobile) · 모바일 단위 | 0 · 163/163 (신규 `action-finish.test.cjs` 4) |
+| `node scripts/test-raise-panel-preview.cjs` (신규, `--serve` = 수동 보기 :4178) | 154/154 |
+| `node scripts/test-betting-e2e.cjs` (`RaiseGauge` 변경 회귀) | 30/30 |
 | `test-p2-browser` | 기존 실패(FT-BUG-020, 쇼다운 미니 카드 겹침) |
 
 ## 2026-11-30 FT-UI-022 플레이어 패널 게임 적용 (Claude Code)

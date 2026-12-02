@@ -53,8 +53,9 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     // 1. Reservations: call → highlighted + 2 s notice; tap again cancels; fold and call replace each other.
     await C.getByRole('button', { name: '콜 예약', exact: true }).click();
     await handUntil(C, x => x.preAction?.action === 'call', 'C call reserved');
-    const border = await C.getByRole('button', { name: '콜 예약 취소' }).evaluate(n => getComputedStyle(n).borderTopColor);
-    check('call reservation highlighted (label + highlight border)', border === 'rgb(227, 201, 138)', border); // 6-3: gold highlight (was lime)
+    // 6-4-4: the reserved gem draws a static champagne ring inside the same 52 px box (was a CSS border).
+    const ring = await C.getByRole('button', { name: '콜 예약 취소' }).evaluate(n => n.querySelector('[data-testid="gem-reserved"]')?.getAttribute('stroke') ?? null);
+    check('call reservation highlighted (label + champagne ring)', (ring || '').toUpperCase() === '#F6E3AE', ring);
     check('unconditional call notice shown', await C.getByTestId('pre-action-notice').isVisible());
     await shot('C', 'call-reserved', '내 차례가 아닐 때 콜 예약: 버튼 강조 + 무조건 콜 안내(약 2초)');
     await sleep(2300);
@@ -75,14 +76,17 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     await handUntil(C, x => x.preAction?.action === 'call', 'C reservation after reload');
     check('reservation survives a reload', await C.getByRole('button', { name: '콜 예약 취소' }).isVisible());
 
-    // 3. Host raises in BB mode: presets, gauge and typing all in BB; Enter submits integer chips.
+    // 3. Host raises in BB mode: presets, gauge and typing all in BB; Enter only closes the keyboard (6-4-3 A) and the
+    //    bar's third button submits integer chips.
     await A.getByRole('button', { name: '칩과 BB 표시 전환' }).click();
     await A.getByRole('button', { name: '레이즈 금액 선택' }).click();
     const panel = A.getByTestId('raise-panel');
     await panel.waitFor(); await sleep(500);
     const ptext = await panel.innerText();
-    check('presets named 2x/3x/4x with BB amounts', /2x\s*2 BB/.test(ptext) && /3x\s*3 BB/.test(ptext) && /4x\s*4 BB/.test(ptext), ptext);
-    check('limits in BB', /BB 단위 · 2 BB ~ 50 BB/.test(ptext), ptext);
+    check('presets named 2×/3×/4× with BB amounts', /2×\s*2 BB/.test(ptext) && /3×\s*3 BB/.test(ptext) && /4×\s*4 BB/.test(ptext), ptext);
+    // Limits live on the stand-alone gauge's max/min pills (outside the sheet).
+    const limits = [await A.getByTestId('raise-gauge-max').innerText(), await A.getByTestId('raise-gauge-min').innerText()];
+    check('limits in BB', limits[0] === '50 BB' && limits[1] === '2 BB', limits);
     const input = A.getByLabel('레이즈 총 금액');
     check('input in BB', await input.inputValue() === '2');
     const box = await A.getByTestId('raise-gauge').boundingBox();
@@ -94,12 +98,14 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     await A.mouse.up();
     const dragged = await input.inputValue();
     check('dragging the gauge to the top selects the maximum (50 BB)', dragged === '50', dragged);
-    check('the submit button shows the same amount', /레이즈 50 BB/.test(await panel.innerText()));
+    check('the submit button shows the same amount', await A.getByRole('button', { name: '레이즈 50 BB 확정' }).isVisible());
     check('dragging does not submit', (await hand(A)).revision === rev0);
     await shot('A', 'raise-panel-bb', 'BB 모드 레이즈 패널: 프리셋·세로 게이지·입력·제출 버튼 모두 BB');
     await input.fill('3');
     check('typed BB amount shown with its chip equivalent', /60칩/.test(await panel.innerText()));
-    await input.press('Enter');
+    await input.press('Enter'); await sleep(400);
+    check('Enter sends nothing (keyboard close only)', (await hand(A)).revision === rev0 && await panel.isVisible());
+    await A.getByRole('button', { name: '레이즈 3 BB 확정' }).click();
     h = await handUntil(A, x => x.round[NAMES.A] === 60 || x.street !== 'preflop', 'A raise to 60');
     // 4. Reservations run on their turns, in order: B folds, C calls the raise (unconditional).
     h = await handUntil(A, x => x.street === 'flop', 'flop after reservations');
@@ -116,8 +122,8 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     const ctext = await cp.innerText();
     check('pot presets when nobody has bet', /1\/3 팟/.test(ctext) && /1\/2 팟/.test(ctext) && /팟\s*130/.test(ctext), ctext);
     await cp.getByText('팟', { exact: true }).click();
-    check('preset amount = submit amount', /베팅 130/.test(await cp.innerText()));
-    await C.getByRole('button', { name: '베팅', exact: true }).click();
+    check('preset amount = submit amount', await C.getByRole('button', { name: '베팅 130 확정' }).isVisible());
+    await C.getByRole('button', { name: '베팅 130 확정' }).click();
     h = await handUntil(A, x => x.round[NAMES.C] === 130, 'C bet 130');
     check('chips conserved', h.stacks === total, { total, now: h.stacks });
 

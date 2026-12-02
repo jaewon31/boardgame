@@ -59,6 +59,8 @@ interface Member {
   expiry?: ReturnType<typeof setTimeout>;
   /** FT-FEAT-011 (memory only): recent chat send times for the 2-per-second limit. */
   chatTimes?: number[];
+  /** FT-UI-026 show / hide requests in the last second (rate cap). */
+  showTimes?: number[];
   /** FT-FEAT-011 (memory only): last reaction time for the shared 3-second cooldown. */
   reactionAt?: number;
   /** The current connection fetches review details on demand: snapshots carry only the review index. */
@@ -218,6 +220,8 @@ interface LobbyOptions {
   rabbitWaitMs?: number;
   /** Test hook: chat messages per user per second (default 2). */
   chatRatePerSecond?: number;
+  /** FT-UI-026 show / hide requests a member may send per second (default 12). */
+  showRatePerSecond?: number;
 }
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -307,6 +311,9 @@ function parseMessage(raw: string): ClientMessage | null {
   if (v.type === 'rabbitHunt' && typeof v.handId === 'string' && v.handId.length <= 64) return { type: 'rabbitHunt', handId: v.handId };
   if (v.type === 'handReview' && typeof v.handId === 'string' && v.handId.length <= 64 && (v.knownRevision === undefined || Number.isSafeInteger(v.knownRevision)))
     return { type: 'handReview', handId: v.handId, ...(v.knownRevision !== undefined ? { knownRevision: Number(v.knownRevision) } : {}) };
+  if (v.type === 'setShownCards' && typeof v.handId === 'string' && v.handId.length <= 64 && typeof v.shown === 'boolean' && Array.isArray(v.indexes)
+    && v.indexes.length >= 1 && v.indexes.length <= 2 && v.indexes.every((i: unknown) => i === 0 || i === 1) && new Set(v.indexes).size === v.indexes.length)
+    return { type: 'setShownCards', handId: v.handId, indexes: [...v.indexes] as (0 | 1)[], shown: v.shown };
   if (v.type === 'showCard' && typeof v.handId === 'string' && v.handId.length <= 64 && (v.index === 0 || v.index === 1)) return { type: 'showCard', handId: v.handId, index: v.index };
   if (v.type === 'cancelSeatRequest') return { type: 'cancelSeatRequest' };
   if (v.type === 'standUp') return { type: 'standUp' };
@@ -487,7 +494,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       // Only the viewer's own reservation: other players' intentions stay private.
       preAction: ((r?: PreAction) => r ? { handId: r.handId, action: r.action } : null)(room.preActions.find(r => r.playerId === viewer)),
       seatRestore: room.players.find(p => p.id === viewer)?.seatRestore ?? null,
-      chatSession: room.chatSession,
+      chatSession: room.chatSession, cardVisibility: true,
     };
   }
   /**
@@ -842,7 +849,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   function rabbitDeadline(room: Room) {
     return (room.handEndedAt ?? 0) + (options.rabbitWaitMs ?? 8_000);
   }
-  function handleSocial(room: Room, member: Member, socket: WebSocket, input: Extract<ClientMessage, { type: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard' | 'handReview' }>) {
+  function handleSocial(room: Room, member: Member, socket: WebSocket, input: Extract<ClientMessage, { type: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard' | 'setShownCards' | 'handReview' }>) {
     const now = Date.now();
     if (input.type === 'handReview') {
       // Only saved hands of this room, built for this member: own hole cards plus cards made public.
@@ -887,6 +894,17 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       hand.showCard(member.id, input.index);
       // Shown cards go to everyone (and the saved review) through the normal snapshot; the wait is not extended.
       syncGame(room);
+      return;
+    }
+    if (input.type === 'setShownCards') {
+      // FT-UI-026: own cards only (the member comes from the socket), this settled hand only. Requests from one socket are
+      // applied in order; a request that changes nothing (repeat) is dropped without a new revision or sound.
+      const recent = (member.showTimes ?? []).filter(t => now - t < 1000);
+      if (recent.length >= (options.showRatePerSecond ?? 12)) { member.showTimes = recent; reject(socket, 'setShownCards', 'rate'); return; }
+      member.showTimes = [...recent, now];
+      let changed: boolean;
+      try { changed = hand.setShownCards(member.id, input.indexes, input.shown); } catch { reject(socket, 'setShownCards', 'not_allowed'); return; }
+      if (changed) syncGame(room); // the wait for the next hand is not extended
       return;
     }
     const cards = hand.rabbitCards();
@@ -1056,7 +1074,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         broadcast(room);
         return;
       }
-      if (input.type === 'chat' || input.type === 'chatHistory' || input.type === 'reaction' || input.type === 'rabbitHunt' || input.type === 'showCard' || input.type === 'handReview') {
+      if (input.type === 'chat' || input.type === 'chatHistory' || input.type === 'reaction' || input.type === 'rabbitHunt' || input.type === 'showCard' || input.type === 'setShownCards' || input.type === 'handReview') {
         // FT-FEAT-011. The sender always comes from the verified membership of this socket.
         if (!membership || membership.member.socket !== socket) { fail('SESSION_EXPIRED', '먼저 방에 입장해 주세요.'); return; }
         handleSocial(membership.room, membership.member, socket, input);

@@ -1,5 +1,5 @@
 const { test } = require('node:test');
-const { designModules } = require('./design-stubs.cjs');
+const { designModules, actionFinish, gemSurface } = require('./design-stubs.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -32,20 +32,25 @@ const physicalSeatStubs = { '../services/participation': { canPickSeat: () => fa
 function harness({ legal = {}, connected = true, error = null } = {}) {
   const states = [], actions = [], alerts = [];
   let cursor = 0, nodes = [];
-  const native = { ...Object.fromEntries(['View', 'Text', 'Pressable', 'TextInput', 'Modal', 'KeyboardAvoidingView'].map(x => [x, x])), useWindowDimensions: () => ({ width: 390, height: 844 }) };
+  const native = { ...Object.fromEntries(['View', 'Text', 'Pressable', 'TextInput', 'Modal', 'KeyboardAvoidingView'].map(x => [x, x])), useWindowDimensions: () => ({ width: 390, height: 844 }),
+    Keyboard: { addListener: () => ({ remove() {} }) } };
   Object.assign(native, { StyleSheet: { create: x => x }, Platform: { OS: 'android' }, Alert: { alert: (...args) => alerts.push(args) } });
   const hand = { id: 'h', revision: 1, number: 1, street: 'preflop', smallBlind: 10, bigBlind: 20, pot: 30,
     players: [{ id: 'me', nickname: 'ME', roundBet: 10, stack: 990 }], payouts: [], refunds: [], pots: [],
     actorId: 'me', lastEvent: '개인 패를 배분하고 블라인드를 냈습니다.',
     legal: legal === null ? null : { minRaiseTo: 40, maxRaiseTo: 1000, canRaise: true, canAllIn: true, canCheck: false, callAmount: 10, ...legal } };
-  const react = { useMemo: fn => fn(), useEffect() {}, useRef: v => ({ current: v }), useState(initial) { const i = cursor++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial;
+  const react = { useMemo: fn => fn(), useEffect() {}, useLayoutEffect() {}, useCallback: fn => fn, useRef: v => ({ current: v }), useState(initial) { const i = cursor++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial;
       return [states[i], value => { states[i] = typeof value === 'function' ? value(states[i]) : value; }]; } };
   // FT-FEAT-009: the action bar and the raise panel are their own components; render them for real.
   const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules });
-  const RaisePanel = compile('apps/mobile/src/components/RaisePanel.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules,
-    '../services/platformUI': { Alert: native.Alert }, './RaiseGauge': { RaiseGauge: 'RaiseGauge' } });
+  // 6-4-3 (A): the raise sheet sits over the table above the bar; the bar's third button confirms. Real sheet + controls.
+  const RaiseSheet = compile('apps/mobile/src/components/RaiseSheet.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules,
+    '../services/platformUI': { Alert: native.Alert }, './RaiseGauge': { RaiseGauge: 'RaiseGauge' }, './RaiseGaugeMetal': { METAL_GAUGE: {} }, './PokerChip': { ChipStack: 'ChipStack' } });
+  const RaiseControls = compile('apps/mobile/src/components/RaiseControls.tsx', { react, 'react-native': native, './ActionBar': ActionBar, './RaiseSheet': RaiseSheet,
+    './RaiseGaugeMetal': { RaiseGaugeDock: 'RaiseGaugeDock' }, '../design/actionFinish': actionFinish });
   const { GameScreen } = compile('apps/mobile/src/screens/GameScreen.tsx', { ...designModules,
     '../hooks/useBettingUnit': { useBettingUnit: () => react.useState(false) },
+    '../hooks/useShowReservations': { useShowReservations: () => ({ cards: [false, false], reserving: false, toggle() {}, tap() {}, canTap: () => false }) },
     react,
     'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     '../services/platformUI': {Alert:native.Alert},
@@ -56,7 +61,7 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
     // FT-FEAT-008 left menu, participation strip and buy-in sheet (rendered as opaque elements here).
     '../components/SideMenu': { SideMenuButton: 'SideMenuButton', SideMenuDrawer: 'SideMenuDrawer' },
     '../components/ParticipationBanner': { ParticipationBanner: 'ParticipationBanner' }, '../components/BuyInSheet': { BuyInSheet: 'BuyInSheet' },
-    '../components/ActionBar': ActionBar, '../components/RaisePanel': RaisePanel,
+    '../components/ActionBar': ActionBar, '../components/RaiseControls': RaiseControls,
     // FT-FEAT-011 chat button and reveal motions (opaque here; covered by social-ui.test.cjs).
     '../components/TableChat': { TableChat: 'TableChat' }, '../hooks/useRevealMotions': { useRevealMotions: () => ({}) },
     '../services/social': { socialSupported: () => false },
@@ -68,7 +73,7 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
       if (Array.isArray(node)) return node.forEach(n => visit(n, parent));
       if (typeof node !== 'object') { assert.equal(parent?.type, 'Text', `Raw text: ${node}`); return; }
       if (node.type === 'Modal' && !node.props.visible) return;
-      // Function components (ActionBar, RaisePanel) are expanded in place, like React would render them.
+      // Function components (ActionBar, raise controls, sheet) are expanded in place, like React would render them.
       if (typeof node.type === 'function') return visit(node.type(node.props), parent);
       node.parent = parent; nodes.push(node);
       visit(node.props.children, node.type === 'Fragment' ? parent : node);
@@ -81,8 +86,9 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
   const button = label => nodes.find(n => n.type === 'Pressable' && (n.props.accessibilityLabel || text(n)) === label);
   function press(label) { const n = button(label); assert.ok(n, `Missing ${label}`); if (!n.props.disabled) n.props.onPress(); render(); }
   function input(value) { nodes.find(n => n.type === 'TextInput').props.onChangeText(value); render(); }
+  function enter() { nodes.find(n => n.type === 'TextInput').props.onSubmitEditing(); render(); }
   render();
-  return { render, press, input, button, actions, alerts, hand, labels: () => nodes.filter(n => n.type === 'Text').map(text).join('|'), nodes: () => nodes };
+  return { render, press, input, enter, button, actions, alerts, hand, labels: () => nodes.filter(n => n.type === 'Text').map(text).join('|'), nodes: () => nodes };
 }
 test('repeated game messages disappear while errors remain visible', () => {
   for (const legal of [null, {}]) {
@@ -93,43 +99,43 @@ test('repeated game messages disappear while errors remain visible', () => {
   assert.match(h.labels(), /요청을 처리하지 못했어요/);
   h.press('오류 자세히 보기'); assert.equal(h.alerts[0][1], '요청을 처리하지 못했어요.');
 });
-test('raise panel keeps amount editing and presets, removes explanatory rows, submits total', () => {
+test('raise sheet: presets, typing and the bar confirm send the street total; Enter only closes the keyboard', () => {
   const h = harness(); h.press('레이즈 금액 선택');
   assert.doesNotMatch(h.labels(), /칩 단위 입력|총 베팅|추가|까지 레이즈/);
-  h.press('3x60'); // preset names changed from "3 BB" to "3x" (FT-FEAT-009); same 60-chip total
+  h.press('3× 60'); // 2×/3×/4× of the bet faced (FT-FEAT-009); same 60-chip total
   assert.equal(h.nodes().find(n => n.type === 'TextInput').props.value, '60');
-  h.input('80'); h.press('레이즈');
+  assert.ok(h.button('레이즈 60 확정'), 'the bar third button shows the amount it confirms');
+  h.input('80'); h.enter();
+  assert.deepEqual(h.actions, [], 'Enter / keypad done never sends a bet (6-4-3 A)');
+  h.press('레이즈 80 확정');
   assert.deepEqual(h.actions, [['raise', 80]]);
-  assert.equal(h.button('올인'), undefined);
+  assert.equal(h.button('올인'), undefined, 'sheet closed after confirming');
+  assert.ok(h.button('레이즈 금액 선택'), 'the third button is the opener again (a second tap cannot send twice)');
 });
 test('invalid totals cannot raise; boundaries and short-stack maximum remain accepted', () => {
   const h = harness(); h.press('레이즈 금액 선택');
   for (const value of ['', '0', '-1', '39', '1001', '1.5', 'abc']) {
-    h.input(value); assert.equal(h.button('레이즈').props.disabled, true); h.press('레이즈');
+    h.input(value); assert.equal(h.button('레이즈 확정').props.disabled, true); h.press('레이즈 확정'); h.enter();
   }
   assert.deepEqual(h.actions, []);
-  for (const value of ['40', '1000']) { h.input(value); assert.equal(h.button('레이즈').props.disabled, false); }
+  for (const value of ['40', '1000']) { h.input(value); assert.equal(h.button(`레이즈 ${Number(value).toLocaleString()} 확정`).props.disabled, false); }
   const short = harness({ legal: { minRaiseTo: 40, maxRaiseTo: 30 } });
-  short.press('레이즈 금액 선택'); short.input('30'); assert.equal(short.button('레이즈').props.disabled, false);
+  short.press('레이즈 금액 선택'); short.input('30'); assert.equal(short.button('레이즈 30 확정').props.disabled, false);
 });
-test('all-in is a separate red row below raise and requires explicit confirmation', () => {
+test('all-in sits in the sheet (amethyst gem) and requires explicit confirmation; round X closes', () => {
   const h = harness(); h.press('레이즈 금액 선택');
-  const raise = h.button('레이즈'), allIn = h.button('올인');
-  assert.equal(raise.parent, allIn.parent);
-  assert.notEqual(flatStyle(raise.parent.props.style).flexDirection, 'row');
-  assert.ok(h.nodes().indexOf(allIn) > h.nodes().indexOf(raise));
-  assert.ok(flatStyle(allIn.props.style).marginTop >= 14);
-  // 6-3-1: ALL-IN uses the shared button finish in the all-in tone (was a flat #492324 fill).
-  assert.equal(flatStyle(allIn.props.style).backgroundColor, designModules['../design/tokens'].gradients.allIn[2]);
+  const allIn = h.button('올인');
+  assert.ok(allIn); assert.equal(flatStyle(allIn.props.style).backgroundColor, actionFinish.GEM_LOOKS.allIn.body[2]);
   h.press('올인'); assert.deepEqual(h.actions, []);
   assert.equal(h.alerts[0][2][0].style, 'cancel');
   assert.equal(h.alerts[0][2][1].style, 'destructive');
   h.alerts[0][2][1].onPress(); h.render();
   assert.deepEqual(h.actions, [['allIn']]); assert.equal(h.button('올인'), undefined);
+  const x = harness(); x.press('레이즈 금액 선택'); x.press('닫기'); assert.equal(x.button('올인'), undefined); assert.deepEqual(x.actions, []);
 });
 test('all-in-only hands retain access and disconnected actions stay disabled', () => {
   const h = harness({ legal: { canRaise: false } }); h.press('레이즈 금액 선택'); h.input('40');
-  assert.equal(h.button('레이즈').props.disabled, true); assert.equal(h.button('올인').props.disabled, false);
+  assert.equal(h.button('레이즈 확정'), undefined); assert.equal(h.button('올인').props.disabled, false);
   const noAllIn = harness({ legal: { canAllIn: false } }); noAllIn.press('레이즈 금액 선택');
   assert.equal(noAllIn.button('올인').props.disabled, true);
   const disconnected = harness({ connected: false }); disconnected.press('레이즈 금액 선택');

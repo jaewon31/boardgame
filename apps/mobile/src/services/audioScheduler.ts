@@ -19,10 +19,10 @@ export interface AudioPort {
   gain(sound: GameSound): number;
   error(): void;
 }
-type Lane = 'action' | 'board' | 'result' | 'notice';
-const LANES: readonly Lane[] = ['action', 'board', 'result', 'notice'];
+type Lane = 'action' | 'board' | 'result' | 'notice' | 'flip';
+const LANES: readonly Lane[] = ['action', 'board', 'result', 'notice', 'flip'];
 /** Lanes where a newer event replaces an older one instead of queueing behind it. */
-const LATEST_WINS: ReadonlySet<Lane> = new Set(['action', 'board']);
+const LATEST_WINS: ReadonlySet<Lane> = new Set(['action', 'board', 'flip']);
 /** A result cue lets a running action sound finish for at most this long, then interrupts it. */
 export const RESULT_YIELD_MS = 400;
 export interface ScheduledCue extends SoundCue {
@@ -40,6 +40,7 @@ interface Run { cue: Queued; started: number; playing: boolean; ended?: boolean;
 //   its short maxWaitMs (unloaded voice, slow seek) is skipped as stale.
 // - result: pot → victory → shuffle in event order. It yields briefly to the final action sound.
 // - notice: my-turn/warning, independent of the table.
+// - flip (FT-UI-026 card show / hide): latest-wins on its own voice, so a new flip restarts it and never stops other lanes.
 export class AudioScheduler {
   private enabled = false;
   private queue: Queued[] = [];

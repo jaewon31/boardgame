@@ -57,7 +57,8 @@ test('older checkpoint of a settled hand: reveal sources stay unknown; new revea
   const h = showdown();
   h.revealCards('b'); // in an older version this left no source behind
   const old = structuredClone(h.checkpoint()) as Record<string, unknown>;
-  delete old.sourcesKnown; delete old.shown; // what 8cb9dfa / 9c32875 / 5adf453 checkpoints look like
+  delete old.sourcesKnown; delete old.shown; delete old.visible; // what 8cb9dfa / 9c32875 / 5adf453 checkpoints look like:
+  old.revealed = [...(old.revealed as string[]), 'b']; // those versions stored the whole-hand reveal in the revealed set only
   const restored = HoldemHand.restore(old as ReturnType<HoldemHand['checkpoint']>);
   const r = restored.reviewFor('');
   assert.equal(r.revealSourcesKnown, undefined, 'not promoted to known');

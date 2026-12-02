@@ -1,3 +1,4 @@
+import { RESERVE_STORAGE_KEY, validReserve } from './showReserve.ts';
 export interface BrowserStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -53,6 +54,7 @@ export function validBrowserAuth(key: string, value: string): boolean {
   } catch { return false; }
 }
 export function validBrowserSettings(key: string, value: string): boolean {
+  if (key === RESERVE_STORAGE_KEY) return validReserve(value);
   if (key === 'table-betting-unit') return value === 'bb' || value === 'chips';
   if (key !== 'table-audio') return false;
   try {

@@ -104,10 +104,12 @@ export interface MetalLabelButtonProps extends Omit<PressableProps, 'children' |
   icon: FunctionIconName; title: string; active?: boolean; danger?: boolean; height?: number; badge?: number | boolean;
   /** Smaller label and padding for the 48 px in-game header (text size never below 13 px). */
   compact?: boolean; style?: StyleProp<ViewStyle>; children?: ReactNode;
+  /** Pressed = darker only (no 1 px drop). Used by the in-game left menu (6-4-4 wrap-up). */
+  still?: boolean;
 }
 /** Pill with symbol + flat ivory label (no metal gradient on the text). Same frame and states as the tiles.
  * The pressable box is at least 44 px tall even when the drawn pill is shorter. */
-export function MetalLabelButton({ icon, title, active, danger, height = 44, badge, compact, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalLabelButtonProps) {
+export function MetalLabelButton({ icon, title, active, danger, height = 44, badge, compact, still, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalLabelButtonProps) {
   const [down, setDown] = useState(false);
   const [width, setWidth] = useState(0);
   const state = stateOf({ disabled, active, danger }), pressed = down && !disabled;
@@ -117,7 +119,7 @@ export function MetalLabelButton({ icon, title, active, danger, height = 44, bad
     onPressIn={e => { setDown(true); onPressIn?.(e); }} onPressOut={e => { setDown(false); onPressOut?.(e); }}
     style={[styles.pillTouch, style]}>
     <View testID="metal-pill" onLayout={e => { const w = Math.round(e.nativeEvent.layout.width); setWidth(old => old === w ? old : w); }}
-      style={[styles.pill, { height, paddingHorizontal: compact ? 10 : Math.round(height * 0.4), gap: compact ? 5 : 8 }, pressed && styles.down]}>
+      style={[styles.pill, { height, paddingHorizontal: compact ? 10 : Math.round(height * 0.4), gap: compact ? 5 : 8 }, pressed && !still && styles.down]}>
       {width > 0 && <MetalFrame width={width} height={height} radius={height / 2} state={state} pressed={pressed} />}
       <MetalGlyph name={icon} size={Math.round(height * (compact ? 0.48 : 0.5))} state={state} />
       <Text testID="icon-label" numberOfLines={1} style={[styles.label, compact && styles.labelCompact, state === 'disabled' && { color: ICON_INK.labelDisabled }]}>{title}</Text>

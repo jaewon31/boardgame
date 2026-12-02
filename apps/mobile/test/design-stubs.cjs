@@ -42,9 +42,30 @@ const metal = load('apps/mobile/src/design/MetalIcon.tsx', { './tokens': tokens,
   react: { useId: () => 'id', useState: v => [typeof v === 'function' ? v() : v, () => {}] },
   'react-native': { ...reactNative, Pressable: 'Pressable', Text: 'Text', View: 'View' },
   'react-native-svg': { default: 'Svg', Defs: 'Defs', G: 'G', LinearGradient: 'LinearGradient', Path: 'Path', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' } });
+// 6-4-3 / 6-4-4: gem action finish (real tokens + real GemSurface; SVG opaque) for ActionBar and the raise controls.
+const actionFinish = load('apps/mobile/src/design/actionFinish.ts', { './functionIcons': functionIcons });
+const gemSurface = load('apps/mobile/src/design/GemSurface.tsx', { './tokens': tokens, './actionFinish': actionFinish,
+  react: { useId: () => 'id', useState: v => [typeof v === 'function' ? v() : v, () => {}] },
+  'react-native': { ...reactNative, Pressable: 'Pressable', View: 'View' },
+  'react-native-svg': { default: 'Svg', Defs: 'Defs', LinearGradient: 'LinearGradient', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' } });
 /** Import map entries for components/screens that use the design system and the table stage. */
+// FT-UI-026: real reservation rules; the card wrapper is opaque (its PlayingCard child stays visible to the walkers).
+const showReserve = load('apps/mobile/src/services/showReserve.ts', {});
+const foldReveal = { FoldRevealCard: 'FoldRevealCard', FOLD_SCALE: 0.88, CARD_LIFT: 6 };
 const designModules = {
+  './FoldRevealCard': foldReveal, '../services/showReserve': showReserve,
   '../design/tokens': tokens, '../design/tableSkins': tableSkins, '../services/tableStage': tableStage,
   '../design/components': components, '../design/MetalIcon': metal, '../design/functionIcons': functionIcons, '../services/playerPanel': playerPanel, './PlayerPanel': PlayerPanel, '../services/betPlacement': betPlacement,
+  '../design/actionFinish': actionFinish, '../design/GemSurface': gemSurface,
 };
-module.exports = { designModules, metal, functionIcons, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };
+/**
+ * 6-4-4 wrap-up: contract stand-in for ApprovalButtons (the real one draws GemSurface; its lock / double-tap guard is checked
+ * in the browser by scripts/test-menu-approval.cjs). Renders the same decline / approve pair as ActionButton nodes,
+ * disabled offline, calling onDecide(false / true).
+ */
+const approvalButtons = ActionButton => ({
+  useDecisionLock: () => ({ locked: {}, lock() {} }),
+  ApprovalButtons: ({ connected, approveTitle, onDecide }) => [ActionButton({ title: '거절', disabled: !connected, onPress: () => onDecide(false) }),
+    ActionButton({ title: approveTitle, disabled: !connected, onPress: () => onDecide(true) })],
+});
+module.exports = { approvalButtons, designModules, showReserve, actionFinish, gemSurface, metal, functionIcons, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };

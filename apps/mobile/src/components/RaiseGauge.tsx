@@ -1,22 +1,31 @@
-import { useMemo, useRef, useState } from 'react';
-import { PanResponder, Platform, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { PanResponder, Platform, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { gaugeRatio, gaugeValue } from '../services/betting';
 
 // Vertical drag gauge: bottom = minimum legal total, top = maximum (all-in). Dragging only changes the
 // selected amount; the parent's confirm button submits. The responder keeps the gesture (no scroll or
 // screen movement while dragging), for touch and mouse alike.
 
+/** 6-4-3 preview skin (RaiseGaugeMetal): replaces only the drawing; gesture, values and accessibility stay here. */
+export interface GaugeLook {
+  wrap: StyleProp<ViewStyle>; track: StyleProp<ViewStyle>;
+  edge: (text: string, which: 'min' | 'max') => ReactNode;
+  /** Drawn inside the track at its measured height; `pad` = where the thumb centre stops at either end. */
+  body: (height: number, ratio: number, pad: number) => ReactNode;
+}
 interface Props {
   min: number; max: number; value: number;
   disabled?: boolean;
   /** Label for the current value (already in the chosen unit). */
   label: (value: number) => string;
   onChange: (value: number) => void;
+  /** Omitted = today's look (the game passes nothing). */
+  look?: GaugeLook;
 }
 /** Thumb half-height: the thumb centre travels between these insets, so the very ends snap to min/max. */
 const PAD = 7;
 const ratioAt = (y: number, h: number) => 1 - (y - PAD) / Math.max(1, h - 2 * PAD);
-export function RaiseGauge({ min, max, value, disabled, label, onChange }: Props) {
+export function RaiseGauge({ min, max, value, disabled, label, onChange, look }: Props) {
   const [height, setHeight] = useState(0);
   const start = useRef(0);
   const live = useRef({ min, max, height, onChange, disabled });
@@ -38,16 +47,21 @@ export function RaiseGauge({ min, max, value, disabled, label, onChange }: Props
     },
   }), []);
   const ratio = gaugeRatio(value, min, max);
-  return <View style={styles.wrap}>
-    <Text style={styles.edge}>{label(max)}</Text>
+  // The skinned look also exposes the value to web screen readers (react-native-web drops accessibilityValue).
+  const webValue = look && Platform.OS === 'web' ? { 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': label(value) } : {};
+  return <View style={look ? look.wrap : styles.wrap}>
+    {look ? look.edge(label(max), 'max') : <Text style={styles.edge}>{label(max)}</Text>}
     <View testID="raise-gauge" accessibilityRole="adjustable" accessibilityLabel="베팅 금액 게이지" accessibilityValue={{ min, max, now: value, text: label(value) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={e => { const step = Math.max(1, Math.round((max - min) / 20)); onChange(Math.min(max, Math.max(min, value + (e.nativeEvent.actionName === 'increment' ? step : -step)))); }}
-      onLayout={e => setHeight(e.nativeEvent.layout.height)} style={[styles.track, disabled && styles.disabled, Platform.OS === 'web' && styles.webNoScroll]} {...responder.panHandlers}>
-      <View pointerEvents="none" style={[styles.fill, { height: `${ratio * 100}%` }]} />
-      <View pointerEvents="none" style={[styles.thumb, { bottom: `${ratio * 100}%` }]} />
+      {...webValue}
+      onLayout={e => setHeight(e.nativeEvent.layout.height)} style={[look ? look.track : styles.track, disabled && styles.disabled, Platform.OS === 'web' && styles.webNoScroll]} {...responder.panHandlers}>
+      {look ? height > 0 && look.body(height, ratio, PAD) : <>
+        <View pointerEvents="none" style={[styles.fill, { height: `${ratio * 100}%` }]} />
+        <View pointerEvents="none" style={[styles.thumb, { bottom: `${ratio * 100}%` }]} />
+      </>}
     </View>
-    <Text style={styles.edge}>{label(min)}</Text>
+    {look ? look.edge(label(min), 'min') : <Text style={styles.edge}>{label(min)}</Text>}
   </View>;
 }
 const styles = StyleSheet.create({

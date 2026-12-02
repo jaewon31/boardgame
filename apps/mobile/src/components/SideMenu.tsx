@@ -15,6 +15,10 @@ import type { FunctionIconName } from '../design/functionIcons';
 // Left slide menu, independent of the right-hand hand history panel. It opens only when the
 // player asks; new requests show a badge on the button instead of a popup over the game.
 // 6-4-2 (FT-UI-012): `metal` = the in-game look (metal icons). The lobby keeps the previous look until 6-5.
+// 6-4-4 wrap-up: the drawn pill is MENU_PILL (36 px) inside a 44 px touch box; stacked buttons touch boxes 2 px apart (10 px
+// between the drawn pills); pressing only darkens (`still`). The lobby look is unchanged.
+
+const MENU_PILL = 36;
 
 export interface MenuActions {
   onLeave: () => void;
@@ -54,7 +58,7 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
   function close() { setRebuyOpen(false); onClose(); }
   // Same titles, handlers and disabled rules in both looks; metal adds the symbol and the metal pill.
   const button = (icon: FunctionIconName, title: string, onPress: () => void, extra: { disabled?: boolean; danger?: boolean } = {}) => metal
-    ? <MetalLabelButton icon={icon} title={title} onPress={onPress} disabled={extra.disabled} danger={extra.danger} style={styles.metalButton} />
+    ? <MetalLabelButton still icon={icon} title={title} onPress={onPress} disabled={extra.disabled} danger={extra.danger} height={MENU_PILL} style={styles.metalButton} />
     : <ActionButton compact secondary title={title} disabled={extra.disabled} onPress={onPress} />;
   const heading = (icon: FunctionIconName, text: string) => <View style={styles.headingRow}>
     {metal && <View style={styles.headingIcon}><MetalGlyph name={icon} size={20} /></View>}<Text style={styles.heading}>{text}</Text></View>;
@@ -70,13 +74,13 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
         {metal ? <MetalIconButton icon="close" label="메뉴 닫기" shape="round" size={36} onPress={close} />
           : <Pressable accessibilityRole="button" accessibilityLabel="메뉴 닫기" onPress={close} style={styles.close}><Text style={styles.gold}>닫기 ✕</Text></Pressable>}
       </View>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, metal && styles.metalContent]}>
         <Text accessibilityLiveRegion="polite" style={styles.state}>{state.text}</Text>
-        {host && <View style={styles.section}>
+        {host && <View testID="menu-section" style={[styles.section, metal && styles.metalSection]}>
           {heading('approve', `승인 요청${approvals > 0 ? ` ${approvals}건` : ''}`)}
           <ApprovalPanel room={room} playerId={playerId} connected={connected} onResolveSeat={onResolveSeat} onResolveRebuy={onResolveRebuy} />
         </View>}
-        <View style={styles.section}>
+        <View testID="menu-section" style={[styles.section, metal && styles.metalSection]}>
           {heading('seat', '내 자리 · 칩')}
           {onCancelRebuy && onResolveRebuy && <RebuyPanel room={{ ...room, rebuyRequests: (room.rebuyRequests ?? []).filter(r => r.playerId === playerId) }} playerId={playerId} connected={connected} onCancel={onCancelRebuy} onResolve={onResolveRebuy} />}
           {showRebuy && !rebuyPending && (rebuyOpen
@@ -86,13 +90,13 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
             : button('rebuy', host ? '칩 추가' : '칩 추가 요청', () => { setAmount(''); setRebuyOpen(true); }, { disabled: !connected }))}
           {showStand && button('standUp', '자리에서 일어나기', onStandUp!, { disabled: !connected })}
         </View>
-        <View style={styles.section}>
+        <View testID="menu-section" style={[styles.section, metal && styles.metalSection]}>
           {heading('invite', '초대')}
           {button('invite', '초대 링크 공유', () => void share(), { disabled: !connected })}
           {Platform.OS === 'web' && button('copy', '초대 코드 복사', () => void copyText(room.code))}
           {shareError && <Text accessibilityRole="alert" style={styles.error}>{shareError}</Text>}
         </View>
-        <View style={styles.section}>
+        <View testID="menu-section" style={[styles.section, metal && styles.metalSection]}>
           {heading('rank', '칩 증감 순위표')}
           <ProfitBoard room={room} playerId={playerId} />
         </View>
@@ -123,5 +127,7 @@ const styles = StyleSheet.create({
   headingIcon: { width: 22, alignItems: 'center' },
   metalPanel: { borderRightColor: 'rgba(185,146,74,0.45)' },
   metalButton: { alignSelf: 'stretch' },
+  metalSection: { gap: 2 },
+  metalContent: { gap: 12 },
   error: { color: '#FFC09E', fontSize: 12 },
 });

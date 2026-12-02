@@ -56,6 +56,7 @@ flowchart LR
 
 - server lobby.ts `handleSocial`: 채팅(방 메모리 `chat`/`chatSession`, 체크포인트 제외)·리액션(저장 없음)·래빗 헌팅·카드 공개 요청을 인증된 멤버십으로만 처리한다. 채팅·리액션은 전체 스냅샷·저장 없이 `relay`로 작은 메시지만 보내고, 거절은 `requestRejected`로 조용히 알린다. 래빗 연장은 기존 next-hand 타이머를 취소 후 한 번 다시 예약한다.
 - server holdem/hand.ts: 덱을 소비하지 않는 `rabbitCards()`, 정산 후 `showCard()`/`shownCards`, 복기용 구조화 액션·블라인드·시작 스택 기록. 진행·정산 로직은 그대로다.
+  - 2026-12-01 FT-UI-026: 자발 공개를 테이블 상태 `visible`(숨기기·재공개 가능)과 복기 이력 `shown`으로 나눴다. `setShownCards(id, indexes, shown)`가 한 요청을 한 revision으로 처리하고, 게임 공개(쇼다운 승자·올인·`revealCards`)는 숨길 수 없다. `viewFor`는 테이블용, `reviewFor`는 이력 기준. lobby는 `setShownCards` 메시지를 `handleSocial`에서 같은 핸드·정산 검사로 받고 `cardVisibility: true`로 지원을 알린다. [완성 결정](decisions.md#2026-12-01--카드-공개숨기기재공개-서버-변경과-뒤집기-효과음-사용자-승인--ft-ui-026-완성).
 - mobile RoomClient: 채팅 페이지 병합(seq), 리액션 중복 제거·만료, 래빗 카드(요청자 전용) 상태, 클라이언트 측 빈도 제한. services/social.ts·handReview.ts는 순수 표시 모델, components/TableChat·Reactions·HandReview는 표시, hooks/useRevealMotions는 정산 후 새로 보인 카드의 뒤집기만 만든다. PokerTable은 hook 없이 이 상태를 받아 그린다. [정책·호환성](decisions.md#2026-11-28--5단계-ft-feat-011-부가-기능).
 
 ## 2026-11-28 FT-FEAT-011 보완: 다음 핸드 확정 시각·복기 색인

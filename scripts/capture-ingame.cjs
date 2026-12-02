@@ -142,7 +142,7 @@ function analyse(m) {
       await pages[first].mouse.move(5, 5); await pages[first].mouse.up();
       // Raise panel: BET/RAISE and ALL-IN with the same finish.
       await shot(first, '10p-raise-panel', [[390, 844], [1440, 900]], async p => { if (!(await p.getByTestId('raise-panel').count())) await p.getByRole('button', { name: /금액 선택$/ }).click(); await p.getByTestId('raise-panel').waitFor(); });
-      await pages[first].getByRole('button', { name: '닫기 ✕' }).click().catch(() => {});
+      await pages[first].getByTestId('raise-close').click().catch(() => {});
     }
     await advance(groups.ten, 'A', h => h.board.length === 3, 'flop');
     await shot('A', '10p-flop', [[390, 844], [1440, 900]]);

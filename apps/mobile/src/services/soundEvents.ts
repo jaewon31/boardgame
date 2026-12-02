@@ -2,6 +2,8 @@ import type { HoldemView } from '@boardgame/shared';
 import type { SoundCue, GameSound } from './soundCatalog.ts';
 export type { GameSound } from './soundCatalog.ts';
 
+/** FT-UI-026: which of a player's two hole cards are face up for everyone ('1' = public). */
+const publicCards = (p: HoldemView['players'][number]) => [0, 1].map(i => p.revealed || !!p.shownCards?.[i] ? '1' : '0').join('');
 // State restoration is silent. Only newly observed authoritative transitions play.
 export class SoundEvents {
   private previous: HoldemView | null | undefined;
@@ -33,6 +35,12 @@ export class SoundEvents {
         const index = hand.board.length <= 3 ? 0 : hand.board.length - 1;
         emit(index === 0 ? 'flopReveal' : index === 3 ? 'turnReveal' : 'riverReveal', 'board:' + index, { kind: 'board', index });
       }
+      // FT-UI-026: after settlement a player showed or hid cards (fold / win without showdown). The server makes each
+      // request one event with its own revision (both reserved cards = one request), so one flip sound per changed
+      // revision, however close together: no time grouping. A repeated or older snapshot never gets here.
+      if (hand.street === 'complete' && before.street === 'complete'
+        && hand.players.some(p => { const was = before.players.find(x => x.id === p.id); return !!was && publicCards(was) !== publicCards(p); }))
+        emit('cardShow', 'show:' + hand.revision);
       if (hand.street === 'complete' && before.street !== 'complete') {
         this.completedHand = hand.id;
         emit('potCollect');

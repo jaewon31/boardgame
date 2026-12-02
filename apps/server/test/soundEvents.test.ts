@@ -117,3 +117,35 @@ test('a state that skips streets announces only the latest street, never stale o
   const river={...base,revision:3,street:'river',board:['2s','3s','4s','5s','6s']} as HoldemView;
   assert.deepEqual(s.update(river,'a',true,1).map(c=>[c.sound,c.presentation?.index]),[['riverReveal',4]]);
 });
+
+test('FT-UI-026 card show / hide: one flip per server event however close, pair = one, no sound on restore / duplicate / showdown', () => {
+  const s = new SoundEvents();
+  const p = (id: string, extra = {}) => ({ id, nickname: id, stack: 0, roundBet: 0, totalBet: 0, folded: false, allIn: false, cards: null, revealed: false, ...extra });
+  const done = (revision: number, players: unknown[]) => ({ ...base, street: 'complete', actorId: null, legal: null, revision, players }) as unknown as HoldemView;
+  const a = (extra = {}) => p('a', { folded: true, ...extra });
+  s.update({ ...base, revision: 4, players: [a(), p('b')] } as unknown as HoldemView, 'b', true, 0);
+  assert.ok(!sounds(s.update(done(5, [a(), p('b')]), 'b', true, 0)).includes('cardShow'), 'settling alone is not a show');
+  // Both reserved cards are one server event (one revision): one flip.
+  assert.deepEqual(sounds(s.update(done(6, [a({ revealed: true, cards: ['14s', '13s'] }), p('b')]), 'b', true, 0)), ['cardShow']);
+  assert.deepEqual(s.update(done(6, [a({ revealed: true, cards: ['14s', '13s'] }), p('b')]), 'b', true, 0), [], 'duplicate snapshot');
+  assert.deepEqual(s.update(done(5, [a(), p('b')]), 'b', true, 0), [], 'older snapshot');
+  // Hide one, show it again, hide both: each event its own flip, with no time gap at all between them.
+  assert.deepEqual(sounds(s.update(done(7, [a({ shownCards: [null, '13s'] }), p('b')]), 'b', true, 0)), ['cardShow'], 'hide');
+  assert.deepEqual(sounds(s.update(done(8, [a({ revealed: true, cards: ['14s', '13s'] }), p('b')]), 'b', true, 0)), ['cardShow'], 're-show');
+  assert.deepEqual(sounds(s.update(done(9, [a(), p('b')]), 'b', true, 0)), ['cardShow'], 'hide both');
+  // Two separate touches 0 ms apart (the old 400 ms grouping is gone): two flips with different ids.
+  const s2 = new SoundEvents(); s2.update(done(5, [a(), p('b')]), 'a', true, 0);
+  const one = s2.update(done(6, [a({ cards: ['14s', '13s'], shownCards: [null, '13s'] }), p('b')]), 'a', true, 0);
+  const two = s2.update(done(7, [a({ cards: ['14s', '13s'], revealed: true }), p('b')]), 'a', true, 0);
+  assert.deepEqual([sounds(one), sounds(two)], [['cardShow'], ['cardShow']]);
+  assert.notEqual(one[0].id, two[0].id);
+  // A revision that changes nothing visible (e.g. the review index) is silent.
+  assert.deepEqual(s2.update(done(8, [a({ cards: ['14s', '13s'], revealed: true }), p('b')]), 'a', true, 0), []);
+  // Restore after reload / reconnect: first snapshot is silent even with shown cards.
+  const s3 = new SoundEvents(); assert.deepEqual(s3.update(done(9, [a({ revealed: true, cards: ['14s', '13s'] }), p('b')]), 'b', true, 0), []);
+  s3.update(null, 'b', false, 0); // disconnected
+  assert.deepEqual(s3.update(done(10, [a({ shownCards: ['14s', null] }), p('b')]), 'b', true, 0), [], 'reconnect restore is silent');
+  // Showdown exposure arrives with the street change: no card-show sound.
+  const s4 = new SoundEvents(); s4.update({ ...base, street: 'river', revision: 3, players: [p('a'), p('b')] } as unknown as HoldemView, 'b', true, 0);
+  assert.ok(!sounds(s4.update(done(4, [p('a', { revealed: true, cards: ['2c', '3c'] }), p('b', { revealed: true })]), 'b', true, 0)).includes('cardShow'));
+});

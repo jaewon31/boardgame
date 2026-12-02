@@ -1,3 +1,4 @@
+const { approvalButtons } = require('./design-stubs.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -24,7 +25,7 @@ const ActionButton = props => jsx('ActionButton', props);
 // Real shared settings helpers (rebuyLimit, defaults) compiled the same way.
 const shared = compile('packages/shared/src/settings.ts', {});
 const { RebuyPanel, RebuyForm, parseRebuyAmount, roomRebuyLimit } = compile('apps/mobile/src/components/RebuyPanel.tsx', {
-  react: { useState: v => [v, () => {}] }, 'react-native': native, './ActionButton': { ActionButton }, '@boardgame/shared': shared,
+  react: { useState: v => [v, () => {}] }, 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '@boardgame/shared': shared,
 });
 const text = node => node == null || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props.children) : String(node);
 function walk(root) {
@@ -126,7 +127,7 @@ test('room settings: fifth step for the rebuy limit, shown in the room summary',
   const { settingsLabel, RoomSettingsEditor } = compile('apps/mobile/src/components/RoomSettingsEditor.tsx', {
     react: { useState: v => [typeof v === 'function' ? v() : v, () => {}], useRef: v => ({ current: v }) },
     'react-native': { ...native, Keyboard: { dismiss() {} }, Pressable: 'Pressable' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
-    '@boardgame/shared': shared, './ActionButton': { ActionButton },
+    '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton),
   });
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }), /리바이 최대 1,000$/);
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: 7000 }), /리바이 최대 7,000$/);

@@ -27,8 +27,10 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   const warning = useAudioPlayer(require('../../assets/audio/warning.wav'));
   const shuffle = useAudioPlayer(require('../../assets/audio/shuffle-user.wav'));
   const allIn = useAudioPlayer(require('../../assets/audio/allin-user.wav'));
-  const players = useMemo(() => ({ deal, check, call, bet, raise, fold, flopReveal, turnReveal, riverReveal, potCollect, victory, myTurn, warning, shuffle, allIn }),
-    [deal, check, call, bet, raise, fold, flopReveal, turnReveal, riverReveal, potCollect, victory, myTurn, warning, shuffle, allIn]);
+  // FT-UI-026 card show: the existing card sound (created last so the earlier players keep their order).
+  const cardShow = useAudioPlayer(require('../../assets/audio/deal-user.wav'));
+  const players = useMemo(() => ({ deal, check, call, bet, raise, fold, flopReveal, turnReveal, riverReveal, cardShow, potCollect, victory, myTurn, warning, shuffle, allIn }),
+    [deal, check, call, bet, raise, fold, flopReveal, turnReveal, riverReveal, cardShow, potCollect, victory, myTurn, warning, shuffle, allIn]);
   const [level, setLevelState] = useState(DEFAULT_MASTER_LEVEL), [muted, setMutedState] = useState(false);
   const [gains, setGains] = useState({ ...defaultSoundGains });
   const [loaded, setLoaded] = useState(false), [ready, setReady] = useState(false);

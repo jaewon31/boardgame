@@ -27,6 +27,7 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
   const srv = await startServer(js, USERS, { nextHandMs: 5000 }, { viewportMeta: true });
   const browsers = [], pages = {}, logs = { console: [], pageErrors: [] }, hosts = new Set(), checks = [], shots = [];
   const frames = Object.fromEntries(USERS.map(u => [u, []])); // raw WebSocket payloads received by each browser
+  const sent = Object.fromEntries(USERS.map(u => [u, []])); // and sent by it
   const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, detail }); if (!ok) throw new Error('check failed: ' + name + ' ' + JSON.stringify(detail ?? '')); };
   const shot = async (user, name) => { const file = `${String(shots.length + 1).padStart(2, '0')}-${name}.png`; await pages[user].screenshot({ path: path.join(out, file) }); shots.push({ file, user }); };
   const waitView = async (page, predicate, what, ms = 8000) => { const end = Date.now() + ms;
@@ -45,7 +46,7 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
     for (const user of USERS) {
       const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'ko-KR', hasTouch: true, isMobile: true })).newPage();
       page.on('console', m => { if (m.type() === 'error') logs.console.push({ user, text: m.text().slice(0, 300), url: m.location()?.url ? new URL(m.location().url).pathname : undefined }); });
-      page.on('websocket', ws => ws.on('framereceived', f => frames[user].push(String(f.payload))));
+      page.on('websocket', ws => { ws.on('framereceived', f => frames[user].push(String(f.payload))); ws.on('framesent', f => sent[user].push(String(f.payload))); });
       // Keyboard shim (same idea as test-input-browser): window.keyboardViewport(height) shrinks the visual viewport.
       await page.addInitScript(() => { const vv = window.visualViewport; let height, top = 0; const nativeHeight = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(vv), 'height').get.bind(vv);
         Object.defineProperties(vv, { height: { get: () => height ?? nativeHeight() }, offsetTop: { get: () => top } });
@@ -116,7 +117,44 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
     check('reactions never touch the hand', (await view(A)).hand.id === handId);
 
     // 4. Everyone folds to one player before the river: rabbit hunting (spectator) and card showing (folded).
+    // FT-UI-026: the first player to fold reserves the right card while the hand still runs (local only), reloads,
+    // finds the choice restored, cancels/re-reserves the left card, and the right card is shown at settlement.
+    let reserver = null, reserverId = null, reserverCards = null;
+    for (let guard = 0; guard < 60 && !reserver; guard++) {
+      for (const u of ['A', 'B', 'C']) { const x = await view(pages[u]); if (x.hand?.legal && x.hand.actorId === x.playerId) {
+        await pages[u].getByRole('button', { name: /^폴드/ }).click({ timeout: 2000 });
+        const y = await waitView(pages[u], z => z.hand?.players.find(p => p.id === z.playerId)?.folded, u + ' folded');
+        reserver = u; reserverId = y.playerId; reserverCards = y.hand.players.find(p => p.id === y.playerId).cards; break; } }
+      if (!reserver) await sleep(150);
+    }
+    const RP = pages[reserver];
+    check('folded: own cards readable but grey 88 %, no fold text', await RP.evaluate(() => [...document.querySelectorAll('[data-card-look]')].slice(-2).every(e => e.getAttribute('data-card-look') === 'folded'))
+      && !(await RP.getByTestId('web-hero').innerText()).includes('폴드'));
+    for (const u of USERS.filter(x => x !== reserver)) check(u + ' sees the folded seat as grey backs', await pages[u].locator('[data-card-look="folded"]').count() >= 2);
+    await RP.getByTestId('reserve-card-1').click();
+    await RP.getByTestId('reserve-card-0').click(); await RP.getByTestId('reserve-card-0').click(); // reserve + cancel the left card
+    const lookOf = i => RP.locator(`[data-testid="reserve-card-${i}"] [data-card-look]`).getAttribute('data-card-look');
+    check('reserve: right card lifted + gold, left back to folded', await lookOf(1) === 'reserved' && await lookOf(0) === 'folded');
+    await RP.reload(); await RP.waitForFunction(() => !!window.e2e);
+    await waitView(RP, z => z.hand?.id === handId && z.hand.players.find(p => p.id === z.playerId)?.folded && z.hand.players.find(p => p.id === z.playerId)?.cards, 'reserver back after reload');
+    await RP.waitForFunction(() => document.querySelector('[data-testid="reserve-card-1"] [data-card-look]')?.getAttribute('data-card-look') === 'reserved', null, { timeout: 5000 });
+    check('reload restores the reservation (right only)', await lookOf(0) === 'folded');
+    { const raw = await RP.evaluate(() => localStorage.getItem('friends-table.settings.v1.table-show-reserve') ?? '');
+      check('storage holds flags only, no card value', raw.includes('[false,true]') && reserverCards.every(x => !raw.includes(x)), [raw, (await view(RP)).hand.street]); }
+    for (const u of USERS.filter(x => x !== reserver)) check(u + ' got nothing of the reservation while the hand runs',
+      reserverCards.every(c => !(frames[u].join('\n')).includes(`"${c}"`)) && (await view(pages[u])).hand.players.find(p => p.id === reserverId).shown === null);
+    check('no show request while the hand runs', sent[reserver].every(f => !f.includes('"showCard"') && !f.includes('"setShownCards"')));
     await foldOut(handId);
+    for (const u of USERS.filter(x => x !== reserver)) {
+      const x = await waitView(pages[u], y => y.hand.players.find(p => p.id === reserverId)?.shown?.[1] === reserverCards[1], u + ' sees the reserved card after settlement');
+      check(u + ' never receives the unreserved card', !x.raw.includes(`"${reserverCards[0]}"`) && frames[u].every(f => !f.includes(`"${reserverCards[0]}"`)));
+    }
+    await RP.waitForFunction(() => document.querySelector('[data-testid="shown-card-1"] [data-card-look]')?.getAttribute('data-card-look') === 'shown', null, { timeout: 5000 });
+    check('reserver: the shown card stays lifted (gold)', await RP.getByTestId('shown-card-1').count() === 1);
+    { const shows = sent[reserver].filter(f => f.includes('"setShownCards"') || f.includes('"showCard"'));
+      check('settlement sent exactly one show event, for the right card', shows.length === 1 && shows[0].includes('"indexes":[1]') && shows[0].includes('"shown":true'), shows); }
+    await shot(USERS.find(u => u !== reserver && u !== 'D'), 'reserved-card-shown');
+    await shot(reserver, 'reserver-own-view');
     v = await waitView(A, x => x.hand?.id === handId && x.hand.street === 'complete', 'hand settled');
     check('hand ended before the river', v.hand.board.length < 5, v.hand.board);
     const baseWait = v.nextHandAt;
@@ -133,7 +171,7 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
     for (const u of ['A', 'B', 'C']) check(u + ' raw WebSocket frames carry no rabbit card', dv.rabbit.cards.every(c => frames[u].every(f => !f.includes(`"${c}"`))));
     check('real board unchanged for A', JSON.stringify((await view(A)).hand.board) === JSON.stringify(v.hand.board));
     await shot('D', 'rabbit');
-    const folded = ['A', 'B', 'C'].find(u => v.hand.players.find(p => p.n === NAMES[u]).folded);
+    const folded = ['A', 'B', 'C'].find(u => u !== reserver && v.hand.players.find(p => p.n === NAMES[u]).folded);
     const fp = pages[folded], foldedId = (await view(fp)).playerId;
     const own = (await view(fp)).hand.players.find(p => p.id === foldedId).cards;
     await fp.getByTestId('show-card-0').click();
@@ -142,7 +180,32 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
       check(u + ' never receives the unshown card', !x.raw.includes(`"${own[1]}"`));
       check(u + ' raw frames never carry the unshown card', frames[u].every(f => !f.includes(`"${own[1]}"`)));
     }
-    check('shown card stays up and is no longer touchable', await fp.getByTestId('shown-card-0').count() === 1 && await fp.getByTestId('show-card-0').count() === 0);
+    check('shown card stays up and takes a touch (hide)', await fp.getByTestId('shown-card-0').count() === 1 && await fp.getByTestId('show-card-0').count() === 0);
+    // FT-UI-026 hide and show again until the next hand: every viewer follows; the hidden card is not sent again.
+    const waitBefore = (await view(A)).nextHandAt, sentBefore = sent[folded].length;
+    const watcher = pages[USERS.find(u => u !== folded && u !== 'D')];
+    // Records any card turned more than 5° (rotateY) on the watcher's screen for the next 2.5 s.
+    const watchFlip = () => watcher.evaluate(() => { window.__flip = 0; const t0 = performance.now(); const tick = () => {
+      for (const e of document.querySelectorAll('[style*="rotateY"]')) { const m = /rotateY\(([-\d.]+)deg\)/.exec(e.style.transform); if (m && Math.abs(+m[1]) > 5) window.__flip++; }
+      if (performance.now() - t0 < 2500) requestAnimationFrame(tick); }; tick(); });
+    await watchFlip();
+    await fp.getByTestId('shown-card-0').click();
+    for (const u of USERS.filter(x => x !== folded)) await waitView(pages[u], y => !y.hand.players.find(p => p.id === foldedId)?.shown?.[0], u + ' sees the card hidden again');
+    const fl = i => fp.locator(`[data-testid="show-card-${i}"] [data-card-look]`).getAttribute('data-card-look');
+    await fp.waitForFunction(() => document.querySelector('[data-testid="show-card-0"] [data-card-look]')?.getAttribute('data-card-look') === 'folded', null, { timeout: 5000 });
+    check('hidden: back to grey 88 % for the owner', await fl(0) === 'folded');
+    await sleep(300); check('hide turns the card face → back on another screen', await watcher.evaluate(() => window.__flip) > 0);
+    { const other = USERS.find(u => u !== folded && u !== 'D'); check(other + ' sees grey backs again', (await pages[other].locator('[data-card-look="folded"]').count()) >= 2); }
+    await shot(USERS.find(u => u !== folded && u !== 'D'), 'card-hidden-again');
+    await watchFlip();
+    await fp.getByTestId('show-card-0').click();
+    for (const u of USERS.filter(x => x !== folded)) await waitView(pages[u], y => y.hand.players.find(p => p.id === foldedId)?.shown?.[0] === own[0], u + ' sees the card shown again');
+    await sleep(100); check('show again turns the card back → face on another screen', await watcher.evaluate(() => window.__flip) > 0);
+    await sleep(450); await shot(USERS.find(u => u !== folded && u !== 'D'), 'card-shown-again');
+    { const ev = sent[folded].slice(sentBefore).filter(f => f.includes('"setShownCards"'));
+      check('hide + show again = two events, one card each', ev.length === 2 && ev[0].includes('"shown":false') && ev[1].includes('"shown":true') && ev.every(f => f.includes('"indexes":[0]')), ev); }
+    check('the other card was never sent while hiding / showing', USERS.filter(x => x !== folded).every(u => frames[u].every(f => !f.includes(`"${own[1]}"`))));
+    check('hiding / showing never moved the next-hand wait', (await view(A)).nextHandAt === waitBefore);
 
     // 5. Review panel: this hand, shown card, no rabbit cards, previous/next navigation.
     const reviewRaw = (await view(C)).raw;

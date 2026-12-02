@@ -110,6 +110,8 @@ export interface LobbyRoom {
    * drop the chat they hold. Absent = the server has no chat, reactions, rabbit hunting or card showing.
    */
   chatSession?: string;
+  /** FT-UI-026: the server takes `setShownCards` (show / hide / show again a voluntarily shown card until the next hand). Absent = older server. */
+  cardVisibility?: true;
   /**
    * FT-FEAT-011 review index (clients that asked for it): which saved hands exist, newest first, with the
    * revision that changes when a card is shown. Details are fetched with `handReview`. Clients that did
@@ -175,6 +177,8 @@ export type ClientMessage = EntryRequest
   | { type: 'reaction'; kind: ReactionId; targetId?: string }
   | { type: 'rabbitHunt'; handId: string }
   | { type: 'showCard'; handId: string; index: 0 | 1 }
+  /** FT-UI-026 (servers with `cardVisibility`): show or hide one or both of my voluntarily shown cards as one event. */
+  | { type: 'setShownCards'; handId: string; indexes: (0 | 1)[]; shown: boolean }
   /** One saved hand review for this viewer; `knownRevision` = the revision already cached. */
   | { type: 'handReview'; handId: string; knownRevision?: number };
 
@@ -201,4 +205,4 @@ export type ServerMessage =
   /** Quiet refusal of a FT-FEAT-011 request (the client keeps the game error line clear). */
   | { type: 'handReview'; review: HandReview }
   | { type: 'handReviewNotModified'; handId: string; revision: number }
-  | { type: 'requestRejected'; request: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard' | 'handReview'; reason: string };
+  | { type: 'requestRejected'; request: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard' | 'setShownCards' | 'handReview'; reason: string };

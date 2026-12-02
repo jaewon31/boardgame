@@ -100,7 +100,8 @@ const view = page => page.evaluate(() => {
 async function act(page, kind) {
   if (kind === 'raise' || kind === 'allIn') {
     await page.getByRole('button', { name: '레이즈 금액 선택' }).click();
-    if (kind === 'raise') await page.getByRole('button', { name: '레이즈', exact: true }).last().click();
+    // 6-4-3 A: the sheet opens at the minimum; the bar's third button confirms it.
+    if (kind === 'raise') await page.getByTestId('raise-confirm').click();
     else { await page.getByRole('button', { name: '올인', exact: true }).last().click(); await page.getByRole('button', { name: '올인', exact: true }).last().click(); }
     return;
   }

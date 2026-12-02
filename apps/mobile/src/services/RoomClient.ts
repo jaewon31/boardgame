@@ -193,6 +193,11 @@ export class RoomClient {
   }
   rabbitHunt() { const hand = this.state.room?.holdem; if (hand?.street === 'complete' && hand.board.length < 5) this.social({ type: 'rabbitHunt', handId: hand.id }); }
   showCard(index: 0 | 1) { const hand = this.state.room?.holdem; if (hand?.street === 'complete') this.social({ type: 'showCard', handId: hand.id, index }); }
+  /** FT-UI-026 (servers with `cardVisibility`): show or hide one or both of my cards as one event, for the hand on screen. */
+  setShownCards(indexes: (0 | 1)[], shown: boolean) {
+    const hand = this.state.room?.holdem;
+    if (hand?.street === 'complete' && this.state.room?.cardVisibility && indexes.length) this.social({ type: 'setShownCards', handId: hand.id, indexes, shown });
+  }
   /**
    * Room snapshot side effects: a new chat session drops the old chat; a new hand drops rabbit cards.
    * The server sends the latest chat page right after `joined` (no extra request); a session that
@@ -390,7 +395,6 @@ export class RoomClient {
   }
   startHand() { this.gameCommand({ type: 'startHand', previousHandId: this.state.room?.holdem?.id ?? null, expectedSettingsRevision: this.state.room?.settingsRevision }); }
   revealRiver(handId: string) { this.gameCommand({ type: 'revealRiver', handId }); }
-  revealCards(handId: string) { this.gameCommand({ type: 'revealCards', handId }); }
   resetChips() { const hand = this.state.room?.holdem; if (hand) this.gameCommand({ type: 'resetChips', handId: hand.id }); }
   // Seat selection: the server assigns seats; these only send the request/decision.
   /** `extraChips`: buy-in above the chips already held, granted by the server only together with the seat. */

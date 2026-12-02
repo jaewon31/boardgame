@@ -31,13 +31,13 @@ function E2EApp() {
   const rebuys = { onRequest: amount => room.requestRebuy(amount), onCancel: () => room.cancelRebuyRequest(), onResolve: (id, approve) => room.resolveRebuyRequest(id, approve) };
   // FT-FEAT-011 social wiring, same as App.tsx.
   const social = { chat: room.chat, reactions: room.reactions, rabbit: room.rabbit, sendChat: room.sendChat, loadOlderChat: room.loadOlderChat,
-    react: room.react, reactionReady: room.reactionReady, rabbitHunt: room.rabbitHunt, showCard: room.showCard,
+    react: room.react, reactionReady: room.reactionReady, rabbitHunt: room.rabbitHunt, showCard: room.showCard, setShownCards: room.setShownCards,
     reviewDetails: room.reviewDetails, requestReview: room.requestReview,
     releaseReview: room.releaseReview, reviewFailed: room.reviewFailed };
   const actions = { onRequestSeat: seats.onRequest, onCancelSeat: seats.onCancel, onResolveSeat: seats.onResolve, onStandUp: seats.onStandUp,
     onRequestRebuy: rebuys.onRequest, onCancelRebuy: rebuys.onCancel, onResolveRebuy: rebuys.onResolve };
   if (room.room?.holdem) return <GameScreen audio={audio} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}
-    onLeave={room.leave} onReset={room.resetChips} onAct={room.act} onReveal={room.revealCards} onRevealRiver={room.revealRiver} onPreAction={room.preAction} social={social} {...actions} />;
+    onLeave={room.leave} onReset={room.resetChips} onAct={room.act} onRevealRiver={room.revealRiver} onPreAction={room.preAction} social={social} {...actions} />;
   if (room.room) return <LobbyScreen room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}
     onLeave={room.leave} onHome={() => {}} onRetry={room.refresh} onStart={room.startHand} onSettings={room.updateSettings}
     social={social} {...actions} />;
