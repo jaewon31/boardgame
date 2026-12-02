@@ -1,6 +1,6 @@
 const { approvalButtons, tableButton } = require('./design-stubs.cjs');
 // Table seating UI (FT-FEAT-001~006 checks moved from the removed SeatPanel/RebuyButton, FT-FEAT-008).
-const { designModules } = require('./design-stubs.cjs');
+const { designModules, playerPanel } = require('./design-stubs.cjs');
 // Each test names the former check it carries over; the conditions are kept, only the component changed:
 // seat grid → TableSeatMap/TableSeat, status line → ParticipationBanner, host rows → ApprovalPanel,
 // stand-up and chip request buttons → left menu (SideMenuDrawer).
@@ -239,16 +239,20 @@ const handRoom = () => {
       hp('c', 'C', { folded: true, totalBet: 20 }), hp('e', 'E', { totalBet: 40 })], payouts: [], refunds: [], pots: [], actorId: 'e', bigBlind: 20, smallBlind: 10, canReveal: false },
   };
 };
-test('hand status: left (fold / all-in), disconnected, all-in then disconnected, standing up, winner after leaving', () => {
+test('seat status: left (fold / all-in), disconnected, all-in then disconnected, standing up, winner after leaving', () => {
   const room = handRoom(), hand = room.holdem, p = id => hand.players.find(x => x.id === id);
-  assert.equal(handStatus.handPlayerStatus(p('c'), hand, room, 9), '퇴장 · 폴드');
-  assert.equal(handStatus.handPlayerStatus({ ...p('c'), folded: false, allIn: true }, hand, room, 9), '퇴장 · ALL IN');
-  assert.equal(handStatus.handPlayerStatus(p('b'), hand, room, 9), 'ALL IN · 연결 끊김');
-  assert.equal(handStatus.handPlayerStatus({ ...p('b'), allIn: false }, hand, room, 9), '연결 끊김');
-  assert.equal(handStatus.handPlayerStatus({ ...p('b'), allIn: false, folded: true }, hand, room, 9), '폴드 · 연결 끊김');
-  assert.equal(handStatus.handPlayerStatus(p('e'), hand, room, 9), '9초 · 생각 중');
-  assert.equal(handStatus.handPlayerStatus(p('e'), { ...hand, actorId: 'a' }, room, 9), '판 후 일어남');
-  assert.equal(handStatus.handPlayerStatus(p('c'), { ...hand, payouts: [{ playerId: 'c', amount: 50 }] }, room, 9), '★ WINNER · 퇴장');
+  // 6-4-6 (FT-UI-019): the old seat line (handStatus.handPlayerStatus) was replaced by the panel status pill + avatar mark
+  // (6-4-1) and is removed; the same eight situations are checked on what the table shows now.
+  const { panelStatus, panelStateFor, presence } = playerPanel;
+  const seat = (player, h = hand) => { const st = panelStateFor(player, h, room, 9); return [panelStatus(st).label, presence(st).text]; };
+  assert.deepEqual(seat(p('c')), ['퇴장 · FOLD', '퇴장']);
+  assert.deepEqual(seat({ ...p('c'), folded: false, allIn: true }), ['퇴장 · ALL-IN', '퇴장']);
+  assert.deepEqual(seat(p('b')), ['ALL-IN', '재접속 대기'], 'all-in, then disconnected (seat held)');
+  assert.deepEqual(seat({ ...p('b'), allIn: false }), ['자리 보존', '재접속 대기']);
+  assert.deepEqual(seat({ ...p('b'), allIn: false, folded: true }), ['FOLD', '재접속 대기']);
+  assert.deepEqual(seat(p('e')), ['9', ''], 'on the clock');
+  assert.deepEqual(seat(p('e'), { ...hand, actorId: 'a' }), ['판 후 일어남', '']);
+  assert.deepEqual(seat(p('c'), { ...hand, payouts: [{ playerId: 'c', amount: 50 }] }), ['WINNER', '퇴장'], 'winner after leaving');
   assert.equal(handStatus.showContribution(p('c'), room), true, 'left: bets shown on the table');
   assert.equal(handStatus.showContribution(p('b'), room), true, 'disconnected: bets shown');
   assert.equal(handStatus.showContribution(p('e'), room), false);
@@ -258,7 +262,7 @@ test('hand status: left (fold / all-in), disconnected, all-in then disconnected,
 
 test('table: the departed player stays at its hand seat with status and bets; the room seat state is separate', () => {
   const stub = { PlayingCard: 'PlayingCard' };
-  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { ...designModules, 'react-native': { ...native, Image: 'Image' }, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': stub, './PokerChip': { ChipStack: 'ChipStack' },
+  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { ...designModules, 'react-native': { ...native, Image: 'Image' }, './PokerCards': stub, './PokerChip': { ChipStack: 'ChipStack' },
     '../services/betting': { chipLabel: v => String(v) }, '../services/participation': participationModule, '../services/tableLayout': layout, './TableSeat': tableSeat,
     '../services/handStatus': handStatus, '../services/social': compile('apps/mobile/src/services/social.ts'), './Reactions': { ReactionLayer: 'ReactionLayer', ReactionPicker: 'ReactionPicker' } });
   const view = walk(PokerTable({ room: handRoom(), playerId: 'a', seconds: 9, connected: true, width: 390, height: 600, onReveal() {}, onPickSeat() {} }));

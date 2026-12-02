@@ -26,15 +26,28 @@ const BUTTONS = scope => {
   return [...host.querySelectorAll('[role="button"]')].filter(b => { const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && !b.closest('[aria-hidden="true"]'); })
     .map(b => { const r = b.getBoundingClientRect();
-      return { name: (b.getAttribute('aria-label') || b.textContent || b.dataset.testid || '?').trim().slice(0, 40), testid: b.dataset.testid ?? null, x: r.left, y: r.top, w: r.width, h: r.height,
-        nested: !!b.parentElement?.closest('[role="button"]') }; });
+      // 6-4-6: the tappable area is the box clipped by every scrolling / clipping ancestor (a seat scrolled under the
+      // footer cannot be tapped there). Drawn size and tappable size are both kept.
+      // Size is judged on the box once scrolled into view (clipped by fixed clipping only); overlaps on what is tappable now.
+      let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom, sw = r.width, sh = r.height;
+      for (let e = b.parentElement; e; e = e.parentElement) { const cs = getComputedStyle(e);
+        if (cs.overflow !== 'visible' || cs.overflowX !== 'visible' || cs.overflowY !== 'visible') { const q = e.getBoundingClientRect(); x0 = Math.max(x0, q.left); y0 = Math.max(y0, q.top); x1 = Math.min(x1, q.right); y1 = Math.min(y1, q.bottom);
+          const scrolls = /auto|scroll/.test(cs.overflowY) || /auto|scroll/.test(cs.overflowX);
+          if (!scrolls) { sw = Math.min(sw, q.width); sh = Math.min(sh, q.height); } } }
+      x0 = Math.max(x0, 0); y0 = Math.max(y0, 0); x1 = Math.min(x1, innerWidth); y1 = Math.min(y1, innerHeight);
+      return { name: (b.getAttribute('aria-label') || b.textContent || b.dataset.testid || '?').trim().slice(0, 40), testid: b.dataset.testid ?? null, x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0),
+        sizeW: sw, sizeH: sh, scrolledAway: x1 - x0 < r.width - 0.5 || y1 - y0 < r.height - 0.5, nested: !!b.parentElement?.closest('[role="button"]') }; }).filter(b => b.w > 0 && b.h > 0);
 };
-const SMALL = list => list.filter(b => !b.nested && (b.w < 43.5 || b.h < 43.5)).map(b => `${b.name}(${Math.round(b.w)}×${Math.round(b.h)})`);
+/** For each overlap: the element a tap at its centre reaches (browser hit test). */
+const HIT = pairs => pairs.map(([x, y]) => { const e = document.elementFromPoint(x, y)?.closest('[role="button"]'); return e ? (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 40) : null; });
+const SMALL = list => list.filter(b => !b.nested && (b.sizeW < 43.5 || b.sizeH < 43.5)).map(b => `${b.name}(${Math.round(b.sizeW)}×${Math.round(b.sizeH)})`);
+/** Buttons only partly on screen now because the table scrolls (reachable by scrolling). */
+const PARTIAL = list => list.filter(b => !b.nested && b.scrolledAway).map(b => `${b.name}(${Math.round(b.w)}×${Math.round(b.h)} of ${Math.round(b.sizeW)}×${Math.round(b.sizeH)})`);
 // Full-screen backdrops (tap outside to close) sit under their sheet by design and are left out.
 const OVERLAPS = (list, vw, vh) => { const top = list.filter(b => !b.nested && b.w * b.h < vw * vh * 0.6), hits = [];
   for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) { const a = top[i], b = top[j];
     const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-    if (ox > 1 && oy > 1) hits.push(`${a.name} ↔ ${b.name} (${Math.round(ox)}×${Math.round(oy)})`); }
+    if (ox > 0.5 && oy > 0.5) hits.push(`${a.name} ↔ ${b.name} (${Math.round(ox * 10) / 10}×${Math.round(oy * 10) / 10})`); }
   return hits; };
 /** Text samples for FT-UI-016: size, weight and contrast against the first opaque-ish background behind them. */
 const TEXT = () => {
@@ -108,7 +121,9 @@ const TEXT = () => {
       { const { page, close } = await open(w, h, 'seats=6&scenario=bets&actor=me&chat=1');
         const list = await page.evaluate(BUTTONS, null);
         const small = SMALL(list), overlaps = OVERLAPS(list, w, h);
-        info.push(`${tag} my turn: ${list.filter(b => !b.nested).length} buttons · under 44 px: ${small.join(', ') || 'none'} · overlapping: ${overlaps.join(', ') || 'none'}`);
+        info.push(`${tag} my turn: ${list.filter(b => !b.nested).length} buttons · under 44 px: ${small.join(', ') || 'none'} · overlapping tappable areas: ${overlaps.join(', ') || 'none'} · partly scrolled away: ${PARTIAL(list).join(', ') || 'none'}`);
+        expect(`${tag} my turn: every button ≥ 44 px where it can be tapped (${small.join(', ') || 'ok'})`, small.length === 0);
+        expect(`${tag} my turn: no two tappable areas overlap (${overlaps.join(', ') || 'ok'})`, overlaps.length === 0);
         const moved = [];
         for (const id of ['side-menu-toggle', 'unit-toggle', 'sound-toggle', 'history-toggle', 'chat-toggle']) {
           const l = page.getByTestId(id).first(); if (!(await l.count()) || !(await l.isVisible())) continue;
@@ -157,6 +172,16 @@ const TEXT = () => {
         await page.getByRole('button', { name: '메뉴 닫기', exact: true }).click(); await page.waitForTimeout(250);
         check(`${tag}: menu close moves no table element`, JSON.stringify(base) === JSON.stringify(await page.evaluate(TABLE)));
         await close(); }
+      // 2b) Raise sheet open: the drawn pot stays tappable (its touch box may reach under the sheet; the sheet wins there).
+      { const { page, close } = await open(w, h, 'seats=6&scenario=raise');
+        await page.getByRole('button', { name: /금액 선택/ }).click(); await page.getByTestId('raise-panel').waitFor(); await page.waitForTimeout(250);
+        const r = await page.evaluate(() => { const pill = document.querySelector('[data-testid="pot-pill"]').getBoundingClientRect(), sheet = document.querySelector('[data-testid="raise-panel"]').getBoundingClientRect();
+          const at = (x, y) => document.elementFromPoint(x, y)?.closest('[role="button"]')?.getAttribute('aria-label') ?? null;
+          return { centre: at(pill.left + pill.width / 2, pill.top + pill.height / 2), top: at(pill.left + pill.width / 2, pill.top + 2), bottom: at(pill.left + pill.width / 2, pill.bottom - 2),
+            pillUnderSheet: pill.bottom > sheet.top + 0.5, below: at(pill.left + pill.width / 2, Math.min(sheet.top + 4, innerHeight - 1)) }; });
+        info.push(`${tag} raise open: pot taps ${JSON.stringify(r)}`);
+        expect(`${tag} raise open: the whole drawn pot is tappable and never under the sheet (${JSON.stringify(r)})`, r.centre === '팟 상세 정보' && r.top === '팟 상세 정보' && r.bottom === '팟 상세 정보' && !r.pillUnderSheet && r.below !== '팟 상세 정보');
+        await close(); }
       // 3) Winner looks.
       const expectWin = { single: { halos: 1, used: 5, dim: 2 }, split: { halos: 3, used: 5, dim: 6 }, side: { halos: 2, used: 3, dim: 1 } };
       for (const mode of before ? ['single'] : ['single', 'split', 'side']) {
@@ -171,8 +196,15 @@ const TEXT = () => {
         expect(`${tag} win=${mode}: champagne halo on each winner (${s.halos}/${e.halos}), WINNER pills ${s.pills}`, s.halos === e.halos && s.pills === e.halos);
         expect(`${tag} win=${mode}: winning five marked ${s.used}/${e.used}, others dimmed ${s.dim}/${e.dim}`, s.used === e.used && s.dim === e.dim);
         expect(`${tag} win=${mode}: no visible "★ … 승리" line; screen-reader line kept (${s.announce})`, !s.star && !!s.announce);
-        if (mode === 'single') { const bl = await page.evaluate(BUTTONS, null); info.push(`${tag} showdown: under 44 px: ${SMALL(bl).join(', ') || 'none'} · overlapping: ${OVERLAPS(bl, w, h).join(', ') || 'none'}`); }
+        if (mode === 'single') { const bl = await page.evaluate(BUTTONS, null), sm = SMALL(bl), ov = OVERLAPS(bl, w, h);
+          info.push(`${tag} showdown: under 44 px: ${sm.join(', ') || 'none'} · overlapping: ${ov.join(', ') || 'none'}`);
+          expect(`${tag} showdown: buttons ≥ 44 px and no overlapping tappable areas (${[...sm, ...ov].join(', ') || 'ok'})`, sm.length === 0 && ov.length === 0); }
         await page.screenshot({ path: path.join(out, `win-${mode}-${tag}.png`) });
+        // Close-ups for the stick review: the board and every winner seat (with its cards above the panel).
+        const board = await page.getByTestId('board-cards').boundingBox();
+        if (board) await page.screenshot({ path: path.join(out, `win-${mode}-${tag}-board.png`), clip: { x: Math.max(0, board.x - 8), y: Math.max(0, board.y - 8), width: board.width + 16, height: board.height + 24 } });
+        const seats = await page.evaluate(() => [...document.querySelectorAll('[data-testid="web-seat"]')].filter(s => s.querySelector('[data-testid="winner-halo"]')).map(s => { const r = s.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
+        for (const [k, r] of seats.entries()) await page.screenshot({ path: path.join(out, `win-${mode}-${tag}-seat${k}.png`), clip: { x: Math.max(0, r.x - 6), y: Math.max(0, r.y - 6), width: r.width + 12, height: r.height + 12 } });
         if (mode === 'single') {
           await page.evaluate(() => window.setScenario('bets')); await page.waitForTimeout(300);
           const n = await page.evaluate(() => document.querySelectorAll('[data-testid="winner-halo"], [data-testid="win-card"], [data-testid="win-dim"]').length);
@@ -195,6 +227,25 @@ const TEXT = () => {
         await r2.page.screenshot({ path: path.join(out, `reduce-win-${tag}.png`) });
         await r2.close();
       }
+    }
+    // FT-BUG-024 (known limit, kept): phones in landscape keep the portrait table, which scrolls. Not a fix — this checks that
+    // my cards and the action bar are reachable there (the bar is always on screen; my cards come into view by scrolling).
+    for (const [w, h, seats] of [[844, 390, 6], [844, 390, 10], [932, 430, 6]]) {
+      const { page, close } = await open(w, h, `seats=${seats}&scenario=bets&actor=me`);
+      const tag = `landscape ${w}×${h} ${seats}p`;
+      const bar = await page.evaluate(() => { const b = document.querySelector('[data-testid="web-game-actions"]')?.getBoundingClientRect(); return b ? b.top >= 0 && b.bottom <= innerHeight + 0.5 : false; });
+      const before = await page.evaluate(() => { const c = document.querySelector('[data-testid="web-hero"]').getBoundingClientRect(); const sc = document.querySelector('[data-testid="table-seat-scroll"]'); return { top: Math.round(c.top), scrolls: !!sc && sc.scrollHeight > sc.clientHeight }; });
+      await page.evaluate(() => document.querySelector('[data-testid="web-hero"]').scrollIntoView({ block: 'end' })); await page.waitForTimeout(250);
+      const after = await page.evaluate(() => { const box = document.querySelector('[data-testid="table-seat-scroll"]')?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+        const cards = [...document.querySelectorAll('[data-testid="web-hero"] [aria-label$="스페이드"], [data-testid="web-hero"] [aria-label$="다이아"], [data-testid="web-hero"] [aria-label$="하트"], [data-testid="web-hero"] [aria-label$="클로버"]')]
+          .map(e => e.getBoundingClientRect());
+        const inView = cards.length === 2 && cards.every(r => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5);
+        const tap = cards.every(r => { const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && !!e.closest('[data-testid="web-hero"]'); });
+        return { inView, tap, n: cards.length }; });
+      info.push(`${tag}: action bar on screen ${bar}, table scrolls ${before.scrolls}, my cards top ${before.top}px before scrolling, after scrolling in view ${after.inView} / tappable ${after.tap}`);
+      check(`${tag}: the action bar is on screen and my cards can be scrolled fully into view (${JSON.stringify(after)})`, bar && after.inView && after.tap);
+      await page.screenshot({ path: path.join(out, `landscape-${w}x${h}-${seats}p-scrolled.png`) });
+      await close();
     }
     check('page errors: 0', errors.length === 0);
   } finally { await browser?.close(); server.close(); }

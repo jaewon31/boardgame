@@ -56,6 +56,7 @@ export function validBrowserAuth(key: string, value: string): boolean {
 export function validBrowserSettings(key: string, value: string): boolean {
   if (key === RESERVE_STORAGE_KEY) return validReserve(value);
   if (key === 'table-betting-unit') return value === 'bb' || value === 'chips';
+  if (key === 'table-call-notice') return value === '1'; // FT-UI-018 first-use flag (useCallNotice)
   if (key !== 'table-audio') return false;
   try {
     const data = JSON.parse(value);

@@ -625,6 +625,35 @@ Windows Node24.19.0·Chrome157, f037ec0+작업본. 타입0·서버416/416·모�
 | `CAPTURE_ONLY=1 node scripts/capture-ingame.cjs .qa-web/ingame-after-icons` | 43장, 문제 0 |
 | E2E table-ux · social · seat · game · review-focus · input · betting · capacity | 43 · 42 · 통과 · 통과 · 통과 · 통과 · 30 · 26 |
 
+## 2026-12-02 6-4 마무리 검증 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0, Chrome) |
+| --- | --- |
+| `npm run typecheck` · `npm test` · `npm run test --workspace=@boardgame/mobile` | 0 · 서버 428/428 · 모바일 177/177(신규: 게임 바 BB 전송·단위 전환 정확성. 이관: RaiseSheet BB 표시·게이지 동기화·단위 전환) |
+| `npm run export:web --workspace=@boardgame/mobile` · `check-web-release` · `checkPages` | 통과 · 통과 · 통과 (로컬 빌드만, 배포 없음) |
+| `test-raise-ingame` · `test-ingame-card-chip` · `test-card-reveal-preview` | 93/93 · 126장 문제 0 · 36/36 |
+| `test-social-e2e` · `test-table-ux-e2e` · `test-capacity-e2e` · `test-ingame-ux` | 65 · 43 · 26 · 128/128(가로 844×390·932×430 스크롤 접근 3건 추가) |
+| `test-raise-panel-preview` · `test-card-chip-preview` (정리 영향) | 130/130(6-4-5 소스도 130) · 62/62 |
+| `test-p2-browser` | 844×390에서 실패: 알려진 제약 FT-BUG-024(내 카드가 첫 화면 아래, 스크롤로 접근 가능). 나머지 폭 통과 |
+
+- 서버 코드 변경 없음(서버 테스트는 지시대로 실행).
+- 미검증: 실기기 전반(체크리스트 9절 "실기기·안정화 단계").
+
+## 2026-12-02 6-4-6 인게임 최종 안정화 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0, Chrome) |
+| --- | --- |
+| `npm run typecheck` · `node --test apps/mobile/test/*.test.cjs` | 0 · 176/176. 신규·강화: `bet-placement` 팟·베팅 겹침 검사(2~10인 × 6화면, 큰 금액), 320px 9·10인 예외 제거(모든 좌석 배치), `betting-ui` 최초 1회 안내, `table-seating` 좌석 상태를 현재 패널 상태로 검사(구 `handPlayerStatus` 대체) |
+| `node scripts/test-ingame-ux.cjs after-646` | 125/125. 추가: 터치 영역은 스크롤·잘림을 반영한 실제 터치 가능 영역으로 겹침 검사, 크기는 스크롤했을 때 기준. 레이즈 시트가 열린 상태에서 팟 알약 전체가 눌리는지 |
+| `node scripts/test-ingame-card-chip.cjs` (2~10인 × 320/360/390/430/768/1440) | 126장 문제 0 (변경 전 `before-646`: 2장, 320px 9·10인 베팅 겹침) |
+| `test-p2-browser` | 1366·1920·375·390·430 통과(FT-BUG-020 해결, 그 뒤에 가려 있던 복기 표시 오류도 해결). 844×390 가로 화면에서 실패: FT-BUG-024(내 홀카드가 스크롤 아래) |
+| `menu-approval` · `table-ux` · `social` · `seat` · `game` · `capacity` · `betting` | 53/53 · 43 · 65 · 통과 · 통과 · 26 · 34 |
+| `raise-ingame` · `review-focus` · `input-browser` · `information` · `card-reveal-preview` · `ingame-icons` · `player-panel-game` · `design-system` | 93/93 · 통과 · 통과 · 26 · 36/36 · 115/115 · 13/13 · 48/48 |
+
+- p2-browser 진행 중 새로 드러난 것: (1) 픽스처가 같은 카드를 보드와 좌석에 동시에 줘 복기 족보 계산이 예외를 던지며 화면이 내려갔다. 화면 표시용 계산을 예외 없이 생략하도록 보호하고, 픽스처 카드를 겹치지 않게 고쳤다. (2) 844×390 가로 화면은 테이블이 스크롤되어 내 카드가 첫 화면 밖이다(FT-BUG-024, 검사 기준은 바꾸지 않음).
+- 서버 코드 변경 없음.
+- 미검증: 실기기(iOS·Android) 터치·색·막대 번짐, 네이티브 좌석 터치 2px 안쪽, 스크린리더 턴 알림, 기기 저장소의 최초 안내 기록(네이티브).
+
 ## 2026-12-02 6-4-5 터치 영역·중복 정리·승리 상태·동작 줄이기 (Claude Code)
 
 | 명령 | 결과 (Windows Node 24.19.0, Chrome) |

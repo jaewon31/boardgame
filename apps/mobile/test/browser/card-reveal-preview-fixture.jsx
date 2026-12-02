@@ -6,6 +6,10 @@ import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { FoldRevealCard } from '../../src/components/FoldRevealCard';
+import { PlayingCard } from '../../src/components/PokerCards';
+// 6-4-6: cards are drawn like the game draws them — FoldRevealCard around a PlayingCard whose reveal motion (the game's
+// useRevealMotions timing, 540 ms) does the back → face flip. FoldRevealCard has no flip of its own any more.
+const revealMotion = idx => ({ id: `preview-show-${idx}-${Date.now()}`, startedAt: performance.now(), durationMs: 540 });
 import { PlayerPanel } from '../../src/components/PlayerPanel';
 import { heroMetrics, panelMetrics } from '../../src/services/playerPanel';
 import { colors, gold, typography, loadDesignFonts } from '../../src/design';
@@ -24,8 +28,9 @@ const Btn = ({ id, children, onPress }) => <Pressable testID={id} accessibilityR
 function Hand({ id, mode }) {
   const [phase, setPhase] = useState('live'), [picked, setPicked] = useState([]), [sent, setSent] = useState([]);
   const flips = useRef(0), [, rerender] = useState(0);
+  const [motions, setMotions] = useState({});
   const log = useRef([]);
-  const send = idx => { if (sent.includes(idx)) return; log.current.push(`showCard ${idx}`); setSent(s => [...s, idx]); };
+  const send = idx => { if (sent.includes(idx)) return; log.current.push(`showCard ${idx}`); setSent(s => [...s, idx]); setMotions(m => ({ ...m, [idx]: revealMotion(idx) })); };
   const sound = () => { flips.current += 1; rerender(n => n + 1); };
   const tap = idx => {
     // While the hand runs: reserve / cancel freely (this device only, nothing sent).
@@ -35,7 +40,7 @@ function Hand({ id, mode }) {
   };
   // The hand settles: the still-reserved cards are sent once and flip together (one sound).
   const end = () => { setPhase('ended'); picked.forEach(send); if (picked.length) sound(); };
-  const next = () => { setPhase('live'); setPicked([]); setSent([]); flips.current = 0; log.current = []; rerender(n => n + 1); };
+  const next = () => { setPhase('live'); setPicked([]); setSent([]); setMotions({}); flips.current = 0; log.current = []; rerender(n => n + 1); };
   const folded = mode === 'fold' && phase !== 'live';
   const canTap = (mode === 'fold' && (phase === 'folded' || phase === 'ended')) || (mode === 'win' && phase === 'ended');
   const selfLook = i => picked.includes(i) ? (sent.includes(i) ? 'shown' : 'reserved') : folded ? 'folded' : 'live';
@@ -54,14 +59,15 @@ function Hand({ id, mode }) {
       <View testID={`${id}-self`} style={{ flex: 1, gap: 6, alignItems: 'center', padding: 12, borderRadius: 14, backgroundColor: '#0F2A1F' }}>
         <Caption>내 화면</Caption>
         <View testID={`${id}-self-cards`} style={{ flexDirection: 'row', gap: 5 }}>
-          {MY.map((c, i) => <FoldRevealCard key={i} testID={`${id}-self-${i}`} card={c} look={selfLook(i)} width={heroCard} onPress={canTap ? () => tap(i) : undefined} />)}
+          {MY.map((c, i) => <FoldRevealCard key={i} testID={`${id}-self-${i}`} card={c} look={selfLook(i)} width={heroCard} onPress={canTap ? () => tap(i) : undefined}><PlayingCard card={c} width={heroCard} /></FoldRevealCard>)}
         </View>
         <View testID={`${id}-self-panel`}><PlayerPanel variant="hero" name="나" stack="26,400" metrics={hm} state={{ connected: true, folded }} animal="dog" badges={['D']} cards={[]} durationMs={30000} /></View>
       </View>
       <View testID={`${id}-other`} style={{ flex: 1, gap: 6, alignItems: 'center', padding: 12, borderRadius: 14, backgroundColor: '#0F2A1F' }}>
         <Caption>상대·관전자 화면 (내 자리)</Caption>
         <View testID={`${id}-other-cards`} style={{ flexDirection: 'row', gap: 3 }}>
-          {MY.map((c, i) => <FoldRevealCard key={i} testID={`${id}-other-${i}`} card={sent.includes(i) ? c : undefined} look={otherLook(i)} width={seatCard} />)}
+          {MY.map((c, i) => <FoldRevealCard key={i} testID={`${id}-other-${i}`} card={sent.includes(i) ? c : undefined} look={otherLook(i)} width={seatCard}>
+            <PlayingCard card={sent.includes(i) ? c : undefined} width={seatCard} motion={motions[i]} /></FoldRevealCard>)}
         </View>
         <View testID={`${id}-other-panel`}><PlayerPanel name="나" stack="26,400" metrics={pm} state={{ connected: true, folded }} animal="dog" badges={['D']} cards={[]} durationMs={30000} /></View>
       </View>
@@ -75,8 +81,8 @@ function Grid() {
     {looks.map(([look, name]) => <View key={look} style={{ alignItems: 'center', gap: 6, minWidth: 120 }}>
       <Caption>{name}</Caption>
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-end' }}>
-        <FoldRevealCard testID={`cr-grid-self-${look}`} card="12h" look={look} width={44} />
-        <FoldRevealCard testID={`cr-grid-other-${look}`} card={look === 'shown' ? '12h' : undefined} look={look === 'reserved' ? 'folded' : look} width={30} />
+        <FoldRevealCard testID={`cr-grid-self-${look}`} card="12h" look={look} width={44}><PlayingCard card="12h" width={44} /></FoldRevealCard>
+        <FoldRevealCard testID={`cr-grid-other-${look}`} card={look === 'shown' ? '12h' : undefined} look={look === 'reserved' ? 'folded' : look} width={30}><PlayingCard card={look === 'shown' ? '12h' : undefined} width={30} /></FoldRevealCard>
       </View>
       <Caption style={{ fontSize: 10 }}>왼쪽 본인 · 오른쪽 상대</Caption>
     </View>)}

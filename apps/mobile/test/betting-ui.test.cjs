@@ -1,5 +1,5 @@
 // FT-FEAT-009: betting math (presets, BB/chip conversion, gauge) and the action bar / raise panel behaviour.
-const { designModules } = require('./design-stubs.cjs');
+const { designModules, callNoticeState } = require('./design-stubs.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -92,8 +92,15 @@ function renderer() {
   const native = { View: 'View', Text: 'Text', Pressable: 'Pressable', TextInput: 'TextInput', StyleSheet: { create: x => x }, Platform: { OS: 'web' },
     PanResponder: { create: c => ({ panHandlers: { __responder: c } }) } };
   const RaiseGauge = compile('apps/mobile/src/components/RaiseGauge.tsx', { react, 'react-native': native, '../services/betting': betting });
-  const RaisePanel = compile('apps/mobile/src/components/RaisePanel.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules,
-    '../services/platformUI': { Alert: { alert: (...a) => alerts.push(a) } }, './RaiseGauge': RaiseGauge });
+  // 6-4-6 (FT-UI-019): the legacy centre-modal RaisePanel is gone; these checks run on the game's RaiseSheet (same amount
+  // functions, real RaiseGauge). The gauge sits inside the sheet here; in the game the same RaiseGauge is docked beside it.
+  const gaugeLook = { wrap: {}, track: {}, edge: label => jsx('Text', { children: label }), body: () => null };
+  const Sheet = compile('apps/mobile/src/components/RaiseSheet.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules,
+    '../services/platformUI': { Alert: { alert: (...a) => alerts.push(a) } }, './RaiseGauge': RaiseGauge, './RaiseGaugeMetal': { METAL_GAUGE: gaugeLook },
+    './PokerChip': { ChipStack: 'ChipStack' } });
+  /** The sheet as the game drives it: draft from useRaiseDraft, confirm on the bar (Enter only closes the keyboard). */
+  const RaiseSheet = ({ hand, legal, inBB, connected, onSubmit }) =>
+    Sheet.RaiseSheet({ hand, legal, inBB, connected, draft: Sheet.useRaiseDraft(hand, legal, inBB), confirm: 'bar', onSubmit, onClose() {}, escapeCloses: false });
   const ActionBar = compile('apps/mobile/src/components/ActionBar.tsx', { react, 'react-native': native, '../services/betting': betting, ...designModules });
   const text = n => n == null || typeof n === 'boolean' ? '' : Array.isArray(n) ? n.map(text).join('') : typeof n === 'object' ? text(n.props.children) : String(n);
   function render(element) {
@@ -101,66 +108,63 @@ function renderer() {
     const visit = n => { if (n == null || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach(visit); if (typeof n.type === 'function') return visit(n.type(n.props)); nodes.push(n); visit(n.props.children); };
     visit(element);
     return { nodes, all: nodes.map(text).join('|'), button: label => nodes.find(n => n.type === 'Pressable' && (n.props.accessibilityLabel ?? text(n)) === label),
-      input: () => nodes.find(n => n.type === 'TextInput'), gauge: () => nodes.find(n => n.props?.testID === 'raise-gauge') };
+      input: () => nodes.find(n => n.type === 'TextInput'), byId: id => nodes.find(n => n.props?.testID === id), gauge: () => nodes.find(n => n.props?.testID === 'raise-gauge') };
   }
-  return { render, RaisePanel: RaisePanel.RaisePanel, ActionBar: ActionBar.ActionBar, CALL_NOTICE: ActionBar.CALL_NOTICE, alerts };
+  return { render, RaiseSheet, ActionBar: ActionBar.ActionBar, CALL_NOTICE: ActionBar.CALL_NOTICE, alerts };
 }
 
-test('raise panel in BB mode: presets, limits, input and the submit button are all in BB; the server still gets chips', () => {
+test('raise sheet in BB mode: presets, limits and the input are in BB with the chip amount beside it; unit toggles keep the chips', () => {
   const r = renderer(), sent = [];
   const props = inBB => ({ hand: hand(), legal: legal(), inBB, connected: true, onSubmit: (...a) => sent.push(a) });
-  let view = r.render(jsx(r.RaisePanel, props(true)));
-  assert.match(view.all, /2x\|2 BB/); assert.match(view.all, /4x\|4 BB/);
-  assert.match(view.all, /BB 단위 · 2 BB ~ 50 BB/);
+  let view = r.render(jsx(r.RaiseSheet, props(true)));
+  assert.match(view.all, /2×\|2 BB/); assert.match(view.all, /4×\|4 BB/);
+  assert.match(view.all, /최소 2 BB/); assert.match(view.all, /최대 50 BB/);
   assert.equal(view.input().props.value, '2');
   view.input().props.onChangeText('2.5');
-  view = r.render(jsx(r.RaisePanel, props(true)));
-  assert.match(view.all, /레이즈 2\.5 BB/, 'submit button shows BB');
-  assert.match(view.all, /50칩/, 'chip equivalent shown');
-  view.button('레이즈').props.onPress();
-  assert.deepEqual(sent, [['raise', 50]], 'integer chips sent');
+  view = r.render(jsx(r.RaiseSheet, props(true)));
+  assert.equal(view.byId('raise-chips').props.children.join(''), '50칩', 'chip equivalent shown');
   // Toggle to chips and back: the selected amount stays 50 chips.
-  view = r.render(jsx(r.RaisePanel, props(false)));
-  view = r.render(jsx(r.RaisePanel, props(false)));
+  view = r.render(jsx(r.RaiseSheet, props(false)));
+  view = r.render(jsx(r.RaiseSheet, props(false)));
   assert.equal(view.input().props.value, '50');
-  assert.match(view.all, /레이즈 50/);
-  view = r.render(jsx(r.RaisePanel, props(true)));
-  view = r.render(jsx(r.RaisePanel, props(true)));
+  view = r.render(jsx(r.RaiseSheet, props(true)));
+  view = r.render(jsx(r.RaiseSheet, props(true)));
   assert.equal(view.input().props.value, '2.5');
+  assert.deepEqual(sent, [], 'choosing never sends (the bar confirms)');
 });
 
-test('raise panel: the gauge and the input always show the same amount; dragging never submits; Enter submits', () => {
+test('raise sheet: the gauge and the input always show the same amount; dragging never submits; Enter does not submit', () => {
   const r = renderer(), sent = [];
   const props = { hand: hand(), legal: legal(), inBB: false, connected: true, onSubmit: (...a) => sent.push(a) };
-  let view = r.render(jsx(r.RaisePanel, props));
+  let view = r.render(jsx(r.RaiseSheet, props));
   const track = () => view.nodes.find(n => n.props?.testID === 'raise-gauge');
   assert.ok(track(), 'vertical gauge present');
   track().props.onLayout({ nativeEvent: { layout: { height: 200 } } });
-  view = r.render(jsx(r.RaisePanel, props));
+  view = r.render(jsx(r.RaiseSheet, props));
   const pan = track().props.__responder;
   assert.equal(pan.onStartShouldSetPanResponder(), true);
   assert.equal(pan.onPanResponderTerminationRequest(), false, 'keeps the gesture: no scroll takeover while dragging');
   pan.onPanResponderGrant({ nativeEvent: { locationY: 100 } });           // middle of the track
-  view = r.render(jsx(r.RaisePanel, props));
+  view = r.render(jsx(r.RaiseSheet, props));
   assert.equal(view.input().props.value, '520', 'middle = halfway between 40 and 1000');
   pan.onPanResponderMove({}, { dy: -100 });                                // drag to the top
-  view = r.render(jsx(r.RaisePanel, props));
+  view = r.render(jsx(r.RaiseSheet, props));
   assert.equal(view.input().props.value, '1000', 'top = maximum');
   pan.onPanResponderMove({}, { dy: 500 });                                 // past the bottom
-  view = r.render(jsx(r.RaisePanel, props));
+  view = r.render(jsx(r.RaiseSheet, props));
   assert.equal(view.input().props.value, '40', 'bottom = minimum');
-  assert.match(view.all, /레이즈 40/, 'submit label shows the dragged amount');
+  assert.equal(track().props.accessibilityValue.now, 40, 'the gauge reads the same minimum');
   assert.deepEqual(sent, [], 'dragging never submits');
   const cfg = track();
   // Accessibility increment adjusts the same value as the input.
   cfg.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } });
-  view = r.render(jsx(r.RaisePanel, props));
+  view = r.render(jsx(r.RaiseSheet, props));
   const value = Number(view.input().props.value);
   assert.equal(value, 40 + Math.round((1000 - 40) / 20));
   assert.equal(view.nodes.find(n => n.props?.testID === 'raise-gauge').props.accessibilityValue.now, value);
   assert.deepEqual(sent, [], 'adjusting does not submit');
-  view.input().props.onSubmitEditing();
-  assert.deepEqual(sent, [['raise', value]], 'Enter submits the same amount');
+  view.input().props.onSubmitEditing?.();
+  assert.deepEqual(sent, [], 'Enter / keypad done only closes the keyboard (6-4-3 A); the bar confirms (game-ui.test.cjs)');
 });
 
 test('action bar on turn: CHECK or CALL with amount, BET after the flop with no bet, RAISE otherwise; all-in only when raising is closed', () => {
@@ -179,8 +183,9 @@ test('action bar on turn: CHECK or CALL with amount, BET after the flop with no 
   assert.match(v.all, /1 BB/, 'call amount in BB');
 });
 
-test('action bar off turn: fold/call reservations toggle, replace each other, raise is disabled, the call notice appears', () => {
+test('action bar off turn: fold/call reservations toggle, replace each other, raise is disabled, the call notice appears once per device', () => {
   const r = renderer(), pre = [];
+  callNoticeState.first = true; // a device that has not seen the warning yet
   const offTurn = hand({ actorId: 'sb', legal: null });
   const props = preAction => ({ hand: offTurn, playerId: 'me', connected: true, inBB: false, preAction, onAct() { throw Error('no immediate action off turn'); }, onOpenRaise() {}, onPreAction: a => pre.push(a) });
   let v = r.render(jsx(r.ActionBar, props(null)));
@@ -188,7 +193,8 @@ test('action bar off turn: fold/call reservations toggle, replace each other, ra
   v.button('콜 예약').props.onPress();
   v = r.render(jsx(r.ActionBar, props('call')));
   assert.equal(v.button('콜 예약 취소').props.accessibilityState.selected, true, 'reserved button highlighted');
-  assert.ok(v.nodes.some(n => n.props?.testID === 'pre-action-notice' && /무조건 콜/.test(n.props.children)), 'call notice shown');
+  assert.ok(v.nodes.some(n => n.props?.testID === 'pre-action-notice' && n.props.children === r.CALL_NOTICE), 'call notice shown the first time');
+  assert.equal(callNoticeState.first, false, 'remembered on the device');
   v.button('폴드 예약').props.onPress();          // switch to fold (replaces call on the server)
   v = r.render(jsx(r.ActionBar, props('fold')));
   v.button('폴드 예약 취소').props.onPress();      // tap again cancels
@@ -199,13 +205,22 @@ test('action bar off turn: fold/call reservations toggle, replace each other, ra
     assert.equal(done.button('폴드 예약').props.disabled, true);
   }
   assert.equal(r.render(jsx(r.ActionBar, { ...props(null), connected: false })).button('콜 예약').props.disabled, true);
-  assert.match(r.CALL_NOTICE, /올인 콜/); assert.match(r.CALL_NOTICE, /체크/);
+  // FT-UI-018 (6-4-6, user decision): the approved wording; a later reservation on the same device shows no warning.
+  assert.equal(r.CALL_NOTICE, '상대가 레이즈해도 자동으로 콜합니다.');
+  const fresh = renderer();
+  let w = fresh.render(jsx(fresh.ActionBar, props(null)));
+  w.button('콜 예약').props.onPress();
+  w = fresh.render(jsx(fresh.ActionBar, props('call')));
+  assert.equal(w.nodes.some(n => n.props?.testID === 'pre-action-notice'), false, 'not repeated');
+  assert.equal(w.button('콜 예약 취소').props.accessibilityState.selected, true, 'still shown as reserved (champagne ring)');
 });
 
 test('unit changes preserve exact selected chips even when BB display is rounded',()=>{
  const r=renderer(),sent=[];const h=hand({bigBlind:300,legal:legal({minRaiseTo:600,maxRaiseTo:5000})});
  const props=inBB=>({hand:h,legal:h.legal,inBB,connected:true,onSubmit:(...a)=>sent.push(a)});
- let v=r.render(jsx(r.RaisePanel,props(false)));v.input().props.onChangeText('1001');
- for(const unit of [true,false,true]){v=r.render(jsx(r.RaisePanel,props(unit)));v=r.render(jsx(r.RaisePanel,props(unit)));}
- v.button('레이즈').props.onPress();assert.deepEqual(sent,[['raise',1001]]);
+ let v=r.render(jsx(r.RaiseSheet,props(false)));v.input().props.onChangeText('1001');
+ for(const unit of [true,false,true]){v=r.render(jsx(r.RaiseSheet,props(unit)));v=r.render(jsx(r.RaiseSheet,props(unit)));}
+ assert.equal(v.byId('raise-chips').props.children.join(''),'1,001칩','BB view keeps the exact 1,001 chips');
+ v=r.render(jsx(r.RaiseSheet,props(false)));v=r.render(jsx(r.RaiseSheet,props(false)));
+ assert.equal(v.input().props.value,'1001');assert.deepEqual(sent,[]);
 });

@@ -1,6 +1,6 @@
 // 6-4-3 (FT-UI-017, A): action bar + raise sheet + stand-alone gauge. Everything here is a layer anchored to the
 // action bar, so opening, typing, dragging or closing never changes the table's size, position or scroll
-// (table-fixed policy, decisions 2026-12-01). Amount rules are unchanged: useRaiseDraft = RaisePanel's functions
+// (table-fixed policy, decisions 2026-12-01). Amount rules are unchanged: useRaiseDraft = the betting service functions
 // (raiseRange · raisePresets · checkRaise · parseAmount · gaugeValue); the server still validates every action.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -36,7 +36,8 @@ function tableObstacles(): { all: DockBox[]; key: DockBox[]; top: number } | nul
   const deep = (e: Element) => [e, ...Array.from(e.querySelectorAll('*'))].map(rect).filter(b => b.w > 0 && b.h > 0)
     .reduce<DockBox | null>((u, b) => !u ? b : { x: Math.min(u.x, b.x), y: Math.min(u.y, b.y), w: Math.max(u.x + u.w, b.x + b.w) - Math.min(u.x, b.x), h: Math.max(u.y + u.h, b.y + b.h) - Math.min(u.y, b.y) }, null);
   const all = (sel: string) => Array.from(t.querySelectorAll(sel)).map(deep).filter((b): b is DockBox => !!b);
-  const pot = t.querySelector('[data-testid="web-community"] > div'), potBox = pot ? deep(pot) : null;
+  // The drawn pot pill (6-4-6): its 44 px touch box reaches past the pill and is not something the gauge must avoid.
+  const pot = t.querySelector('[data-testid="pot-pill"]'), potBox = pot ? rect(pot) : null;
   // Board, pot and my cards are never covered; seats, bets and the status row are avoided while there is room.
   const key = [...all('[data-testid="board-cards"]'), ...all('[data-testid="web-hero"]'), ...(potBox ? [potBox] : [])];
   return { key, all: [...key, ...all('[data-testid="web-seat"]'), ...all('[data-testid="seat-bet"]'), ...all('[data-testid="hero-bet"]'), ...all('[data-testid="web-game-ribbon"]')], top: rect(t).y + 4 };

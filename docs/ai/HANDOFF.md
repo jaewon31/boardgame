@@ -4,7 +4,11 @@
 
 ## 1. 기준점
 
-**최신: 2026-12-02 Claude Code · 6-4-5(미커밋).** HEAD `38bfe45`(6-4-3·6-4-4 로컬 커밋, push 없음). 칩 승인 영역 통합, 초대 제목 아이콘 제거, 공통 버튼 누를 때 이동 0, `TableButton`, '★ … 승리' 제거, 승리 상태 시각화(FT-UI-030), 동작 줄이기, 터치 44px, 상태 알약 10px. 기록은 5절.
+**최신: 2026-12-02 Claude Code · 6-4 완료.** 6-4-6·마무리 정리를 로컬 커밋하고 `feature/seat-management`를 GitHub에 백업 push했다(자동 배포 없음 확인, 5절). 남은 일 분류는 체크리스트 9절.
+
+**이전: 2026-12-02 Claude Code · 6-4-6.** HEAD `71c8ed8`(6-4-5 로컬 커밋). 승리 막대, 중복 UI 정리, 무조건 콜 최초 안내, 베팅 배치(320px 9·10인), 좌석 터치, 미니 카드 간격, 가독성, 미사용 코드 정리. 기록은 5절.
+
+**이전: 2026-12-02 Claude Code · 6-4-5(로컬 커밋 `71c8ed8`).** HEAD `38bfe45`. 칩 승인 영역 통합, 초대 제목 아이콘 제거, 공통 버튼 누를 때 이동 0, `TableButton`, '★ … 승리' 제거, 승리 상태 시각화(FT-UI-030), 동작 줄이기, 터치 44px, 상태 알약 10px. 기록은 5절.
 
 **이전: 2026-12-02 Claude Code · 6-4-4 마무리 FT-UI-027(로컬 커밋 `38bfe45`).** HEAD `f1c123a`. '내 패 모두에게 공개' 버튼·문구·클라이언트 진입 경로 제거(카드 터치로 통일), 서버 `revealCards`는 두 장 자발 공개로 처리(새 클라이언트가 숨길 수 있음), 쇼다운 패배자 공개·숨기기. 인게임 좌측 메뉴 버튼 보이는 높이 44→36·누를 때 이동 0, 승인·거절 `ApprovalButtons`(샴페인·어두운 루비, 처리 중 잠금). 중복 점검 원칙을 AGENTS·decisions·체크리스트에 등록, FT-UI-028·029·FT-ANIM-019 등록. 검증: 타입 0, 서버 428/428, 모바일 168/168, 메뉴·승인 53/53, E2E 회귀 통과. 커밋·push·배포 없음.
 
@@ -389,6 +393,26 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-02 KST · Claude Code · 6-4 마무리(정리·검증·커밋·백업 push)
+- 브랜치: feature/seat-management. 커밋과 push 결과는 최종 보고와 아래 줄. `.agents/`·007 SQL 미포함·미변경
+- 한 일: FT-BUG-024 정책 반영(가로 스크롤 접근 검사), `RaisePanel.tsx`·`CardArtwork.tsx` 삭제와 검증 이관(`betting-ui`·`game-ui`), `FoldRevealCard` 자체 공개 뒤집기 제거(프리뷰가 `PlayingCard` 사용), `RaiseControls` 게이지 장애물을 그려진 팟 기준으로, 프리뷰 2종 정리, 문서
+- 테스트: testing.md "6-4 마무리 검증" 절. p2-browser 844×390만 알려진 제약으로 실패
+- 자동 배포 확인(읽기 전용, 2026-12-02): GitHub Actions 두 워크플로는 `feature/**` 미대상이고 배포 단계 없음. Railway 운영 `@boardgame/server` 최근 배포 11-23 `main` `e230511`(브랜치 push가 배포를 만들지 않음). Cloudflare Pages `friends-table-staging`: 이 브랜치 push는 "Idle" 기록만 남고 빌드·게시 없음(해당 URL·브랜치 별칭 404), Production 최근 배포 1주 전 `deploy/web-staging`
+- 검수 요청: `betPlacement` 내 영역 분할, `FoldRevealCard` 숨기기 경로(공개 경로 삭제 후), 이관된 레이즈 테스트의 범위
+- 남은 프리뷰 전용 분기(보고만): GemFace v1, RaiseGauge 기본 모양, RaiseSheet panel·initial, ClassicCard 별칭, 턴 발광 basic·strong
+
+### 2026-12-02 KST · Claude Code · 구현(6-4-6 인게임 최종 안정화)
+- 브랜치/HEAD/dirty: feature/seat-management / `71c8ed8`(6-4-5 사용자 승인 로컬 커밋). 6-4-6 미커밋. push·배포 없음. `.agents/`·007 SQL 미변경
+- 한 일:
+  - 화면: `WinMark`(막대), `GameScreen`(리본 턴 문구 숨김, 칩 소진 한 줄, 결과 창 제거), `SideMenu`(참여 상태 줄 제거), `GameInformation`(승리 카드 5장 → 팟 상세), `ActionBar`+신규 `hooks/useCallNotice.ts`(최초 1회 5초), `PokerTable`(짧은 금액·좌석 터치 2px·베팅 글자 크기), `PlayerPanel`(공개 미니 카드 간격, 넓은 패널 글자), `design/components`(액션 라벨 여백), `HomeScreen`(2~10명)
+  - 로직: `betPlacement`(내 영역 분할, `short` 단계, 글자 크기 인자), `participation`(칩 소진 문구), `gameInformation`·`handReview`(표시용 평가 보호), `browserStorage`(`table-call-notice`)
+  - 삭제: `WinnerGlow.tsx`, `handPlayerStatus`, 결과 창, 미사용 스타일·import
+  - 테스트·스크립트: `bet-placement`(팟 겹침, 320 예외 제거), `betting-ui`·`betting-e2e`(최초 1회), `table-seating`(패널 상태), `test-information-e2e`(팟 상세), `test-ingame-ux`(터치 가능 영역, 레이즈 중 팟, 확대 사진), `test-ingame-card-chip`(`--src`), `test-raise-ingame`(그려진 팟 기준, 6-4-5), `p2-fixture`(중복 카드 수정)
+- 테스트: testing.md "2026-12-02 6-4-6" 절. p2-browser만 844×390에서 실패(FT-BUG-024, 신규 등록)
+- 미검증: 실기기 전반, 네이티브 저장소의 최초 안내
+- 검수 요청: `betPlacement` 내 영역 분할이 내 카드 상승·막대를 덮지 않는지, 짧은 금액이 접근성 이름에 전체 금액을 두는지, 좌석 터치 2px 안쪽이 네이티브에서 같은지
+- 승인 대기: 6-4-6 커밋, FT-BUG-024 방향, RaisePanel·CardArtwork·카드 공개 프리뷰 정리(테스트 삭제 동반)
 
 ### 2026-12-02 KST · Claude Code · 구현(6-4-5: 터치 영역·중복 정리·버튼 반응·승리 상태·동작 줄이기)
 - 브랜치/HEAD/dirty: feature/seat-management / `38bfe45`(사용자 승인 로컬 커밋, 6-4-3·6-4-4 묶음). 6-4-5는 미커밋. push·배포 없음. `.agents/`·007 SQL 미변경

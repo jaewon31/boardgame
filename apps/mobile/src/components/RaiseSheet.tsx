@@ -1,7 +1,7 @@
-// 6-4-3 (FT-UI-017) compact raise sheet — preview stage, not wired into the game (GameScreen still opens RaisePanel).
-// Reference: docs/design/references/raise-panel-prototype.png. Docks above the action bar instead of a dimmed centre
-// modal. Amount logic is RaisePanel's, unchanged: presets, vertical gauge and direct input share one chip value (the
-// street total sent to the server); limits, preset maths, checkRaise and the ALL-IN confirm are the same functions.
+// 6-4-3 (FT-UI-017) compact raise sheet (the game's raise UI since 2026-12-01; the old centre-modal RaisePanel was removed in
+// 6-4-6). Reference: docs/design/references/raise-panel-prototype.png. Docks above the action bar. Presets, the vertical
+// gauge and direct input share one chip value (the street total sent to the server); limits, preset maths, checkRaise and
+// the ALL-IN confirm are the betting service functions.
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { HoldemView, LegalActions, PokerAction } from '@boardgame/shared';
@@ -15,7 +15,7 @@ import { MetalFrame, MetalIconButton } from '../design/MetalIcon';
 import { GEM_LOOKS, RAISE_SHEET } from '../design/actionFinish';
 import { font } from '../design/tokens';
 
-/** The amount being chosen. Same state rules as RaisePanel; `initial` exists only so the preview can pin a state. */
+/** The amount being chosen; `initial` exists only so the preview can pin a state. */
 export function useRaiseDraft(hand: HoldemView, legal: LegalActions, inBB: boolean, initial?: { chips: number | null; text?: string }) {
   const bb = hand.bigBlind;
   const { min, max } = raiseRange(legal);

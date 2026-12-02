@@ -2,12 +2,13 @@
 // states at 2–10 seats and 320/360/390/430/768/1440 px. Measures overlap/clipping between seats, bets, board,
 // hero, actions and header, truncated bet labels, and (with --expect-new) that every card/bet uses the new design.
 // Loopback only, no server state. Usage:
-//   node scripts/test-ingame-card-chip.cjs [label] [--expect-new]   → .qa-web/ingame-card-chip/<label>/
+//   node scripts/test-ingame-card-chip.cjs [label] [--expect-new] [--src=<copy of an older repo root>]   → .qa-web/ingame-card-chip/<label>/
 //   node scripts/test-ingame-card-chip.cjs --serve                  → http://127.0.0.1:4175/?seats=10&scenario=bets
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const root = path.resolve(__dirname, '..');
 const args = process.argv.slice(2), serveOnly = args.includes('--serve'), expectNew = args.includes('--expect-new');
 const label = args.find(a => !a.startsWith('--')) ?? 'run', out = path.join(root, '.qa-web/ingame-card-chip', label);
+const src = path.resolve(root, (args.find(a => a.startsWith('--src=')) ?? '--src=.').slice(6));
 const { build } = require(process.env.ESBUILD_PATH ?? path.join(root, '.qa-web/node_modules/esbuild'));
 const VIEWPORTS = [[320, 568], [360, 800], [390, 844], [430, 932], [768, 1024], [1440, 900]];
 const MATRIX = [['bets', [2, 3, 4, 5, 6, 7, 8, 9, 10]], ['sidepot', [4, 6, 10]], ['runout', [3, 6, 10]], ['showdown', [3, 6, 10]], ['rabbit', [2, 6, 10]]];
@@ -61,7 +62,7 @@ function analyse(m) {
 }
 
 (async () => {
-  const result = await build({ entryPoints: [path.join(root, 'apps/mobile/test/browser/ingame-card-chip-fixture.jsx')], bundle: true, write: false,
+  const result = await build({ entryPoints: [path.join(src, 'apps/mobile/test/browser/ingame-card-chip-fixture.jsx')], bundle: true, write: false, nodePaths: [path.join(root, 'node_modules')],
     plugins: [{ name: 'offline-friends', setup(b) {
       b.onResolve({ filter: /\/useFriends$/ }, () => ({ path: 'friends', namespace: 'fixture' }));
       b.onResolve({ filter: /\/FriendStatsScreen$/ }, () => ({ path: 'stats', namespace: 'fixture' }));
@@ -70,8 +71,8 @@ function analyse(m) {
     platform: 'browser', format: 'iife', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', global: 'globalThis' },
     resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.json'],
     alias: { '@react-native/assets-registry/registry': path.join(root, 'node_modules/react-native-web/dist/modules/AssetRegistry/index.js'),
-      'react-native': path.join(root, 'apps/mobile/test/browser/native-web-shim.js'), 'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts'),
-      'expo-asset': path.join(root, 'apps/mobile/test/browser/expo-asset-stub.js') },
+      '@boardgame/shared': path.join(src, 'packages/shared/src/index.ts'), 'react-native': path.join(src, 'apps/mobile/test/browser/native-web-shim.js'), 'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts'),
+      'expo-asset': path.join(src, 'apps/mobile/test/browser/expo-asset-stub.js') },
     loader: { '.png': 'dataurl', '.jpg': 'dataurl', '.wav': 'dataurl', '.otf': 'dataurl', '.ttf': 'dataurl', '.woff': 'dataurl' }, logLevel: 'error' });
   const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Table Mate · 인게임 카드 칩</title>' +
     '<style>html,body,#root{height:100%;margin:0;display:flex;flex-direction:column}body{background:#0B0908}</style></head><body><div id="root"></div><script src="/bundle.js"></script></body></html>';

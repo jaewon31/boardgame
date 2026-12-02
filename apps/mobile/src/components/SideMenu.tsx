@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LobbyRoom } from '@boardgame/shared';
 import { shareInvite } from '../services/shareInvite';
 import { copyText } from '../services/platformUI';
-import { canStandUp, participation } from '../services/participation';
+import { canStandUp } from '../services/participation';
 import { ActionButton } from './ActionButton';
 import { ApprovalPanel, pendingApprovals } from './ApprovalPanel';
 import { ProfitBoard } from './ProfitBoard';
@@ -49,7 +49,6 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
   if (!open) return null;
   const host = room.hostId === playerId;
   const me = room.players.find(p => p.id === playerId);
-  const state = participation(room, playerId, connected);
   // A buy-in sent with a pending seat request counts as this member's one pending chip request.
   const rebuyPending = !!room.rebuyRequests?.some(r => r.playerId === playerId) || !!room.seatRequests?.some(r => r.playerId === playerId && r.extraChips);
   const showRebuy = !!me && !!onRequestRebuy && rebuySupported(room);
@@ -77,7 +76,7 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
           : <Pressable accessibilityRole="button" accessibilityLabel="메뉴 닫기" onPress={close} style={styles.close}><Text style={styles.gold}>닫기 ✕</Text></Pressable>}
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, metal && styles.metalContent]}>
-        <Text accessibilityLiveRegion="polite" style={styles.state}>{state.text}</Text>
+        {/* 6-4-6: no participation line here (the table shows it); the actions below follow the same state. */}
         {host && <View testID="menu-section" style={[styles.section, metal && styles.metalSection]}>
           {heading('approve', `승인 요청${approvals > 0 ? ` ${approvals}건` : ''}`)}
           <ApprovalPanel room={room} playerId={playerId} connected={connected} onResolveSeat={onResolveSeat} onResolveRebuy={onResolveRebuy} />
@@ -123,7 +122,6 @@ const styles = StyleSheet.create({
   gold: { color: '#D6FF94', fontSize: 13, fontWeight: '700' },
   scroll: { flex: 1 },
   content: { gap: 14, paddingBottom: 24 },
-  state: { color: '#D5BD7F', fontSize: 12, lineHeight: 18 },
   section: { gap: 8 },
   heading: { color: '#FAF6E9', fontSize: 14, fontWeight: '700' },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

@@ -106,7 +106,7 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
         {busy && !tight && <Text style={styles.hint}>방에 연결하고 있어요…</Text>}
         {error && !busy && onRetry && <ActionButton compact secondary title="참여 상태 다시 확인" onPress={onRetry} />}
         </>}
-        {!compact && <Text style={styles.footer}>친구 2~6명이 모이면 홀덤을 시작할 수 있어요.{ '\n' }가상 칩으로 즐기는 친구 전용 게임입니다.</Text>}
+        {!compact && <Text style={styles.footer}>친구 2~10명이 모이면 홀덤을 시작할 수 있어요.{ '\n' }가상 칩으로 즐기는 친구 전용 게임입니다.</Text>}
       </View>
       {editing && <RoomSettingsEditor initial={settings} onClose={()=>setEditing(false)} onSave={value=>{setSettings(value);setEditing(false);}} />}
     </KeyboardAvoidingView>

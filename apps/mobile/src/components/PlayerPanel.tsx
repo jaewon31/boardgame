@@ -148,8 +148,8 @@ export function AvatarFrame({ size, tone = 'subtle', ring, dim = false, mark, gl
   </View>;
 }
 
-function BadgeDisc({ badge }: { badge: Badge }) {
-  return <View style={[styles.badge, badge === 'D' ? styles.dealer : styles.blind]}><Text style={[styles.badgeText, badge === 'D' && { color: '#17130B' }]}>{badge}</Text></View>;
+function BadgeDisc({ badge, big }: { badge: Badge; big?: boolean }) {
+  return <View style={[styles.badge, badge === 'D' ? styles.dealer : styles.blind]}><Text style={[styles.badgeText, big && styles.badgeTextBig, badge === 'D' && { color: '#17130B' }]}>{badge}</Text></View>;
 }
 
 /** The single status row: one pill, the most important state (services/playerPanel.panelStatus). */
@@ -207,6 +207,8 @@ function PanelHalo({ left, top, right, height, radius, look, pulse }: { left: nu
 
 export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, metrics: m, state, animal, avatar, badges = [], cards, durationMs = 30000, variant = 'seat', cardSide = 'start', glow = 'animated', lowPower, renderCard, dimCards = true, decorative = false }: PlayerPanelProps) {
   const hero = variant === 'hero';
+  // 6-4-6 (FT-UI-016): roomier seat panels (360 px+ tables) get 12 px names and larger D/SB/BB letters; 320 px keeps 11 px.
+  const roomy = !hero && m.panelHeight >= 38 && m.width >= 104;
   const st = panelStatus(state), p = presence(state);
   const turn = st.kind === 'timer';
   const muted = !!state.folded || !!state.left;
@@ -241,16 +243,17 @@ export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, 
       left: panelLeft, right: GLOW, top: panelTop, height: P, borderRadius: radius, borderColor: rim,
       borderWidth: look ? 2 : turn || state.winner || hero ? 1.5 : 1, paddingLeft: textLeft, paddingBottom: STATUS_ROW / 2 - 1,
     }, turn && !look && styles.neonShadow, look && strongShadow(look), winner && styles.winShadow]}>
-      <Text testID="panel-name" numberOfLines={1} style={[styles.name, hero && styles.heroName, muted && { color: panelInk.mutedName }]}>{name}</Text>
+      <Text testID="panel-name" numberOfLines={1} style={[styles.name, (hero || roomy) && styles.heroName, muted && { color: panelInk.mutedName }]}>{name}</Text>
       <Text testID="panel-stack" numberOfLines={1} style={[styles.stack, { fontSize: stackSize, lineHeight: stackSize + 2 }, muted && { color: panelInk.mutedStack }]}>{stackText}</Text>
     </View>
     <View testID="panel-avatar" style={{ position: 'absolute', left: 0, top: avatarTop }}>
       <AvatarFrame size={A} tone={tone} ring={ring} dim={muted} mark={p.mark} glow={effective} look={look} pulse={pulse}>{avatar ?? <AnimalAvatar kind={animal} size={A} />}</AvatarFrame>
     </View>
     {!!cards?.length && <View testID="panel-cards" pointerEvents="none" style={[{ position: 'absolute', flexDirection: 'row', top: panelTop - cw * 1.4 + 1, opacity: muted && dimCards ? 0.55 : 1 }, cardSide === 'end' ? { right: GLOW + 6 } : { left: GLOW + A * 0.78 }]}>
-      {cards.map((card, i) => <View key={i} style={i ? { marginLeft: -cw * (faceUp ? 0.18 : 0.45) } : undefined}>{renderCard ? renderCard(card, i, cw) : <CardFace card={card} back={!card} width={cw} />}</View>)}
+      {/* 6-4-6 (FT-BUG-020): face-up cards sit side by side (1 px apart) so the second card's rank index is never covered; backs still overlap. */}
+      {cards.map((card, i) => <View key={i} style={i ? { marginLeft: faceUp ? 1 : -cw * 0.45 } : undefined}>{renderCard ? renderCard(card, i, cw) : <CardFace card={card} back={!card} width={cw} />}</View>)}
     </View>}
-    {badges.length > 0 && <View testID="panel-badges" pointerEvents="none" style={[styles.badges, { left: 0, top: avatarTop + GLOW + A - 12 }]}>{badges.map(b => <BadgeDisc key={b} badge={b} />)}</View>}
+    {badges.length > 0 && <View testID="panel-badges" pointerEvents="none" style={[styles.badges, { left: 0, top: avatarTop + GLOW + A - 12 }]}>{badges.map(b => <BadgeDisc key={b} badge={b} big={roomy || hero} />)}</View>}
     <View testID="panel-status" pointerEvents="none" style={[styles.statusRow, { top: panelTop + P - STATUS_ROW / 2, left: panelLeft, right: GLOW, height: STATUS_ROW }]}>
       <StatusPill state={state} durationMs={durationMs} mine={hero} glowLook={look} />
     </View>
@@ -294,6 +297,7 @@ const styles = StyleSheet.create({
   badge: { minWidth: 15, height: 15, borderRadius: 8, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(10,12,11,0.9)' },
   dealer: { backgroundColor: '#F4F0E6' }, blind: { backgroundColor: '#C9A75A' },
   badgeText: { fontSize: 7.5, lineHeight: 10, color: '#17130B', ...font('bold') },
+  badgeTextBig: { fontSize: 8.5, lineHeight: 11 },
   mark: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: '#8E2230', borderWidth: 1, borderColor: 'rgba(10,12,11,0.9)', alignItems: 'center', justifyContent: 'center' },
   statusRow: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   pill: { height: 13, minWidth: 30, paddingHorizontal: 6, borderRadius: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },

@@ -3,13 +3,11 @@ import { useBettingUnit } from '../hooks/useBettingUnit';
 import { SoundSettings } from '../components/SoundSettings';
 import type { GameAudio } from '../hooks/useGameAudio';
 import { HandReviewButton } from '../components/HandReview';
-import { chipLabel } from '../services/betting';
 import { DEFAULT_SETTINGS } from '@boardgame/shared';
 import { RoomRecords } from '../components/RoomRecords';
 import { RiverSqueeze } from '../components/RiverSqueeze';
-import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
 import { Alert } from '../services/platformUI';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -65,7 +63,6 @@ export const NARROW_HEADER = 400;
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
 export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const reduced = useReducedMotion(); // Reduce Motion: the sheet appears without the fade
   const [pickSeat, setPickSeat] = useState<number | null>(null);
   const hand = room.holdem!;
   const insets = useSafeAreaInsets();
@@ -74,10 +71,10 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   const narrowHeader = useWindowDimensions().width < NARROW_HEADER;
   const [size, setSize] = useState({ width: 0, height: 0, y: 0 });
   const [now, setNow] = useState(Date.now());
-  const [panel, setPanel] = useState<'raise' | 'result' | null>(null);
-  const [page, setPage] = useState(0);
+  // 6-4-6 (FT-UI-019): only the raise sheet; the old per-hand result modal had no way to open and is removed
+  // (results stay in the table, the pot details and the hand history).
+  const [panel, setPanel] = useState<'raise' | null>(null);
   const [inBB, setInBB] = useBettingUnit();
-  const chips = (value: number) => chipLabel(value, hand.bigBlind, inBB);
   const [picker, setPicker] = useState<PickerState | null>(null);
   const reveals = useRevealMotions(hand, social?.rabbit, playerId);
   // FT-UI-026: local "show after the hand" choices, sent as one event once the hand settled; then a touch shows / hides a card.
@@ -87,7 +84,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   useEffect(() => { const timer = setInterval(() => { const value=Date.now(); setNow(old=>Platform.OS==='web' && Math.floor(old/1000)===Math.floor(value/1000)?old:value); }, 250); return () => clearInterval(timer); }, []);
   // Close the amount panel only when this turn ends or a new hand starts — not on other server updates
   // (a timer or presence change must not wipe what is being typed).
-  useEffect(() => { setPanel(null); setPage(0); }, [hand.id, !!hand.legal]);
+  useEffect(() => { setPanel(null); }, [hand.id, !!hand.legal]);
   const legal = hand.legal;
   const runout = hand.runout;
   const runoutSeconds = runout ? Math.max(0, Math.ceil((runout.deadline - now) / 1000)) : 0;
@@ -101,13 +98,10 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   const serverNow = serverClockNow(clockAnchor.server, clockAnchor.local, performance.now(), now);
   const seconds = turnRemaining(hand, serverNow);
   const nextSeconds = room.nextHandAt ? Math.max(0, Math.ceil((room.nextHandAt - now) / 1000)) : 0;
-  const name = (id: string) => hand.players.find(p => p.id === id)?.nickname ?? '퇴장한 친구';
-  const results = [
-    ...hand.payouts.map(p => `${name(p.playerId)} · ${p.handName} · +${p.amount}`),
-    ...hand.refunds.map(p => `${name(p.playerId)} · 미성립 베팅 ${p.amount} 반환`),
-    ...hand.pots.map((p, i) => `${i ? `사이드 팟 ${i}` : '메인 팟'} ${p.amount} · ${p.winnerIds.map(name).join(', ')}`),
-  ];
-  const status = !connected ? '연결 복구 중…' : done ? ended ? '경기 종료' : room.nextHandAt ? `${nextSeconds}초 후 다음 판` : '접속 중인 플레이어 2명 대기' : runout ? runout.phase === 'squeezing' ? `${squeezeName}님 리버 째기 · ${runoutSeconds}초` : `${nextLabel} · ${runoutSeconds}초` : legal ? '● 내 차례' : actor ? `${actor.nickname}님 차례 · ${seconds}초` : '관전 중';
+  // 6-4-6: whose turn it is shows on the table (neon panel + timer) and the action bar; the ribbon keeps only other
+  // game states. The turn is still announced to screen readers (turnNote, without the ticking seconds).
+  const turnNote = !connected || done || runout ? '' : legal ? '내 차례' : actor ? `${actor.nickname}님 차례` : '';
+  const status = !connected ? '연결 복구 중…' : done ? ended ? '경기 종료' : room.nextHandAt ? `${nextSeconds}초 후 다음 판` : '접속 중인 플레이어 2명 대기' : runout ? runout.phase === 'squeezing' ? `${squeezeName}님 리버 째기 · ${runoutSeconds}초` : `${nextLabel} · ${runoutSeconds}초` : legal || actor ? '' : '관전 중';
   const seated = (room.players ?? []).filter(p => p.seat !== null && p.seat !== undefined).length;
   // Table chrome lines up with the 900 px header on wide screens. When the table must scroll, the bottom
   // corners hold seats, so chat and the history toggle move up into the status row.
@@ -124,14 +118,15 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
     <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height,y}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height&&old.y===y?old:{width,height,y}); }}>
       {size.width > 0 && size.height > 0 && <PokerTable social={tableSocial} presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onPickSeat={setPickSeat} />}
       {/* Status and table preferences float over the room backdrop above the table; chat sits at the lower-left corner. */}
-      <View testID="web-game-ribbon" pointerEvents="box-none" style={[styles.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}><Text numberOfLines={1} style={styles.status}>{status}</Text><View style={styles.grow} />{scrolls && chat}<SoundSettings metal audio={audio} /><MetalLabelButton testID="unit-toggle" icon="unitSwap" title={inBB ? 'BB' : '칩'} height={34} compact accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} /></View>
+      <View testID="web-game-ribbon" pointerEvents="box-none" style={[styles.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}>{!!status && <Text testID="ribbon-status" numberOfLines={1} style={styles.status}>{status}</Text>}<Text testID="turn-announce" accessibilityLiveRegion="polite" style={styles.srOnly}>{turnNote}</Text><View style={styles.grow} />{scrolls && chat}<SoundSettings metal audio={audio} /><MetalLabelButton testID="unit-toggle" icon="unitSwap" title={inBB ? 'BB' : '칩'} height={34} compact accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} /></View>
       {!scrolls && chat && <View style={[styles.chat, { left: inset }]}>{chat}</View>}
     </View>
     <View testID="web-game-footer" style={[styles.footer, panel === 'raise' && styles.footerRaised]}>
       {/* Table-fixed policy: lines that come and go sit over the table above the bar instead of growing the footer. */}
-      <View testID="web-game-footer-notes" pointerEvents="box-none" style={styles.notes}>
+      <View testID="web-game-footer-notes" pointerEvents="box-none" style={[styles.notes, !scrolls && styles.notesBesideToggle]}>
         {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={() => Alert.alert('게임 오류', error)}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={[styles.error, styles.noteBox]}>{error}</Text></Pressable>}
-        {done && (ended || me?.stack === 0) && <Text numberOfLines={1} style={[styles.text, styles.noteBox]}>{ended ? '칩이 남은 플레이어가 승리했어요.' : '칩을 모두 잃었어요. 다음 판부터 관전합니다.'}</Text>}
+        {/* 6-4-6: running out of chips is said once, by the participation line below (no second note). */}
+        {done && ended && <Text numberOfLines={1} style={[styles.text, styles.noteBox]}>칩이 남은 플레이어가 승리했어요.</Text>}
         <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />
       </View>
       {done ? <>
@@ -141,17 +136,6 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         onAct={(action, amount) => { if (amount === undefined) onAct(action); else onAct(action, amount); }} onPreAction={action => onPreAction?.(action)} /> : null}
     </View>
     {runout?.phase === 'squeezing' && runout.playerId === playerId && runout.card && <RiverSqueeze key={hand.id} card={runout.card} deadline={runout.deadline} connected={connected} onReveal={() => onRevealRiver(hand.id)} />}
-    <Modal visible={panel === 'result'} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setPanel(null)}>
-      <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-modal-overlay" behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.overlay, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
-        <View testID="web-modal-panel" style={styles.panel}>
-          <View style={styles.row}><Text style={styles.title}>이번 판 결과</Text><MetalIconButton icon="close" label="닫기" shape="round" size={36} onPress={() => setPanel(null)} /></View>
-          {panel === 'result' && <>
-            {results.slice(page * 3, page * 3 + 3).map((line, i) => <Text key={i} style={styles.result}>{line}</Text>)}
-            <View style={styles.row}><View style={styles.grow}><TableButton title="이전" disabled={page === 0} onPress={() => setPage(p => p - 1)} /></View><Text style={styles.text}>{page + 1}/{Math.max(1, Math.ceil(results.length / 3))}</Text><View style={styles.grow}><TableButton title="다음" disabled={(page + 1) * 3 >= results.length} onPress={() => setPage(p => p + 1)} /></View></View>
-          </>}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
     <HandReviewButton metal room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed}
       toggleStyle={size.height > 0 ? [{ right: inset, top: scrolls ? size.y + 4 : size.y + size.height - 52 }] : undefined} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
@@ -160,18 +144,13 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   </View>;
 }
 const styles = StyleSheet.create({
-  action: { flex: 1, height: 54, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
-  foldAction: { backgroundColor: '#172822' }, callAction: { backgroundColor: '#1C352C' }, raiseAction: { backgroundColor: '#E3C98A' },
-  actionText: { color: '#F3F7F2', fontSize: 15, fontWeight: '700' }, raiseText: { color: '#14251B' }, actionAmount: { color: '#BDD0C6', fontSize: 11, marginTop: 2 },
-  panelAction: { minHeight: 52, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
-  allInAction: { marginTop: 14, backgroundColor: '#492324' }, allInText: { color: '#FF9C9C', fontSize: 15, fontWeight: '700' },
-  disabled: { opacity: .4 }, screen: { flex: 1, backgroundColor: '#0B0908' }, selected: { backgroundColor: '#3C5946' },
+  screen: { flex: 1, backgroundColor: '#0B0908' },
   // 6-3 in-game chrome: one slim header, overlays on the room backdrop, the table fills everything between.
   header: { height: 48, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0B0908', borderBottomWidth: 1, borderBottomColor: 'rgba(185,146,74,0.18)' },
-  meta: { color: '#9CA7A3', fontSize: 10, lineHeight: 13 }, title: { color: '#F4F0E6', fontSize: 14, lineHeight: 18, fontWeight: '600' }, link: { paddingHorizontal: 8, minHeight: 44, justifyContent: 'center' },
+  meta: { color: '#9CA7A3', fontSize: 10, lineHeight: 13 }, title: { color: '#F4F0E6', fontSize: 14, lineHeight: 18, fontWeight: '600' }, 
   ribbon: { position: 'absolute', top: 4, flexDirection: 'row', alignItems: 'center', gap: 4, zIndex: 4 },
+  srOnly: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' },
   status: { flexShrink: 1, color: gold.light, fontSize: 12, lineHeight: 16, fontWeight: '600', backgroundColor: 'rgba(6,10,9,0.66)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
-  gold: { color: gold.light, fontSize: 13, fontWeight: '600' },
   chat: { position: 'absolute', bottom: 4, zIndex: 4 },
   table: { flex: 1, minHeight: 0, width: '100%' },
   // Fixed bar area (8 + 52 + 8): nothing a button opens changes it, so the table keeps its size.
@@ -179,9 +158,9 @@ const styles = StyleSheet.create({
   // While the raise sheet is open it must sit above the table's own corner buttons (history toggle layer is 30).
   footerRaised: { zIndex: 35 },
   notes: { position: 'absolute', left: 10, right: 10, bottom: '100%', marginBottom: 6, gap: 6, alignItems: 'stretch' },
+  // The history toggle sits at the table's lower right when the table does not scroll: keep the notes clear of it.
+  notesBesideToggle: { right: 58 },
   noteBox: { backgroundColor: 'rgba(6,10,9,0.86)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
   error: { color: '#FFB4AA', fontSize: 12 }, text: { color: '#B2C4B8', fontSize: 12 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between' }, grow: { flex: 1 },
-  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000B', paddingHorizontal: 16 }, panel: { width: '100%', maxWidth: 480, backgroundColor: '#14271F', padding: 16, borderRadius: 22, gap: 10 },
-  preset: { flex: 1, minHeight: 44, backgroundColor: '#263D32', borderRadius: 10, justifyContent: 'center', alignItems: 'center' }, input: { backgroundColor: '#091B12', color: '#F3F7F2', padding: 12, borderRadius: 10, fontSize: 18, minHeight: 48 }, result: { color: '#DCE9DF', fontSize: 13, lineHeight: 20 },
 });

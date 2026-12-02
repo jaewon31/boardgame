@@ -50,18 +50,27 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     check('action bar always shown: off-turn players get reservation buttons', await B.getByTestId('web-game-preactions').isVisible() && await C.getByTestId('web-game-preactions').isVisible());
     check('raise is not reservable off turn', await C.getByRole('button', { name: '레이즈 (내 차례에만)' }).isDisabled());
 
-    // 1. Reservations: call → highlighted + 2 s notice; tap again cancels; fold and call replace each other.
+    // 1. Reservations: call → highlighted + first-use notice (5 s, FT-UI-018); tap again cancels; fold and call replace each other.
     await C.getByRole('button', { name: '콜 예약', exact: true }).click();
     await handUntil(C, x => x.preAction?.action === 'call', 'C call reserved');
     // 6-4-4: the reserved gem draws a static champagne ring inside the same 52 px box (was a CSS border).
     const ring = await C.getByRole('button', { name: '콜 예약 취소' }).evaluate(n => n.querySelector('[data-testid="gem-reserved"]')?.getAttribute('stroke') ?? null);
     check('call reservation highlighted (label + champagne ring)', (ring || '').toUpperCase() === '#F6E3AE', ring);
-    check('unconditional call notice shown', await C.getByTestId('pre-action-notice').isVisible());
-    await shot('C', 'call-reserved', '내 차례가 아닐 때 콜 예약: 버튼 강조 + 무조건 콜 안내(약 2초)');
-    await sleep(2300);
-    check('notice disappears by itself after about 2 s', await C.getByTestId('pre-action-notice').count() === 0);
+    check('unconditional call notice shown the first time, approved wording', (await C.getByTestId('pre-action-notice').textContent()) === '상대가 레이즈해도 자동으로 콜합니다.');
+    await shot('C', 'call-reserved', '내 차례가 아닐 때 콜 예약: 버튼 강조 + 최초 1회 무조건 콜 안내(5초)');
+    await sleep(3000);
+    check('notice still shown at 3 s', await C.getByTestId('pre-action-notice').count() === 1);
+    await sleep(2400);
+    check('notice disappears by itself after 5 s', await C.getByTestId('pre-action-notice').count() === 0);
     await C.getByRole('button', { name: '콜 예약 취소' }).click();
     await handUntil(C, x => x.preAction === null, 'C cancelled');
+    // Second reservation on the same device: no warning again; the reserved look stays.
+    await C.getByRole('button', { name: '콜 예약', exact: true }).click();
+    await handUntil(C, x => x.preAction?.action === 'call', 'C call reserved again');
+    check('no repeated call notice on this device', await C.getByTestId('pre-action-notice').count() === 0);
+    check('stored on the device only', await C.evaluate(() => localStorage.getItem('friends-table.settings.v1.table-call-notice')) === '1');
+    await C.getByRole('button', { name: '콜 예약 취소' }).click();
+    await handUntil(C, x => x.preAction === null, 'C cancelled again');
     await B.getByRole('button', { name: '폴드 예약', exact: true }).click();
     await handUntil(B, x => x.preAction?.action === 'fold', 'B fold');
     await B.getByRole('button', { name: '콜 예약', exact: true }).click();

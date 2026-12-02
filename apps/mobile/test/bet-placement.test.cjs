@@ -32,8 +32,7 @@ test('every bet stays fully inside the felt (2–10 seats × 6 screens, everyday
 
 test('everyday bets: every seat gets a valid spot (no overlap, own side, nearest its own seat)', () => {
   for (const [w, h] of SCREENS) for (let ring = 1; ring <= 9; ring++) {
-    // Known limit (reported, FT-UI-025 follow-up): at 320 px with 9–10 seats the two lower corner seats have no free felt.
-    if (w === 320 && ring >= 8) continue;
+    // 6-4-6: the old 320 px · 9–10 seat exception is gone (the viewer's block is now its drawn parts, FT-UI-025).
     const stage = layout(w, h, ring, true), { pod, board } = stage, dy = pod.offset ?? 0;
     const seats = Array.from({ length: ring }, (_, i) => ({ amount: [600, 200, 1200, 25][i % 4], label: ['600', '200', '1,200', '25'][i % 4] }));
     const r = place(stage, seats, { amount: 600, label: '600' });
@@ -54,13 +53,13 @@ test('everyday bets: every seat gets a valid spot (no overlap, own side, nearest
   }
 });
 
-test('320 px · 9–10 seats (known limit): only the lower corner seats lack a free spot, and they still stay on the felt', () => {
+// 6-4-6 (FT-UI-025): formerly a known limit (the two lower corner seats had no spot); now every seat is placed.
+test('320 px · 9–10 seats: every seat, the corner seats included, gets a valid spot on the felt', () => {
   for (const ring of [8, 9]) {
     const stage = layout(320, 402, ring, true);
     const seats = Array.from({ length: ring }, (_, i) => ({ amount: [600, 200, 1200, 25][i % 4], label: ['600', '200', '1,200', '25'][i % 4] }));
     const r = place(stage, seats, { amount: 600, label: '600' });
-    const corners = new Set([0, ring - 1]);
-    r.seats.forEach((b, i) => { assert.ok(b.ok || corners.has(i), `320 px ${ring + 1} seats: only corner seats may lack a spot (seat ${i})`); assert.ok(betPlacement.boxInFelt(r.felt, b)); });
+    r.seats.forEach((b, i) => { assert.ok(b.ok, `320 px ${ring + 1} seats: seat ${i} placed`); assert.ok(betPlacement.boxInFelt(r.felt, b)); });
     assert.ok(r.hero.ok, 'the viewer bet is placed');
   }
 });
@@ -75,4 +74,23 @@ test('crowded small tables step the pill down (smaller pile, single chip, amount
   // Known limit (reported): 320 px · 10 seats with every seat betting large amounts leaves ≤ 2 bets without a free spot.
   assert.ok(failed <= 2, `${failed} bets without a free spot`);
   assert.equal(betPlacement.betPillWidth({ amount: 600, label: '600' }, betPlacement.BET_VARIANTS[3]) < betPlacement.betPillWidth({ amount: 600, label: '600' }, betPlacement.BET_VARIANTS[0]), true);
+});
+
+// 6-4-6 (FT-BUG-021, FT-UI-025): no bet covers the pot pill or another bet — every screen, 2–10 seats, large mixed amounts
+// (the table component passes a short label such as 1M, used only as the last shrinking step).
+test('no bet covers the pot or another bet (2–10 seats × 6 screens, large mixed amounts with short labels)', () => {
+  const amounts = [[1_000_000, '1,000,000', '1M'], [2_400, '2,400', '2,400'], [98_765, '98,765', '98.8K'], [12_500, '12,500', '12.5K'], [600, '600', '600']];
+  let checked = 0;
+  for (const [w, h] of SCREENS) for (let ring = 1; ring <= 9; ring++) {
+    const stage = layout(w, h, ring, true), { board, image } = stage;
+    const seats = Array.from({ length: ring }, (_, i) => { const [amount, label, short] = amounts[i % amounts.length]; return { amount, label, short }; });
+    const r = place(stage, seats, { amount: 600, label: '600' });
+    const potW = betPlacement.potPillWidth('4,825');
+    const pot = { x: stage.hero.centerX - potW / 2, y: board.bottom + Math.max(4, image.height * 0.008), w: potW, h: 30 };
+    const all = [...r.seats, r.hero].filter(Boolean);
+    for (const b of all) assert.ok(!hit(b, pot), `${w}px ${ring + 1} seats: a bet covers the pot`);
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(!hit(all[i], all[j]), `${w}px ${ring + 1} seats: two bets overlap`);
+    checked += all.length;
+  }
+  assert.ok(checked > 250, `${checked} bets checked`);
 });

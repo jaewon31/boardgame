@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Panel, colors, gold, typography, responsiveLayout, loadDesignFonts } from '../../src/design';
-import { CardArtwork } from '../../src/components/CardArtwork';
 import { ClassicCardArtwork, ClassicCardArtworkRound1 } from '../../src/components/ClassicCard';
 import { tableSkinFor } from '../../src/design/tableSkins';
 import { stageLayout } from '../../src/services/tableStage';
@@ -123,16 +122,17 @@ function Preview() {
   const [motion, setMotion] = useState(undefined);
   const flip = () => setMotion({ id: `flip-${Date.now()}`, startedAt: performance.now(), durationMs: 360 });
   const [variant, setVariant] = useState('adopted');
-  const TableArt = variant === 'legacy' ? CardArtwork : VARIANTS.find(v => v.key === variant).Art;
+  // 6-4-6 (FT-UI-019): the legacy CardArtwork was removed from the app; its look stays in the earlier preview screenshots.
+  const TableArt = VARIANTS.find(v => v.key === variant).Art;
   // Phones: each frame is the whole screen. Wider screens: two 390 × 844 phones side by side.
   const phone = width < 600, frameW = phone ? width : 390, frameH = phone ? Math.max(640, height) : 844;
   return <View style={{ backgroundColor: colors.background, minHeight: '100vh', padding: responsive.padding }}>
     <View style={{ width: '100%', maxWidth: responsive.contentMax, alignSelf: 'center', gap: 20 }}>
       <Text accessibilityRole="header" style={[typography.display, { color: colors.goldLight }]}>카드 · 칩 프리뷰</Text>
-      <Text style={label}>CARD & CHIP PREVIEW · 게임 화면 미적용 · 기존(위) / 신규(아래)</Text>
+      <Text style={label}>CARD & CHIP PREVIEW · 채택 카드(ClassicCardArtwork) · 조정 시안 비교</Text>
 
       <Section id="compare-cards" title="카드 비교">
-        {[['기존 CardArtwork', CardArtwork, 'legacy'], ['신규 ClassicCardArtwork', ClassicCardArtwork, 'classic']].map(([name, Art, key]) => <View key={key} testID={`compare-${key}`} style={{ gap: 6 }}>
+        {[['ClassicCardArtwork (게임 사용)', ClassicCardArtwork, 'classic']].map(([name, Art, key]) => <View key={key} testID={`compare-${key}`} style={{ gap: 6 }}>
           <Text style={label}>{name}</Text>
           <View style={row}>{SAMPLE.map(card => <CardFace key={card} card={card} width={52} Artwork={Art} />)}<CardFace back width={52} Artwork={Art} /></View>
         </View>)}
@@ -147,7 +147,7 @@ function Preview() {
       </Section>
 
       <Section id="card-sizes" title="크기별 (24 · 32 · 44 · 60 · 84 · 120px)">
-        {[['기존', CardArtwork], ['신규', ClassicCardArtwork]].map(([name, Art]) => <View key={name} style={{ gap: 6 }}><Text style={label}>{name}</Text>
+        {[['ClassicCardArtwork', ClassicCardArtwork]].map(([name, Art]) => <View key={name} style={{ gap: 6 }}><Text style={label}>{name}</Text>
           <View style={row}>{SIZES.map(w => <Labeled key={w} text={`${w}`}><View style={{ flexDirection: 'row', gap: 3 }}>
             <CardFace card="10h" width={w} Artwork={Art} /><CardFace card="12c" width={w} Artwork={Art} /><CardFace back width={w} Artwork={Art} /></View></Labeled>)}</View></View>)}
       </Section>
@@ -179,11 +179,11 @@ function Preview() {
 
       <Section id="table-controls" title="인게임 테이블 정적 프리뷰 (6인 · 10인)">
         <Text style={label}>실제 테이블 이미지와 좌석 배치 계산(stageLayout)을 그대로 쓰고 카드와 베팅 칩만 바꿔 그립니다. 게임 화면에는 적용하지 않았습니다.</Text>
-        <Toggle id="table-variant" value={variant} onChange={setVariant} options={[{ key: 'legacy', name: '기존 카드·점' }, ...VARIANTS.map(v => ({ key: v.key, name: v.name }))]} />
+        <Toggle id="table-variant" value={variant} onChange={setVariant} options={VARIANTS.map(v => ({ key: v.key, name: v.name }))} />
       </Section>
     </View>
     <View style={{ flexDirection: phone ? 'column' : 'row', justifyContent: 'center', gap: phone ? 0 : 24, marginVertical: 20, marginHorizontal: phone ? -responsive.padding : 0 }}>
-      {[6, 10].map(n => <PhoneTable key={n} seats={n} width={frameW} height={frameH} Art={TableArt} legacy={variant === 'legacy'} />)}
+      {[6, 10].map(n => <PhoneTable key={n} seats={n} width={frameW} height={frameH} Art={TableArt} />)}
     </View>
     <View style={{ width: '100%', maxWidth: responsive.contentMax, alignSelf: 'center', gap: 20 }}>
       <Section id="chips-single" title="칩 단독 (16 · 24 · 36 · 56px)">

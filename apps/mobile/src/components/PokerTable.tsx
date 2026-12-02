@@ -1,4 +1,4 @@
-import { AllInEquity, CurrentHandLabel, PotDetails, WinningFive } from './GameInformation';
+import { AllInEquity, CurrentHandLabel, PotDetails } from './GameInformation';
 import type { CardPresentationState, CardMotion } from '../services/cardPresentation';
 import { chipLabel } from '../services/betting';
 import type { ReactNode } from 'react';
@@ -16,7 +16,7 @@ import type { LiveReaction } from '../services/RoomClient';
 import { boardCards, canEmote, canShowCard, chosenOpen, rabbitAvailable, throwTarget, visibleCards, type PickerState } from '../services/social';
 import { ReactionLayer, ReactionPicker, type SeatPoints } from './Reactions';
 import { stageLayout, type StageLayout, type StageSlot } from '../services/tableStage';
-import { placeBets, type BetBox, type BetEntry, type BetVariant } from '../services/betPlacement';
+import { betLabel, betTextSize, placeBets, type BetBox, type BetEntry, type BetVariant } from '../services/betPlacement';
 import { ChipStack } from './PokerChip';
 import { tableSkinFor } from '../design/tableSkins';
 import { EmptySeatPanel, PlayerPanel, type Badge } from './PlayerPanel';
@@ -25,7 +25,7 @@ import { colors, font, gold } from '../design/tokens';
 import { boardMark, holeMark, winningHighlight, type WinHighlight, type WinMarkKind } from '../services/gameInformation';
 import { WinMark } from './WinMark';
 /** The card as is, or inside its winning-hand mark (only when there is one, so the usual tree is unchanged). */
-const winWrap = (mark: WinMarkKind, width: number, card: ReactNode, key?: string) => mark ? <WinMark key={key} mark={mark} width={width}>{card}</WinMark> : card;
+const winWrap = (mark: WinMarkKind, width: number, card: ReactNode, key?: string, kind: 'board' | 'hole' = 'hole') => mark ? <WinMark key={key} mark={mark} width={width} kind={kind}>{card}</WinMark> : card;
 
 // 6-3 in-game table: the supplied portrait table artwork drawn at its own aspect ratio, with seat
 // panels, cards and the pot placed in the artwork's coordinates (services/tableStage). Presentation
@@ -66,10 +66,11 @@ const stackText = (value: number, hand: HoldemView, inBB: boolean) => ({ stack: 
 const turnMs = (hand: HoldemView, room: LobbyRoom) => hand.turnDurationMs ?? (room.settings?.turnSeconds ?? 30) * 1000;
 
 /** FT-UI-021 bet pill: a chip pile (one svg, capped columns) and the unchanged amount label (chips or BB); size from the placement variant. */
-function BetPill({ chips, label, testID, variant }: { chips: number; label: string; testID: string; variant: BetVariant }) {
-  return <View testID={testID} {...({ dataSet: { betVariant: variant.name } } as object)} style={[styles.bet, { height: variant.h, borderRadius: variant.h / 2, gap: variant.gap, paddingLeft: variant.padLeft, paddingRight: variant.padRight }]}>
+function BetPill({ chips, label, full, testID, variant, size }: { chips: number; label: string; full: string; testID: string; variant: BetVariant; size: number }) {
+  // A short label (1M) keeps the full amount as its accessibility name.
+  return <View testID={testID} accessible accessibilityLabel={full} {...({ dataSet: { betVariant: variant.name } } as object)} style={[styles.bet, { height: variant.h, borderRadius: variant.h / 2, gap: variant.gap, paddingLeft: variant.padLeft, paddingRight: variant.padRight }]}>
     {variant.chip > 0 && <ChipStack amount={chips} chipSize={variant.chip} maxColumns={variant.columns} maxPerColumn={variant.perColumn} label={false} />}
-    <Text numberOfLines={1} style={styles.betText}>{label}</Text>
+    <Text numberOfLines={1} style={[styles.betText, size !== 10 && { fontSize: size, lineHeight: size + 3 }]}>{label}</Text>
   </View>;
 }
 /**
@@ -77,8 +78,10 @@ function BetPill({ chips, label, testID, variant }: { chips: number; label: stri
  * client may not show it any more (left / disconnected, handStatus.showContribution). Keeps the panel one line high.
  */
 function betEntry(player: HandPlayer, hand: HoldemView, room: LobbyRoom, inBB: boolean): BetEntry | null {
-  if (player.roundBet > 0) return { amount: player.roundBet, label: chipLabel(player.roundBet, hand.bigBlind, inBB) };
-  if (showContribution(player, room)) return { amount: player.totalBet, label: `팟 기여 ${chipLabel(player.totalBet, hand.bigBlind, inBB)}` };
+  // Short form only in chip mode (BB amounts are already short); used by the placement as its very last step (FT-UI-025).
+  const short = (v: number) => inBB ? undefined : compactChips(v);
+  if (player.roundBet > 0) return { amount: player.roundBet, label: chipLabel(player.roundBet, hand.bigBlind, inBB), short: short(player.roundBet) };
+  if (showContribution(player, room)) { const s = short(player.totalBet); return { amount: player.totalBet, label: `팟 기여 ${chipLabel(player.totalBet, hand.bigBlind, inBB)}`, short: s && `팟 기여 ${s}` }; }
   return null;
 }
 /**
@@ -88,9 +91,10 @@ function betEntry(player: HandPlayer, hand: HoldemView, room: LobbyRoom, inBB: b
 function TableBets({ stage, hand, inBB, seats, hero, heroPanelHeight }: { stage: StageLayout; hand: HoldemView; inBB: boolean; seats: (BetEntry | null)[]; hero: BetEntry | null; heroPanelHeight?: number }) {
   const potLabel = chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB);
   // placeBets caches its last results, so the one-second timer re-render does not search again.
-  const placed = placeBets({ stage, felt: tableSkinFor('holdem').felt, seats, hero, heroPanelHeight, potLabel });
+  const size = betTextSize(stage.image.width);
+  const placed = placeBets({ stage, felt: tableSkinFor('holdem').felt, seats, hero, heroPanelHeight, potLabel, labelSize: size });
   const pill = (box: BetBox | null, entry: BetEntry | null, testID: string, key: string) => box && entry
-    ? <View key={key} pointerEvents="none" style={[styles.betSpot, { left: box.x, top: box.y + (box.h - box.variant.h) / 2 }]}><BetPill testID={testID} chips={entry.amount} label={entry.label} variant={box.variant} /></View> : null;
+    ? <View key={key} pointerEvents="none" style={[styles.betSpot, { left: box.x, top: box.y + (box.h - box.variant.h) / 2 }]}><BetPill testID={testID} chips={entry.amount} label={betLabel(entry, box.variant)} full={entry.label} variant={box.variant} size={size} /></View> : null;
   return <>{placed.seats.map((box, i) => pill(box, seats[i], 'seat-bet', `b${i}`))}{pill(placed.hero, hero, 'hero-bet', 'hero')}</>;
 }
 /** 6-4-1 (FT-UI-022) dealt seat: animal avatar + black panel, one status pill, fixed size; cards keep their deal/reveal motion. */
@@ -103,7 +107,10 @@ function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole, reveals
     cards={[0, 1].map(i => hideHole ? undefined : cards[i])} durationMs={turnMs(hand, room)} cardSide={cardSide} decorative={!!onPress}
     dimCards={false} renderCard={(card, i, w) => <FoldRevealCard look={seatLook(player, hand, i)} width={w} card={card} flipBack={hand.street === 'complete'}>{winWrap(holeMark(win ?? null, player.id, card), w, <PlayingCard card={card} width={w} motion={reveals?.[`p:${player.id}:${i}`] ?? holeMotion} />)}</FoldRevealCard>} />;
   // Touching another player's seat opens the throw menu (FT-FEAT-011).
-  return onPress ? <Pressable testID="seat-touch" accessibilityRole="button" accessibilityLabel={`${player.nickname} 에게 이모티콘`} android_disableSound onPress={onPress}>{body}</Pressable> : body;
+  // 6-4-6 (FT-UI-013): the touch box is inset 2 px on each side (the drawn panel is not: its edge is glow space), so the
+  // touch boxes of neighbouring seats, which may sit 1–2 px into each other on 320 px screens, never overlap.
+  return onPress ? <Pressable testID="seat-touch" accessibilityRole="button" accessibilityLabel={`${player.nickname} 에게 이모티콘`} android_disableSound onPress={onPress} style={styles.seatTouch}>
+    <View pointerEvents="none" style={styles.seatDrawn}>{body}</View></Pressable> : body;
 }
 type TableProps = {
   social?: TableSocial;
@@ -137,7 +144,6 @@ function Community({ room, hand, stage, inBB, visual, social, connected, win }: 
     {/* 6-4-5: the WINNER pill and the champagne panel already show who won; this line is for screen readers only. */}
     {winners.length > 0 && <Text testID="winner-announce" accessibilityLiveRegion="polite" style={styles.srOnly}>{winnerNames} 승리</Text>}
     <AllInEquity hand={hand} />
-    <WinningFive hand={hand} />
   </>;
   return <View testID="web-community" pointerEvents="box-none" style={StyleSheet.absoluteFill}>
     <View pointerEvents="box-none" style={[styles.potRow, { top: board.bottom + Math.max(4, image.height * 0.008) }]}>
@@ -145,7 +151,7 @@ function Community({ room, hand, stage, inBB, visual, social, connected, win }: 
       {rabbit && <Pressable testID="rabbit-hunt" accessibilityRole="button" accessibilityLabel="래빗 헌팅" disabled={!connected} onPress={social!.onRabbit} style={styles.rabbit}><Text style={styles.rabbitIcon}>🐇</Text></Pressable>}
     </View>
     <View testID="board-cards" pointerEvents="box-none" style={{ position: 'absolute', left: board.cards[0].left, top: board.cards[0].top, height: board.cardWidth * 1.4 }}>
-      <View style={[styles.board, { gap }]}>{boardCards(hand, social?.rabbit, visual?.boardCount ?? hand.board.length).map((slot, i) => <PlayingCard key={`${hand.id}-${i}`} card={slot.card} width={board.cardWidth} motion={slot.rabbit ? social?.reveals[`rabbit:${i}`] : visual?.board[i]} />).map((card, i) => winWrap(boardMark(win, hand.board[i]), board.cardWidth, card, `${hand.id}-w${i}`))}</View>
+      <View style={[styles.board, { gap }]}>{boardCards(hand, social?.rabbit, visual?.boardCount ?? hand.board.length).map((slot, i) => <PlayingCard key={`${hand.id}-${i}`} card={slot.card} width={board.cardWidth} motion={slot.rabbit ? social?.reveals[`rabbit:${i}`] : visual?.board[i]} />).map((card, i) => winWrap(boardMark(win, hand.board[i]), board.cardWidth, card, `${hand.id}-w${i}`, 'board'))}</View>
     </View>
     <View pointerEvents="box-none" style={[styles.info, { left: image.left + image.width * 0.07, width: image.width * 0.86, bottom: stage.height - board.top + 6 }]}>{info}</View>
   </View>;
@@ -277,29 +283,10 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onPic
   </Stage>;
 }
 
-const panel = 'rgba(9,12,11,0.86)';
+const SEAT_TOUCH_INSET = 2;
 const styles = StyleSheet.create({
   arena: { position: 'relative', overflow: 'hidden' },
   position: { position: 'absolute', zIndex: 2 },
-  pod: { alignItems: 'center' },
-  head: { width: '100%', zIndex: 2, position: 'relative' },
-  avatarSlot: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  avatar: { backgroundColor: '#1B2A24', borderWidth: 1, borderColor: 'rgba(185,146,74,0.55)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  avatarLit: { borderColor: gold.base, borderWidth: 1.5 },
-  initial: { color: gold.light, ...font('semibold'), textAlign: 'center' },
-  mini: { position: 'absolute', flexDirection: 'row' },
-  badgeSlot: { position: 'absolute', top: -4 },
-  badges: { flexDirection: 'row', gap: 2 },
-  badge: { minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: '#14201C', color: gold.light, fontSize: 8, lineHeight: 15, textAlign: 'center', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(227,201,138,0.5)', ...font('bold') },
-  dealer: { backgroundColor: '#F4F0E6', color: '#17130B', borderColor: '#F4F0E6' },
-  box: { width: '100%', alignItems: 'stretch', backgroundColor: panel, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(110,104,90,0.45)', paddingHorizontal: 4, paddingBottom: 5 },
-  boxActive: { borderColor: gold.base, borderWidth: 1.5 },
-  boxWinner: { borderColor: gold.light },
-  name: { color: colors.text, fontSize: 11, lineHeight: 13, ...font('medium'), maxWidth: '100%' },
-  stack: { color: gold.light, fontSize: 11, lineHeight: 13, ...font('semibold'), fontVariant: ['tabular-nums'] },
-  status: { color: colors.textSecondary, fontSize: 9, lineHeight: 12, marginTop: 1, ...font('regular'), maxWidth: '100%' },
-  winnerLabel: { color: gold.light, fontSize: 9, lineHeight: 12, ...font('bold'), letterSpacing: 0.4 },
-  center: { textAlign: 'center' },
   betSpot: { position: 'absolute', zIndex: 2 },
   bet: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(6,10,9,0.72)' },
   betText: { color: colors.text, fontSize: 10, lineHeight: 13, ...font('semibold'), fontVariant: ['tabular-nums'] },
@@ -308,11 +295,11 @@ const styles = StyleSheet.create({
   board: { flexDirection: 'row' },
   info: { position: 'absolute', alignItems: 'center', gap: 1 },
   // Visually hidden but read by screen readers (web: clipped 1 px box; native: transparent and out of layout).
+  seatTouch: { marginHorizontal: SEAT_TOUCH_INSET }, seatDrawn: { marginHorizontal: -SEAT_TOUCH_INSET },
   srOnly: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' },
   // (the artwork's logo sits right behind this area, so every line here carries its own dark backing)
   rabbit: { minWidth: 44, minHeight: 36, alignItems: 'center', justifyContent: 'center' }, rabbitIcon: { fontSize: 20 },
   hero: { position: 'absolute', alignItems: 'center', zIndex: 3 },
-  heroBet: { marginBottom: 4 },
   heroCards: { flexDirection: 'row', marginBottom: 2 },
   heroPress: { marginTop: 3 },
   // Fixed line slots in the viewer's block: hand label 2 + 15 + 2, note 2 + 15 (stageLayout already budgets both).

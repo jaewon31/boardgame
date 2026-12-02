@@ -60,15 +60,17 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const done=await wait(A,h=>h.street==='complete','complete');
   check('completed hand hides equity',await A.getByTestId('all-in-equity').count()===0);
   check('two different sidepot winners and chip conservation',done.payouts.length===2&&done.players.reduce((s,p)=>s+p.stack,0)===4500&&done.refunds[0].amount===500);
-  await A.getByRole('button',{name:'승리 카드 5장 보기'}).click();
+  // 6-4-6: no separate button; the per-winner five is in the pot details sheet (the table marks the five itself).
+  check('no separate winning-five button',await A.getByRole('button',{name:'승리 카드 5장 보기'}).count()===0);
+  await A.getByRole('button',{name:'팟 상세 정보',exact:true}).click();
   check('each pot winner has exactly five emphasized cards and two unused cards',await A.getByTestId('winning-five').count()===2&&await A.getByTestId('winning-card').count()===10&&await A.getByTestId('unused-card').count()===4);
   await A.getByTestId('winning-card').last().scrollIntoViewIfNeeded();
   check('last winner cards remain reachable by scrolling',await A.getByTestId('winning-card').last().isVisible());
-  await A.screenshot({path:path.join(out,'winning-five.png')});await A.getByRole('button',{name:'승리 카드 5장 닫기'}).click();
-  await A.getByRole('button',{name:'팟 상세 정보',exact:true}).click();check('settled refund is separate and not counted twice',await A.getByText('A · 반환 25 BB · 팟에서 제외',{exact:true}).count()===1);
+  await A.screenshot({path:path.join(out,'winning-five.png')});
+  check('settled refund is separate and not counted twice',await A.getByText('A · 반환 25 BB · 팟에서 제외',{exact:true}).count()===1);
   await A.screenshot({path:path.join(out,'pot-details.png')});await A.getByRole('button',{name:'팟 상세 정보 닫기'}).click();
   await wait(A,h=>h.id!==done.id&&h.street==='preflop','next hand');
-  check('new hand clears previous rank, equity and winning-five button',await A.getByTestId('current-hand').count()===0&&await A.getByTestId('all-in-equity').count()===0&&await A.getByRole('button',{name:'승리 카드 5장 보기'}).count()===0);
+  check('new hand clears previous rank, equity and the winning-five marks',await A.getByTestId('current-hand').count()===0&&await A.getByTestId('all-in-equity').count()===0&&await A.getByTestId('win-card').count()===0&&await A.getByTestId('win-dim').count()===0);
   for(const p of [C,A]){await p.getByRole('button',{name:'콜 예약',exact:true}).click();await p.waitForFunction(()=>window.e2e.room.room.preAction?.action==='call');}
   await act(B,'call');await wait(A,h=>h.street==='flop','two consecutive reserved actions');
   check('consecutive reservations leave one timer on the final actor only',await A.getByTestId('turn-timer').count()===1&&await A.getByTestId('turn-timer').evaluate(n=>n.closest('[data-testid="web-seat"]')?.getAttribute('aria-label'))==='C 자리');

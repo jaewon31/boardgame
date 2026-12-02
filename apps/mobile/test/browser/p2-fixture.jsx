@@ -12,7 +12,7 @@ const noop=()=>{};
 const player=(id)=>({id,nickname:id,stack:990,roundBet:10,totalBet:10,folded:false,allIn:false,cards:id==='me'?['14s','13h']:null,revealed:false});
 const params=new URLSearchParams(location.search);
 const count=Number(params.get('count')||6),showdown=params.has('showdown');
-const players=Array.from({length:count},(_,i)=>({...player(i===0?'me':'친구'+i),cards:i===0?['14s','13h']:showdown?['10d','12c']:null,revealed:showdown}));
+const players=Array.from({length:count},(_,i)=>({...player(i===0?'me':'친구'+i),cards:i===0?['14s','13h']:showdown?[['10d','12s'],['9c','9d'],['7s','7h'],['6c','6d'],['5s','5h']][(i-1)%5]:null,revealed:showdown}));
 const hand={id:'one',number:2,revision:1,street:showdown?'complete':'flop',board:['14h','10s','8d','12c','2h'],players,pot:20,smallBlind:10,bigBlind:20,dealerId:'me',smallBlindId:'me',bigBlindId:'other',actorId:'me',deadline:Date.now()+600000,legal:showdown?null:{canCheck:false,callAmount:10,canRaise:true,minRaiseTo:40,maxRaiseTo:1000,canAllIn:true},payouts:[],refunds:[],pots:[],lastEvent:'',canReveal:false};
 const review={hand:{...hand,id:'previous',number:1,street:'complete',legal:null,payouts:[{playerId:'me',amount:20,handName:'폴드 승리'}],pots:[{amount:20,winnerIds:['me']}]},events:[{street:'preflop',text:'other: 폴드',board:[],pot:20}],netChips:{me:10,other:-10}};
 window.actions=[];

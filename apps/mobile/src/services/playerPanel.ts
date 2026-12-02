@@ -163,7 +163,7 @@ export function resolveGlow(glow: GlowStyle, env: { reducedMotion: boolean; lowP
 
 /**
  * Panel state of a dealt player from the server state only (FT-UI-022 game application). Same rules as the
- * former seat line (handStatus.handPlayerStatus) and TurnTimer: the clock shows only for the actor, outside a
+ * former seat line (removed in 6-4-6) and TurnTimer: the clock shows only for the actor, outside a
  * runout and before settlement. `contribution` is the caller's chip/BB label when showContribution() is true.
  */
 export function panelStateFor(player: { id: string; folded: boolean; allIn: boolean }, hand: { actorId: string | null; runout?: unknown; street: string; payouts: { playerId: string; amount: number }[] },

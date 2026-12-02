@@ -52,10 +52,13 @@ const gemSurface = load('apps/mobile/src/design/GemSurface.tsx', { './tokens': t
 // FT-UI-026: real reservation rules; the card wrapper is opaque (its PlayingCard child stays visible to the walkers).
 const showReserve = load('apps/mobile/src/services/showReserve.ts', {});
 const foldReveal = { FoldRevealCard: 'FoldRevealCard', FOLD_SCALE: 0.88, CARD_LIFT: 6 };
+const callNoticeState = { first: true };
 // 6-4-5 winning-hand emphasis wrapper (real: a View with a veil or a bar, testID win-card / win-dim).
-const winMark = load('apps/mobile/src/components/WinMark.tsx', { 'react-native': { ...reactNative, StyleSheet: { create: x => x, absoluteFill: {} }, View: 'View' } });
+const winMark = load('apps/mobile/src/components/WinMark.tsx', { 'react-native': { ...reactNative, StyleSheet: { create: x => x, absoluteFill: {}, absoluteFillObject: {} }, Platform: { OS: 'android', select: o => o.android ?? o.default }, View: 'View' } });
 const designModules = {
-  './FoldRevealCard': foldReveal, './WinMark': winMark, '../hooks/useReducedMotion': { useReducedMotion: () => false }, '../services/showReserve': showReserve,
+  './FoldRevealCard': foldReveal, './WinMark': winMark, '../hooks/useReducedMotion': { useReducedMotion: () => false },
+  // FT-UI-018: first-use call warning (a fresh device by default; tests flip `callNoticeState.first`).
+  '../hooks/useCallNotice': { CALL_NOTICE_MS: 5000, useCallNoticeOnce: () => ({ get first() { return callNoticeState.first; }, markSeen() { callNoticeState.first = false; } }) }, '../services/showReserve': showReserve,
   '../design/tokens': tokens, '../design/tableSkins': tableSkins, '../services/tableStage': tableStage,
   '../design/components': components, '../design/MetalIcon': metal, '../design/functionIcons': functionIcons, '../services/playerPanel': playerPanel, './PlayerPanel': PlayerPanel, '../services/betPlacement': betPlacement,
   '../design/actionFinish': actionFinish, '../design/GemSurface': gemSurface,
@@ -79,4 +82,4 @@ const tableButton = ActionButton => ({ ROLE_TONE: { primary: 'approve', secondar
 // The real TableButton on the real GemSurface (role → gem tone, busy/disabled states) for its own unit test.
 const tableButtonModule = load('apps/mobile/src/design/TableButton.tsx', { './GemSurface': gemSurface, './actionFinish': actionFinish, './tokens': tokens,
   'react-native': { ...reactNative, Platform: { OS: 'web' }, Text: 'Text' } });
-module.exports = { tableButton, tableButtonModule, approvalButtons, designModules, showReserve, actionFinish, gemSurface, metal, functionIcons, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };
+module.exports = { callNoticeState, tableButton, tableButtonModule, approvalButtons, designModules, showReserve, actionFinish, gemSurface, metal, functionIcons, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };

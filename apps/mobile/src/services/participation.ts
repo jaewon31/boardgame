@@ -54,7 +54,7 @@ export function participation(room: LobbyRoom, playerId: string | null, connecte
     if (room.seatRestore) return { kind: 'restored', seat, text: `연결이 복구됐어요. ${room.seatRestore.seat + 1}번 자리와 보유 ${chips(room.seatRestore.stack)}을 그대로 이어가요.` };
     if (inHand && !dealt) return { kind: 'waiting-next-hand', seat, text: `${seat + 1}번 자리에 앉았어요. 다음 판부터 카드를 받아요.` };
     if (inHand) return { kind: 'playing', seat, text: `${seat + 1}번 자리 · 게임 참여 중` };
-    if (me?.stack === 0 && !(me.pendingChips)) return { kind: 'waiting-next-hand', seat, text: `${seat + 1}번 자리 · 칩이 없어 다음 판에서 빠져요. 메뉴에서 칩 추가를 요청하세요.` };
+    if (me?.stack === 0 && !(me.pendingChips)) return { kind: 'waiting-next-hand', seat, text: '칩을 모두 잃어 다음 판부터 관전해요' }; // 6-4-6: one line (was two notes on the table); chip add stays in the menu
     return { kind: 'seated', seat, text: room.holdem ? `${seat + 1}번 자리 · 다음 판을 기다리는 중` : `${seat + 1}번 자리 착석 · 게임 시작을 기다리는 중` };
   }
   const mine = room.seatRequests?.find(r => r.playerId === playerId);

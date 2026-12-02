@@ -5,6 +5,7 @@ import { chipLabel, raiseKind, streetBet } from '../services/betting';
 import { GemSurface } from '../design/GemSurface';
 import { GEM_LOOKS, type GemTone } from '../design/actionFinish';
 import { font } from '../design/tokens';
+import { CALL_NOTICE_MS, useCallNoticeOnce } from '../hooks/useCallNotice';
 
 // Bottom action bar for a player dealt into the running hand. Labels follow the server's legal
 // actions on this player's turn (immediate actions). Off turn, FOLD and CALL become server-side
@@ -22,7 +23,8 @@ interface Props {
   /** Raise sheet open: the third button confirms this street total (`amount` null = not a valid amount yet). */
   raise?: { amount: number | null; onConfirm: () => void } | null;
 }
-export const CALL_NOTICE = '무조건 콜 예약: 상대가 더 올려도 자동으로 콜해요. 칩이 모자라면 올인 콜, 낼 칩이 없으면 체크해요.';
+// FT-UI-018 (6-4-6): shown once per device, for 5 s, on the first unconditional call reservation (overlay, never moves the table).
+export const CALL_NOTICE = '상대가 레이즈해도 자동으로 콜합니다.';
 
 const TONES: GemTone[] = ['fold', 'call', 'raise', 'allIn'];
 /** Label ink per gem tone (contrast measured on the rendered gem: ≥ 4.5 in every enabled state). */
@@ -41,6 +43,7 @@ export function actionBarState(hand: HoldemView, playerId: string | null) {
 export function ActionBar({ hand, playerId, connected, inBB, preAction, onAct, onOpenRaise, onPreAction, raise }: Props) {
   const { legal, active, myTurn, owed, kind } = actionBarState(hand, playerId);
   const [notice, setNotice] = useState(false);
+  const callNotice = useCallNoticeOnce();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const chips = (v: number) => chipLabel(v, hand.bigBlind, inBB);
@@ -48,7 +51,8 @@ export function ActionBar({ hand, playerId, connected, inBB, preAction, onAct, o
   function reserve(action: PreActionKind) {
     if (preAction === action) { onPreAction(null); setNotice(false); return; }
     onPreAction(action);
-    if (action === 'call') { setNotice(true); clearTimeout(timer.current); timer.current = setTimeout(() => setNotice(false), 2000); } else setNotice(false);
+    if (action === 'call' && callNotice.first) { callNotice.markSeen(); setNotice(true); clearTimeout(timer.current); timer.current = setTimeout(() => setNotice(false), CALL_NOTICE_MS); }
+    else setNotice(false);
   }
   if (myTurn && legal) {
     const raiseDisabled = !connected || (!legal.canRaise && !legal.canAllIn);
@@ -76,7 +80,7 @@ export function ActionBar({ hand, playerId, connected, inBB, preAction, onAct, o
         <Text style={[styles.text, ink.fold]}>폴드</Text><Text style={[styles.amount, sub.fold]}>{preAction === 'fold' ? '예약됨 ✓' : '예약'}</Text></GemSurface>
       <GemSurface tone="call" accessibilityLabel={preAction === 'call' ? '콜 예약 취소' : '콜 예약'} accessibilityState={{ selected: preAction === 'call', disabled: !can }}
         disabled={!can} selected={preAction === 'call'} style={styles.action} onPress={() => reserve('call')}>
-        <Text style={[styles.text, ink.call]}>{callLabel}{owed > 0 ? ` ${chips(owed)}` : ''}</Text><Text style={[styles.amount, sub.call]}>{preAction === 'call' ? '무조건 콜 예약됨 ✓' : '무조건 콜 예약'}</Text></GemSurface>
+        <Text style={[styles.text, ink.call]}>{callLabel}{owed > 0 ? ` ${chips(owed)}` : ''}</Text><Text numberOfLines={1} style={[styles.amount, sub.call]}>{preAction === 'call' ? '무조건 예약 ✓' : '무조건 예약'}</Text></GemSurface>
       <GemSurface tone="raise" accessibilityLabel={`${raiseLabel} (내 차례에만)`} disabled style={styles.action} onPress={() => {}}>
         <Text style={[styles.text, ink.raise]}>{raiseLabel}</Text></GemSurface>
     </View>

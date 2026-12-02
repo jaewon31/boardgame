@@ -1,11 +1,10 @@
 // 6-4-3 (FT-UI-017) raise sheet + 6-4-4 (FT-UI-023) gem action buttons — independent preview (test fixture, not an
 // app route). Reference: docs/design/references/raise-panel-prototype.png. The game screen is untouched: "기존" blocks
-// render today's real RaisePanel / ActionBar; "신규" blocks render RaiseSheet / GemSurface with the same betting functions.
+// render the real ActionBar (the legacy RaisePanel was removed in 6-4-6); "신규" blocks render RaiseSheet / GemSurface with the same betting functions.
 import React, { useCallback, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Panel, colors, gold, typography, responsiveLayout, loadDesignFonts, font } from '../../src/design';
-import { RaisePanel } from '../../src/components/RaisePanel';
 import { RaiseSheet, useRaiseDraft } from '../../src/components/RaiseSheet';
 import { RaiseGaugeDock } from '../../src/components/RaiseGaugeMetal';
 import { ActionBar } from '../../src/components/ActionBar';
@@ -22,7 +21,7 @@ function Section({ id, title, children }) {
   return <Panel testID={id}><View style={{ gap: 12 }}><Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>{title}</Text>{children}</View></Panel>;
 }
 
-// ── Hand states (HoldemView subset used by ActionBar / RaisePanel / RaiseSheet) ─────────────────────────────
+// ── Hand states (HoldemView subset used by ActionBar / RaiseSheet) ─────────────────────────────
 // Default = the reference: flop, pot 6,000, an opponent bet 400, my stack 26,400, blinds 100/200.
 function mkHand({ street = 'flop', facing = 400, stack = 26_400, actor = true, folded = false } = {}) {
   const players = [
@@ -41,15 +40,6 @@ const HAND = mkHand(), CHECK = mkHand({ facing: 0 }), SHOVE = mkHand({ facing: 3
 /** Today's bar (real component). */
 const LegacyBar = ({ hand, connected = true, preAction = null }) => <ActionBar hand={hand} playerId="me" connected={connected} inBB={false} preAction={preAction} onAct={noop} onOpenRaise={noop} onPreAction={noop} />;
 
-// ── Today's raise panel: centre modal card, title + "닫기 ✕", real RaisePanel ───────────────────────────────
-function LegacyPanel({ hand = HAND, inBB = false, testID = 'rp-legacy-panel' }) {
-  return <View testID={testID} style={{ width: '100%', maxWidth: 480, backgroundColor: '#14271F', padding: 16, borderRadius: 22, gap: 10 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Text style={{ color: '#F4F0E6', fontSize: 14, lineHeight: 18, fontWeight: '600' }}>레이즈 금액</Text>
-      <View style={{ paddingHorizontal: 8, minHeight: 44, justifyContent: 'center' }}><Text style={{ color: gold.light, fontSize: 13, fontWeight: '600' }}>닫기 ✕</Text></View></View>
-    <RaisePanel hand={hand} legal={hand.legal} inBB={inBB} connected onSubmit={noop} />
-  </View>;
-}
 /** A RaiseSheet pinned to one state. */
 /** Adopted A layout: sheet without the gauge column + the stand-alone gauge at its right (bottoms aligned). */
 function Detached({ hand, draft, connected = true, length = 160, children }) {
@@ -105,9 +95,9 @@ function Preview() {
       <Text accessibilityRole="header" style={[typography.display, { color: colors.goldLight, paddingHorizontal: narrow ? 10 : 0 }]}>레이즈 패널 · 액션 버튼 프리뷰</Text>
       <Caption style={{ paddingHorizontal: narrow ? 10 : 0 }}>6-4-3 FT-UI-017 · 6-4-4 FT-UI-023 · 게임 화면 미적용 · 기준 docs/design/references/raise-panel-prototype.png</Caption>
 
-      <Section id="rp-compare" title="기존 / 신규 레이즈 패널 (플롭 · 상대 베팅 400 · 보유 26,400)">
+      <Section id="rp-compare" title="레이즈 패널 A / B (플롭 · 상대 베팅 400 · 보유 26,400)">
         <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }, bleed]}>
-          <View style={cell}><Caption>기존 (실제 RaisePanel · 가운데 모달 카드)</Caption><LegacyPanel /></View>
+          {/* 6-4-6: the legacy centre-modal RaisePanel was removed from the app; its look is kept in docs/design/references and the 6-4-3 report. */}
           <View style={cell}><Caption>신규 A (채택) · 세 번째 버튼으로 확정 · 게이지는 패널 밖 오른쪽</Caption><SheetState initial={{ chips: 1_200 }} bar /></View>
           <View style={cell}><Caption>신규 B · 패널 안에 확정·올인 줄 유지 (현재 방식)</Caption><SheetState initial={{ chips: 1_200 }} confirm="panel" /></View>
         </View>

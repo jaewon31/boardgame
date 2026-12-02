@@ -10,7 +10,6 @@ test('rendered table gives all players identical hole motion and hides pending b
   if(id in designModules)return designModules[id];
   if(id==='./GameInformation')return require('./game-information-harness.cjs').components;
   if(id==='../services/gameInformation')return require('./game-information-harness.cjs').info;
-  if(id==='./WinnerGlow')return {WinnerGlow:'WinnerGlow'};
   if(id==='./PokerCards')return {PlayingCard:'PlayingCard'};
   if(id==='./PokerChip')return {ChipStack:'ChipStack'};
   if(id==='../services/betting')return {chipLabel:v=>String(v)};

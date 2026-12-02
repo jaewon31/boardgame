@@ -26,13 +26,13 @@ const GREY = { color: '#3E4446', opacity: 0.55 } as const;
 
 /**
  * `card` = what this viewer may see: the face for the owner, nothing (back) for others until it is public.
- * `children` replaces the drawn face (the game passes its PlayingCard so deal / reveal motions stay as they were);
- * then the game's own motion does the flip and `flip` should stay false.
+ * `children` is the card itself (the game's PlayingCard: deal and reveal flips are its motion, one implementation for the
+ * game and the preview — 6-4-6 removed this component's own back → face turn).
  * `flipBack` (settled hand): a shown card hidden again turns face → back for viewers who lose the face (the old face is
  * drawn over the child for the first half of the turn). Never on a new hand or for the owner, who keeps the face.
  */
-export function FoldRevealCard({ card, look, width, onPress, onFlip, testID, children, flip = !children, flipBack = false, accessibilityLabel }: { card?: Card; look: CardLook; width: number; onPress?: () => void; onFlip?: () => void;
-  testID?: string; children?: ReactNode; flip?: boolean; flipBack?: boolean; accessibilityLabel?: string }) {
+export function FoldRevealCard({ card, look, width, onPress, onFlip, testID, children, flipBack = false, accessibilityLabel }: { card?: Card; look: CardLook; width: number; onPress?: () => void; onFlip?: () => void;
+  testID?: string; children: ReactNode; flipBack?: boolean; accessibilityLabel?: string }) {
   const reduced = useReducedMotion();
   const lifted = look === 'reserved' || look === 'shown', grey = look === 'folded';
   const scale = useRef(new Animated.Value(grey ? FOLD_SCALE : 1)).current;
@@ -40,42 +40,34 @@ export function FoldRevealCard({ card, look, width, onPress, onFlip, testID, chi
   const dim = useRef(new Animated.Value(grey ? 1 : 0)).current;
   const gold = useRef(new Animated.Value(lifted ? 1 : 0)).current;
   const sparkle = useRef(new Animated.Value(0)).current;
-  const turn = useRef(new Animated.Value(1)).current; // 1 = flat; a flip runs 0 → 1 with the face swapped in at the edge
-  const [face, setFace] = useState<Card | undefined>(card);
+  const turn = useRef(new Animated.Value(1)).current; // 1 = flat; a hide turn runs 0 → 1 with the back opening at the edge
   /** The face still drawn during the first half of a hide flip. */
   const [cover, setCover] = useState<Card | undefined>();
   const prev = useRef({ card, look });
   useLayoutEffect(() => {
     const t = (v: Animated.Value, to: number) => Animated.timing(v, { toValue: to, duration: CARD_STATE_MS, easing: Easing.out(Easing.cubic), useNativeDriver: true });
     const was = prev.current;
-    const flipping = flip && !was.card && !!card; // back → face (became public)
     const becameShown = look === 'shown' && was.look !== 'shown';
     const hiding = flipBack && was.look === 'shown' && look !== 'shown' && !!was.card && !card; // face → back (hidden again)
     prev.current = { card, look };
     if (reduced) {
       scale.setValue(grey ? FOLD_SCALE : 1); lift.setValue(lifted ? -CARD_LIFT : 0); dim.setValue(grey ? 1 : 0); gold.setValue(lifted ? 1 : 0);
-      sparkle.setValue(0); turn.setValue(1); setFace(card); setCover(undefined); if (flipping || hiding) onFlip?.(); return;
+      sparkle.setValue(0); turn.setValue(1); setCover(undefined); if (hiding) onFlip?.(); return;
     }
     const parts: Animated.CompositeAnimation[] = [t(scale, grey ? FOLD_SCALE : 1), t(lift, lifted ? -CARD_LIFT : 0), t(dim, grey ? 1 : 0), t(gold, lifted ? 1 : 0)];
-    // Sparkle: one short bright pass right after the card becomes public (after the flip when there is one).
-    if (becameShown) parts.push(Animated.sequence([Animated.delay(flipping || !flip ? CARD_STATE_MS / 2 : 0),
+    // Sparkle: one short bright pass right after the card becomes public (half a state change in, while the card's own flip opens).
+    if (becameShown) parts.push(Animated.sequence([Animated.delay(CARD_STATE_MS / 2),
       Animated.timing(sparkle, { toValue: 1, duration: SPARKLE_MS * 0.3, easing: Easing.out(Easing.quad), useNativeDriver: true }),
       Animated.timing(sparkle, { toValue: 0, duration: SPARKLE_MS * 0.7, easing: Easing.in(Easing.quad), useNativeDriver: true })]));
     let id: ReturnType<typeof setTimeout> | undefined;
-    if (flipping) {
+    if (hiding) {
       onFlip?.();
-      turn.setValue(0);
-      // First half shows the back edge-on, then the face opens: one ~220 ms turn in total.
-      id = setTimeout(() => setFace(card), CARD_STATE_MS / 2);
-      parts.push(t(turn, 1));
-    } else if (hiding) {
-      onFlip?.();
-      setFace(card); setCover(was.card);
+      setCover(was.card);
       turn.setValue(0);
       // First half: the old face turns edge-on; then the back (the child) opens. Same ~220 ms turn as a show.
       id = setTimeout(() => setCover(undefined), CARD_STATE_MS / 2);
       parts.push(t(turn, 1));
-    } else { setFace(card); setCover(undefined); }
+    } else setCover(undefined);
     const a = Animated.parallel(parts); a.start();
     return () => { if (id) clearTimeout(id); a.stop(); };
   }, [card, look, reduced]);
@@ -89,7 +81,7 @@ export function FoldRevealCard({ card, look, width, onPress, onFlip, testID, chi
       {/* Soft glow where shadows render (web, iOS); Android keeps the two rims. */}
       <View style={[StyleSheet.absoluteFill, { borderRadius: r, shadowColor: '#F0D68C', shadowOpacity: 0.55, shadowRadius: b * 2.5, shadowOffset: { width: 0, height: 0 } }]} />
     </Animated.View>}
-    {children ?? <CardFace card={face} back={!face} width={width} />}
+    {children}
     {cover && <View pointerEvents="none" style={StyleSheet.absoluteFill}><CardFace card={cover} width={width} /></View>}
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: r, backgroundColor: GREY.color, opacity: Animated.multiply(dim, GREY.opacity) }]} />
     {lifted && <Animated.View testID="card-gold" pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: r, borderWidth: b, borderColor: GOLD, opacity: gold }]} />}

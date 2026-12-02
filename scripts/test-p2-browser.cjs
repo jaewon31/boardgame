@@ -39,7 +39,7 @@ const ids=['00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-00000
     assert.ok(cards.length>=count*2+5);
     for(const r of cards)assert.ok(r.x>=-1&&r.y>=-1&&r.x+r.w<=width+1&&r.y+r.h<=height+1,JSON.stringify({width,height,count,r}));
     for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){const a=cards[i],b=cards[j];assert.ok(Math.min(a.x+a.w,b.x+b.w)<=Math.max(a.x,b.x)+1||Math.min(a.y+a.h,b.y+b.h)<=Math.max(a.y,b.y)+1,'overlapping cards');}
-    await page.getByRole('button',{name:'핸드 히스토리 열기'}).click();assert.equal(await page.getByTestId('web-review').isVisible(),true);
+    await page.getByRole('button',{name:'핸드 히스토리 열기'}).click();assert.equal(await page.getByTestId('web-review').isVisible(),true,JSON.stringify({width,count,step:'history open'}));
     if(count===6)await page.screenshot({path:path.join(out,`after-${width}-history.png`)});
     await page.getByRole('button',{name:'히스토리 닫기'}).click();
    }

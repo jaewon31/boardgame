@@ -61,7 +61,8 @@ export function finalHandName(hand: HoldemView, playerId: string, viewer: string
   const player = hand.players.find(p => p.id === playerId);
   const publicCards = player && (player.revealed || player.id === viewer) && !player.folded ? player.cards : null;
   if (!publicCards || publicCards.length !== 2 || hand.board.length !== 5) return payout ? payout.handName : null;
-  return evaluate([...publicCards, ...hand.board]).name;
+  // Display only: impossible input (a repeated card) must not take the review down (6-4-6).
+  try { return evaluate([...publicCards, ...hand.board]).name; } catch { return null; }
 }
 /** Main and side pots with winners (display merge from the server when present). */
 export function reviewPots(hand: HoldemView): { amount: number; winnerIds: string[] }[] {

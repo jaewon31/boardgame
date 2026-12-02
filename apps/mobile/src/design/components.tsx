@@ -161,7 +161,8 @@ const styles = StyleSheet.create({
   button: { minHeight: layout.buttonHeight, minWidth: layout.touchTarget, padding: space.md, borderRadius: radius.button,
     borderWidth: border.thin, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   compact: { minHeight: layout.touchTarget, padding: space.sm },
-  actionPadding: { paddingHorizontal: space.sm },
+  // FT-BUG-019 (6-4-6): 4 px sides so a tracked caps label (CHECK, 56.6 px) fits a 74 px button at 320 px on one line.
+  actionPadding: { paddingHorizontal: space.xs },
   buttonContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, maxWidth: '100%' },
   label: { flexShrink: 1 }, selected: { borderColor: colors.highlight, borderWidth: border.selected }, disabled: { opacity: opacity.disabled },
   surface: { borderWidth: border.thin, overflow: 'hidden' },

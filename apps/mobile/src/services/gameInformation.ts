@@ -1,5 +1,8 @@
 import type { Card, HoldemView } from '@boardgame/shared';
-import { evaluate } from '@boardgame/shared';
+import { evaluate as evaluateStrict } from '@boardgame/shared';
+
+/** Display-only evaluation: impossible input (a repeated card) yields null instead of throwing (6-4-6). The server settles hands itself. */
+function evaluate(cards: Card[]) { try { return evaluateStrict(cards); } catch { return null; } }
 
 export function currentHand(hand: HoldemView, playerId: string | null, boardCount = hand.board.length) {
   const player = hand.players.find(p => p.id === playerId);
@@ -12,7 +15,7 @@ export function winningHands(hand: HoldemView) {
     const player = hand.players.find(p => p.id === payout.playerId);
     if (payout.amount <= 0 || !player?.revealed || player.cards?.length !== 2) return [];
     const best = evaluate([...player.cards, ...hand.board]);
-    if (best.name !== payout.handName) return [];
+    if (!best || best.name !== payout.handName) return [];
     return [{ player, best, pots: (hand.potDisplay?.pots ?? hand.pots).flatMap((p, i) => p.winnerIds.includes(player.id) ? [i] : []) }];
   });
 }
@@ -50,8 +53,8 @@ export function winningHighlight(hand: HoldemView): WinHighlight | null {
   return { board: same ? onBoard[0] : null, hole: Object.fromEntries(winners.map((w, i) => [w.player.id, w.player.cards!.filter(c => fives[i].includes(c))])) };
 }
 function fewestHole(hole: Card[], board: Card[], best: { score: number; cards: Card[] }): Card[] {
-  if (evaluate(board).score === best.score) return board;
-  for (const card of hole) { const one = evaluate([card, ...board]); if (one.score === best.score) return one.cards; }
+  if (evaluate(board)?.score === best.score) return board;
+  for (const card of hole) { const one = evaluate([card, ...board]); if (one?.score === best.score) return one.cards; }
   return best.cards;
 }
 /** Look of one card under the emphasis: in the five, outside it (dimmed, still readable), or untouched. */

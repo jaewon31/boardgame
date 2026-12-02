@@ -29,13 +29,13 @@ const physicalSeatStubs = { '../services/participation': { canPickSeat: () => fa
   '../services/handStatus': compile('apps/mobile/src/services/handStatus.ts', {}),
   // FT-FEAT-011 (real pure helpers; the reaction layer is opaque here).
   '../services/social': compile('apps/mobile/src/services/social.ts', {}), './Reactions': { ReactionLayer: 'ReactionLayer', ReactionPicker: 'ReactionPicker' } };
-function harness({ legal = {}, connected = true, error = null } = {}) {
+function harness({ legal = {}, connected = true, error = null, inBB = false, bigBlind = 20 } = {}) {
   const states = [], actions = [], alerts = [];
   let cursor = 0, nodes = [];
   const native = { ...Object.fromEntries(['View', 'Text', 'Pressable', 'TextInput', 'Modal', 'KeyboardAvoidingView'].map(x => [x, x])), useWindowDimensions: () => ({ width: 390, height: 844 }),
     Keyboard: { addListener: () => ({ remove() {} }) } };
   Object.assign(native, { StyleSheet: { create: x => x }, Platform: { OS: 'android' }, Alert: { alert: (...args) => alerts.push(args) } });
-  const hand = { id: 'h', revision: 1, number: 1, street: 'preflop', smallBlind: 10, bigBlind: 20, pot: 30,
+  const hand = { id: 'h', revision: 1, number: 1, street: 'preflop', smallBlind: bigBlind / 2, bigBlind, pot: 30,
     players: [{ id: 'me', nickname: 'ME', roundBet: 10, stack: 990 }], payouts: [], refunds: [], pots: [],
     actorId: 'me', lastEvent: '개인 패를 배분하고 블라인드를 냈습니다.',
     legal: legal === null ? null : { minRaiseTo: 40, maxRaiseTo: 1000, canRaise: true, canAllIn: true, canCheck: false, callAmount: 10, ...legal } };
@@ -49,7 +49,7 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
   const RaiseControls = compile('apps/mobile/src/components/RaiseControls.tsx', { react, 'react-native': native, './ActionBar': ActionBar, './RaiseSheet': RaiseSheet,
     './RaiseGaugeMetal': { RaiseGaugeDock: 'RaiseGaugeDock' }, '../design/actionFinish': actionFinish });
   const { GameScreen } = compile('apps/mobile/src/screens/GameScreen.tsx', { ...designModules,
-    '../hooks/useBettingUnit': { useBettingUnit: () => react.useState(false) },
+    '../hooks/useBettingUnit': { useBettingUnit: () => react.useState(inBB) },
     '../hooks/useShowReservations': { useShowReservations: () => ({ cards: [false, false], reserving: false, toggle() {}, tap() {}, canTap: () => false }) },
     react,
     'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
@@ -152,7 +152,7 @@ test('fold, call and check keep their original actions', () => {
 test('pot renders with the board; names and chips sit on seat panels, only deliberate tags carry their own backing', () => {
   const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', {
     'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', Pressable: 'Pressable', Image: 'Image', ScrollView: 'ScrollView', StyleSheet: { create: x => x } },
-    './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' }, './PokerChip': { ChipStack: 'ChipStack' }, ...designModules,
+    './PokerCards': { PlayingCard: 'PlayingCard' }, './PokerChip': { ChipStack: 'ChipStack' }, ...designModules,
     '../services/betting': betting, ...physicalSeatStubs,
   });
   for (const won of [false, true]) {
@@ -187,4 +187,20 @@ test('pot renders with the board; names and chips sit on seat panels, only delib
       assert.equal(style.backgroundColor, undefined, JSON.stringify(node.props.children)); assert.equal(style.borderWidth, undefined);
     }
   }
+});
+
+// 6-4-6 (FT-UI-019): moved from the removed legacy RaisePanel tests — sending happens through the game's bar.
+test('BB mode on the game bar: a BB total is sent as whole chips; chip/BB toggles keep the exact chips', () => {
+  const h = harness({ inBB: true }); h.press('레이즈 금액 선택');
+  h.input('2.5');
+  h.press('레이즈 2.5 BB 확정');
+  assert.deepEqual(h.actions, [['raise', 50]], 'integer chips sent');
+  const t = harness({ bigBlind: 300, legal: { minRaiseTo: 600, maxRaiseTo: 5000 } }); t.press('레이즈 금액 선택');
+  t.input('1001');
+  for (let i = 0; i < 3; i++) t.press('칩과 BB 표시 전환'); // chips → BB → chips → BB
+  t.press('칩과 BB 표시 전환');                          // back to chips
+  t.render();                                           // React re-renders after the sheet's unit sync (setState in render)
+  assert.equal(t.nodes().find(n => n.type === 'TextInput').props.value, '1001');
+  t.press('레이즈 1,001 확정');
+  assert.deepEqual(t.actions, [['raise', 1001]], 'the exact chips survive the toggles');
 });

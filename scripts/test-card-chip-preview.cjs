@@ -38,7 +38,8 @@ const serveOnly = process.argv.includes('--serve');
     check('52 classic cards', await page.getByTestId('classic-card').count() === 52);
     check('9 chip denominations at 36px', await page.getByTestId('chip-single').count() === 9);
     check('mixed piles render', await page.getByTestId('mixed-stack').count() === 5);
-    check('legacy and classic rows both present', await page.getByTestId('compare-legacy').count() === 1 && await page.getByTestId('compare-classic').count() === 1);
+    // 6-4-6: the legacy CardArtwork row is gone with the component; the adopted face is still checked below.
+    check('adopted classic row present, legacy CardArtwork gone', await page.getByTestId('compare-classic').count() === 1 && await page.getByTestId('compare-legacy').count() === 0);
     // Classic faces: ivory body, red/black suits, blue back, no pure white face.
     const fills = await page.getByTestId('compare-classic').locator('rect, path, circle').evaluateAll(n => n.map(e => (e.getAttribute('fill') || '').toUpperCase()));
     check('ivory face (no #FFFFFF face)', fills.includes('#F4EEDD') && !fills.includes('#FFFFFF'));
@@ -91,7 +92,7 @@ const serveOnly = process.argv.includes('--serve');
       for (const n of [6, 10]) await page.getByTestId(`table-${n}`).screenshot({ path: path.join(out, `table-${n}-${w}.png`) });
       if (w === 390 || w === 1440) for (const id of ['tune-compare', 'compare-cards', 'card-sizes', 'card-context', 'card-features', 'chips-single', 'chips-stacks', 'bet-compare'])
         await page.getByTestId(id).screenshot({ path: path.join(out, `${id}-${w}.png`) });
-      if (w === 390) for (const key of ['legacy', 'round1']) {
+      if (w === 390) for (const key of ['round1']) {
         await page.getByTestId(`table-variant-${key}`).click(); await page.waitForTimeout(120);
         for (const n of [6, 10]) await page.getByTestId(`table-${n}`).screenshot({ path: path.join(out, `table-${n}-${w}-${key}.png`) });
         await page.getByTestId('table-variant-adopted').click(); await page.waitForTimeout(120);
