@@ -16,10 +16,12 @@ interface Props {
   onResolveRebuy?: (requestId: string, approve: boolean) => void;
 }
 export function ApprovalPanel({ room, playerId, connected, onResolveSeat, onResolveRebuy }: Props) {
-  if (room.hostId !== playerId) return null;
-  const seats = room.seatRequests ?? [];
-  const chips = onResolveRebuy ? (room.rebuyRequests ?? []).filter(r => r.playerId !== playerId) : [];
+  const host = room.hostId === playerId;
+  const seats = host ? room.seatRequests ?? [] : [];
+  const chips = host && onResolveRebuy ? (room.rebuyRequests ?? []).filter(r => r.playerId !== playerId) : [];
+  // Hook before the host check: the host can change while the menu is open (hook order must not change).
   const { locked, lock } = useDecisionLock([...seats.map(r => r.id), ...chips.map(r => r.id)]);
+  if (!host) return null;
   return <View testID="approval-panel" style={styles.panel}>
     {seats.length === 0 && chips.length === 0 && <Text style={styles.empty}>기다리는 요청이 없어요.</Text>}
     {seats.map(r => <View key={r.id} testID="seat-request" style={styles.request}>

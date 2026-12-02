@@ -6,14 +6,19 @@
 // ?approvals=1 (6-4-4 menu / host approval checks): one pending seat request and one chip request for me (the host), rebuy and
 // stand-up entries in the menu. A decision is recorded in window.actions and the request disappears 700 ms later (the server's
 // next snapshot); window.holdRequests = true keeps it (the processing state stays on screen).
+// 6-4-5 winner look (scenario=showdown): &win=single (default: one winner, trips) | split (the board plays, three winners share)
+// | side (main pot: p2 straight to the queen with a 9; side pot: me, straight to the ace — different board cards); hand names come from the shared evaluator like the server's.
+// window.setScenario(name) swaps the scene live (e.g. showdown → bets = the next hand is dealt; the winner look must go).
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GameScreen } from '../../src/screens/GameScreen';
 import { useWebLayout } from '../../src/services/useWebLayout.web';
+import { evaluate } from '../../../../packages/shared/src/handEvaluation';
 
 const q = new URLSearchParams(location.search);
-const seats = Math.max(2, Math.min(10, Number(q.get('seats') ?? 6))), scenario = q.get('scenario') ?? 'bets';
+const seats = Math.max(2, Math.min(10, Number(q.get('seats') ?? 6)));
+let scenario = q.get('scenario') ?? 'bets';
 const noop = () => {};
 const NAMES = ['나', '아주긴닉네임플레이어', 'VeryLongNickname_01', '민수', '지훈', '서연', '하은', '도운', '유나', '태오'];
 const HOLE = [['14s', '13d'], ['12h', '12c'], ['9s', '9h'], ['7d', '7c'], ['14c', '3h'], ['11s', '10s'], ['6h', '5h'], ['3c', '3d'], ['13s', '4c'], ['10d', '9d']];
@@ -45,14 +50,22 @@ function build(actorOverride) {
     const visible = id === 'me' || revealed;
     return { id, nickname: NAMES[i], stack, roundBet, totalBet: totalBet || roundBet, folded, allIn, cards: visible ? HOLE[i] : null, revealed };
   });
-  const board = { raise: ['2c', '8h', '11d'], bets: ['13h', '9c', '2d', '5s'], sidepot: ['13h', '9c', '2d'], runout: ['13h', '9c', '2d', '12d'], showdown: ['13h', '9c', '2d', '12d', '8s'], rabbit: ['13h', '9c', '2d'] }[scenario];
+  const winMode = q.get('win') ?? 'single';
+  const board = { raise: ['2c', '8h', '11d'], bets: ['13h', '9c', '2d', '5s'], sidepot: ['13h', '9c', '2d'], runout: ['13h', '9c', '2d', '12d'],
+    showdown: winMode === 'split' ? ['6c', '7s', '8d', '9c', '10h'] : winMode === 'side' ? ['10h', '11d', '4c', '12d', '8s'] : ['13h', '9c', '2d', '12d', '8s'], rabbit: ['13h', '9c', '2d'] }[scenario];
   const street = { raise: 'flop', bets: 'turn', sidepot: 'flop', runout: 'turn', showdown: 'complete', rabbit: 'complete' }[scenario];
   const live = players.filter(p => !p.folded).map(p => p.id);
   const total = players.reduce((a, p) => a + p.totalBet, 0) + (scenario === 'bets' ? 4_000 : 0);
   const pots = scenario === 'sidepot' ? [{ amount: 300 * live.length, eligibleIds: live }, { amount: 2_100 * (live.length - 1), eligibleIds: live.filter(id => id !== 'p3') }, { amount: total - 300 * live.length - 2_100 * (live.length - 1), eligibleIds: live.filter(id => id !== 'p3' && id !== 'p2') }]
     : scenario === 'runout' || scenario === 'showdown' ? [{ amount: 120_000, eligibleIds: live }, { amount: Math.max(0, total - 120_000), eligibleIds: live.slice(0, 2) }] : [{ amount: total, eligibleIds: live }];
   const settled = street === 'complete';
-  const payouts = scenario === 'showdown' ? [{ playerId: 'p1', amount: pots[0].amount + pots[1].amount, handName: '트리플' }] : scenario === 'rabbit' ? [{ playerId: 'me', amount: total, handName: '폴드 승리' }] : [];
+  // Showdown winners per pot: single = p1 takes both pots; split = me, p1, p2 share both (the board plays); side = p2 wins the main pot (an
+  // all-in short stack in this variant), me the side pot.
+  const potWinners = winMode === 'split' ? [['me', 'p1', 'p2'], ['me', 'p1']] : winMode === 'side' ? [['p2'], ['me']] : [['p1'], ['p1']];
+  const nameOf = id => evaluate([...players.find(p => p.id === id).cards, ...board]).name;
+  const showdownPay = () => { const paid = {}; pots.forEach((p, i) => potWinners[i].forEach(id => { paid[id] = (paid[id] ?? 0) + Math.floor(p.amount / potWinners[i].length); }));
+    return Object.entries(paid).map(([playerId, amount]) => ({ playerId, amount, handName: nameOf(playerId) })); };
+  const payouts = scenario === 'showdown' ? showdownPay() : scenario === 'rabbit' ? [{ playerId: 'me', amount: total, handName: '폴드 승리' }] : [];
   const actorId = actorOverride !== undefined ? actorOverride : scenario === 'raise' ? (mine ? ids[Math.min(3, seats - 1)] : 'me') : scenario === 'bets' ? 'me' : scenario === 'sidepot' ? (ids[4] && !players[4].folded ? ids[4] : null) : null;
   const hand = {
     id: `h-${scenario}`, number: 12, revision: 1, street, board, players, pot: total,
@@ -62,9 +75,9 @@ function build(actorOverride) {
       : { canCheck: false, callAmount: 999_400, canRaise: false, minRaiseTo: 0, maxRaiseTo: 0, canAllIn: true },
     canReveal: false, lastEvent: '', allInShowdown: scenario === 'runout' || scenario === 'showdown',
     runout: scenario === 'runout' ? { phase: 'dealing', nextStreet: 'river', deadline: now + 600_000, playerId: null, card: null } : null,
-    payouts, refunds: [], pots: settled ? pots.map((p, i) => ({ amount: p.amount, winnerIds: [payouts[0]?.playerId ?? 'me'] })) : [],
+    payouts, refunds: [], pots: settled ? pots.map((p, i) => ({ amount: p.amount, winnerIds: scenario === 'showdown' ? potWinners[i] : [payouts[0]?.playerId ?? 'me'] })) : [],
     potDisplay: { phase: settled ? 'complete' : scenario === 'runout' ? 'runout' : 'betting', total, pending: players.reduce((a, p) => a + p.roundBet, 0),
-      pots: pots.map((p, i) => ({ ...p, winnerIds: settled ? [payouts[0]?.playerId ?? 'me'] : [], settlementIndexes: settled ? [i] : [] })), refunds: [] },
+      pots: pots.map((p, i) => ({ ...p, winnerIds: settled ? scenario === 'showdown' ? potWinners[i] : [payouts[0]?.playerId ?? 'me'] : [], settlementIndexes: settled ? [i] : [] })), refunds: [] },
   };
   // A previous settled hand for the review panel (showdown with side pot, shown cards).
   const reviewHand = { ...hand, id: 'h-prev', number: 11, street: 'complete', legal: null, actorId: null, runout: null, board: ['13h', '9c', '2d', '12d', '8s'],
@@ -95,6 +108,7 @@ function Fixture() {
   const resolve = kind => (id, approve) => { window.actions.push([kind, id, approve]);
     if (!window.holdRequests) setTimeout(() => { done.add(id); setDone(n => n + 1); }, 700); };
   window.setMine = v => { mine = v; setMineState(v); };
+  window.setScenario = v => { scenario = v; setMineState({ scenario: v }); };
   const room = build(actor);
   // 6-4-2: ?chat=1 adds a chat with one message from another player (chat button + unread badge on the table).
   const [chat, setChat] = useState(q.get('chat') === '1' ? { session: 'chat-1', loading: false, hasMore: false, messages: [] } : null);

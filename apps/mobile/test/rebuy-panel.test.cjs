@@ -1,11 +1,11 @@
-const { approvalButtons } = require('./design-stubs.cjs');
+const { approvalButtons, tableButton } = require('./design-stubs.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
-// FT-FEAT-005 rebuy UI: request form, host approval rows, request/decision status. Server state only.
+// FT-FEAT-005 rebuy UI: request form, request/decision status (host approval rows: ApprovalPanel). Server state only.
 const root = path.resolve(__dirname, '../../..');
 const jsx = (type, props) => ({ type, props: props || {} });
 function compile(file, imports) {
@@ -25,7 +25,7 @@ const ActionButton = props => jsx('ActionButton', props);
 // Real shared settings helpers (rebuyLimit, defaults) compiled the same way.
 const shared = compile('packages/shared/src/settings.ts', {});
 const { RebuyPanel, RebuyForm, parseRebuyAmount, roomRebuyLimit } = compile('apps/mobile/src/components/RebuyPanel.tsx', {
-  react: { useState: v => [v, () => {}] }, 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '@boardgame/shared': shared,
+  react: { useState: v => [v, () => {}] }, 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton), '@boardgame/shared': shared,
 });
 const text = node => node == null || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props.children) : String(node);
 function walk(root) {
@@ -68,16 +68,22 @@ test('request form shows current chips, requested chips and expected balance; su
   assert.deepEqual(typed, ['123'], 'digits only');
 });
 
-test('host sees requester, current chips, request and expected chips with approve/reject', () => {
+// 6-4-5: chip approvals moved out of the rebuy panel into the single host section (ApprovalPanel, top of the menu).
+test('host sees requester, current chips, request and expected chips with approve/reject in the host approval section only', () => {
+  const { ApprovalPanel } = compile('apps/mobile/src/components/ApprovalPanel.tsx', { 'react-native': native, './ApprovalButtons': approvalButtons(ActionButton) });
   const calls = [];
-  const view = walk(RebuyPanel({ room: room({ rebuyRequests: [request] }), playerId: 'h', connected: true, onCancel() {}, onResolve: (id, ok) => calls.push([id, ok]) }));
+  const view = walk(ApprovalPanel({ room: room({ rebuyRequests: [request] }), playerId: 'h', connected: true, onResolveSeat() {}, onResolveRebuy: (id, ok) => calls.push([id, ok]) }));
   assert.match(view.all, /친구 · 칩 추가 요청/);
   assert.match(view.all, /보유 1,000 · 요청 \+700 · 승인 후 1,700/);
   view.button('칩 지급 승인').props.onPress();
   view.button('거절').props.onPress();
   assert.deepEqual(calls, [['r1', true], ['r1', false]]);
-  const guest = walk(RebuyPanel({ room: room({ rebuyRequests: [request] }), playerId: 'g', connected: true, onCancel() {}, onResolve() {} }));
-  assert.equal(guest.button('칩 지급 승인'), undefined, 'only the host decides');
+  assert.equal(ApprovalPanel({ room: room({ rebuyRequests: [request] }), playerId: 'g', connected: true, onResolveSeat() {}, onResolveRebuy() {} }), null, 'only the host decides');
+  // No second approval area: the rebuy panel never shows another player's request or approve/reject buttons.
+  assert.equal(RebuyPanel({ room: room({ rebuyRequests: [request] }), playerId: 'h', connected: true, onCancel() {} }), null);
+  const guest = walk(RebuyPanel({ room: room({ rebuyRequests: [request] }), playerId: 'g', connected: true, onCancel() {} }));
+  assert.equal(guest.button('칩 지급 승인'), undefined);
+  assert.equal(guest.button('거절'), undefined);
 });
 
 test('requester sees waiting, applied, held-until-hand-end and rejected states, and can cancel', () => {
@@ -127,7 +133,7 @@ test('room settings: fifth step for the rebuy limit, shown in the room summary',
   const { settingsLabel, RoomSettingsEditor } = compile('apps/mobile/src/components/RoomSettingsEditor.tsx', {
     react: { useState: v => [typeof v === 'function' ? v() : v, () => {}], useRef: v => ({ current: v }) },
     'react-native': { ...native, Keyboard: { dismiss() {} }, Pressable: 'Pressable' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
-    '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton),
+    '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
   });
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }), /리바이 최대 1,000$/);
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: 7000 }), /리바이 최대 7,000$/);

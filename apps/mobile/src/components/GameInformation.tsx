@@ -32,7 +32,7 @@ export function PotDetails({ hand, inBB }: { hand: HoldemView; inBB: boolean }) 
   const [opened, setOpened] = useState<string | null>(null);
   const name = (id: string) => hand.players.find(p => p.id === id)?.nickname ?? '플레이어';
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel="팟 상세 정보" onPress={() => setOpened(hand.id)} style={{ minHeight: 28, justifyContent: 'center' }}><Text style={styles.pot}>POT  {chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB)}</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="팟 상세 정보" onPress={() => setOpened(hand.id)} style={styles.potTouch}><Text style={styles.pot}>POT  {chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB)}</Text></Pressable>
     {opened === hand.id && <Sheet title="팟 상세 정보" close={() => setOpened(null)}>
       {!hand.potDisplay && <Text style={styles.label}>서버 업데이트 후 상세 정보를 볼 수 있어요.</Text>}
       {hand.potDisplay?.pots.map((pot, i) => <View key={i} style={styles.section}><Text style={styles.label}>{i ? `사이드팟 ${i}` : '메인팟'} · {chipLabel(pot.amount, hand.bigBlind, inBB)}</Text><Text style={styles.detail}>승리 자격 · {pot.eligibleIds.map(name).join(', ')}</Text></View>)}
@@ -73,7 +73,7 @@ export function WinningFive({ hand }: { hand: HoldemView }) {
   const [opened, setOpened] = useState<string | null>(null);
   if (!winners.length) return null;
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel="승리 카드 5장 보기" onPress={() => setOpened(hand.id)} style={{ minHeight: 24, justifyContent: 'center' }}><Text style={[styles.label, styles.backed]}>승리 카드 5장 보기 ›</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="승리 카드 5장 보기" onPress={() => setOpened(hand.id)} style={styles.fiveTouch}><Text style={[styles.label, styles.backed]}>승리 카드 5장 보기 ›</Text></Pressable>
     {opened === hand.id && <Sheet title="승리 카드 5장" close={() => setOpened(null)}>{winners.map(({ player, best, pots }) => <View key={player.id} testID="winning-five" style={styles.section}>
       <Text style={styles.label}>{player.nickname} · {best.name}</Text><Text style={styles.detail}>{pots.map(i => i ? `사이드팟 ${i}` : '메인팟').join(' · ')}</Text>
       {[{ title: '홀 카드', cards: player.cards! }, { title: '커뮤니티 카드', cards: hand.board }].map(group => <View key={group.title}><Text style={styles.detail}>{group.title}</Text><View style={{ flexDirection: 'row', gap: 6 }}>{group.cards.map(card => {
@@ -92,5 +92,8 @@ const styles = StyleSheet.create({
   handLabel: { color: '#E3C98A', fontSize: 11, lineHeight: 15, fontWeight: '600', textAlign: 'center', backgroundColor: 'rgba(6,10,9,0.72)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, marginTop: 2, overflow: 'hidden' },
   detail: { color: '#C6D9D0', fontSize: 11, textAlign: 'center', marginVertical: 3 }, section: { gap: 5, marginVertical: 12, alignItems: 'center' },
   backdrop: { flex: 1, backgroundColor: '#0009', justifyContent: 'center', alignItems: 'center', padding: 16 }, sheet: { width: '100%', maxWidth: 480, maxHeight: '90%', padding: 16, borderRadius: 16, backgroundColor: '#142D24' },
-  button: { minHeight: 44, justifyContent: 'center' }, track: { height: 3, width: '100%', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 2, overflow: 'hidden', marginTop: 1 },
+  button: { minHeight: 44, justifyContent: 'center' },
+  // 6-4-5 (FT-UI-013): 44 px touch boxes; the negative margins keep the drawn pill (28 / 24 px) exactly where it was.
+  // Web hit-tests the whole box; native (parent bounds) keeps at least the drawn pill.
+  potTouch: { minHeight: 44, marginVertical: -8, justifyContent: 'center' }, fiveTouch: { minHeight: 44, marginVertical: -10, justifyContent: 'center' }, track: { height: 3, width: '100%', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 2, overflow: 'hidden', marginTop: 1 },
 });

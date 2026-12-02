@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { type LobbyRoom } from '@boardgame/shared';
-import { ActionButton } from './ActionButton';
+import { TableButton } from '../design/TableButton';
 import { rebuySupported, roomRebuyLimit } from './RebuyPanel';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 // Seat touch → one request with the seat and the buy-in. Meanings are unchanged: the first buy-in is
 // the room's starting chips, already given on entry (a returning player keeps the chips held here);
@@ -40,6 +41,7 @@ interface Props {
 }
 export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequestSeat }: Props) {
   const [amount, setAmount] = useState('');
+  const reduced = useReducedMotion(); // Reduce Motion: the sheet appears without the fade
   useEffect(() => setAmount(''), [seat]);
   if (seat === null) return null;
   const host = room.hostId === playerId;
@@ -54,7 +56,7 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
     onClose();
     onRequestSeat(plan.seat, plan.extra);
   }
-  return <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+  return <Modal visible transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={onClose}>
     <KeyboardAvoidingView enabled={Platform.OS !== 'web'} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
       <View testID="buy-in-sheet" style={styles.sheet}>
         <Text style={styles.title}>{seat + 1}번 자리 {host ? '앉기' : '착석 요청'}</Text>
@@ -72,8 +74,8 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
         <View style={styles.line}><Text style={styles.label}>착석 후 칩</Text><Text style={[styles.value, styles.gold]}>{'error' in plan ? '-' : `${n(limits.held + extra)}${extra ? ` (추가 +${n(extra)})` : ''}`}</Text></View>
         <Text style={styles.hint}>{host ? '빈자리에 바로 앉고, 추가 칩도 바로 반영돼요.' : '방장이 한 번에 확인해요. 승인되면 자리와 추가 칩이 함께 반영되고, 거절되거나 자리가 없으면 칩도 지급되지 않아요.'}{inHand ? ' 진행 중인 판에는 끼어들지 않고 다음 판부터 참여해요.' : ''}</Text>
         <View style={styles.actions}>
-          <View style={styles.grow}><ActionButton compact secondary title="닫기" onPress={onClose} /></View>
-          <View style={styles.grow}><ActionButton compact title={host ? '바로 앉기' : '착석 요청 보내기'} disabled={!connected || 'error' in plan} onPress={confirm} /></View>
+          <View style={styles.grow}><TableButton title="닫기" onPress={onClose} /></View>
+          <View style={styles.grow}><TableButton role="primary" title={host ? '바로 앉기' : '착석 요청 보내기'} disabled={!connected || 'error' in plan} onPress={confirm} /></View>
         </View>
       </View>
     </KeyboardAvoidingView>

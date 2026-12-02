@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { LobbyRoom } from '@boardgame/shared';
 import { participation } from '../services/participation';
-import { ActionButton } from './ActionButton';
+import { TableButton } from '../design/TableButton';
 
 // One-line participation state (can sit / waiting approval / rejected / next hand / spectating /
 // reconnect and held seat). Only the viewer's own state; the table shows everyone else's.
@@ -13,7 +13,7 @@ export function ParticipationBanner({ room, playerId, connected, onCancelSeat, c
   if (compact && state.kind === 'playing') return null;
   return <View testID="participation" accessibilityLabel={`참여 상태 ${state.kind}`} style={styles.row}>
     <Text accessibilityLiveRegion="polite" numberOfLines={compact ? 2 : 3} style={[styles.text, styles.grow, (state.kind === 'rejected') && styles.warn]}>{state.text}</Text>
-    {state.kind === 'pending' && <ActionButton compact secondary title="착석 요청 취소" disabled={!connected} onPress={onCancelSeat} />}
+    {state.kind === 'pending' && <TableButton title="착석 요청 취소" disabled={!connected} onPress={onCancelSeat} />}
   </View>;
 }
 const styles = StyleSheet.create({

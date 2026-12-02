@@ -74,7 +74,7 @@ test('social helpers: visible cards, card showing, rabbit availability and board
 
 test('table: rabbit icon, rabbit cards only in the viewer board, touchable own cards, throw menu on another seat', () => {
   const layout = compile('apps/mobile/src/services/tableLayout.ts');
-  const tableSeat = compile('apps/mobile/src/components/TableSeat.tsx', { react: { useEffect() {}, useRef: v => ({ current: v }) }, 'react-native': native });
+  const tableSeat = compile('apps/mobile/src/components/TableSeat.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react: { useEffect() {}, useRef: v => ({ current: v }) }, 'react-native': native });
   const calls = [];
   const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { ...designModules, 'react-native': { ...native, Image: 'Image' }, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' }, './PokerChip': { ChipStack: 'ChipStack' },
     '../services/betting': { chipLabel: v => String(v) }, '../services/participation': compile('apps/mobile/src/services/participation.ts'), '../services/tableLayout': layout, './TableSeat': tableSeat,
@@ -131,7 +131,7 @@ test('chat panel: unread dot for others only, send clears the input only when se
   const states = []; const refs = []; let cursor = 0;
   const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; },
     useRef(v) { const i = cursor++; return refs[i] ??= { current: v }; }, useEffect() {} };
-  const { TableChat } = compile('apps/mobile/src/components/TableChat.tsx', { react, 'react-native': native, '@boardgame/shared': shared, '../services/social': social });
+  const { TableChat } = compile('apps/mobile/src/components/TableChat.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react, 'react-native': native, '@boardgame/shared': shared, '../services/social': social });
   const sent = [];
   let accept = true;
   const chat = { session: 's1', loading: false, hasMore: true, messages: [{ seq: 1, senderId: 'b', nickname: 'B', text: 'hi', at: 0 }] };
@@ -261,7 +261,7 @@ test('chat panel fits a short visible area (landscape keyboard, FT-BUG-014): no 
   const panelStyle = platform => {
     const states = []; let cursor = 0;
     const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], () => {}]; }, useRef: v => ({ current: v }), useEffect() {} };
-    const { TableChat } = compile('apps/mobile/src/components/TableChat.tsx', { react, 'react-native': { ...native, Platform: { OS: platform } }, '@boardgame/shared': shared, '../services/social': social });
+    const { TableChat } = compile('apps/mobile/src/components/TableChat.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react, 'react-native': { ...native, Platform: { OS: platform } }, '@boardgame/shared': shared, '../services/social': social });
     const v = walk(TableChat({ chat: { session: 's', loading: false, hasMore: false, messages: [] }, playerId: 'a', connected: true, onSend: () => true, onLoadOlder() {} }));
     const panel = v.nodes.find(n => n.props?.testID === 'web-modal-panel');
     return { flat: Object.assign({}, ...[panel.props.style].flat().filter(Boolean)), data: panel.props.dataSet };
@@ -327,7 +327,7 @@ test('[6-4-2 metal] chat and hand review keep names, testIDs, unread badge and p
   const states = []; const refs = []; let cursor = 0;
   const react = { useState(v) { const i = cursor++; if (!(i in states)) states[i] = v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; },
     useRef(v) { const i = cursor++; return refs[i] ??= { current: v }; }, useEffect() {} };
-  const { TableChat } = compile('apps/mobile/src/components/TableChat.tsx', { react, 'react-native': native, '@boardgame/shared': shared, '../services/social': social });
+  const { TableChat } = compile('apps/mobile/src/components/TableChat.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react, 'react-native': native, '@boardgame/shared': shared, '../services/social': social });
   const chat = { session: 's1', loading: false, hasMore: false, messages: [{ seq: 1, senderId: 'b', nickname: 'B', text: 'hi', at: 0 }] };
   const drawChat = (c, connected = true) => { cursor = 0; return walk(TableChat({ chat: c, playerId: 'a', connected, metal: true, onSend: () => true, onLoadOlder() {} })); };
   let v = drawChat(chat);

@@ -7,6 +7,7 @@ import { chipLabel } from '../services/betting';
 import { DEFAULT_SETTINGS } from '@boardgame/shared';
 import { RoomRecords } from '../components/RoomRecords';
 import { RiverSqueeze } from '../components/RiverSqueeze';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
@@ -14,7 +15,7 @@ import { Alert } from '../services/platformUI';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LobbyRoom, PokerAction } from '@boardgame/shared';
 import { PokerTable } from '../components/PokerTable';
-import { ActionButton } from '../components/ActionButton';
+import { TableButton } from '../design/TableButton';
 import { SideMenuButton, SideMenuDrawer } from '../components/SideMenu';
 import { ParticipationBanner } from '../components/ParticipationBanner';
 import { BuyInSheet } from '../components/BuyInSheet';
@@ -64,6 +65,7 @@ export const NARROW_HEADER = 400;
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
 export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const reduced = useReducedMotion(); // Reduce Motion: the sheet appears without the fade
   const [pickSeat, setPickSeat] = useState<number | null>(null);
   const hand = room.holdem!;
   const insets = useSafeAreaInsets();
@@ -133,19 +135,19 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />
       </View>
       {done ? <>
-        <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><ActionButton compact title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', onPress: onReset }])} /></View>}</View>
+        <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><TableButton role="primary" title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', onPress: onReset }])} /></View>}</View>
       </> : me ? <TurnActions hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.action : null}
         open={panel === 'raise'} onOpen={() => setPanel('raise')} onClose={() => setPanel(null)}
         onAct={(action, amount) => { if (amount === undefined) onAct(action); else onAct(action, amount); }} onPreAction={action => onPreAction?.(action)} /> : null}
     </View>
     {runout?.phase === 'squeezing' && runout.playerId === playerId && runout.card && <RiverSqueeze key={hand.id} card={runout.card} deadline={runout.deadline} connected={connected} onReveal={() => onRevealRiver(hand.id)} />}
-    <Modal visible={panel === 'result'} transparent animationType="fade" onRequestClose={() => setPanel(null)}>
+    <Modal visible={panel === 'result'} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setPanel(null)}>
       <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-modal-overlay" behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.overlay, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
         <View testID="web-modal-panel" style={styles.panel}>
           <View style={styles.row}><Text style={styles.title}>이번 판 결과</Text><MetalIconButton icon="close" label="닫기" shape="round" size={36} onPress={() => setPanel(null)} /></View>
           {panel === 'result' && <>
             {results.slice(page * 3, page * 3 + 3).map((line, i) => <Text key={i} style={styles.result}>{line}</Text>)}
-            <View style={styles.row}><View style={styles.grow}><ActionButton compact title="이전" secondary disabled={page === 0} onPress={() => setPage(p => p - 1)} /></View><Text style={styles.text}>{page + 1}/{Math.max(1, Math.ceil(results.length / 3))}</Text><View style={styles.grow}><ActionButton compact title="다음" secondary disabled={(page + 1) * 3 >= results.length} onPress={() => setPage(p => p + 1)} /></View></View>
+            <View style={styles.row}><View style={styles.grow}><TableButton title="이전" disabled={page === 0} onPress={() => setPage(p => p - 1)} /></View><Text style={styles.text}>{page + 1}/{Math.max(1, Math.ceil(results.length / 3))}</Text><View style={styles.grow}><TableButton title="다음" disabled={(page + 1) * 3 >= results.length} onPress={() => setPage(p => p + 1)} /></View></View>
           </>}
         </View>
       </KeyboardAvoidingView>

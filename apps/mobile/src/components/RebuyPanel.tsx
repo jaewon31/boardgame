@@ -1,7 +1,6 @@
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MAX_REBUY_CHIPS, rebuyLimit, DEFAULT_SETTINGS, type LobbyRoom } from '@boardgame/shared';
-import { ActionButton } from './ActionButton';
-import { ApprovalButtons, useDecisionLock } from './ApprovalButtons';
+import { TableButton } from '../design/TableButton';
 
 // Rebuy (policy C): the player types the extra chips, the host approves or rejects.
 // The server alone grants chips; these components only send requests and show server state.
@@ -38,24 +37,20 @@ export function RebuyForm({ stack, pending, amount, connected, limit = MAX_REBUY
     <View style={styles.line}><Text style={styles.label}>승인 후 예상 칩</Text><Text style={[styles.value, styles.gold]}>{value === null ? '-' : n(expected)}</Text></View>
     <Text style={styles.hint}>{host ? '방장은 승인 없이 바로 추가돼요.' : '방장이 승인하면 추가돼요.'} 게임 중이면 이번 판이 끝난 뒤 반영돼요.</Text>
     <View style={styles.actions}>
-      <View style={styles.grow}><ActionButton compact secondary title="닫기" onPress={onClose} /></View>
-      <View style={styles.grow}><ActionButton compact title={host ? '칩 추가하기' : '요청 보내기'} disabled={!connected || value === null} onPress={() => { if (value !== null) onSubmit(value); }} /></View>
+      <View style={styles.grow}><TableButton title="닫기" onPress={onClose} /></View>
+      <View style={styles.grow}><TableButton role="primary" title={host ? '칩 추가하기' : '요청 보내기'} disabled={!connected || value === null} onPress={() => { if (value !== null) onSubmit(value); }} /></View>
     </View>
   </View>;
 }
 
-interface PanelProps { room: LobbyRoom; playerId: string | null; connected: boolean; compact?: boolean;
-  onCancel: () => void; onResolve: (requestId: string, approve: boolean) => void }
-/** Status for the viewer's own request/decision and, for the host, the approve/reject rows. Renders nothing when idle. */
-export function RebuyPanel({ room, playerId, connected, compact, onCancel, onResolve }: PanelProps) {
-  const { locked, lock } = useDecisionLock(room.hostId === playerId ? (room.rebuyRequests ?? []).map(r => r.id) : []);
+interface PanelProps { room: LobbyRoom; playerId: string | null; connected: boolean; onCancel: () => void }
+/** Status of the viewer's own request/decision, with cancel while it waits. Renders nothing when idle.
+ * 6-4-5: the host's approve/reject rows live only in ApprovalPanel (menu top); this panel never decides. */
+export function RebuyPanel({ room, playerId, connected, onCancel }: PanelProps) {
   if (!rebuySupported(room)) return null;
-  const host = room.hostId === playerId;
   const me = room.players.find(p => p.id === playerId);
   const mine = room.rebuyRequests?.find(r => r.playerId === playerId);
   const notice = room.rebuyNotice;
-  const requests = host ? (room.rebuyRequests ?? []) : [];
-  const shown = compact ? requests.slice(0, 1) : requests;
   const pending = me?.pendingChips ?? 0;
   const status = mine ? `칩 추가 +${n(mine.amount)} 승인 대기 중 · 승인 후 ${n(mine.expectedStack)}칩`
     : pending > 0 ? `칩 +${n(pending)} 추가 승인됨 · 이번 판이 끝나면 반영돼요`
@@ -63,27 +58,18 @@ export function RebuyPanel({ room, playerId, connected, compact, onCancel, onRes
     : notice && !notice.approved && notice.reason === 'limit' ? `리바이 최대 수량이 ${n(notice.limit ?? 0)}칩으로 바뀌어 칩 추가 요청(+${n(notice.amount)})이 취소됐어요. 다시 요청해 주세요.`
     : notice && !notice.approved ? `방장이 칩 추가 요청(+${n(notice.amount)})을 거절했어요. 보유 칩은 그대로예요.`
     : null;
-  if (!status && shown.length === 0) return null;
+  if (!status) return null;
   return <View testID="rebuy-panel" style={styles.panel}>
-    {!!status && <View style={styles.statusRow}>
+    <View style={styles.statusRow}>
       <Text accessibilityLiveRegion="polite" style={[styles.status, styles.grow]}>{status}</Text>
-      {mine && <ActionButton compact secondary title="요청 취소" disabled={!connected} onPress={onCancel} />}
-    </View>}
-    {shown.map(r => <View key={r.id} testID="rebuy-request" style={styles.request}>
-      <Text numberOfLines={compact ? 2 : 3} style={styles.requestText}>
-        {r.nickname}{r.playerId === playerId ? ' (나)' : ''} · 칩 추가 요청{'\n'}보유 {n(r.stack)}{r.pendingChips > 0 ? ` (+${n(r.pendingChips)} 대기)` : ''} · 요청 +{n(r.amount)} · 승인 후 {n(r.expectedStack)}
-        {compact && requests.length > 1 ? ` · 외 ${requests.length - 1}건` : ''}
-      </Text>
-      <ApprovalButtons id={r.id} connected={connected} approveTitle="칩 지급 승인" choice={locked[r.id]} onLock={lock} onDecide={approve => onResolve(r.id, approve)} />
-    </View>)}
+      {mine && <TableButton title="요청 취소" disabled={!connected} onPress={onCancel} />}
+    </View>
   </View>;
 }
 const styles = StyleSheet.create({
   panel: { gap: 6 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { color: '#D5BD7F', fontSize: 12, lineHeight: 18 },
-  request: { backgroundColor: '#24392C', borderRadius: 14, padding: 8, gap: 6 },
-  requestText: { color: '#FAF6E9', fontSize: 13, lineHeight: 19 },
   actions: { flexDirection: 'row', gap: 8 },
   grow: { flex: 1 },
   form: { width: '100%', maxWidth: 480, backgroundColor: '#14271F', padding: 16, borderRadius: 22, gap: 10 },

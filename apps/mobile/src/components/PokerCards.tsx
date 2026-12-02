@@ -1,22 +1,15 @@
 import { ClassicCardArtwork } from './ClassicCard';
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
+import { useLayoutEffect, useRef, type ComponentType } from 'react';
+import { Animated, Easing, View } from 'react-native';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+// Kept here too so existing imports (`./PokerCards`) keep working; the hook itself lives in hooks/useReducedMotion.
+export { useReducedMotion };
 import type { CardMotion } from '../services/cardPresentation';
 import type { Card } from '@boardgame/shared';
 
 /** Card artwork renderer. Default: the Table Mate classic card (FT-UI-021); the preview can pass another one to compare. */
 export type CardArtworkComponent = ComponentType<{ card?: Card; back?: boolean; width: number }>;
 
-export function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(v => { if (mounted) setReduced(v); });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
-    return () => { mounted = false; subscription.remove(); };
-  }, []);
-  return reduced;
-}
 export function CardFace({ card, width = 42, back = false, Artwork = ClassicCardArtwork }: { card?: Card; width?: number; back?: boolean; Artwork?: CardArtworkComponent }) {
   const rank = card?.slice(0, -1) ?? '';
   const label = ({ '11': 'J', '12': 'Q', '13': 'K', '14': 'A' } as Record<string, string>)[rank] ?? rank;

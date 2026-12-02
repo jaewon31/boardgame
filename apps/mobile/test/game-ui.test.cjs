@@ -57,7 +57,7 @@ function harness({ legal = {}, connected = true, error = null } = {}) {
     '@boardgame/shared': { DEFAULT_SETTINGS: { startingChips: 1000 } }, '../services/betting': betting,
     '../components/SoundSettings': { SoundSettings: 'SoundSettings' }, '../components/HandReview': { HandReviewButton: 'HandReviewButton' },
     '../components/RoomRecords': { RoomRecords: 'RoomRecords' }, '../components/RiverSqueeze': { RiverSqueeze: 'RiverSqueeze' },
-    '../components/PokerTable': { PokerTable: 'PokerTable' }, '../components/ActionButton': { ActionButton: 'ActionButton' },
+    '../components/PokerTable': { PokerTable: 'PokerTable' }, '../design/TableButton': { TableButton: 'ActionButton' },
     // FT-FEAT-008 left menu, participation strip and buy-in sheet (rendered as opaque elements here).
     '../components/SideMenu': { SideMenuButton: 'SideMenuButton', SideMenuDrawer: 'SideMenuDrawer' },
     '../components/ParticipationBanner': { ParticipationBanner: 'ParticipationBanner' }, '../components/BuyInSheet': { BuyInSheet: 'BuyInSheet' },

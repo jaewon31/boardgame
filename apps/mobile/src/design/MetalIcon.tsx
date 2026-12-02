@@ -91,7 +91,7 @@ export function MetalIconButton({ icon, label, size = 48, shape = 'tile', active
     onPressIn={e => { setDown(true); onPressIn?.(e); }} onPressOut={e => { setDown(false); onPressOut?.(e); }}
     style={[styles.column, { minWidth: Math.max(44, size) }, caption ? null : { minHeight: 44, justifyContent: 'center' }, style]}>
     {/* react-native-web ignores hitSlop, so the touch box itself is ≥ 44 px and a smaller tile sits centred in it. */}
-    <View testID="metal-icon" style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, pressed && styles.down]}>
+    <View testID="metal-icon" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <MetalFrame width={size} height={size} radius={radius} state={state} pressed={pressed} />
       <MetalGlyph name={icon} size={m.glyph} state={state} />
       {badge !== undefined && <Badge badge={badge} testID={badgeTestID} />}
@@ -104,12 +104,11 @@ export interface MetalLabelButtonProps extends Omit<PressableProps, 'children' |
   icon: FunctionIconName; title: string; active?: boolean; danger?: boolean; height?: number; badge?: number | boolean;
   /** Smaller label and padding for the 48 px in-game header (text size never below 13 px). */
   compact?: boolean; style?: StyleProp<ViewStyle>; children?: ReactNode;
-  /** Pressed = darker only (no 1 px drop). Used by the in-game left menu (6-4-4 wrap-up). */
-  still?: boolean;
 }
 /** Pill with symbol + flat ivory label (no metal gradient on the text). Same frame and states as the tiles.
+ * Pressed = the frame darkens only (6-4-5: no position or size change, tiles included).
  * The pressable box is at least 44 px tall even when the drawn pill is shorter. */
-export function MetalLabelButton({ icon, title, active, danger, height = 44, badge, compact, still, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalLabelButtonProps) {
+export function MetalLabelButton({ icon, title, active, danger, height = 44, badge, compact, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalLabelButtonProps) {
   const [down, setDown] = useState(false);
   const [width, setWidth] = useState(0);
   const state = stateOf({ disabled, active, danger }), pressed = down && !disabled;
@@ -119,7 +118,7 @@ export function MetalLabelButton({ icon, title, active, danger, height = 44, bad
     onPressIn={e => { setDown(true); onPressIn?.(e); }} onPressOut={e => { setDown(false); onPressOut?.(e); }}
     style={[styles.pillTouch, style]}>
     <View testID="metal-pill" onLayout={e => { const w = Math.round(e.nativeEvent.layout.width); setWidth(old => old === w ? old : w); }}
-      style={[styles.pill, { height, paddingHorizontal: compact ? 10 : Math.round(height * 0.4), gap: compact ? 5 : 8 }, pressed && !still && styles.down]}>
+      style={[styles.pill, { height, paddingHorizontal: compact ? 10 : Math.round(height * 0.4), gap: compact ? 5 : 8 }]}>
       {width > 0 && <MetalFrame width={width} height={height} radius={height / 2} state={state} pressed={pressed} />}
       <MetalGlyph name={icon} size={Math.round(height * (compact ? 0.48 : 0.5))} state={state} />
       <Text testID="icon-label" numberOfLines={1} style={[styles.label, compact && styles.labelCompact, state === 'disabled' && { color: ICON_INK.labelDisabled }]}>{title}</Text>
@@ -130,7 +129,6 @@ export function MetalLabelButton({ icon, title, active, danger, height = 44, bad
 
 const styles = StyleSheet.create({
   column: { alignItems: 'center', gap: 6 },
-  down: { transform: [{ translateY: 1 }] },
   caption: { ...font('medium'), fontSize: 12, lineHeight: 16, color: ICON_INK.label, textAlign: 'center', maxWidth: 88 },
   pillTouch: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', maxWidth: '100%' },
   pill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },

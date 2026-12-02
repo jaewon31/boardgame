@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +11,7 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
 export function RiverSqueeze({ card, deadline, connected, onReveal }: Props) {
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion(); // Reduce Motion: the sheet appears without the fade
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [opening, setOpening] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -50,7 +52,7 @@ export function RiverSqueeze({ card, deadline, connected, onReveal }: Props) {
   const curl = `M${edge} 0 Q${edge - bend} 70 ${edge} 140 L${edge + bend} 140 Q${edge + bend * .2} 70 ${edge + bend} 0Z`;
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
 
-  return <Modal visible statusBarTranslucent navigationBarTranslucent animationType="fade" presentationStyle="fullScreen" onRequestClose={() => { /* Back must not accidentally publish the river. */ }}>
+  return <Modal visible statusBarTranslucent navigationBarTranslucent animationType={reduced ? 'none' : 'fade'} presentationStyle="fullScreen" onRequestClose={() => { /* Back must not accidentally publish the river. */ }}>
     <View style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
       <View style={styles.header}><Text style={styles.eyebrow}>RIVER</Text><Text style={styles.clock}>{seconds}초</Text></View>
       <View style={styles.stage} onLayout={e => setSize(e.nativeEvent.layout)}>

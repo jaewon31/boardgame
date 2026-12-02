@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View,
   type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { border, buttonBorders, buttonGlow, colors, gold, gradients, inkFor, layout, opacity, pressedShift, radius, shadows, space, typography, type ButtonTone } from './tokens';
+import { border, buttonBorders, buttonGlow, colors, gold, gradients, inkFor, layout, opacity, radius, shadows, space, typography, type ButtonTone } from './tokens';
 
 // Short Latin caps labels (FOLD, CALL, ALL-IN) read as crisp tracked caps; Korean/long labels use the UI button style.
 const actionLabel = (title: string) => /^[A-Z][A-Z0-9 .+\-]{0,11}$/.test(title);
@@ -48,8 +48,8 @@ export function Gradient({ tone = 'neutral', finish = 'flat', pressed = false, r
 
 /**
  * Pressable with the shared button finish, for screens that lay out their own label rows (in-game action
- * bar, raise panel). Accessibility props and children pass through unchanged. Pressed = sinks 1 px and
- * darkens; disabled = dimmed and not pressable. The caller decides tone, size and text.
+ * bar, raise panel). Accessibility props and children pass through unchanged. Pressed = darkens only (6-4-5: no
+ * position or size change); disabled = dimmed and not pressable. The caller decides tone, size and text.
  */
 export function ActionSurface({ tone, selected = false, disabled, style, children, onPressIn, onPressOut, ...props }:
   Omit<PressableProps, 'style' | 'children'> & { tone: ButtonTone; selected?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode }) {
@@ -59,7 +59,7 @@ export function ActionSurface({ tone, selected = false, disabled, style, childre
   return <Pressable android_disableSound accessibilityRole="button" {...props} disabled={disabled}
     onPressIn={e => { setPressed(true); onPressIn?.(e); }} onPressOut={e => { setPressed(false); onPressOut?.(e); }}
     style={[styles.surface, { borderColor: buttonBorders[tone], backgroundColor: gradients[tone][2], borderRadius: corner }, style,
-      selected && styles.selected, down && styles.down, disabled && styles.disabled]}>
+      selected && styles.selected, disabled && styles.disabled]}>
     <Gradient tone={tone} finish="button" pressed={down} radius={corner} />
     {children}
   </Pressable>;
@@ -84,7 +84,7 @@ export function Button({ title, detail, tone = 'gold', busy = false, selected, c
     onFocus={e => { setFocused(true); onFocus?.(e); }} onBlur={e => { setFocused(false); onBlur?.(e); }}
     onPressIn={e => { setDown(true); props.onPressIn?.(e); }} onPressOut={e => { setDown(false); props.onPressOut?.(e); }}
     style={[styles.button, compact && styles.compact, actionLabel(title) && styles.actionPadding, { borderColor: buttonBorders[tone], backgroundColor: gradients[tone][2] },
-      style, (selected || focused) && styles.selected, blocked && styles.disabled, down && !blocked && styles.down]}>
+      style, (selected || focused) && styles.selected, blocked && styles.disabled]}>
     <Gradient tone={tone} finish="button" pressed={down && !blocked} radius={radius.button} />
     <View pointerEvents="none" style={styles.buttonContent}>
       {busy ? <ActivityIndicator color={ink.color} /> : icon}
@@ -165,7 +165,6 @@ const styles = StyleSheet.create({
   buttonContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, maxWidth: '100%' },
   label: { flexShrink: 1 }, selected: { borderColor: colors.highlight, borderWidth: border.selected }, disabled: { opacity: opacity.disabled },
   surface: { borderWidth: border.thin, overflow: 'hidden' },
-  down: { transform: [{ translateY: pressedShift }] },
   panelOuter: { borderRadius: radius.panel, flexShrink: 1 },
   panel: { borderRadius: radius.panel, borderWidth: border.thin, borderColor: colors.border, padding: space.lg, overflow: 'hidden', flexShrink: 1, backgroundColor: colors.surface },
   badge: { alignSelf: 'flex-start', borderRadius: radius.badge, paddingHorizontal: space.sm, paddingVertical: space.xs, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },

@@ -16,7 +16,7 @@ import type { FunctionIconName } from '../design/functionIcons';
 // player asks; new requests show a badge on the button instead of a popup over the game.
 // 6-4-2 (FT-UI-012): `metal` = the in-game look (metal icons). The lobby keeps the previous look until 6-5.
 // 6-4-4 wrap-up: the drawn pill is MENU_PILL (36 px) inside a 44 px touch box; stacked buttons touch boxes 2 px apart (10 px
-// between the drawn pills); pressing only darkens (`still`). The lobby look is unchanged.
+// between the drawn pills); pressing only darkens (all metal buttons, 6-4-5). The lobby look is unchanged.
 
 const MENU_PILL = 36;
 
@@ -58,10 +58,12 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
   function close() { setRebuyOpen(false); onClose(); }
   // Same titles, handlers and disabled rules in both looks; metal adds the symbol and the metal pill.
   const button = (icon: FunctionIconName, title: string, onPress: () => void, extra: { disabled?: boolean; danger?: boolean } = {}) => metal
-    ? <MetalLabelButton still icon={icon} title={title} onPress={onPress} disabled={extra.disabled} danger={extra.danger} height={MENU_PILL} style={styles.metalButton} />
+    ? <MetalLabelButton icon={icon} title={title} onPress={onPress} disabled={extra.disabled} danger={extra.danger} height={MENU_PILL} style={styles.metalButton} />
     : <ActionButton compact secondary title={title} disabled={extra.disabled} onPress={onPress} />;
-  const heading = (icon: FunctionIconName, text: string) => <View style={styles.headingRow}>
-    {metal && <View style={styles.headingIcon}><MetalGlyph name={icon} size={20} /></View>}<Text style={styles.heading}>{text}</Text></View>;
+  // The invite heading has no symbol: the share button right below already carries it (6-4-5 duplicate cleanup);
+  // its empty slot keeps the heading text in line with the others.
+  const heading = (icon: FunctionIconName | null, text: string) => <View style={styles.headingRow}>
+    {metal && <View style={styles.headingIcon}>{icon && <MetalGlyph name={icon} size={20} />}</View>}<Text style={styles.heading}>{text}</Text></View>;
   async function share() {
     setShareError(null);
     try { await shareInvite(room.code); } catch { setShareError('공유 창을 열지 못했어요. 초대 코드를 직접 전달해 주세요.'); }
@@ -82,7 +84,8 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
         </View>}
         <View testID="menu-section" style={[styles.section, metal && styles.metalSection]}>
           {heading('seat', '내 자리 · 칩')}
-          {onCancelRebuy && onResolveRebuy && <RebuyPanel room={{ ...room, rebuyRequests: (room.rebuyRequests ?? []).filter(r => r.playerId === playerId) }} playerId={playerId} connected={connected} onCancel={onCancelRebuy} onResolve={onResolveRebuy} />}
+          {/* Own request status and cancel only; every approval (seat and chips) is in the host section above (6-4-5). */}
+          {onCancelRebuy && <RebuyPanel room={room} playerId={playerId} connected={connected} onCancel={onCancelRebuy} />}
           {showRebuy && !rebuyPending && (rebuyOpen
             ? <RebuyForm stack={me!.stack ?? 0} pending={me!.pendingChips ?? 0} amount={amount} connected={connected} onChange={setAmount}
                 limit={roomRebuyLimit(room)} host={host} onClose={() => setRebuyOpen(false)}
@@ -91,7 +94,7 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
           {showStand && button('standUp', '자리에서 일어나기', onStandUp!, { disabled: !connected })}
         </View>
         <View testID="menu-section" style={[styles.section, metal && styles.metalSection]}>
-          {heading('invite', '초대')}
+          {heading(null, '초대')}
           {button('invite', '초대 링크 공유', () => void share(), { disabled: !connected })}
           {Platform.OS === 'web' && button('copy', '초대 코드 복사', () => void copyText(room.code))}
           {shareError && <Text accessibilityRole="alert" style={styles.error}>{shareError}</Text>}

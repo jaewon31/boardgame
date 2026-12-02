@@ -1,4 +1,4 @@
-const { approvalButtons } = require('./design-stubs.cjs');
+const { approvalButtons, tableButton } = require('./design-stubs.cjs');
 // Table seating UI (FT-FEAT-001~006 checks moved from the removed SeatPanel/RebuyButton, FT-FEAT-008).
 const { designModules } = require('./design-stubs.cjs');
 // Each test names the former check it carries over; the conditions are kept, only the component changed:
@@ -33,17 +33,17 @@ const hooks = { useState: v => [typeof v === 'function' ? v() : v, () => {}], us
 const shared = compile('packages/shared/src/settings.ts');
 const participationModule = compile('apps/mobile/src/services/participation.ts');
 const layout = compile('apps/mobile/src/services/tableLayout.ts');
-const tableSeat = compile('apps/mobile/src/components/TableSeat.tsx', { react: hooks, 'react-native': native });
+const tableSeat = compile('apps/mobile/src/components/TableSeat.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react: hooks, 'react-native': native });
 // TableSeatMap measures its width with onLayout; the test renders it at 390 px.
 const { TableSeatMap } = compile('apps/mobile/src/components/TableSeatMap.tsx', { react: { useState: () => [390, () => {}] }, 'react-native': native,
   '../services/participation': participationModule, '../services/tableLayout': layout, './TableSeat': tableSeat });
-const { ParticipationBanner } = compile('apps/mobile/src/components/ParticipationBanner.tsx', { 'react-native': native, '../services/participation': participationModule, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton) });
-const approvals = compile('apps/mobile/src/components/ApprovalPanel.tsx', { 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton) });
-const rebuyPanel = compile('apps/mobile/src/components/RebuyPanel.tsx', { 'react-native': native, '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton) });
+const { ParticipationBanner } = compile('apps/mobile/src/components/ParticipationBanner.tsx', { 'react-native': native, '../services/participation': participationModule, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
+const approvals = compile('apps/mobile/src/components/ApprovalPanel.tsx', { 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
+const rebuyPanel = compile('apps/mobile/src/components/RebuyPanel.tsx', { 'react-native': native, '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
 const profitBoard = compile('apps/mobile/src/components/ProfitBoard.tsx', { 'react-native': native, '../services/profit': compile('apps/mobile/src/services/profit.ts') });
 const { SideMenuDrawer } = compile('apps/mobile/src/components/SideMenu.tsx', { react: hooks, 'react-native': native,
   'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }, '../services/shareInvite': { shareInvite: async () => {} },
-  '../services/platformUI': { copyText: async () => {} }, '../services/participation': participationModule, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton),
+  '../services/platformUI': { copyText: async () => {} }, '../services/participation': participationModule, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
   './ApprovalPanel': approvals, './ProfitBoard': profitBoard, './RebuyPanel': rebuyPanel, '../design/MetalIcon': designModules['../design/MetalIcon'] });
 const { seatsOf, viewerSeat: mySeat } = participationModule;
 
@@ -283,7 +283,7 @@ test('table: the departed player stays at its hand seat with status and bets; th
 test('chip reset warnings: settings that reset chips (and the ranking) are detected; the new-game dialog says so', () => {
   const { resetsChips } = compile('apps/mobile/src/components/RoomSettingsEditor.tsx', { react: hooks,
     'react-native': { ...native, Keyboard: { dismiss() {} } }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
-    '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton) });
+    '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
   const initial = { startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: 1000 };
   const values = v => Object.fromEntries(Object.entries({ ...initial, ...v }).map(([k, x]) => [k, String(x)]));
   assert.equal(resetsChips(initial, values({})), false);

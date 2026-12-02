@@ -18,6 +18,8 @@ export const panelInk = {
   name: '#F4EEDD', stack: '#E3C98A', mutedName: '#B9B2A2', mutedStack: '#A8956A',
   rim: 'rgba(201,167,90,0.5)', heroRim: '#C9A75A', mutedRim: 'rgba(110,104,90,0.38)',
   neon: '#F2CF6B', neonHalo: 'rgba(242,207,107,0.32)', winner: '#E3C98A',
+  // 6-4-5 winner: soft champagne line outside the rim and a warmer panel body (static; the turn look is bright neon + timer).
+  winnerHalo: 'rgba(227,201,138,0.42)', winnerPanel: 'rgba(34,28,16,0.94)',
 } as const;
 export type Badge = 'D' | 'SB' | 'BB';
 export type RingTone = 'subtle' | 'hero' | 'neon' | 'winner' | 'muted';
@@ -208,6 +210,7 @@ export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, 
   const st = panelStatus(state), p = presence(state);
   const turn = st.kind === 'timer';
   const muted = !!state.folded || !!state.left;
+  const winner = !turn && !!state.winner;
   const tone: RingTone = turn ? 'neon' : state.winner ? 'winner' : muted ? 'muted' : hero ? 'hero' : 'subtle';
   const ring = turn ? turnRing(state.seconds ?? 0, durationMs) : null;
   const A = m.avatar, P = m.panelHeight;
@@ -232,10 +235,12 @@ export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, 
     {turn && !look && <View pointerEvents="none" style={[styles.halo, { left: panelLeft - GLOW, top: panelTop - GLOW, right: 0, height: P + GLOW * 2, borderRadius: P / 2 + GLOW }]} />}
     {/* Strong glow: three soft rims spreading 2/4.5/8 px outward (every platform), breathing in the animated look. */}
     {look && <PanelHalo left={panelLeft} top={panelTop} right={GLOW} height={P} radius={radius} look={look} pulse={pulse} />}
-    <View testID="panel-box" style={[styles.panel, hero && { backgroundColor: panelInk.heroPanel }, {
+    {/* Winner (hand over until the next deal): static champagne halo in the same footprint as the basic turn halo — no size or position change. */}
+    {winner && <View testID="winner-halo" pointerEvents="none" style={[styles.winHalo, { left: panelLeft - GLOW, top: panelTop - GLOW, right: 0, height: P + GLOW * 2, borderRadius: radius + GLOW }]} />}
+    <View testID="panel-box" style={[styles.panel, hero && { backgroundColor: panelInk.heroPanel }, winner && { backgroundColor: panelInk.winnerPanel }, {
       left: panelLeft, right: GLOW, top: panelTop, height: P, borderRadius: radius, borderColor: rim,
       borderWidth: look ? 2 : turn || state.winner || hero ? 1.5 : 1, paddingLeft: textLeft, paddingBottom: STATUS_ROW / 2 - 1,
-    }, turn && !look && styles.neonShadow, look && strongShadow(look)]}>
+    }, turn && !look && styles.neonShadow, look && strongShadow(look), winner && styles.winShadow]}>
       <Text testID="panel-name" numberOfLines={1} style={[styles.name, hero && styles.heroName, muted && { color: panelInk.mutedName }]}>{name}</Text>
       <Text testID="panel-stack" numberOfLines={1} style={[styles.stack, { fontSize: stackSize, lineHeight: stackSize + 2 }, muted && { color: panelInk.mutedStack }]}>{stackText}</Text>
     </View>
@@ -279,6 +284,8 @@ function strongShadow(look: TurnGlow): object {
 const styles = StyleSheet.create({
   panel: { position: 'absolute', backgroundColor: panelInk.panel, justifyContent: 'center', paddingRight: 6 },
   halo: { position: 'absolute', borderWidth: 2, borderColor: panelInk.neonHalo },
+  winHalo: { position: 'absolute', borderWidth: 1.5, borderColor: panelInk.winnerHalo },
+  winShadow: Platform.select({ web: { boxShadow: '0 0 10px rgba(227,201,138,0.32)' } as object, ios: { shadowColor: panelInk.winner, shadowOpacity: 0.32, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } }, default: {} }) as object,
   neonShadow: Platform.select({ web: { boxShadow: '0 0 8px rgba(242,207,107,0.45)' } as object, ios: { shadowColor: panelInk.neon, shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } }, default: {} }) as object,
   name: { color: panelInk.name, fontSize: 11, lineHeight: 13, ...font('medium') },
   heroName: { fontSize: 12, lineHeight: 14 },
@@ -290,5 +297,6 @@ const styles = StyleSheet.create({
   mark: { position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: '#8E2230', borderWidth: 1, borderColor: 'rgba(10,12,11,0.9)', alignItems: 'center', justifyContent: 'center' },
   statusRow: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   pill: { height: 13, minWidth: 30, paddingHorizontal: 6, borderRadius: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
-  pillText: { fontSize: 9, lineHeight: 11, letterSpacing: 0.3, ...font('bold') },
+  // 6-4-5 (FT-UI-016): 9 → 10 px inside the same 13 px pill (no position or size change of the panel or the pill row).
+  pillText: { fontSize: 10, lineHeight: 12, letterSpacing: 0.2, ...font('bold') },
 });

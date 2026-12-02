@@ -48,7 +48,7 @@ const running = players => settled({ street: 'turn', actorId: 'b', payouts: [], 
 test('FT-UI-026 table: grey backs for others, local reservation toggle, gold only for chosen shows', () => {
   const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { ...designModules, 'react-native': native, './WinnerGlow': { WinnerGlow: 'WinnerGlow' }, './PokerCards': { PlayingCard: 'PlayingCard' }, './PokerChip': { ChipStack: 'ChipStack' },
     '../services/betting': { chipLabel: v => String(v) }, '../services/participation': compile('apps/mobile/src/services/participation.ts'), '../services/tableLayout': compile('apps/mobile/src/services/tableLayout.ts'),
-    './TableSeat': compile('apps/mobile/src/components/TableSeat.tsx', { react: { useEffect() {}, useRef: v => ({ current: v }) }, 'react-native': native }),
+    './TableSeat': compile('apps/mobile/src/components/TableSeat.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react: { useEffect() {}, useRef: v => ({ current: v }) }, 'react-native': native }),
     '../services/handStatus': compile('apps/mobile/src/services/handStatus.ts'), '../services/social': social, './Reactions': { ReactionLayer: 'ReactionLayer', ReactionPicker: 'ReactionPicker' } });
   const calls = [];
   const socialProps = (extra = {}) => ({ reactions: [], rabbit: null, reveals: {}, picker: null, reactionReady: true, onPicker() {}, onReact() {}, onRabbit() {},

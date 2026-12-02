@@ -52,8 +52,10 @@ const gemSurface = load('apps/mobile/src/design/GemSurface.tsx', { './tokens': t
 // FT-UI-026: real reservation rules; the card wrapper is opaque (its PlayingCard child stays visible to the walkers).
 const showReserve = load('apps/mobile/src/services/showReserve.ts', {});
 const foldReveal = { FoldRevealCard: 'FoldRevealCard', FOLD_SCALE: 0.88, CARD_LIFT: 6 };
+// 6-4-5 winning-hand emphasis wrapper (real: a View with a veil or a bar, testID win-card / win-dim).
+const winMark = load('apps/mobile/src/components/WinMark.tsx', { 'react-native': { ...reactNative, StyleSheet: { create: x => x, absoluteFill: {} }, View: 'View' } });
 const designModules = {
-  './FoldRevealCard': foldReveal, '../services/showReserve': showReserve,
+  './FoldRevealCard': foldReveal, './WinMark': winMark, '../hooks/useReducedMotion': { useReducedMotion: () => false }, '../services/showReserve': showReserve,
   '../design/tokens': tokens, '../design/tableSkins': tableSkins, '../services/tableStage': tableStage,
   '../design/components': components, '../design/MetalIcon': metal, '../design/functionIcons': functionIcons, '../services/playerPanel': playerPanel, './PlayerPanel': PlayerPanel, '../services/betPlacement': betPlacement,
   '../design/actionFinish': actionFinish, '../design/GemSurface': gemSurface,
@@ -68,4 +70,13 @@ const approvalButtons = ActionButton => ({
   ApprovalButtons: ({ connected, approveTitle, onDecide }) => [ActionButton({ title: '거절', disabled: !connected, onPress: () => onDecide(false) }),
     ActionButton({ title: approveTitle, disabled: !connected, onPress: () => onDecide(true) })],
 });
-module.exports = { approvalButtons, designModules, showReserve, actionFinish, gemSurface, metal, functionIcons, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };
+/**
+ * 6-4-5 (FT-UI-028): contract stand-in for the shared TableButton (real one draws GemSurface; its look is checked in the
+ * browser). Renders an ActionButton node with the same title / disabled / busy / onPress, plus the role.
+ */
+const tableButton = ActionButton => ({ ROLE_TONE: { primary: 'approve', secondary: 'neutral', danger: 'decline' },
+  TableButton: ({ role = 'secondary', busy, disabled, ...props }) => ActionButton({ ...props, role, busy, secondary: role !== 'primary', disabled: !!disabled || !!busy }) });
+// The real TableButton on the real GemSurface (role → gem tone, busy/disabled states) for its own unit test.
+const tableButtonModule = load('apps/mobile/src/design/TableButton.tsx', { './GemSurface': gemSurface, './actionFinish': actionFinish, './tokens': tokens,
+  'react-native': { ...reactNative, Platform: { OS: 'web' }, Text: 'Text' } });
+module.exports = { tableButton, tableButtonModule, approvalButtons, designModules, showReserve, actionFinish, gemSurface, metal, functionIcons, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };

@@ -1,4 +1,4 @@
-const { approvalButtons } = require('./design-stubs.cjs');
+const { approvalButtons, tableButton } = require('./design-stubs.cjs');
 // FT-FEAT-008: table seating, participation states, chip ranking, host approvals (pure logic + panels).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -33,14 +33,14 @@ const seatRing = plain(layout.seatRing), ringSlots = plain(layout.ringSlots), ro
 const shared = { DEFAULT_SETTINGS: { startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }, MAX_REBUY_CHIPS: 1_000_000_000,
   rebuyLimit: s => s.maxRebuy ?? s.startingChips };
 const rebuyModule = compile('apps/mobile/src/components/RebuyPanel.tsx', { react: { useState: v => [v, () => {}] },
-  'react-native': { ...native, KeyboardAvoidingView: 'KAV', Modal: 'Modal', Platform: { OS: 'web' }, TextInput: 'TextInput' }, '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton) });
-const buyInModule = compile('apps/mobile/src/components/BuyInSheet.tsx', { react: { useEffect() {}, useState: v => [v, () => {}] },
+  'react-native': { ...native, KeyboardAvoidingView: 'KAV', Modal: 'Modal', Platform: { OS: 'web' }, TextInput: 'TextInput' }, '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
+const buyInModule = compile('apps/mobile/src/components/BuyInSheet.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react: { useEffect() {}, useState: v => [v, () => {}] },
   'react-native': { ...native, KeyboardAvoidingView: 'KAV', Modal: 'Modal', Platform: { OS: 'web' }, TextInput: 'TextInput' },
-  '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), './RebuyPanel': rebuyModule });
+  '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton), './RebuyPanel': rebuyModule });
 const buyInPlan = plain(buyInModule.buyInPlan);
-const { ApprovalPanel, pendingApprovals } = compile('apps/mobile/src/components/ApprovalPanel.tsx', { 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton) });
+const { ApprovalPanel, pendingApprovals } = compile('apps/mobile/src/components/ApprovalPanel.tsx', { 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
 const { ProfitBoard } = compile('apps/mobile/src/components/ProfitBoard.tsx', { 'react-native': native, '../services/profit': profitModule });
-const { seatInfo } = compile('apps/mobile/src/components/TableSeat.tsx', { react: { useEffect() {}, useRef: v => ({ current: v }) },
+const { seatInfo } = compile('apps/mobile/src/components/TableSeat.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react: { useEffect() {}, useRef: v => ({ current: v }) },
   'react-native': { ...native, Animated: { View: 'AnimatedView', Value: function (v) { this.v = v; } }, Platform: { OS: 'web' } } });
 
 const text = node => node == null || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props.children) : String(node);

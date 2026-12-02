@@ -4,7 +4,7 @@
 // Pressed = darker only: no translate, no size or thickness change.
 import { ICON_LOOKS } from './functionIcons';
 
-export type GemTone = 'fold' | 'call' | 'raise' | 'allIn' | 'approve' | 'decline';
+export type GemTone = 'fold' | 'call' | 'raise' | 'allIn' | 'approve' | 'decline' | 'neutral';
 export interface GemLook {
   /** Radial body stops, centre → edge. */
   body: readonly string[];
@@ -35,6 +35,9 @@ export const GEM_LOOKS: Record<GemTone, GemLook> = {
     ink: { color: '#1A140A', shadow: 'rgba(255,240,205,0.45)', shadowY: 1 }, sub: 'rgba(26,20,10,0.82)' },
   decline: { body: ['#A2434A', '#7E2A35', '#5E1C27', '#300B13'], rim: RIM, inner: INNER, gap: '#160407', sheen: 0.26, reflect: '#E6A0A4',
     ink: { color: '#FBEDEA', shadow: 'rgba(30,0,6,0.75)', shadowY: 1 }, sub: 'rgba(251,237,234,0.88)' },
+  // 6-4-5 (FT-UI-028) general buttons (닫기, 요청 취소, 이전/다음): deep green fading to black, quieter than CALL.
+  neutral: { body: ['#22382C', '#172A20', '#0F1D16', '#060E0A'], rim: RIM, inner: INNER, gap: '#040A07', sheen: 0.18, reflect: '#7FB79A',
+    ink: { color: '#F2EBD9', shadow: 'rgba(0,0,0,0.6)', shadowY: 1 }, sub: 'rgba(242,235,217,0.86)' },
 };
 /** Radial stop offsets: the centre colour holds over the crown, the edge colour only at the rim (wide buttons stay coloured). */
 export const GEM_BODY_STOPS = [0, 0.42, 0.78, 1] as const;

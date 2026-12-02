@@ -9,6 +9,7 @@ test('rendered table gives all players identical hole motion and hides pending b
   if(id==='react-native')return {Platform:{OS:'android'},View:'View',Text:'Text',Pressable:'Pressable',Image:'Image',ScrollView:'ScrollView',StyleSheet:{create:v=>v}};
   if(id in designModules)return designModules[id];
   if(id==='./GameInformation')return require('./game-information-harness.cjs').components;
+  if(id==='../services/gameInformation')return require('./game-information-harness.cjs').info;
   if(id==='./WinnerGlow')return {WinnerGlow:'WinnerGlow'};
   if(id==='./PokerCards')return {PlayingCard:'PlayingCard'};
   if(id==='./PokerChip')return {ChipStack:'ChipStack'};
@@ -37,13 +38,16 @@ test('rendered table gives all players identical hole motion and hides pending b
 test('PlayingCard runs 360/540ms motion, static restore does not animate, reduced motion stays static',()=>{
  for(const reduced of [false,true]){
   const timings=[],values=[];
-  const {PlayingCard}=compile('apps/mobile/src/components/PokerCards.tsx',id=>{
+  // The real reduce-motion hook (hooks/useReducedMotion, 6-4-5) under the same React/AccessibilityInfo stand-ins.
+  const resolve=id=>{
+   if(id==='../hooks/useReducedMotion')return compile('apps/mobile/src/hooks/useReducedMotion.ts',resolve);
    if(id==='react/jsx-runtime')return {jsx,jsxs:jsx};
    if(id==='react')return {useRef:v=>({current:v}),useState:()=>[reduced,()=>{}],useEffect:fn=>fn(),useLayoutEffect:fn=>fn()};
    if(id==='./ClassicCard')return {ClassicCardArtwork:'ClassicCardArtwork'};
    if(id==='react-native')return {View:'View',AccessibilityInfo:{isReduceMotionEnabled:async()=>reduced,addEventListener:()=>({remove(){}})},Easing:{out:v=>v,cubic:'cubic'},Animated:{View:'AnimatedView',Value:class{setValue(v){values.push(v);}interpolate(){return 1;}},timing(_v,config){timings.push(config);return {start(){},stop(){}};}}};
    throw Error(id);
-  });
+  };
+  const {PlayingCard}=compile('apps/mobile/src/components/PokerCards.tsx',resolve);
   PlayingCard({card:'As'});assert.equal(timings.length,0);
   PlayingCard({card:'As',motion:{id:'hole',startedAt:100,durationMs:360}});
   PlayingCard({card:'Ks',motion:{id:'board',startedAt:100,durationMs:540}});

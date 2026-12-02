@@ -13,7 +13,7 @@ const SEATS = [2, 6, 10];
 const GEOM = () => {
   const t = document.querySelector('[data-testid="web-game-table"]'), r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(v => Math.round(v * 10) / 10); };
   const scroll = t.querySelector('[data-testid="table-seat-scroll"]');
-  const pot = t.querySelector('[data-testid="web-community"] > div')?.getBoundingClientRect();
+  const pot = (t.querySelector('[data-testid="pot-pill"]') ?? t.querySelector('[data-testid="web-community"] > div'))?.getBoundingClientRect();
   return { table: r(t), art: r(t.querySelector('[data-testid="table-art"]')), scrollTop: scroll ? scroll.scrollTop : 0,
     seats: [...t.querySelectorAll('[data-testid="web-seat"]')].map(r), board: r(t.querySelector('[data-testid="board-cards"]')),
     pot: pot ? [Math.round((pot.left + pot.width / 2) * 10) / 10, Math.round(pot.top * 10) / 10] : null,
@@ -29,8 +29,9 @@ const COVER = () => {
   const vis = b => ({ ...b, y: Math.max(b.y, tb.y), h: Math.max(0, Math.min(b.y + b.h, tb.y + tb.h) - Math.max(b.y, tb.y)) });
   const sheet = rect(document.querySelector('[data-testid="raise-panel"]')), g = document.querySelector('[data-testid="raise-gauge-dock"]'), G = g && rect(g);
   const track = document.querySelector('[data-testid="raise-gauge"]');
-  const parts = { board: t.querySelector('[data-testid="board-cards"]'), pot: t.querySelector('[data-testid="web-community"] > div'), myCards: t.querySelector('[data-testid="web-hero"] > div'), myPanel: t.querySelector('[data-testid="hero-emote"]') };
-  const pct = (el, c) => { const b = vis(deep(el)); const a = b.w * b.h; return a > 0 ? Math.round(inter(b, c) / a * 100) : 0; };
+  const parts = { board: t.querySelector('[data-testid="board-cards"]'), pot: (t.querySelector('[data-testid="pot-pill"]') ?? t.querySelector('[data-testid="web-community"] > div')), myCards: t.querySelector('[data-testid="web-hero"] > div'), myPanel: t.querySelector('[data-testid="hero-emote"]') };
+  // 6-4-5: the pot pill is measured as drawn; its 44 px touch box (a child reaching 8 px past it) is invisible.
+  const pct = (el, c) => { const b = vis(el.dataset.testid === 'pot-pill' ? rect(el) : deep(el)); const a = b.w * b.h; return a > 0 ? Math.round(inter(b, c) / a * 100) : 0; };
   const seats = [...t.querySelectorAll('[data-testid="web-seat"]')].map(deep).map(vis), bets = [...t.querySelectorAll('[data-testid="seat-bet"], [data-testid="hero-bet"]')].map(deep);
   return { sheet: [Math.round(sheet.w), Math.round(sheet.h)], track: track ? Math.round(track.getBoundingClientRect().height) : 0, gauge: G && [Math.round(G.x), Math.round(G.y), Math.round(G.h)],
     bySheet: Object.fromEntries(Object.entries(parts).map(([k, el]) => [k, el ? pct(el, sheet) : null])), seatsBySheet: seats.filter(b => b.h > 0 && inter(b, sheet) > 0).length, betsBySheet: bets.filter(b => inter(b, sheet) > 0).length,

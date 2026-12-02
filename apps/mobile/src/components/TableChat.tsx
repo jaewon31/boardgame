@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CHAT_MAX_LENGTH } from '@boardgame/shared';
 import type { ChatState } from '../services/RoomClient';
@@ -15,6 +16,7 @@ interface Props { chat: ChatState | null | undefined; playerId: string | null; c
 
 export function TableChat({ chat, playerId, connected, onSend, onLoadOlder, metal = false }: Props) {
   const [open, setOpen] = useState(false);
+  const reduced = useReducedMotion(); // Reduce Motion: the sheet appears without the fade
   const [text, setText] = useState('');
   const seen = useRef<{ session?: string; seq: number }>({ seq: 0 });
   const list = useRef<{ scrollToEnd: (options?: { animated?: boolean }) => void } | null>(null);
@@ -35,7 +37,7 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder, meta
       <Text style={styles.icon}>💬</Text>
       {unread > 0 && <View testID="chat-unread" style={styles.dot} />}
     </Pressable>}
-    <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+    <Modal visible={open} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setOpen(false)}>
       <View testID="web-modal-overlay" style={styles.overlay}>
         <Pressable accessibilityLabel="채팅 닫기" style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
         {/* FT-BUG-014: on web the panel fits the visible viewport (useWebLayout: min(280px, 100%)); only the list shrinks. */}

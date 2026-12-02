@@ -4,7 +4,9 @@
 
 ## 1. 기준점
 
-**최신: 2026-12-02 Claude Code · 6-4-4 마무리 FT-UI-027(미커밋).** HEAD `f1c123a`. '내 패 모두에게 공개' 버튼·문구·클라이언트 진입 경로 제거(카드 터치로 통일), 서버 `revealCards`는 두 장 자발 공개로 처리(새 클라이언트가 숨길 수 있음), 쇼다운 패배자 공개·숨기기. 인게임 좌측 메뉴 버튼 보이는 높이 44→36·누를 때 이동 0, 승인·거절 `ApprovalButtons`(샴페인·어두운 루비, 처리 중 잠금). 중복 점검 원칙을 AGENTS·decisions·체크리스트에 등록, FT-UI-028·029·FT-ANIM-019 등록. 검증: 타입 0, 서버 428/428, 모바일 168/168, 메뉴·승인 53/53, E2E 회귀 통과. 커밋·push·배포 없음.
+**최신: 2026-12-02 Claude Code · 6-4-5(미커밋).** HEAD `38bfe45`(6-4-3·6-4-4 로컬 커밋, push 없음). 칩 승인 영역 통합, 초대 제목 아이콘 제거, 공통 버튼 누를 때 이동 0, `TableButton`, '★ … 승리' 제거, 승리 상태 시각화(FT-UI-030), 동작 줄이기, 터치 44px, 상태 알약 10px. 기록은 5절.
+
+**이전: 2026-12-02 Claude Code · 6-4-4 마무리 FT-UI-027(로컬 커밋 `38bfe45`).** HEAD `f1c123a`. '내 패 모두에게 공개' 버튼·문구·클라이언트 진입 경로 제거(카드 터치로 통일), 서버 `revealCards`는 두 장 자발 공개로 처리(새 클라이언트가 숨길 수 있음), 쇼다운 패배자 공개·숨기기. 인게임 좌측 메뉴 버튼 보이는 높이 44→36·누를 때 이동 0, 승인·거절 `ApprovalButtons`(샴페인·어두운 루비, 처리 중 잠금). 중복 점검 원칙을 AGENTS·decisions·체크리스트에 등록, FT-UI-028·029·FT-ANIM-019 등록. 검증: 타입 0, 서버 428/428, 모바일 168/168, 메뉴·승인 53/53, E2E 회귀 통과. 커밋·push·배포 없음.
 
 **이전: 2026-12-01 Claude Code · FT-UI-026 카드 공개·숨기기·재공개 완성(서버·프로토콜 변경 포함, 미커밋).** HEAD `f1c123a`. 사용자 승인으로 서버에 `setShownCards`(한 이벤트 1~2장, 중복 무변경, 초당 12회)와 `cardVisibility` 표시를 더하고 테이블 공개 상태(`visible`)와 복기 이력(`shown`)을 분리했다. 쇼다운·올인 카드는 숨길 수 없다. 클라이언트는 예약 카드를 정산 때 한 이벤트로 보내고, 이후 터치로 숨기기·재공개한다(상대 화면 앞면↔뒷면 뒤집기). `cardShow`는 400ms 묶음을 없애고 전용 `flip` 레인에서 재시작한다. FT-ANIM-018(8단계 전체 사운드 점검) 등록. 검증: 타입 0, 서버 426/426, 모바일 168/168, social E2E 65/65, 회귀 E2E 통과. 서버 변경이므로 배포 시 Railway 재배포 필요. 커밋·push·배포 없음.
 
@@ -387,6 +389,21 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-02 KST · Claude Code · 구현(6-4-5: 터치 영역·중복 정리·버튼 반응·승리 상태·동작 줄이기)
+- 브랜치/HEAD/dirty: feature/seat-management / `38bfe45`(사용자 승인 로컬 커밋, 6-4-3·6-4-4 묶음). 6-4-5는 미커밋. push·배포 없음. `.agents/`·007 SQL 미변경
+- 한 일:
+  - 메뉴·승인: `RebuyPanel`(승인 줄 제거, 상태·취소만), `SideMenu`(초대 제목 아이콘 자리 비움), `ApprovalPanel`(훅을 방장 확인 앞으로)
+  - 버튼: 신규 `design/TableButton.tsx`와 `actionFinish` `neutral` 톤. `ApprovalButtons`·`RebuyForm`·`BuyInSheet`·`ParticipationBanner`·`GameScreen` 버튼 교체. `MetalIcon`·`components.tsx`·`tokens`에서 누를 때 이동 제거(`still` 삭제)
+  - 승리 표시: 신규 `WinMark.tsx`, `gameInformation`의 `winningHighlight`. `PokerTable`(승리 표시, '★' 줄은 스크린리더 전용, `pot-pill`), `PlayerPanel`(승자 후광, 상태 글자 10px)
+  - 동작 줄이기·터치: 신규 `hooks/useReducedMotion.ts`, `TableSeat`·인게임 모달 4곳, `GameInformation`(팟·5장 보기 터치 44px)
+- 테스트: testing.md "2026-12-02 6-4-5" 절. 모바일 175/175, 신규 `test-ingame-ux.cjs` 105/105, E2E 회귀 통과(기존 FT-UI-025·FT-BUG-020만 실패). `test-raise-ingame.cjs`의 팟 가림 측정을 그려진 알약 기준으로 수정
+- 미검증: 실기기, 네이티브에서 늘어난 팟 터치 영역, 스크린리더 승자 알림
+- 검수 요청:
+  - 승리 5장 계산(`fewestHole`의 동점 처리)
+  - 사이드 팟에서 승자들이 다른 보드 카드를 쓰면 보드를 표시하지 않는 정책
+  - 누를 때 이동 제거가 공통 컴포넌트라서 로비까지 바뀐 점
+- 승인 대기: 6-4-5 커밋, FT-UI-018 저장 범위·시간, 남은 중복 문구 처리, Railway 재배포(6-4-4 서버 변경분)
 
 ### 2026-12-02 KST · Claude Code · 구현(6-4-4 마무리 FT-UI-027: 카드 공개 통일, 좌측 메뉴, 승인 버튼)
 - 브랜치/HEAD/dirty: feature/seat-management / `f1c123a`. 미커밋. push·배포 없음. `.agents/`·007 SQL 미변경

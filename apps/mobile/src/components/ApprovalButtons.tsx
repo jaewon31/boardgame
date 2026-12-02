@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { GemSurface } from '../design/GemSurface';
-import { GEM_LOOKS } from '../design/actionFinish';
-import { font } from '../design/tokens';
+import { StyleSheet, View } from 'react-native';
+import { TableButton } from '../design/TableButton';
 
 // 6-4-4 wrap-up: host approve / decline pair for seat and chip requests (Table Mate gem finish).
 // - approve: champagne gold (same finish as RAISE); decline: muted dark ruby.
-// - Same height (44), corner, type size; pressing only darkens (GemSurface never moves or shrinks).
+// - Same height (44), corner, type size; pressing only darkens. 6-4-5: drawn with the shared TableButton (primary/danger).
 // - Offline: both dimmed. Processing: after one tap both are locked (aria-disabled) and the chosen one stays at full
 //   strength with "… 중" until the server removes the request, so a second tap never sends a second decision.
 //   The server keeps one decision per request anyway; a lock that sees no answer opens again after LOCK_MS.
@@ -46,12 +44,9 @@ export function ApprovalButtons({ id, connected, approveTitle, choice, onLock, o
     sent.current = id; onLock(id, c); onDecide(c === 'approve');
   };
   const button = (c: Choice, title: string) => {
-    const busy = choice === c, locked = !!choice || !connected;
-    return <GemSurface tone={c} disabled={locked} dim={!connected || (!!choice && !busy)} style={styles.button}
-      {...({ dataSet: { tone: c } } as object)} testID={busy ? 'approval-busy' : undefined}
-      accessibilityLabel={busy ? `${title} 처리 중` : title} accessibilityState={{ disabled: locked, busy }} onPress={() => decide(c)}>
-      <Text numberOfLines={1} style={[styles.text, { color: GEM_LOOKS[c].ink.color, textShadowColor: GEM_LOOKS[c].ink.shadow }]}>{busy ? `${title} 중…` : title}</Text>
-    </GemSurface>;
+    const busy = choice === c;
+    return <TableButton role={c === 'approve' ? 'primary' : 'danger'} title={title} busy={busy} disabled={!!choice || !connected}
+      dim={!connected || (!!choice && !busy)} testID={busy ? 'approval-busy' : undefined} onPress={() => decide(c)} />;
   };
   return <View style={styles.row}>
     <View style={styles.grow}>{button('decline', '거절')}</View>
@@ -61,6 +56,4 @@ export function ApprovalButtons({ id, connected, approveTitle, choice, onLock, o
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   grow: { flex: 1 },
-  button: { height: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 10 },
-  text: { ...font('semibold'), fontSize: 15, lineHeight: 20, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1 },
 });

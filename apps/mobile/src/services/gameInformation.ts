@@ -1,4 +1,4 @@
-import type { HoldemView } from '@boardgame/shared';
+import type { Card, HoldemView } from '@boardgame/shared';
 import { evaluate } from '@boardgame/shared';
 
 export function currentHand(hand: HoldemView, playerId: string | null, boardCount = hand.board.length) {
@@ -28,3 +28,35 @@ export function turnVisual(seconds: number, durationMs: number) {
 export function serverClockNow(serverAtReceipt: number | undefined, receivedMono: number, nowMono: number, localNow: number) {
   return serverAtReceipt === undefined ? localNow : serverAtReceipt + Math.max(0, nowMono - receivedMono);
 }
+
+/**
+ * 6-4-5 winning-hand emphasis on the table. Same five cards as winningHands (the shared evaluator the server settles with,
+ * on the server's public cards, only when the server's hand name matches), so no protocol change is needed.
+ * - null: nothing to emphasise (no showdown, board not complete, or a paid winner whose five cannot be confirmed).
+ * - board: board cards used by the winning five, or null when winners use different board cards (split/side pots
+ *   with different hands): then the board stays as it is rather than suggesting one winner's five for all.
+ * - hole: per winner, which of their own two cards are in their five (board-only fives use none).
+ */
+export interface WinHighlight { board: Card[] | null; hole: Record<string, Card[]> }
+export function winningHighlight(hand: HoldemView): WinHighlight | null {
+  const winners = winningHands(hand);
+  const paid = hand.payouts.filter(p => p.amount > 0);
+  if (!winners.length || winners.length !== paid.length) return null;
+  // Equal fives can differ in cards (e.g. the board plays but a hole card ties a board card): show the one using the fewest
+  // hole cards, the board alone first. Same score as the server's five, so the hand shown never changes.
+  const fives = winners.map(w => fewestHole(w.player.cards!, hand.board, w.best));
+  const onBoard = fives.map(five => hand.board.filter(c => five.includes(c)));
+  const same = onBoard.every(cards => cards.length === onBoard[0].length && cards.every(c => onBoard[0].includes(c)));
+  return { board: same ? onBoard[0] : null, hole: Object.fromEntries(winners.map((w, i) => [w.player.id, w.player.cards!.filter(c => fives[i].includes(c))])) };
+}
+function fewestHole(hole: Card[], board: Card[], best: { score: number; cards: Card[] }): Card[] {
+  if (evaluate(board).score === best.score) return board;
+  for (const card of hole) { const one = evaluate([card, ...board]); if (one.score === best.score) return one.cards; }
+  return best.cards;
+}
+/** Look of one card under the emphasis: in the five, outside it (dimmed, still readable), or untouched. */
+export type WinMarkKind = 'used' | 'dim' | null;
+export const boardMark = (win: WinHighlight | null, card: Card | undefined): WinMarkKind =>
+  !win?.board || !card ? null : win.board.includes(card) ? 'used' : 'dim';
+export const holeMark = (win: WinHighlight | null, playerId: string, card: Card | undefined): WinMarkKind =>
+  !win || !card || !(playerId in win.hole) ? null : win.hole[playerId].includes(card) ? 'used' : 'dim';

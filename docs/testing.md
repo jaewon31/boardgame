@@ -625,6 +625,21 @@ Windows Node24.19.0·Chrome157, f037ec0+작업본. 타입0·서버416/416·모�
 | `CAPTURE_ONLY=1 node scripts/capture-ingame.cjs .qa-web/ingame-after-icons` | 43장, 문제 0 |
 | E2E table-ux · social · seat · game · review-focus · input · betting · capacity | 43 · 42 · 통과 · 통과 · 통과 · 통과 · 30 · 26 |
 
+## 2026-12-02 6-4-5 터치 영역·중복 정리·승리 상태·동작 줄이기 (Claude Code)
+
+| 명령 | 결과 (Windows Node 24.19.0, Chrome) |
+| --- | --- |
+| `npm run typecheck` · `node --test apps/mobile/test/*.test.cjs` | 0 · 175/175 (신규 `win-highlight.test.cjs` 7: 단일·보드 플레이·분할·동점 다른 5장·다른 보드 카드·강조 없음 조건, `TableButton` 역할·상태. `rebuy-panel` 방장 검사는 승인 영역(`ApprovalPanel`)으로 옮기고 칩 추가 패널에 승인 버튼이 없음을 추가 확인) |
+| `node scripts/test-ingame-ux.cjs after` (신규) | 105/105 — 320/360/375/390/1440: 버튼 44px 미만 0, 누를 때 이동 0(헤더·액션·메뉴·시트), 메뉴·리뷰·채팅·사운드 열고 닫기 테이블 좌표 Δ0, 승리 단일·분할·사이드 팟, 다음 판 초기화, 동작 줄이기(실행 중 애니메이션 0) |
+| `node scripts/test-ingame-ux.cjs before --src=.qa-web/head-src` (`38bfe45` 소스 + 현재 픽스처) | 비교용: 헤더 버튼 누를 때 1px 이동, 팟 상세 99×28, 칩 추가 시트 닫기 1px 이동, 초대 아이콘 2개, '★ … 승리' 표시 |
+| `test-menu-approval` · `table-ux-e2e` · `social-e2e` · `seat-e2e` · `game-e2e` · `review-focus-browser` · `information-e2e` | 53/53 · 43 · 65 · 통과 · 통과 · 통과 · 25 |
+| `card-reveal-preview` · `raise-ingame` · `ingame-icons` · `betting-e2e` · `capacity-e2e` · `input-browser` · `player-panel-game` | 36/36 · 93/93 · 115/115 · 31 · 26 · 통과 · 13/13 |
+| `test-ingame-card-chip` · `test-p2-browser` | 기존 실패만: 320px 9·10인 베팅 겹침(FT-UI-025) · 쇼다운 미니 카드 겹침(FT-BUG-020) |
+
+- `raise-ingame`은 처음에 320×568에서 3건 실패했다. 원인은 팟의 44px 터치 상자다. 이 투명 영역은 그려진 알약보다 8px 아래로 뻗어 레이즈 시트 밑에 들어간다. 그려진 팟 알약(`pot-pill`)은 가려지지 않는다(실측 위치·높이 30px 그대로). 검사가 팟을 그려진 알약 기준으로 재도록 고쳤고, 나머지 검사는 그대로다.
+- 서버 코드 변경 없음. 전체 서버 테스트는 돌리지 않았다.
+- 미검증: 실기기 터치감·색, 네이티브에서 늘어난 팟 터치 영역(부모 영역 밖), iOS·Android 동작 줄이기, 스크린리더 승자 알림.
+
 ## 2026-12-02 6-4-4 마무리 FT-UI-027 (Claude Code)
 
 | 명령 | 결과 (Windows Node 24.19.0, Chrome) |

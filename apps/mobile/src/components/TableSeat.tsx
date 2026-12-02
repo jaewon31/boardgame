@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LobbyRoom } from '@boardgame/shared';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 // One physical seat drawn on the table. A press only asks the parent to open the buy-in sheet;
 // the server alone assigns seats.
@@ -40,7 +41,9 @@ interface Props {
 
 export function TableSeat({ info, pickable, blink, width, stack, onPress, onPressOccupied, variant = 'grid', panel }: Props) {
   const opacity = useRef(new Animated.Value(1)).current;
-  const pulse = !!blink && pickable;
+  // Reduce Motion: no blinking; the open seat keeps its static dashed gold ring.
+  const reduced = useReducedMotion();
+  const pulse = !!blink && pickable && !reduced;
   useEffect(() => {
     if (!pulse) { opacity.setValue(1); return; }
     const loop = Animated.loop(Animated.sequence([
