@@ -26,20 +26,23 @@ test('every requested function has a symbol and a Korean name', () => {
   }
 });
 
-test('states: champagne default, brighter active with a static halo, grey disabled, coral danger', () => {
+test('states: green default, brighter active with a static ring, grey disabled, ruby danger (6-5-1)', () => {
   const L = icons.ICON_LOOKS;
   assert.equal(L.default.halo, null); assert.ok(L.active.halo); assert.equal(L.disabled.halo, null); assert.equal(L.danger.halo, null);
   const sat = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0; };
   // Not a yellow gold: the main symbol tone stays below ~60 % saturation (tokens.gold family).
   assert.ok(L.default.glyph.slice(0, 3).every(c => sat(c) < 0.55), 'lit stops are champagne, not yellow');
   assert.ok(L.disabled.glyph.every(c => sat(c) < 0.06), 'disabled symbol is grey');
-  const [r, g] = [1, 3].map(i => parseInt(L.danger.glyph[2].slice(i, i + 2), 16));
-  assert.ok(r > 200 && g < 130, 'danger symbol is coral red');
+  const [r, g] = [1, 3].map(i => parseInt(L.danger.body[1].slice(i, i + 2), 16));
+  assert.ok(r > 120 && g < 60, 'danger face is ruby');
   assert.notEqual(L.default.body[0], L.disabled.body[0]);
+  // Thin champagne border on the square face; active uses the brighter selected ring colour.
+  assert.equal(L.default.edge, '#C9A75A'); assert.equal(L.danger.edge, '#C9A75A'); assert.equal(L.active.edge, '#F6E3AE');
+  assert.equal(icons.iconMetrics(40).radius, 6, 'square tiles');
 });
 
 test('label ink is one flat ivory, readable (WCAG 4.5:1) on every body stop', () => {
-  for (const state of ['default', 'danger']) for (const bg of icons.ICON_LOOKS[state].body)
+  for (const state of ['default', 'active', 'danger']) for (const bg of icons.ICON_LOOKS[state].body)
     assert.ok(icons.contrast(icons.ICON_INK.label, bg) >= 4.5, `${state} ${bg}`);
   // Labels sit outside the active tile (captions) or on the dark pill body; disabled text stays ≥ 4.5:1.
   for (const bg of icons.ICON_LOOKS.disabled.body) assert.ok(icons.contrast(icons.ICON_INK.labelDisabled, bg) >= 4.5, bg);

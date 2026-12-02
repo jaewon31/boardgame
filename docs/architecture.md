@@ -1,6 +1,6 @@
 # 아키텍처와 보안 경계
 
-확인: 2026-11-17, codex/tempo-hand-history 작업 트리. 배포 상태는 [현재 상태](PROJECT_STATUS.md).
+확인: 2026-11-17(구조), 2026-12-03(화면 표시 계층 추가, feature/seat-management). 배포 상태는 [현재 상태](PROJECT_STATUS.md).
 
 ```mermaid
 flowchart LR
@@ -63,3 +63,11 @@ flowchart LR
 
 - lobby.ts: 정산된 핸드마다 `nextHandDue`(메모리)를 두고, `scheduleNextHand`는 그 시각 이전이면 그대로 쓴다(타이머 취소·재예약과 분리). 래빗 요청 창은 종료 + 8초 고정.
 - 복기 전송: 연결별 `reviewIndex` 플래그(입장 요청)에 따라 스냅샷에 `handReviewIndex`만 넣고, 상세는 `handReview` 요청으로 `reviewFor(saved, member.id)`를 보낸다. 클라이언트 RoomClient가 핸드 ID·revision 캐시와 채팅 seq 캐시(보이는 연속 구간)를 관리한다.
+
+## 2026-12-03 화면 표시 계층(디자인 시스템)
+
+표시 전용이며 게임 규칙·좌석·타이밍을 결정하지 않는다. 상세 [디자인 시스템](table-mate-design-system.md).
+
+- 토큰: [tokens](../apps/mobile/src/design/tokens.ts)(색·서체·간격·`radius.button` 5), [actionFinish](../apps/mobile/src/design/actionFinish.ts)(버튼 톤 `GEM_LOOKS`·`BUTTON_FACE`, 레이즈 시트·게이지), [functionIcons](../apps/mobile/src/design/functionIcons.ts)(아이콘 23종·아이콘 버튼 룩).
+- 버튼(6-5-1, 한 가지 면): [GemSurface](../apps/mobile/src/design/GemSurface.tsx)의 `FaceSvg`/`ButtonFace`를 모든 버튼이 그린다 — `GemSurface`·[TableButton](../apps/mobile/src/design/TableButton.tsx)·액션 바, [MetalIcon](../apps/mobile/src/design/MetalIcon.tsx)의 `MetalIconButton`·`MetalLabelButton`(`MetalFrame`), [components](../apps/mobile/src/design/components.tsx)의 `Button`·`ActionSurface`와 [ActionButton](../apps/mobile/src/components/ActionButton.tsx). 웹 확인 창([platformUI.web](../apps/mobile/src/services/platformUI.web.tsx))도 `TableButton`. 네이티브 `Alert`는 OS가 그린다.
+- 테이블 기준 좌표: [tableSkins](../apps/mobile/src/design/tableSkins.ts)·[tableStage](../apps/mobile/src/services/tableStage.ts)·[betPlacement](../apps/mobile/src/services/betPlacement.ts)·[playerPanel](../apps/mobile/src/services/playerPanel.ts). 메뉴·모달·키보드·액션·상태 변화가 이 좌표를 바꾸지 않는다([테이블 절대 고정 정책](decisions.md#테이블-절대-고정-정책-2026-12-01-사용자-지시-모든-인게임-ui-필수-원칙)). 회귀 검사는 `scripts/test-unified-buttons.cjs`(HEAD 대비 좌표 비교)·`test-ingame-ux.cjs`.

@@ -75,21 +75,24 @@ export const ICON_LABELS: Record<FunctionIconName, string> = {
 // except the rim, which runs diagonally so the light catches the upper-left edge like a rail.
 export type IconState = 'default' | 'active' | 'disabled' | 'danger';
 export interface IconLook {
-  rim: string[]; inner: string[]; gap: string; body: string[]; glyph: string[]; glyphEdge: string; sheen: number;
-  /** Static outer halo (active only). No animation: the turn neon stays the strongest signal on the table. */
+  /** Face body (top → bottom) and the engraved symbol. */
+  body: string[]; glyph: string[]; glyphEdge: string;
+  /** 6-5-1 (FT-UI-031): the thin border of the square face. */
+  edge: string;
+  /** Static outer ring (active only). No animation: the turn neon stays the strongest signal on the table. */
   halo: string | null;
 }
-const RIM = ['#F4E4B8', '#D9BC7C', '#A9853F', '#E2C98E', '#7C5C26'];
-const INNER = ['#E8D29C', '#B8964F', '#6E5322'];
 const GLYPH = ['#FBEFC9', '#E6CD8F', '#C4A060', '#8E6A2D'];
+// 6-5-1: one deep green for every general button and icon tile (top → bottom, restrained), ruby for danger (leave).
+const GREEN = ['#1B4733', '#153C2B', '#103123', '#0B261B'];
 export const ICON_LOOKS: Record<IconState, IconLook> = {
-  default: { rim: RIM, inner: INNER, gap: '#08100D', body: ['#1F5C40', '#0F3726', '#081A12', '#040806'], glyph: GLYPH, glyphEdge: '#3B2A0E', sheen: 0.2, halo: null },
-  active: { rim: ['#FFF4D2', '#F0D89C', '#C9A75A', '#F4DFA6', '#9A7536'], inner: ['#FFF0C8', '#D9BC7C', '#8E6A2D'], gap: '#1A1206',
-    body: ['#8A6A2C', '#5A421A', '#2E220D', '#150F05'], glyph: ['#FFF8E2', '#F6E2AE', '#DDBE78', '#B08B45'], glyphEdge: '#2A1C06', sheen: 0.26, halo: '#F0D89C' },
-  disabled: { rim: ['#D6D9D6', '#A3A8A5', '#6C716E', '#B4B8B5', '#4B4F4D'], inner: ['#BFC3C0', '#868B88', '#4A4E4C'], gap: '#0A0B0B',
-    body: ['#2F3432', '#1C1F1E', '#121413', '#080909'], glyph: ['#C4C8C5', '#A0A5A2', '#7F8481', '#5E6360'], glyphEdge: '#1A1C1B', sheen: 0.1, halo: null },
-  danger: { rim: RIM, inner: INNER, gap: '#08100D', body: ['#1F5C40', '#0F3726', '#081A12', '#040806'],
-    glyph: ['#FFD2C4', '#FF957C', '#E8664F', '#A83A2A'], glyphEdge: '#3A0E08', sheen: 0.2, halo: null },
+  default: { body: GREEN, glyph: GLYPH, glyphEdge: '#3B2A0E', edge: '#C9A75A', halo: null },
+  active: {
+    body: ['#2B5C44', '#22513B', '#1A4531', '#123827'], glyph: ['#FFF8E2', '#F6E2AE', '#DDBE78', '#B08B45'], glyphEdge: '#2A1C06', edge: '#F6E3AE', halo: '#F0D89C' },
+  disabled: {
+    body: ['#2F3432', '#262A28', '#1E2120', '#161817'], glyph: ['#C4C8C5', '#A0A5A2', '#7F8481', '#5E6360'], glyphEdge: '#1A1C1B', edge: '#6A6D6B', halo: null },
+  danger: { body: ['#A92A35', '#93202C', '#7A1824', '#5D101B'],
+    glyph: ['#FFF3E4', '#F6DDB8', '#E9C48C', '#C9A75A'], glyphEdge: '#3A0E08', edge: '#C9A75A', halo: null },
 };
 export const iconLook = (state: IconState = 'default') => ICON_LOOKS[state];
 
@@ -102,7 +105,8 @@ export const ICON_BADGE = { fill: '#D9382C', light: '#FF7A68', ring: '#1B0705', 
 export function iconMetrics(size: number) {
   const glyph = Math.round(size * 0.6);
   const slop = Math.max(0, Math.ceil((44 - size) / 2));
-  return { glyph, slop, rimWidth: Math.max(1.5, size * 0.04), radius: size * 0.28 };
+  // 6-5-1: square tiles (radius 6 at any size), same glyph size and 44 px target.
+  return { glyph, slop, rimWidth: 1, radius: 6 };
 }
 
 /** WCAG contrast ratio of two #RRGGBB colours. */

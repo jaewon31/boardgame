@@ -15,8 +15,16 @@ const tokens = load('apps/mobile/src/design/tokens.ts', { 'react-native': reactN
 const assets = { assets: { tables: { holdemPortrait: { source: 1, aspectRatio: 941 / 1672, resizeMode: 'contain' } } } };
 const tableSkins = load('apps/mobile/src/design/tableSkins.ts', { './assets': assets });
 const tableStage = load('apps/mobile/src/services/tableStage.ts', {});
+const functionIcons = load('apps/mobile/src/design/functionIcons.ts', {});
+// 6-5-1: the shared flat face (GemSurface) is drawn by every button family, so it loads first.
+// 6-4-3 / 6-4-4: gem action finish (real tokens + real GemSurface; SVG opaque) for ActionBar and the raise controls.
+const actionFinish = load('apps/mobile/src/design/actionFinish.ts', { './functionIcons': functionIcons });
+const gemSurface = load('apps/mobile/src/design/GemSurface.tsx', { './tokens': tokens, './actionFinish': actionFinish,
+  react: { useId: () => 'id', useState: v => [typeof v === 'function' ? v() : v, () => {}] },
+  'react-native': { ...reactNative, Pressable: 'Pressable', View: 'View' },
+  'react-native-svg': { default: 'Svg', Defs: 'Defs', LinearGradient: 'LinearGradient', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' } });
 // Real shared components (ActionSurface/Button render a Pressable the tests can inspect); SVG decoration is opaque.
-const components = load('apps/mobile/src/design/components.tsx', { './tokens': tokens,
+const components = load('apps/mobile/src/design/components.tsx', { './tokens': tokens, './GemSurface': gemSurface, './actionFinish': actionFinish,
   react: { useId: () => 'id', useState: v => [typeof v === 'function' ? v() : v, () => {}] },
   'react-native': { ...reactNative, ActivityIndicator: 'ActivityIndicator', KeyboardAvoidingView: 'KeyboardAvoidingView', Modal: 'Modal', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View' },
   'react-native-svg': { default: 'Svg', Circle: 'Circle', Defs: 'Defs', LinearGradient: 'LinearGradient', Path: 'Path', Rect: 'Rect', Stop: 'Stop' } });
@@ -37,17 +45,10 @@ const PlayerPanel = load('apps/mobile/src/components/PlayerPanel.tsx', {
   '../services/playerPanel': playerPanel, '../design/tokens': tokens,
 });
 // 6-4-2 (FT-UI-012): the real metal icon buttons (Pressable with the caller's name, testID, handler and disabled); SVG is opaque.
-const functionIcons = load('apps/mobile/src/design/functionIcons.ts', {});
-const metal = load('apps/mobile/src/design/MetalIcon.tsx', { './tokens': tokens, './functionIcons': functionIcons,
+const metal = load('apps/mobile/src/design/MetalIcon.tsx', { './tokens': tokens, './functionIcons': functionIcons, './GemSurface': gemSurface, './actionFinish': actionFinish,
   react: { useId: () => 'id', useState: v => [typeof v === 'function' ? v() : v, () => {}] },
   'react-native': { ...reactNative, Pressable: 'Pressable', Text: 'Text', View: 'View' },
   'react-native-svg': { default: 'Svg', Defs: 'Defs', G: 'G', LinearGradient: 'LinearGradient', Path: 'Path', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' } });
-// 6-4-3 / 6-4-4: gem action finish (real tokens + real GemSurface; SVG opaque) for ActionBar and the raise controls.
-const actionFinish = load('apps/mobile/src/design/actionFinish.ts', { './functionIcons': functionIcons });
-const gemSurface = load('apps/mobile/src/design/GemSurface.tsx', { './tokens': tokens, './actionFinish': actionFinish,
-  react: { useId: () => 'id', useState: v => [typeof v === 'function' ? v() : v, () => {}] },
-  'react-native': { ...reactNative, Pressable: 'Pressable', View: 'View' },
-  'react-native-svg': { default: 'Svg', Defs: 'Defs', LinearGradient: 'LinearGradient', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' } });
 /** Import map entries for components/screens that use the design system and the table stage. */
 // FT-UI-026: real reservation rules; the card wrapper is opaque (its PlayingCard child stays visible to the walkers).
 const showReserve = load('apps/mobile/src/services/showReserve.ts', {});

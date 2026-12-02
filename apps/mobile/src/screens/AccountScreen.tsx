@@ -1,9 +1,10 @@
 import { BRAND_NAME } from '../brand';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Account } from '../hooks/useAccount';
 import { ActionButton } from '../components/ActionButton';
+import { MetalLabelButton } from '../design/MetalIcon';
 export function AccountScreen({account,onClose,setup=false}:{account:Account;onClose:()=>void;setup?:boolean}) {
   const insets=useSafeAreaInsets();
   const [name,setName]=useState('');
@@ -15,7 +16,7 @@ export function AccountScreen({account,onClose,setup=false}:{account:Account;onC
   async function save(){if(await account.saveName(name))onClose();}
   return <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-page" style={styles.screen} behavior={Platform.OS==='ios'?'padding':'height'}>
     <ScrollView contentContainerStyle={[styles.content,{paddingTop:insets.top+16,paddingBottom:insets.bottom+24}]} keyboardShouldPersistTaps="handled">
-      <View style={styles.top}><Text style={styles.brand}>{BRAND_NAME}</Text>{ready&&!setup&&<Pressable accessibilityRole="button" disabled={account.busy} onPress={onClose} style={styles.close}><Text style={styles.note}>닫기</Text></Pressable>}</View>
+      <View style={styles.top}><Text style={styles.brand}>{BRAND_NAME}</Text>{ready&&!setup&&<MetalLabelButton icon="close" title="닫기" height={34} compact disabled={account.busy} onPress={onClose} />}</View>
       <View style={styles.body}>
         <Text style={styles.title}>{setup?'어떻게 불러드릴까요?':ready?'내 프로필':'친구들과 한 테이블'}</Text>
         {waiting?<><ActivityIndicator color="#DFC98D"/><Text style={styles.note}>계정을 준비하고 있어요.</Text></>:!account.configured?<Text style={styles.note}>인증 서버 설정이 필요해요. 관리자에게 문의해 주세요.</Text>:ready?<>
@@ -30,4 +31,4 @@ export function AccountScreen({account,onClose,setup=false}:{account:Account;onC
     </ScrollView>
   </KeyboardAvoidingView>;
 }
-const styles=StyleSheet.create({screen:{flex:1,backgroundColor:'#101C18'},content:{flexGrow:1,width:'100%',maxWidth:480,alignSelf:'center',paddingHorizontal:24},top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},brand:{color:'#F2E8CE',fontWeight:'800',fontSize:13,letterSpacing:2},body:{flex:1,justifyContent:'center',gap:16,paddingVertical:24},title:{color:'#FAF6E9',fontSize:26,fontWeight:'800'},note:{color:'#9EAEA1',fontSize:13,lineHeight:20},close:{minHeight:44,justifyContent:'center',paddingHorizontal:8},input:{minHeight:52,padding:14,borderRadius:12,backgroundColor:'#203329',borderWidth:1,borderColor:'#415648',color:'#FAF6E9',fontSize:16},message:{color:'#E7D4A8',fontSize:13,lineHeight:20},codeBox:{backgroundColor:'#1B2C23',padding:14,borderRadius:12,gap:5},friendCode:{color:'#E7D4A8',fontSize:18,letterSpacing:2,fontWeight:'700'}});
+const styles=StyleSheet.create({screen:{flex:1,backgroundColor:'#101C18'},content:{flexGrow:1,width:'100%',maxWidth:480,alignSelf:'center',paddingHorizontal:24},top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},brand:{color:'#F2E8CE',fontWeight:'800',fontSize:13,letterSpacing:2},body:{flex:1,justifyContent:'center',gap:16,paddingVertical:24},title:{color:'#FAF6E9',fontSize:26,fontWeight:'800'},note:{color:'#9EAEA1',fontSize:13,lineHeight:20},input:{minHeight:52,padding:14,borderRadius:12,backgroundColor:'#203329',borderWidth:1,borderColor:'#415648',color:'#FAF6E9',fontSize:16},message:{color:'#E7D4A8',fontSize:13,lineHeight:20},codeBox:{backgroundColor:'#1B2C23',padding:14,borderRadius:12,gap:5},friendCode:{color:'#E7D4A8',fontSize:18,letterSpacing:2,fontWeight:'700'}});

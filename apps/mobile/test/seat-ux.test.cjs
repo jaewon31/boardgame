@@ -1,4 +1,4 @@
-const { approvalButtons, tableButton } = require('./design-stubs.cjs');
+const { approvalButtons, tableButton, designModules } = require('./design-stubs.cjs');
 // FT-FEAT-008: table seating, participation states, chip ranking, host approvals (pure logic + panels).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -36,7 +36,8 @@ const rebuyModule = compile('apps/mobile/src/components/RebuyPanel.tsx', { react
   'react-native': { ...native, KeyboardAvoidingView: 'KAV', Modal: 'Modal', Platform: { OS: 'web' }, TextInput: 'TextInput' }, '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
 const buyInModule = compile('apps/mobile/src/components/BuyInSheet.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react: { useEffect() {}, useState: v => [v, () => {}] },
   'react-native': { ...native, KeyboardAvoidingView: 'KAV', Modal: 'Modal', Platform: { OS: 'web' }, TextInput: 'TextInput' },
-  '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton), './RebuyPanel': rebuyModule });
+  '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton), './RebuyPanel': rebuyModule,
+  '../design/GemSurface': designModules['../design/GemSurface'] });
 const buyInPlan = plain(buyInModule.buyInPlan);
 const { ApprovalPanel, pendingApprovals } = compile('apps/mobile/src/components/ApprovalPanel.tsx', { 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
 const { ProfitBoard } = compile('apps/mobile/src/components/ProfitBoard.tsx', { 'react-native': native, '../services/profit': profitModule });

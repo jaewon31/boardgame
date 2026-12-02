@@ -1,18 +1,19 @@
 import { soundCatalog, type GameSound } from '../services/soundCatalog';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { GameAudio } from '../hooks/useGameAudio';
 import { MetalIconButton } from '../design/MetalIcon';
-/** 6-4-2: `metal` = in-game round speaker icon (label stays 소리 / 소리 꺼짐 as the accessible name). */
-export function SoundSettings({audio,metal=false}:{audio:GameAudio;metal?:boolean}) {
+import { GemSurface } from '../design/GemSurface';
+/** Speaker icon button (6-4-2 metal icon; label stays 소리 / 소리 꺼짐 as the accessible name). */
+export function SoundSettings({audio}:{audio:GameAudio}) {
   const [open,setOpen]=useState(false);
   const {setPreviewMode} = audio;
   useEffect(() => () => setPreviewMode(false), [setPreviewMode]);
   function changeOpen(value: boolean) { setPreviewMode(value); setOpen(value); }
-  const button=(label:string,action:()=>void,selected=false,accessibilityLabel=label)=><Pressable android_disableSound accessibilityLabel={accessibilityLabel} accessibilityRole="button" accessibilityState={{selected}} disabled={!audio.loaded} onPress={action} style={[styles.button,selected&&styles.selected]}><Text style={styles.text}>{label}</Text></Pressable>;
+  // 6-5-1 (FT-UI-031): shared square face; selected = champagne ring (layout and handlers unchanged).
+  const button=(label:string,action:()=>void,selected=false,accessibilityLabel=label)=><GemSurface tone="neutral" accessibilityLabel={accessibilityLabel} accessibilityState={{selected}} selected={selected} disabled={!audio.loaded} onPress={action} style={styles.button}><Text style={styles.text}>{label}</Text></GemSurface>;
   return <>
-    {metal ? <MetalIconButton testID="sound-toggle" icon={audio.muted || audio.level===0?'soundOff':'soundOn'} label={audio.muted || audio.level===0?'소리 꺼짐':'소리'} shape="round" size={38} disabled={!audio.loaded} onPress={()=>changeOpen(true)} />
-      : button(audio.muted || audio.level===0?'소리 꺼짐':'소리',()=>changeOpen(true))}
+    <MetalIconButton testID="sound-toggle" icon={audio.muted || audio.level===0?'soundOff':'soundOn'} label={audio.muted || audio.level===0?'소리 꺼짐':'소리'} shape="round" size={38} disabled={!audio.loaded} onPress={()=>changeOpen(true)} />
     <Modal visible={open} transparent animationType="fade" onRequestClose={()=>changeOpen(false)}>
       <View testID="web-modal-overlay" style={styles.overlay}><View testID="web-modal-panel" style={styles.panel}>
         <Text style={styles.title}>게임 효과음</Text>
@@ -36,4 +37,4 @@ export function SoundSettings({audio,metal=false}:{audio:GameAudio;metal?:boolea
     </Modal>
   </>;
 }
-const styles=StyleSheet.create({gainRow:{paddingVertical:6,gap:4},button:{minHeight:44,paddingHorizontal:10,justifyContent:'center',alignItems:'center',borderRadius:8,backgroundColor:'rgba(9,12,11,0.72)',borderWidth:1,borderColor:'rgba(185,146,74,0.35)'},selected:{backgroundColor:'#5B5436'},text:{color:'#E8DBB9',fontSize:12},title:{color:'#FAF6E9',fontSize:18,fontWeight:'700'},note:{color:'#A8B6AD',fontSize:11,lineHeight:17},row:{flexDirection:'row',gap:6,justifyContent:'space-between'},overlay:{flex:1,backgroundColor:'#000B',justifyContent:'center',padding:20},panel:{maxHeight:'95%',backgroundColor:'#172A2D',borderRadius:16,padding:16,gap:12}});
+const styles=StyleSheet.create({gainRow:{paddingVertical:6,gap:4},button:{minHeight:44,paddingHorizontal:10,justifyContent:'center',alignItems:'center'},text:{color:'#E8DBB9',fontSize:12},title:{color:'#FAF6E9',fontSize:18,fontWeight:'700'},note:{color:'#A8B6AD',fontSize:11,lineHeight:17},row:{flexDirection:'row',gap:6,justifyContent:'space-between'},overlay:{flex:1,backgroundColor:'#000B',justifyContent:'center',padding:20},panel:{maxHeight:'95%',backgroundColor:'#172A2D',borderRadius:16,padding:16,gap:12}});

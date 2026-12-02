@@ -89,7 +89,7 @@ export function ActionBar({ hand, playerId, connected, inBB, preAction, onAct, o
 const styles = StyleSheet.create({
   wrap: { position: 'relative' },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between' },
-  // 6-4-4 gem finish: convex shading edge to edge + metal rim; pressed = darker only. Reserved = GemSurface's static
+  // 6-5-1 shared face (square, thin champagne border, restrained gradient); pressed = darker only. Reserved = GemSurface's static
   // champagne ring (drawn inside the same box, so the button never changes size).
   action: { flex: 1, height: 52, justifyContent: 'center', alignItems: 'center' },
   text: { fontSize: 15, lineHeight: 19, ...font('semibold'), textAlign: 'center' },

@@ -88,7 +88,8 @@ const GEOMETRY = () => {
     check(`states: 12 cells, halo only on the 2 active ones, 3 badges, 2 disabled (${JSON.stringify(st)})`, st.cells === 12 && st.halos === 2 && st.badges === 3 && st.disabled === 2);
     // Danger glyph is coral, disabled glyph is grey, default glyph is champagne (first gradient stop).
     const stops = await page.getByTestId('ic-states').evaluate(e => [...e.querySelectorAll('[data-testid^="icon-glyph-"] stop:first-child')].map(s => (s.getAttribute('stop-color') || s.style.stopColor || '').toUpperCase()));
-    check(`states: champagne / bright / grey / coral symbols (${[...new Set(stops)].join(' ')})`, ['#FBEFC9', '#FFF8E2', '#C4C8C5', '#FFD2C4'].every(c => stops.includes(c)));
+    // 6-5-1: the danger symbol sits on a ruby face, so it is ivory-champagne (was coral on green).
+    check(`states: champagne / bright / grey / ivory-on-ruby symbols (${[...new Set(stops)].join(' ')})`, ['#FBEFC9', '#FFF8E2', '#C4C8C5', '#FFF3E4'].every(c => stops.includes(c)));
     check('no animation on icons (static frames and symbols)', await page.evaluate(() => document.getAnimations().filter(a => a.effect?.target?.closest?.('[data-testid="metal-frame"],[data-testid^="icon-glyph-"]')).length === 0));
     const ids = await page.evaluate(() => [...document.querySelectorAll('linearGradient[id^="tm-"], radialGradient[id^="tm-"]')].map(g => g.id));
     check(`gradient ids unique (${ids.length})`, ids.length > 0 && new Set(ids).size === ids.length);
@@ -107,14 +108,14 @@ const GEOMETRY = () => {
     const named = await page.evaluate(() => [...document.querySelectorAll('[role="button"]')].filter(b => b.querySelector('[data-testid="metal-frame"]') && !(b.getAttribute('aria-label') || '').trim()).length);
     check('every icon button has an accessible name', named === 0);
     {
-      // Pressed: holding a tile darkens the body and sinks it by 1 px; releasing restores it.
+      // Pressed: holding a tile darkens the body only (6-4-5: no 1 px sink; 6-5-1 flat face); releasing restores it.
       const btn = page.getByTestId('ic-size-56'); await btn.scrollIntoViewIfNeeded(); const b = await btn.boundingBox();
       const before = await btn.evaluate(e => e.querySelector('[data-testid="metal-icon"]').getBoundingClientRect().top);
       await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(250);
       const held = await btn.evaluate(e => ({ top: e.querySelector('[data-testid="metal-icon"]').getBoundingClientRect().top, rects: e.querySelectorAll('[data-testid="metal-frame"] rect').length }));
       await page.mouse.up(); await page.waitForTimeout(80);
       const after = await btn.evaluate(e => e.querySelector('[data-testid="metal-frame"]').querySelectorAll('rect').length);
-      check(`pressed: sinks 1 px and adds the shade layer (${held.top - before}px, ${held.rects}→${after} rects)`, Math.abs(held.top - before - 1) < 0.2 && held.rects === after + 1);
+      check(`pressed: does not move and adds the shade layer (${held.top - before}px, ${held.rects}→${after} rects)`, Math.abs(held.top - before) < 0.2 && held.rects === after + 1);
     }
 
     for (const [w, h] of VIEWPORTS) {

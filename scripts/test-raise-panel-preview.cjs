@@ -1,6 +1,6 @@
 // 6-4-3 (FT-UI-017) raise sheet + 6-4-4 (FT-UI-023) gem action buttons: independent preview in Chrome (real RN Web + SVG).
 // Loopback only, no app route, game screen untouched. Two pages:
-//   /            component preview (raise-panel-preview-fixture.jsx): sheet states, live sync, button finish v1 → v2
+//   /            component preview (raise-panel-preview-fixture.jsx): sheet states, live sync, the 6-5-1 button face
 //   /table       interactive table preview: phone frames of /frame?seats=6|10 (raise-table-preview-fixture.jsx), the real
 //                PokerTable at a fixed size with every extra UI layered over it
 // Usage: node scripts/test-raise-panel-preview.cjs          → checks + screenshots in .qa-web/raise-panel-preview
@@ -11,7 +11,8 @@ const { build } = require(process.env.ESBUILD_PATH ?? path.join(root, '.qa-web/n
 const serveOnly = process.argv.includes('--serve');
 const VIEWPORTS = [[320, 568], [360, 780], [375, 667], [384, 832], [390, 844], [430, 932], [768, 1024], [1440, 900]];
 const TABLE_VIEWPORTS = [[390, 844], [360, 780], [375, 667], [320, 568], [1440, 900]];
-const SPEC = { fold: ['#E64A50', '#BF293C', '#93182D', '#490C1C'], call: ['#1F5C40', '#0F3726', '#081A12', '#040806'], raise: ['#E6CFA0', '#C5A66B', '#A88A50', '#806032'] };
+// 6-5-1 (FT-UI-031) token colours (actionFinish.GEM_LOOKS, top → bottom) drawn by the shared face.
+const SPEC = { fold: ['#B7303A', '#A2232F', '#8A1A26', '#6C1220'], call: ['#1E6B4A', '#16593D', '#104A32', '#0B3A27'], raise: ['#E9D6A3', '#D9BF83', '#C6A76A', '#A98A50'] };
 const NEW_SCOPES = '[data-testid="raise-panel"]:not([data-testid="rp-legacy-panel"] *), [data-testid="rp-gem-bar"], [data-testid="rp-live-bar"], [data-testid="raise-gauge-dock"]';
 
 const bundle = entry => build({ entryPoints: [path.join(root, 'apps/mobile/test/browser', entry)], bundle: true, write: false,
@@ -98,36 +99,30 @@ async function measureGem(pg, loc) {
     await pg.evaluate(async () => { await document.fonts.load('600 14px "TM Inter"', '레이즈 Raise'); await document.fonts.ready; });
     await pg.waitForTimeout(300);
 
-    // ── Finish v2 ───────────────────────────────────────────────────────────────────────────────────────
-    const v2bodies = await pg.evaluate(() => [...document.querySelectorAll('[data-finish="v2"] [data-testid="gem-body"], [data-finish="v2"] rect')]
-      .filter(r => r.getAttribute('data-testid') === 'gem-body').map(r => { const id = (r.getAttribute('fill') || '').match(/url\(#(.+)\)/)?.[1];
+    // ── 6-5-1 face (was: gem v1 / v2) ──────────────────────────────────────────────────────────────
+    const bodies = await pg.evaluate(() => [...document.querySelectorAll('[data-finish="flat"] [data-testid="gem-body"]')].map(r => { const id = (r.getAttribute('fill') || '').match(/url\(#(.+)\)/)?.[1];
         const g = id && document.getElementById(id); return g ? `${g.tagName}:` + [...g.querySelectorAll('stop')].map(s => (s.getAttribute('stop-color') || '').toUpperCase()).join(' ') : ''; }));
-    for (const [tone, stops] of Object.entries(SPEC)) check(`v2 ${tone}: same colours, laid top → bottom (${stops.join(' → ')})`, v2bodies.includes(`linearGradient:${stops.join(' ')}`));
-    const rims = await pg.evaluate(() => [...new Set([...document.querySelectorAll('[data-testid="gem-face"] linearGradient[id$="-rim"]')].map(g => [...g.querySelectorAll('stop')].map(s => (s.getAttribute('stop-color') || '').toUpperCase()).join(' ')))]);
-    check(`gem rims share the 6-4-2 champagne rim (${rims.length} variant)`, rims.length === 1 && rims[0] === '#F4E4B8 #D9BC7C #A9853F #E2C98E #7C5C26');
+    for (const [tone, stops] of Object.entries(SPEC)) check(`face ${tone}: token colours, laid top → bottom (${stops.join(' → ')})`, bodies.includes(`linearGradient:${stops.join(' ')}`));
+    check('every gem face is the 6-5-1 flat face (no v1 / v2 left)', await pg.evaluate(() => { const f = [...document.querySelectorAll('[data-testid="gem-face"]')]; return f.length > 0 && f.every(e => e.dataset.finish === 'flat'); }));
+    const edges = await pg.evaluate(() => [...new Set([...document.querySelectorAll('[data-finish="flat"] rect[fill="none"]')].filter(r => r.getAttribute('stroke-width') === '1').map(r => (r.getAttribute('stroke') || '').toUpperCase()))]);
+    check(`one thin border per face: champagne, cream on gold, grey when disabled (${edges.join(' ')})`, edges.includes('#C9A75A') && edges.every(c => ['#C9A75A', '#F1E2B6', '#6A6D6B'].includes(c)));
     const ids = await pg.evaluate(() => [...document.querySelectorAll('linearGradient[id^="tm-"], radialGradient[id^="tm-"]')].map(g => g.id));
     check(`gradient ids unique (${ids.length})`, ids.length > 0 && new Set(ids).size === ids.length);
     check('no SVG filters in gems / sheets / gauges', await pg.evaluate(() => document.querySelectorAll('[data-testid="gem-face"] filter, [data-testid="sheet-frame"] filter, [data-testid="raise-gauge"] filter').length === 0));
-    check('v2: ends shaded and lit over a fixed pixel width (userSpaceOnUse) + two end glints per button', await pg.evaluate(() => [...document.querySelectorAll('[data-finish="v2"]')].every(f =>
-      f.querySelectorAll('linearGradient[gradientUnits="userSpaceOnUse"]').length >= 2 && f.querySelectorAll('[data-testid="gem-glint"]').length === 2)));
+    check('no gloss layers left (radial body, end glints)', await pg.evaluate(() => document.querySelectorAll('[data-testid="gem-face"] radialGradient, [data-testid="gem-glint"]').length === 0));
     check('no animation on new panel and buttons', await pg.evaluate(() => document.getAnimations().filter(a => a.effect?.target?.closest?.('[data-testid="raise-panel"],[data-testid="gem-face"],[data-testid="rp-gem-bar"]')).length === 0));
     const raiseInk = await pg.evaluate(() => getComputedStyle([...document.querySelectorAll('[data-testid="rp-gem-bar"] [data-testid="rp-bar-raise"] [data-testid="gem-label"]')][0]).color);
-    check(`RAISE label is dark flat ink (${raiseInk})`, raiseInk === 'rgb(26, 20, 10)');
-    // Contrast on the real (rendered) background and light spread, v1 vs v2, phone and PC widths.
-    for (const finish of ['v1', 'v2']) for (const vw of [390, 1440]) {
+    check(`RAISE label is dark flat ink (${raiseInk})`, raiseInk === 'rgb(30, 23, 11)');
+    // Contrast on the real (rendered) background, phone and PC widths (carried over from the v2 checks).
+    for (const vw of [390, 1440]) {
       await pg.setViewportSize({ width: vw, height: 900 }); await pg.waitForTimeout(250);
-      for (const [scope, bars] of vw < 600 ? [['phone', [`rp-finish-bar-${finish}`, `rp-finish-off-${finish}`]]] : [['pc', [`rp-finish-pc-${finish}`]]]) {
+      for (const [scope, bars] of vw < 600 ? [['phone', ['rp-finish-bar', 'rp-finish-off']]] : [['pc', ['rp-finish-pc-bar']]]) {
         for (const bar of bars) for (const id of ['rp-bar-fold', 'rp-bar-call', 'rp-bar-raise']) {
           const loc = pg.getByTestId(bar).getByTestId(id); await loc.scrollIntoViewIfNeeded();
           const disabled = await loc.getAttribute('aria-disabled') === 'true', m = await measureGem(pg, loc), worst = Math.min(...m.texts.map(t => t.contrast));
-          const spread = (m.crown[2] / m.crown[3]).toFixed(2), ends = (m.crown[0] / m.crown[3]).toFixed(2);
-          info.push(`finish ${finish} ${scope.padEnd(5)} ${bar.replace(/rp-finish-|-v\d/g, '').padEnd(3)} ${id.slice(7).padEnd(5)} contrast ${m.texts.map(t => `"${t.text}" ${t.contrast}`).join(' / ')} · crown light 4/10/20/50/80/90/96% ${m.crown.join(' ')} (20%÷50% ${spread}, 4%÷50% ${ends})`);
-          if (finish === 'v2' && disabled) info.push(`v2 ${scope} ${id.slice(7)} is disabled (opacity 0.45, WCAG-exempt): contrast ${worst}`);
-          if (finish === 'v2') {
-            if (!disabled) check(`v2 ${scope} ${bar.includes('off') ? 'reserve' : 'turn'} ${id.slice(7)}: text contrast on the rendered background ≥ 4.5 (${m.texts.map(t => `${t.text} ${t.contrast}`).join(', ')})`, worst >= 4.5);
-            if (scope === 'pc') check(`v2 pc ${id.slice(7)}: crown light spans the width (20 %/80 % vs centre ${(m.crown[2] / m.crown[3]).toFixed(2)}/${(m.crown[4] / m.crown[3]).toFixed(2)} ≥ 0.8) and the ends turn darker outside the rim light (4 %/96 % ≈ 12 px in: ${(m.crown[0] / m.crown[3]).toFixed(2)}/${(m.crown[6] / m.crown[3]).toFixed(2)}, darker end < 1)`,
-              m.crown[2] / m.crown[3] >= 0.8 && m.crown[4] / m.crown[3] >= 0.8 && Math.min(m.crown[0], m.crown[6]) < m.crown[3]);
-          }
+          info.push(`face ${scope.padEnd(5)} ${bar.replace(/rp-finish-/g, '').padEnd(6)} ${id.slice(7).padEnd(5)} contrast ${m.texts.map(t => `"${t.text}" ${t.contrast}`).join(' / ')}`);
+          if (disabled) info.push(`${scope} ${id.slice(7)} is disabled (dimmed, WCAG-exempt): contrast ${worst}`);
+          else check(`${scope} ${bar.includes('off') ? 'reserve' : 'turn'} ${id.slice(7)}: text contrast on the rendered background ≥ 4.5 (${m.texts.map(t => `${t.text} ${t.contrast}`).join(', ')})`, worst >= 4.5);
         }
       }
     }
@@ -154,7 +149,7 @@ async function measureGem(pg, loc) {
         offline: gem(3).querySelectorAll('[aria-disabled="true"]').length, out: gem(7).querySelectorAll('[aria-disabled="true"]').length, idle: gem(4).querySelectorAll('[aria-disabled="true"]').length,
         allInTone: [...gem(2).querySelectorAll('[data-testid="rp-bar-raise"] [data-testid="gem-body"]')].map(r => document.getElementById(r.getAttribute('fill').match(/url\(#(.+)\)/)[1]).querySelector('stop').getAttribute('stop-color'))[0] }; });
     check(`states: reserved ring 1/1, offline 3 disabled, folded 3 disabled, idle 1 disabled (${JSON.stringify(st)})`, st.reservedFold === 1 && st.reservedCall === 1 && st.offline === 3 && st.out === 3 && st.idle === 1);
-    check(`raise closed: third button turns ALL-IN amethyst (${st.allInTone})`, (st.allInTone || '').toUpperCase() === '#A45CC6');
+    check(`raise closed: third button turns ALL-IN amethyst (${st.allInTone})`, (st.allInTone || '').toUpperCase() === '#8D4CB2');
 
     // ── Sync: preset ⇄ gauge ⇄ input ⇄ confirm label; Enter / 완료 only close the keyboard ────────────────
     const live = pg.getByTestId('rp-live');

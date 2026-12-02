@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionButton } from '../components/ActionButton';
+import { GemSurface } from '../design/GemSurface';
+import { MetalGlyph, MetalLabelButton } from '../design/MetalIcon';
 
 interface Props { phase: RoomPhase; notice?: 'room-closed' | 'membership-ended'; onDismissNotice?: () => void; activeRoom?: LobbyRoom | null; playerId?: string | null; onReturn?: () => void; onLeave?: () => void; onRetry?: () => void; connected?: boolean; onFriends?: () => void; accountName?: string; onAccount?: () => void; invite?: { code: string }; onEnter: (request: EntryRequest) => void; busy: boolean; error: string | null; onCancel?: () => void }
 
@@ -42,7 +44,8 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
   return (
     <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-page" style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View testID="web-page-content" onLayout={e => setAvailableHeight(e.nativeEvent.layout.height - insets.top - insets.bottom)} style={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
-        {(Platform.OS === 'web' || !tight) && <View style={styles.header}><Text style={styles.brand}>{BRAND_NAME}</Text>{accountName&&<Pressable accessibilityRole="button" disabled={busy} onPress={onFriends} style={{minHeight:44,justifyContent:'center',paddingHorizontal:6}}><Text style={styles.badge}>친구</Text></Pressable>}<Pressable accessibilityRole="button" disabled={busy} onPress={onAccount} style={{minHeight:44,justifyContent:'center'}}><Text style={styles.badge}>{accountName ? '내 프로필' : '로그인'}</Text></Pressable></View>}
+        {(Platform.OS === 'web' || !tight) && <View style={styles.header}><Text style={styles.brand}>{BRAND_NAME}</Text>{/* 6-5-1 (FT-UI-031): header actions use the shared square button face. */}
+          <View style={styles.headerActions}>{accountName&&<MetalLabelButton icon="friends" title="친구" height={34} compact disabled={busy} onPress={()=>onFriends?.()} />}<MetalLabelButton title={accountName ? '내 프로필' : '로그인'} height={34} compact disabled={busy} onPress={()=>onAccount?.()} /></View></View>}
 
         {availableHeight >= 620 && <Text style={styles.title}>친구들 모이면,{ '\n' }여기가 테이블.</Text>}
         {availableHeight >= 780 && <View style={styles.hero}><Text style={styles.suits}>♠  ♥  ♣  ♦</Text><Text style={styles.heroCaption}>{BRAND_SLOGAN}</Text></View>}
@@ -54,7 +57,7 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
           {!connected && <Text style={styles.hint}>연결 확인 중 · 마지막으로 확인한 방 정보입니다.</Text>}
           {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
           <ActionButton compact title="참여 중인 방으로 돌아가기" onPress={()=>onReturn?.()} />
-          <ActionButton compact secondary title="방 나가기" disabled={!connected} onPress={()=>onLeave?.()} />
+          <ActionButton compact danger title="방 나가기" disabled={!connected} onPress={()=>onLeave?.()} />
           {!connected && <ActionButton compact secondary title="연결 재시도" onPress={()=>onRetry?.()} />}
         </View> : notice ? <View style={styles.activeRoom}>
           <Text accessibilityRole="alert" style={styles.label}>{notice === 'room-closed' ? '참여 중이던 방이 종료되었어요.' : '이전 방의 참여 유예시간이 끝났거나 참여가 종료되었어요.'}</Text>
@@ -88,11 +91,11 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
             ))}
           </View>
           <View style={{flexDirection:'row', alignItems:'center', justifyContent:'space-between'}}>
-            <Pressable accessibilityRole="button" accessibilityLabel="착석 정원 줄이기" disabled={busy || maxPlayers <= 2} onPress={() => setMaxPlayers(n => n - 1)} style={{minWidth:44,minHeight:44,justifyContent:'center',alignItems:'center'}}><Text style={styles.gameName}>−</Text></Pressable>
+            <GemSurface tone="neutral" accessibilityLabel="착석 정원 줄이기" disabled={busy || maxPlayers <= 2} onPress={() => setMaxPlayers(n => n - 1)} style={styles.stepper}><Text style={styles.stepperText}>−</Text></GemSurface>
             <Text accessibilityLiveRegion="polite" style={styles.label}>착석 정원 {maxPlayers}명 · 입장 최대 20명</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="착석 정원 늘리기" disabled={busy || maxPlayers >= TABLE_SEAT_COUNT} onPress={() => setMaxPlayers(n => n + 1)} style={{minWidth:44,minHeight:44,justifyContent:'center',alignItems:'center'}}><Text style={styles.gameName}>＋</Text></Pressable>
+            <GemSurface tone="neutral" accessibilityLabel="착석 정원 늘리기" disabled={busy || maxPlayers >= TABLE_SEAT_COUNT} onPress={() => setMaxPlayers(n => n + 1)} style={styles.stepper}><Text style={styles.stepperText}>＋</Text></GemSurface>
           </View>
-          <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{Keyboard.dismiss();setEditing(true);}} style={styles.settings}><Text style={styles.selection}>⚙ 방 설정 ›  {settingsLabel(settings)}</Text></Pressable>
+          <GemSurface tone="neutral" disabled={busy} onPress={()=>{Keyboard.dismiss();setEditing(true);}} style={styles.settings}><MetalGlyph name="settings" size={20} /><Text numberOfLines={2} style={styles.settingsText}>방 설정 ›  {settingsLabel(settings)}</Text></GemSurface>
         </> : <>
           {!tight && <Text style={styles.label}>초대 코드</Text>}
           <TextInput accessibilityLabel="초대 코드" value={code} onChangeText={text => { setCode(Platform.OS === 'web' ? text : text.toUpperCase().replace(/\s/g, '')); setValidation(null); }}
@@ -115,12 +118,15 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
 const styles = StyleSheet.create({
   activeRoom:{padding:18,gap:12,borderRadius:20,backgroundColor:'#24392C',borderWidth:1,borderColor:'#D5BD7F'},
   identity:{paddingVertical:8,gap:4},identityName:{color:'#FAF6E9',fontSize:18,fontWeight:'700'},
-  settings: { minHeight: 48, minWidth:44, justifyContent: 'center', paddingHorizontal: 12, backgroundColor:'#293E32',borderWidth:1,borderColor:'#8C815C',borderRadius:10 },
+  settings: { minHeight: 48, minWidth:44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
+  settingsText: { flexShrink: 1, color: '#F2EBD9', fontSize: 12, fontWeight: '600' },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  stepper: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
+  stepperText: { color: '#F2EBD9', fontSize: 18, fontWeight: '700' },
   container: { flex: 1, backgroundColor: '#101C18' },
   content: { flex: 1, gap: 6, justifyContent: 'center', paddingHorizontal: 20, width: '100%', maxWidth: 560, alignSelf: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   brand: { color: '#F2E8CE', fontSize: 15, fontWeight: '800', letterSpacing: 2 },
-  badge: { color: '#C3CEBF', backgroundColor: '#26372E', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, fontSize: 11 },
   eyebrow: { color: '#C2B583', fontSize: 12, marginBottom: 10 },
   title: { color: '#FAF6E9', fontSize: 24, fontWeight: '800', lineHeight: 30, letterSpacing: -1 },
   hero: { backgroundColor: '#1D3A2D', borderRadius: 50, padding: 16, alignItems: 'center', marginVertical: 10, borderWidth: 1, borderColor: '#3C5841' },

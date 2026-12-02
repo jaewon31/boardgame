@@ -13,7 +13,7 @@
 | 구분 | Production | Preview/Staging (테스트) |
 | --- | --- | --- |
 | 웹 | Cloudflare Pages 프로젝트 `friends-table-staging`의 **운영 배포**(`https://friends-table-staging.pages.dev`, 운영 브랜치 `deploy/web-staging`). 이름에 staging이 있지만 실제 서비스 환경이다 | 같은 Pages 프로젝트의 **Preview 별칭**. 현재 예정 별칭 `https://fix-multiplayer-stability.friends-table-staging.pages.dev`(`--branch fix-multiplayer-stability`) |
-| 게임 서버 | 기존 Railway 서비스 `@boardgame/server`(GitHub 연결, `main` 자동 배포 켜짐) | 별도 Railway 프로젝트 `friends-table-mp-test`, 서비스 `boardgame-server-test`. **GitHub 소스 연결 없음**, CLI 업로드(`railway up`)로만 배포 |
+| 게임 서버 | 기존 Railway 서비스 `@boardgame/server`(GitHub 연결. 작성 당시 `main` 자동 배포 켜짐 → 2026-11-26 사용자 결정으로 끔(체크리스트 1.8절). 실제 설정은 배포 전에 읽기 전용으로 재확인) | 별도 Railway 프로젝트 `friends-table-mp-test`, 서비스 `boardgame-server-test`. **GitHub 소스 연결 없음**, CLI 업로드(`railway up`)로만 배포 |
 | 인증·DB | 기존 Supabase 프로젝트 | 별도 Supabase 프로젝트 `friends-table-mp-test` |
 | SQLite | 운영 볼륨 `/data`(`boardgame.sqlite`, `stats.sqlite`) | 테스트 서비스의 별도 볼륨 `/data`. **운영 SQLite를 복제하지 않는다** |
 

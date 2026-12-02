@@ -70,11 +70,16 @@ function render(room, playerId, connected = true) {
   const button = title => banner.button(title) ?? host.button(title);
   return { calls, seat, button, map, host, all: [map.all, banner.all, host.all].join('\n') };
 }
-function menu(room, playerId, connected = true, metal = false) {
+// 6-5-1: the menu has one look (metal pill buttons, lobby and game). `button(title)` finds a pill button by its name and
+// exposes the same { title, disabled, onPress } the tests read; host approvals (ApprovalButtons stand-in) stay ActionButtons.
+function menu(room, playerId, connected = true) {
   const calls = [];
-  const view = walk(SideMenuDrawer({ room, playerId, connected, open: true, metal, onClose() {}, onLeave() {}, onStandUp: () => calls.push(['stand']), onResolveSeat() {},
+  const view = walk(SideMenuDrawer({ room, playerId, connected, open: true, onClose() {}, onLeave() {}, onStandUp: () => calls.push(['stand']), onResolveSeat() {},
     onRequestRebuy: v => calls.push(['rebuy', v]), onCancelRebuy() {}, onResolveRebuy() {} }));
-  return { ...view, calls };
+  const pills = view.nodes.filter(n => n.type === 'Pressable' && JSON.stringify(n.props.children ?? null).includes('metal-pill'));
+  const button = title => { const n = pills.find(x => x.props.accessibilityLabel === title);
+    return n ? { type: 'MetalLabelButton', props: { title, disabled: !!n.props.disabled, onPress: n.props.onPress } } : view.button(title); };
+  return { ...view, calls, pills, button };
 }
 const base = (extra = {}) => ({ code: 'ABCDEFGH', game: 'holdem', hostId: 'h', maxPlayers: 6, seatRequests: [], seatNotice: null,
   players: [{ id: 'h', nickname: '방장', connected: true, seat: 0 }, { id: 'g', nickname: '친구', connected: true, seat: null }], ...extra });
@@ -287,7 +292,8 @@ test('table: the departed player stays at its hand seat with status and bets; th
 test('chip reset warnings: settings that reset chips (and the ranking) are detected; the new-game dialog says so', () => {
   const { resetsChips } = compile('apps/mobile/src/components/RoomSettingsEditor.tsx', { react: hooks,
     'react-native': { ...native, Keyboard: { dismiss() {} } }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
-    '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
+    '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
+    '../design/GemSurface': designModules['../design/GemSurface'], '../design/MetalIcon': designModules['../design/MetalIcon'] });
   const initial = { startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: 1000 };
   const values = v => Object.fromEntries(Object.entries({ ...initial, ...v }).map(([k, x]) => [k, String(x)]));
   assert.equal(resetsChips(initial, values({})), false);
@@ -299,17 +305,17 @@ test('chip reset warnings: settings that reset chips (and the ranking) are detec
   assert.match(fs.readFileSync(path.join(root, 'apps/mobile/src/screens/GameScreen.tsx'), 'utf8'), /새 경기를 준비할까요\?[^\n]*칩 증감 순위표\(순수익\)도 0부터 다시 시작/);
 });
 
-test('[6-4-2 metal menu] the in-game look keeps every menu button, its title, disabled rule and handler', () => {
-  // Metal buttons render a Pressable (name = title) around the metal pill; the previous look renders ActionButtons.
-  const metalButtons = view => view.nodes.filter(n => n.type === 'Pressable' && JSON.stringify(n.props.children ?? null).includes('metal-pill'))
-    .map(n => [n.props.accessibilityLabel, !!n.props.disabled]);
+test('[6-4-2 / 6-5-1 metal menu] every menu action is a named pill button; offline disables all but code copy; handlers run', () => {
+  // The previous (ActionButton) look was removed in 6-5-1; this keeps the titles, the disabled rule and the handlers covered.
+  const names = view => view.pills.map(n => n.props.accessibilityLabel);
   for (const [room, who] of [[held(), 'g'], [held(), 'x'], [{ ...held(), rebuyRequests: [] }, 'g']]) for (const connected of [true, false]) {
-    const before = menu(room, who, connected).nodes.filter(n => n.type === 'ActionButton' && !['거절', '승인', '칩 지급 승인'].includes(n.props.title)).map(n => [n.props.title, !!n.props.disabled]);
-    assert.ok(before.length >= 3, `${who}: ${before.length} buttons`);
-    assert.deepEqual(metalButtons(menu(room, who, connected, true)), before, `${who} connected=${connected}`);
+    const view = menu(room, who, connected);
+    assert.ok(view.pills.length >= 3, `${who}: ${view.pills.length} buttons`);
+    for (const title of ['초대 링크 공유', '방 나가기']) assert.ok(names(view).includes(title), `${who} has ${title}`);
+    for (const n of view.pills) if (n.props.accessibilityLabel !== '초대 코드 복사') assert.equal(!!n.props.disabled, !connected, `${who} ${n.props.accessibilityLabel} connected=${connected}`);
   }
-  const view = menu(held(), 'g', true, true);
-  view.nodes.find(n => n.type === 'Pressable' && n.props.accessibilityLabel === '자리에서 일어나기').props.onPress();
+  const view = menu(held(), 'g', true);
+  view.button('자리에서 일어나기').props.onPress();
   assert.deepEqual(view.calls, [['stand']]);
-  assert.ok(view.nodes.some(n => n.type === 'Pressable' && n.props.accessibilityLabel === '메뉴 닫기'), 'round close keeps its name');
+  assert.ok(view.nodes.some(n => n.type === 'Pressable' && n.props.accessibilityLabel === '메뉴 닫기'), 'close keeps its name');
 });

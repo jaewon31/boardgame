@@ -9,10 +9,10 @@ test('rendered preview buttons route all 16 named events (FT-UI-026 adds cardSho
   if(id==='react')return {useState:()=>[open,v=>{open=v;}],useEffect:()=>{}};
   if(id==='react/jsx-runtime')return {jsx,jsxs:jsx,Fragment:'Fragment'};
   if(id==='react-native')return {...Object.fromEntries(['Modal','Pressable','ScrollView','Text','View'].map(v=>[v,v])),StyleSheet:{create:v=>v}};
-  if(id==='../services/soundCatalog')return {soundCatalog};if(id==='../design/MetalIcon')return require('./design-stubs.cjs').metal;throw Error(id);
+  if(id==='../services/soundCatalog')return {soundCatalog};if(id==='../design/MetalIcon')return require('./design-stubs.cjs').metal;if(id==='../design/GemSurface')return require('./design-stubs.cjs').gemSurface;throw Error(id);
  }});
  const audio={loaded:true,muted:false,level:.5,gains:defaultSoundGains,error:null,setMuted(){},setLevel(){},setSoundGain(){},setPreviewMode:v=>modes.push(v),preview:s=>calls.push(s)};
- function render(){nodes.length=0;function walk(n){if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(walk);return;}nodes.push(n);walk(n.props?.children);}walk(exports.SoundSettings({audio}));}
+ function render(){nodes.length=0;function walk(n){if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(walk);return;}if(typeof n.type==='function'){walk(n.type(n.props));return;}nodes.push(n);walk(n.props?.children);}walk(exports.SoundSettings({audio}));}
  render();nodes.find(n=>n.type==='Pressable').props.onPress();assert.equal(modes.at(-1),true);render();
  for(const [sound,info] of Object.entries(soundCatalog)){
   const button=nodes.find(n=>n.type==='Pressable'&&n.props.accessibilityLabel===info.label+' 미리듣기');assert.ok(button,sound);

@@ -88,25 +88,25 @@ function Shell() {
   const footerW = Math.min(900, W), footerL = (W - footerW) / 2;
   const act = (kind, amount) => { say(amount === undefined ? kind : `${kind} ${amount}`); setRaise(false); setTyping(false); setMine(kind === 'allIn' ? { kind: 'raise', amount: 26_400 } : { kind, amount }); };
   window.__preview = { reset: () => { setMine(null); setRaise(false); setTyping(false); setMenu(false); setResult(false); setPre(null); }, result: setResult, log: () => log, unit: setInBB };
-  const chatEl = <TableChat metal chat={chat} playerId="me" connected onSend={text => { setChat(c => ({ ...c, messages: [...c.messages, { seq: c.messages.length + 1, senderId: 'me', nickname: '나', text, at: Date.now() }] })); return true; }} onLoadOlder={noop} />;
+  const chatEl = <TableChat chat={chat} playerId="me" connected onSend={text => { setChat(c => ({ ...c, messages: [...c.messages, { seq: c.messages.length + 1, senderId: 'me', nickname: '나', text, at: Date.now() }] })); return true; }} onLoadOlder={noop} />;
   const tableTop = HEADER;
   return <View testID="pv-screen" style={{ width: W, height: H, backgroundColor: '#0B0908', overflow: 'hidden' }}>
     <View testID="pv-header" style={[st.header, { left: footerL, width: footerW }]}>
-      <SideMenuButton metal room={room} playerId="me" onOpen={() => setMenu(true)} />
+      <SideMenuButton room={room} playerId="me" onOpen={() => setMenu(true)} />
       <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={st.title}>홀덤 #{hand.number} · 플롭</Text><Text numberOfLines={1} style={st.meta}>{room.code} · 100/200 · 착석 {SEATS}/{SEATS}</Text></View>
-      <RoomRecords metal iconOnly={W < 400} room={room} />
+      <RoomRecords iconOnly={W < 400} room={room} />
       {W < 400 ? <MetalIconButton testID="game-leave" icon="leave" label="나가기" size={36} danger onPress={noop} /> : <MetalLabelButton testID="game-leave" icon="leave" title="나가기" height={34} compact danger onPress={noop} />}
     </View>
     <View testID="pv-table" style={{ position: 'absolute', left: 0, top: tableTop, width: W, height: tableH }}>
       <PokerTable room={room} playerId="me" width={W} height={tableH} seconds={18} inBB={inBB} connected onReveal={noop} />
       <View testID="web-game-ribbon" pointerEvents="box-none" style={[st.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}>
         <Text numberOfLines={1} style={st.status}>{hand.legal ? '● 내 차례' : 'BlueShark님 차례 · 18초'}</Text><View style={{ flex: 1 }} />{scrolls && chatEl}
-        <SoundSettings metal audio={{ loaded: true, level: .5, muted: false, gains: {}, setPreviewMode: noop, setMuted: noop, setLevel: noop, setSoundGain: noop, preview: noop }} />
+        <SoundSettings audio={{ loaded: true, level: .5, muted: false, gains: {}, setPreviewMode: noop, setMuted: noop, setLevel: noop, setSoundGain: noop, preview: noop }} />
         <MetalLabelButton testID="unit-toggle" icon="unitSwap" title={inBB ? 'BB' : '칩'} height={34} compact accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(v => !v)} />
       </View>
       {!scrolls && <View style={[st.chat, { left: inset }]}>{chatEl}</View>}
     </View>
-    <HandReviewButton metal room={room} playerId="me" inBB={inBB} toggleStyle={[{ right: inset, top: scrolls ? tableTop + 4 : tableTop + tableH - 52 }]} />
+    <HandReviewButton room={room} playerId="me" inBB={inBB} toggleStyle={[{ right: inset, top: scrolls ? tableTop + 4 : tableTop + tableH - 52 }]} />
     {hand.legal
       ? <MyTurn key={hand.id + ':' + (mine ? 1 : 0)} hand={hand} W={W} H={H} inBB={inBB} raise={raise} typing={typing} footerL={footerL} footerW={footerW}
           onRaise={setRaise} onTyping={setTyping} onAct={act} />
@@ -116,7 +116,7 @@ function Shell() {
       <View style={st.resultCard}><View style={st.row}><Text style={st.title}>이번 판 결과</Text>
         <MetalIconButton testID="result-close" icon="close" label="닫기" shape="round" size={34} onPress={() => setResult(false)} /></View>
         <Text style={st.resultLine}>민수 · 트리플 · +8,400</Text><Text style={st.resultLine}>메인 팟 8,400 · 민수</Text></View></View>}
-    <SideMenuDrawer metal room={room} playerId="me" connected open={menu} onClose={() => setMenu(false)} onLeave={noop} onStandUp={noop} onResolveSeat={noop} />
+    <SideMenuDrawer room={room} playerId="me" connected open={menu} onClose={() => setMenu(false)} onLeave={noop} onStandUp={noop} onResolveSeat={noop} />
     <Text testID="pv-log" style={{ position: 'absolute', left: -9999, top: 0 }}>{log.join(',') || '—'}</Text>
   </View>;
 }

@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, type RoomSettings } from '@boardgame/shared';
 import { RoomSettingsEditor, settingsLabel } from '../components/RoomSettingsEditor';
 import { RoomRecords } from '../components/RoomRecords';
 import { shareInvite } from '../services/shareInvite';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { copyText } from '../services/platformUI';
 import type { LobbyRoom } from '@boardgame/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,9 @@ import { ParticipationBanner } from '../components/ParticipationBanner';
 import { BuyInSheet } from '../components/BuyInSheet';
 import { SideMenuButton, SideMenuDrawer } from '../components/SideMenu';
 import { useState } from 'react';
+import { MetalLabelButton } from '../design/MetalIcon';
+/** Same threshold as GameScreen.NARROW_HEADER: below it header buttons show only their icons. */
+const NARROW_HEADER = 400;
 import { TableChat } from '../components/TableChat';
 import type { SocialProps } from './GameScreen';
 
@@ -42,7 +45,7 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
   const settings = room.settings ?? DEFAULT_SETTINGS;
   const seated = seatsOf(room).flatMap(s => s.player ? [s.player] : []);
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const [shareError, setShareError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickSeat, setPickSeat] = useState<number | null>(null);
@@ -53,7 +56,8 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
   }
   return (<View style={styles.screen}>
     <ScrollView testID="web-lobby" style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
-      <View style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><Text style={styles.brand}>{BRAND_NAME}</Text><RoomRecords room={room} />{social && <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} />}<Text style={styles.status}>{connected ? '● 연결됨' : '○ 연결 확인 중'}</Text></View>
+      {/* 6-5-1 (FT-UI-031): the lobby uses the same icon buttons as the game (menu, records, chat). */}
+      <View style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><Text style={styles.brand}>{BRAND_NAME}</Text><RoomRecords iconOnly={width < NARROW_HEADER} room={room} />{social && <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} />}<Text style={styles.status}>{connected ? '● 연결됨' : '○ 연결 확인 중'}</Text></View>
       <Text style={styles.eyebrow}>{room.game === 'holdem' ? '텍사스 홀덤' : '섯다'} · 비공개 대기실</Text>
       {height > 740 && <Text style={styles.title}>친구들을 기다리는 중</Text>}
 
@@ -72,11 +76,11 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
       {room.hostId === playerId && (room.seatRequests?.length ?? 0) + (room.rebuyRequests?.filter(r => r.playerId !== playerId).length ?? 0) > 0
         && <Text style={styles.noteText}>승인 요청이 있어요. 왼쪽 위 ☰ 메뉴에서 확인해 주세요.</Text>}
       <View style={styles.note}><Text style={styles.noteText}>{room.game === 'holdem' ? settingsLabel(settings) + ' · 첫 판 이후 자동 진행' : '섯다 게임은 준비 중이에요.'}</Text></View>
-      {room.hostId === playerId && <Pressable accessibilityRole="button" disabled={!connected} onPress={()=>setEditing({settings: {...settings}, revision: room.settingsRevision})} accessibilityLabel="방 설정 변경" style={[styles.settingsButton,!connected && {opacity:.45}]}><Text style={styles.settingsIcon}>⚙</Text><Text style={styles.settingsText}>방 설정 변경</Text></Pressable>}
+      {room.hostId === playerId && <MetalLabelButton icon="settings" title="방 설정 변경" height={44} disabled={!connected} onPress={()=>setEditing({settings: {...settings}, revision: room.settingsRevision})} style={styles.wide} />}
       {editing && room.hostId === playerId && <RoomSettingsEditor existingRoom initial={editing.settings} onClose={()=>setEditing(null)} onSave={value=>onSettings(value, editing.revision)} />}
       <ActionButton compact secondary title="홈으로 · 방 참여 유지" onPress={onHome} />
       <View style={{ flexDirection: 'row', gap: 8 }}>{room.game === 'holdem' && room.hostId === playerId && <View style={{ flex: 1 }}><ActionButton compact title="홀덤 시작" onPress={onStart} disabled={!connected || seated.filter(p => p.connected).length < 2} /></View>}
-      <View style={{ flex: 1 }}><ActionButton compact title="방 나가기" onPress={onLeave} disabled={!connected} secondary /></View></View>
+      <View style={{ flex: 1 }}><ActionButton compact danger title="방 나가기" onPress={onLeave} disabled={!connected} /></View></View>
     </ScrollView>
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
     <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
@@ -84,9 +88,7 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
   </View>);
 }
 const styles = StyleSheet.create({
-  settingsButton: {minHeight:48,minWidth:44,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,paddingHorizontal:14,backgroundColor:'#293E32',borderWidth:1,borderColor:'#8C815C',borderRadius:10},
-  settingsIcon: {fontSize:24,color:'#E8D59F'},
-  settingsText: {fontSize:14,fontWeight:'700',color:'#F2E8CE'},
+  wide: { alignSelf: 'stretch' },
   screen: { flex: 1, backgroundColor: '#101C18' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   content: { gap: 6, justifyContent: 'flex-start', paddingHorizontal: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },

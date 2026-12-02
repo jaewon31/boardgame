@@ -10,28 +10,40 @@ function load(file, deps = {}) {
 const icons = load('apps/mobile/src/design/functionIcons.ts');
 const finish = load('apps/mobile/src/design/actionFinish.ts', { './functionIcons': icons });
 
-test('gem bodies use the requested stops, centre → edge', () => {
-  assert.deepEqual([...finish.GEM_LOOKS.fold.body], ['#E64A50', '#BF293C', '#93182D', '#490C1C']);
-  assert.deepEqual([...finish.GEM_LOOKS.raise.body], ['#E6CFA0', '#C5A66B', '#A88A50', '#806032']);
-  // CALL reuses the 6-4-2 MetalIcon / MetalFrame deep green and gold rim (same arrays, not copies drifting apart).
-  assert.equal(finish.GEM_LOOKS.call.body, icons.ICON_LOOKS.default.body);
-  for (const tone of ['fold', 'call', 'raise', 'allIn']) assert.equal(finish.GEM_LOOKS[tone].rim, icons.ICON_LOOKS.default.rim, tone);
-  assert.deepEqual([...finish.GEM_BODY_STOPS], [0, 0.42, 0.78, 1]);
+// 6-5-1 (FT-UI-031): reference docs/design/references/unified-button-system.png — ruby FOLD, deep-green CALL, champagne
+// RAISE, amethyst ALL-IN; general / approve = the icon tiles' deep green; decline = ruby. One thin champagne border.
+test('unified face colours: action tones, general green shared with the icon tiles, ruby decline', () => {
+  assert.deepEqual([...finish.GEM_LOOKS.fold.body], ['#B7303A', '#A2232F', '#8A1A26', '#6C1220']);
+  assert.deepEqual([...finish.GEM_LOOKS.raise.body], ['#E9D6A3', '#D9BF83', '#C6A76A', '#A98A50']);
+  // General buttons and icon tiles are the same green array (no drift between button families).
+  for (const tone of ['neutral', 'approve']) assert.equal(finish.GEM_LOOKS[tone].body, icons.ICON_LOOKS.default.body, tone);
+  const hue = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return { r, g, b }; };
+  for (const tone of ['fold', 'decline']) { const c = hue(finish.GEM_LOOKS[tone].body[1]); assert.ok(c.r > 2 * c.g && c.r > 2 * c.b, tone + ' is ruby'); }
+  for (const tone of ['call', 'neutral']) { const c = hue(finish.GEM_LOOKS[tone].body[1]); assert.ok(c.g > c.r && c.g > c.b, tone + ' is green'); }
+  const p = hue(finish.GEM_LOOKS.allIn.body[1]); assert.ok(p.r > p.g && p.b > p.g, 'all-in stays amethyst');
+  // Thin champagne border on every dark face; the champagne face gets a lighter cream edge.
+  for (const tone of ['fold', 'call', 'allIn', 'approve', 'decline', 'neutral']) assert.equal(finish.GEM_LOOKS[tone].edge, finish.FACE_EDGE, tone);
+  assert.notEqual(finish.GEM_LOOKS.raise.edge, finish.FACE_EDGE);
+  // Restrained gradient: top and bottom stops of a tone stay in the same family (no white crown, no black base).
+  const lum = hex => icons.contrast(hex, '#000000');
+  for (const [tone, look] of Object.entries(finish.GEM_LOOKS)) assert.ok(lum(look.body[0]) / lum(look.body[look.body.length - 1]) < 2.6, tone);
 });
 
-test('label ink: dark flat ink on champagne, light ink elsewhere, readable on the gem centre', () => {
-  assert.equal(finish.GEM_LOOKS.raise.ink.color, '#1A140A');
-  const c = (tone) => icons.contrast(finish.GEM_LOOKS[tone].ink.color, finish.GEM_LOOKS[tone].body[0]);
-  assert.ok(c('raise') >= 7, `raise ${c('raise')}`);
-  assert.ok(c('call') >= 4.5, `call ${c('call')}`);
-  // Ruby centre is bright by request: ivory ink stays above 3:1 (bold 15 px + dark shadow); recorded for the decision list.
-  assert.ok(c('fold') >= 3, `fold ${c('fold')}`);
+test('label ink: dark ink on champagne, light ink elsewhere, readable on every face stop', () => {
+  assert.equal(finish.GEM_LOOKS.raise.ink.color, '#1E170B');
+  for (const [tone, look] of Object.entries(finish.GEM_LOOKS))
+    for (const bg of look.body) assert.ok(icons.contrast(look.ink.color, bg) >= 4.5, `${tone} on ${bg}: ${icons.contrast(look.ink.color, bg).toFixed(2)}`);
 });
 
-test('pressed state only darkens (no translate value exists to misuse)', () => {
-  assert.ok(finish.GEM_PRESSED.shade > 0 && finish.GEM_PRESSED.shade < 0.5);
-  assert.ok(finish.GEM_PRESSED.sheenScale > 0 && finish.GEM_PRESSED.sheenScale < 1);
-  assert.equal(Object.keys(finish.GEM_PRESSED).some(k => /shift|translate|scale$/i.test(k) && k !== 'sheenScale'), false);
+test('button face: radius 4–6, one 1 px border, pressed only darkens, selected ring, readable disabled', () => {
+  const f = finish.BUTTON_FACE;
+  assert.ok(f.radius >= 4 && f.radius <= 6); assert.equal(f.border, 1);
+  assert.ok(f.pressed > 0 && f.pressed < 0.5);
+  assert.equal(Object.keys(f).some(k => /shift|translate|scale|offset/i.test(k)), false, 'no movement value exists');
+  assert.ok(f.highlight <= 0.2, 'restrained upper light (no gloss)');
+  assert.equal(f.selected.width, 2);
+  assert.ok(f.disabled.opacity >= 0.7 && f.disabled.opacity < 1, 'disabled dims but the label stays readable');
+  assert.ok(f.disabled.alpha > 0.4 && f.disabled.alpha < 0.8, 'disabled face is greyed (lower saturation)');
 });
 
 test('raise sheet height: 170 / 118 compact; rows keep 44 px touch height', () => {
@@ -40,17 +52,8 @@ test('raise sheet height: 170 / 118 compact; rows keep 44 px touch height', () =
   assert.equal(finish.raiseSheetHeight('panel'), 170 + 56);
   const r = finish.RAISE_SHEET.rows;
   assert.ok(r.header >= 44 && r.preset >= 44 && r.amount >= 44);
-  const rim = finish.gemRim(120, 52);
-  assert.ok(rim.rim <= 2.6 && rim.rim >= 1.6 && rim.gap >= 0.8 && rim.inner >= 0.8);
 });
 
-
-test('v2 finish keeps the colours and confines the light crown above the label', () => {
-  assert.deepEqual([...finish.GEM_BODY_STOPS_V2], [0, 0.12, 0.7, 1]);
-  const crown = finish.GEM_FINISH.crown;
-  assert.equal(crown[crown.length - 1][1], 0);
-  assert.ok(crown[crown.length - 1][0] <= 0.3, 'crown fades out before the label (starts ≈ 17 % down)');
-});
 
 test('gaugeDock: rightmost clear column, capped at max, longest spot when nothing reaches min', () => {
   const xs = [300, 250, 200];

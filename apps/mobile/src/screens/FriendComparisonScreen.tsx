@@ -14,7 +14,7 @@ export function FriendComparisonScreen({people,selfId,onClose}:{people:{id:strin
    <Text style={styles.title}>상대 전적 비교</Text>
    <Text style={styles.note}>본인 또는 친구 두 명을 선택하세요. 친구끼리 비교하려면 두 사람도 서로 친구여야 해요.</Text>
    <Text style={styles.title}>1. 첫 번째 대상</Text>
-   {people.map((p,i)=><ActionButton key={p.id} compact secondary={first!==p.id} title={`${first===p.id?'✓ ':''}${p.name}${p.id===selfId?' (나)':` · 친구 ${i}`}`} onPress={()=>{setFirst(p.id);setSecond(null);}}/>)}
+   {people.map((p,i)=><ActionButton key={p.id} compact secondary selected={first===p.id} title={`${p.name}${p.id===selfId?' (나)':` · 친구 ${i}`}`} onPress={()=>{setFirst(p.id);setSecond(null);}}/>)}
    <Text style={styles.title}>2. 두 번째 대상</Text>
    {people.filter(p=>p.id!==first).map(p=><ActionButton key={p.id} compact secondary title={`${p.name}${p.id===selfId?' (나)':` · 친구 ${people.findIndex(v=>v.id===p.id)}`} 전적 보기`} onPress={()=>setSecond(p.id)}/>)}
    {people.length<2&&<Text style={styles.note}>수락된 친구가 아직 없어요.</Text>}

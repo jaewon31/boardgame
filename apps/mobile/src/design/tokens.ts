@@ -14,8 +14,8 @@ export const colors = {
   goldLight: gold.light, goldDeep: gold.deep, amount: gold.light,
   overlay: 'rgba(0,0,0,0.76)', success: '#76D8A2', danger: '#FF9690',
 } as const;
-// Stops are spread evenly top → bottom. 6-3-1 (concept-board buttons): five stops from a lit top to a
-// shaded base; the button finish in Gradient adds sheen, inner highlight edge, base shade and a reflection.
+// Stops are spread evenly top → bottom. Used by the flat Gradient (Panel, Badge). Buttons use actionFinish.GEM_LOOKS
+// through the shared 6-5-1 face.
 export const gradients = {
   gold: ['#E6CF98', '#D2B26C', '#BC9752', '#9E7A3B', '#86652C'],
   fold: ['#E0605C', '#C93B39', '#A92D2B', '#8C201F', '#7A1A19'],
@@ -25,18 +25,10 @@ export const gradients = {
   neutral: ['#3A3E3B', '#2A2E2C', '#1F2321', '#171A19', '#121514'],
   panel: ['#1C2220', '#101414', '#0B100E'],
 } as const;
-export const buttonBorders = { gold: gold.border, fold: '#E56A64', call: '#38A777', raise: gold.border, allIn: '#A466C0', neutral: '#555A56' } as const;
-/** Soft reflection line along the bottom edge of a button, per tone (kept below neon intensity). */
-export const buttonGlow = { gold: '#F3DFA8', fold: '#FF9A90', call: '#6FE3AE', raise: '#F3DFA8', allIn: '#DDB0F2', neutral: '#9A9F9C' } as const;
-/** Label colour and shadow per tone: light text sits on a dark shadow; ink on champagne gets a faint engraved light edge. */
-export const buttonInk = {
-  light: { color: '#FBF8F1', textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 },
-  dark: { color: '#1A140A', textShadowColor: 'rgba(255,240,205,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 },
-} satisfies Record<string, TextStyle>;
-export const inkFor = (tone: string) => tone === 'gold' || tone === 'raise' ? buttonInk.dark : buttonInk.light;
-export type ButtonTone = 'gold' | 'fold' | 'call' | 'raise' | 'allIn' | 'neutral';
+export type ButtonTone = 'gold' | 'fold' | 'call' | 'raise' | 'allIn' | 'neutral' | 'approve' | 'danger';
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { badge: 6, button: 12, panel: 16, modal: 20, round: 999 } as const;
+// 6-5-1 (FT-UI-031): buttons are square (radius 5, reference unified-button-system.png).
+export const radius = { badge: 6, button: 5, panel: 16, modal: 20, round: 999 } as const;
 export const border = { thin: 1, selected: 2 } as const;
 export const opacity = { disabled: 0.45, pressed: 0.84 } as const;
 /** Pressed buttons only darken: no position, size or opacity change (6-4-5, FT-UI-028). Kept at 0 for older imports. */

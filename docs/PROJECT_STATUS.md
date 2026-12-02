@@ -1,8 +1,10 @@
 # Table Mate 현재 개발·배포 상태
 
-갱신: 2026-12-01 KST (6-4-2 FT-UI-012 기능성 금속 아이콘, 로컬 검증 범위 완료).
+갱신: 2026-12-03 KST (6-5-1 공통 버튼 최종 승인·미사용 코드 정리·Codex 인계 준비).
 
-> **진행 (2026-12-02): 6-4 완료(로컬 자동 검증). 가로 휴대폰은 세로 테이블+스크롤로 유지(FT-BUG-024 출시 후), RaisePanel·CardArtwork 삭제, 카드 공개 프리뷰를 게임 뒤집기로 통합. 다음: 실기기 안정화, 6-5(메인·로비·전체 통일·사운드 설정). 남은 일 분류는 체크리스트 9절.**
+> **진행 (2026-12-03): 6-5-1 공통 버튼 디자인 개편 완료(FT-UI-031 VERIFIED, 로컬 검증 범위, 사용자 최종 승인).** 레퍼런스 `docs/design/references/unified-button-system.png`대로 모든 버튼을 한 면(각진 사각 5px·1px 골드 테두리·절제된 그라데이션)으로 통일, 대체된 이전 버튼 코드 정리, 로컬 커밋 `refactor: unify button design and prepare Codex handoff`(push·배포 없음). **다음 구현 담당은 Codex**, 다음 단계 6-5-2(사용자 승인 시안 대기). 순서는 체크리스트 9절, 인계는 [HANDOFF](ai/HANDOFF.md). 실기기 미검증.
+
+> 이전 (2026-12-02): 6-4 완료(로컬 자동 검증). 가로 휴대폰은 세로 테이블+스크롤로 유지(FT-BUG-024 출시 후), RaisePanel·CardArtwork 삭제, 카드 공개 프리뷰를 게임 뒤집기로 통합. 다음: 실기기 안정화, 6-5(메인·로비·전체 통일·사운드 설정). 남은 일 분류는 체크리스트 9절.**
 
 > 이전 (2026-12-02): 6-4-6: 승리 막대 카드 폭 100%, 리본 턴 문구·메뉴 참여 상태·칩 소진 이중 안내·승리 카드 5장 버튼 정리, 무조건 콜 최초 1회 5초, 320px 9·10인 베팅 겹침 해결, 좌석 터치 겹침 0, 공개 미니 카드 간격, 가독성 단계, 미사용 코드 정리. 6-4는 FT-BUG-024(가로 휴대폰) 결정과 실기기 확인만 남았다.** [6-4-6](table-mate-design-system.md#6-4-6-인게임-최종-안정화-ft-ui-030-막대-중복-정리-ft-ui-018-ft-ui-025-ft-ui-016).
 
@@ -70,9 +72,9 @@
 
 ## 기준점
 
-- 공식 개발 작업본은 Desktop의 `boardgame` 저장소다. Codex에서 공식 저장소 루트를 열고 실제 브랜치와 상태를 확인한다.
-- 구현 기준은 `codex/consolidate-friends-table`의 `353723e`. 이 커밋에 Web/PWA 및 P0–P2가 포함되어 있다.
-- 단계: 웹/PWA 우선 비공개 베타 개발. Android/iOS 유지, 최대 6인 무료 가상 칩. 방에는 인증과 초대 코드가 필요하다.
+- 공식 개발 작업본은 `C:\Users\jwseo\Desktop\boardgame`(원격 `github.com/jaewon31/boardgame`). 작업 브랜치 `feature/seat-management`. 최신 커밋은 `git log -1`, 원격 백업은 `origin/feature/seat-management`(2026-12-03 기준 `bfbb8c6`).
+- 서비스: 관리자가 승인한 인증된 지인만 이용하는 폐쇄형 무료 홀덤(가상 칩, 광고·결제·수익화 없음), 모바일 웹/PWA 우선, Android/iOS 호환 유지. 착석 2~10명(기본 6)·입장 20명. 현재 구현은 익명 계정 + 초대 코드이며 관리자 승인 절차는 없다(FT-OPS-012 확인 필요).
+- (과거 기준) `codex/consolidate-friends-table`의 `353723e`가 Web/PWA·P0–P2 통합 기준이었다. 아래 표와 절은 그 시점 기록이다.
 
 ## 상태 구분
 
@@ -130,5 +132,7 @@ HEAD 1b09bd1 (codex/consolidate-friends-table), 시작 clean. [상세 조사 및
 | [게임 서버](https://boardgameserver-production.up.railway.app) | 사용자 URL, 6단계 이력의 사용자 확인 SHA 9e741b2 | 현재 런타임 SHA 미확인. P0/P1 배포 완료로 표시 불가 |
 | 운영 웹 | 확인 자료 없음 | 운영 릴리스 여부 미확인 |
 | Supabase | 11/18 사용자 확인: can_compare_friend_stats 설치, anon/service_role EXECUTE false·authenticated true | RPC 정의/의존 함수·실제 JWT 요청은 독립 검증하지 않음 |
+
+2026-12-02 읽기 전용 확인(Claude Code, 인계 문서): Railway 운영 `@boardgame/server` 최근 배포 2026-11-23 `main` `e230511`, Cloudflare Pages `friends-table-staging` Production 최근 배포는 `deploy/web-staging`(약 1주 전), `feature/seat-management` push는 빌드·게시를 만들지 않음. 즉 **6-3 이후 UI(6-4·6-5-1 포함)는 어떤 환경에도 배포되지 않았다.** 2026-11-26 사용자 결정으로 Pages·Railway 자동 배포는 꺼져 있다고 기록돼 있으며, 이번 세션에서 설정을 다시 확인하지는 않았다.
 
 6단계의 배포 승인 대기/deploy/web-staging 브랜치는 당시 기록이다. 현재 스테이징 URL 보고를 부정하지 않으며 URL만으로 최신 코드 배포를 증명하지도 않는다. Railway main 자동 배포 enabled는 당시 사용자 확인값으로 현재 설정은 재확인 필요. main push/병합을 피하고 승인 전 배포/DB 변경을 하지 않는다. [배포 절차](web-deployment.md), [6단계 이력](web-phase6-deployment-readiness.md) 참조.

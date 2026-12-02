@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { type LobbyRoom } from '@boardgame/shared';
 import { TableButton } from '../design/TableButton';
+import { GemSurface } from '../design/GemSurface';
 import { rebuySupported, roomRebuyLimit } from './RebuyPanel';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
@@ -66,8 +67,8 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
           <TextInput accessibilityLabel="바이인 금액" accessibilityHint={`${n(limits.min)}부터 ${n(limits.max)}까지의 정수`} placeholder={String(limits.held)} placeholderTextColor="#7E9587"
             value={amount} onChangeText={text => setAmount(text.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={12} returnKeyType="done"
             blurOnSubmit={Platform.OS === 'web' ? false : undefined} onSubmitEditing={confirm} style={styles.input} />
-          <View style={styles.presets}>{presets.map(v => <Pressable key={v} accessibilityRole="button" accessibilityLabel={`바이인 ${n(v)}칩`} accessibilityState={{ selected: total === v }}
-            onPress={() => setAmount(String(v))} style={[styles.preset, total === v && styles.selected]}><Text style={styles.presetText}>{n(v)}</Text></Pressable>)}</View>
+          <View style={styles.presets}>{presets.map(v => <GemSurface tone="neutral" key={v} accessibilityLabel={`바이인 ${n(v)}칩`} accessibilityState={{ selected: total === v }} selected={total === v}
+            onPress={() => setAmount(String(v))} style={styles.preset}><Text style={styles.presetText}>{n(v)}</Text></GemSurface>)}</View>
           <Text style={styles.hint}>보유 칩 그대로부터 최대 {n(limits.max)}칩까지 · 보유 칩을 넘는 금액은 칩 추가(리바이, 1회 최대 {n(roomRebuyLimit(room))}칩)로 기록돼요.</Text>
         </> : <Text style={styles.hint}>{rebuySupported(room) ? '대기 중인 칩 추가 요청이 있어 보유 칩으로 앉아요.' : '보유 칩으로 앉아요.'}</Text>}
         {'error' in plan && <Text accessibilityRole="alert" style={styles.warn}>{plan.error}</Text>}
@@ -92,7 +93,6 @@ const styles = StyleSheet.create({
   input: { backgroundColor: '#091B12', color: '#F3F7F2', padding: 12, borderRadius: 10, fontSize: 18, minHeight: 48 },
   presets: { flexDirection: 'row', gap: 8 },
   preset: { flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: '#263D32', justifyContent: 'center', alignItems: 'center' },
-  selected: { backgroundColor: '#3C5946', borderWidth: 1, borderColor: '#DDC88F' },
   presetText: { color: '#F3F7F2', fontSize: 13, fontWeight: '600' },
   warn: { color: '#F2A29A', fontSize: 12 },
   hint: { color: '#A8B6AD', fontSize: 12, lineHeight: 18 },

@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
+import { TableButton } from '../design/TableButton';
 import type { AlertButton } from 'react-native';
 
 type Dialog = { title: string; message: string; buttons: AlertButton[]; copy?: string };
@@ -44,11 +45,11 @@ export function WebDialogs() {
     <View testID="web-modal-overlay" style={styles.overlay}><View testID="web-modal-panel" accessibilityViewIsModal accessibilityLabel={dialog.title} style={styles.panel}>
       <Text style={styles.title}>{dialog.title}</Text><Text style={styles.text}>{dialog.message}</Text>
       {dialog.copy!==undefined&&<><TextInput accessibilityLabel="복사할 내용" multiline readOnly value={dialog.copy} style={styles.input}/>
-        <Pressable accessibilityRole="button" style={styles.button} onPress={()=>{void writeClipboard(dialog.copy!).then(()=>setCopyStatus('복사했어요.')).catch(()=>setCopyStatus('내용을 선택한 뒤 직접 복사해 주세요.'));}}><Text style={styles.text}>내용 복사</Text></Pressable>
-        {typeof navigator.share==='function'&&<Pressable accessibilityRole="button" style={styles.button} onPress={()=>{void navigator.share({text:dialog.copy}).catch(()=>setCopyStatus('공유를 완료하지 못했어요. 내용을 복사해 전달할 수 있어요.'));}}><Text style={styles.text}>기기 공유</Text></Pressable>}
+        <TableButton title="내용 복사" onPress={()=>{void writeClipboard(dialog.copy!).then(()=>setCopyStatus('복사했어요.')).catch(()=>setCopyStatus('내용을 선택한 뒤 직접 복사해 주세요.'));}} />
+        {typeof navigator.share==='function'&&<TableButton title="기기 공유" onPress={()=>{void navigator.share({text:dialog.copy}).catch(()=>setCopyStatus('공유를 완료하지 못했어요. 내용을 복사해 전달할 수 있어요.'));}} />}
         {!!copyStatus&&<Text accessibilityRole="status" style={styles.text}>{copyStatus}</Text>}</>}
-      <View style={styles.row}>{dialog.buttons.map((button,i)=><Pressable key={i} accessibilityRole="button" style={[styles.button,button.style==='destructive'&&styles.danger]} onPress={()=>close(button)}><Text style={styles.text}>{button.text??'확인'}</Text></Pressable>)}</View>
+      <View style={styles.row}>{dialog.buttons.map((button,i)=><TableButton key={i} role={button.style==='destructive'?'danger':'secondary'} title={button.text??'확인'} onPress={()=>close(button)} style={styles.button} />)}</View>
     </View></View>
   </Modal>;
 }
-const styles=StyleSheet.create({overlay:{flex:1,backgroundColor:'#000B',alignItems:'center',justifyContent:'center',padding:20},panel:{width:'100%',maxWidth:480,maxHeight:'90%',backgroundColor:'#172A2D',borderRadius:16,padding:20,gap:16},title:{color:'#FAF6E9',fontSize:19,fontWeight:'700'},text:{color:'#E8DBB9',fontSize:14},input:{color:'#FAF6E9',backgroundColor:'#101C18',padding:12,minHeight:100,fontSize:16},row:{flexDirection:'row',justifyContent:'flex-end',gap:12},button:{minHeight:44,justifyContent:'center',paddingHorizontal:16,backgroundColor:'#263F3C',borderRadius:8},danger:{backgroundColor:'#492324'}});
+const styles=StyleSheet.create({overlay:{flex:1,backgroundColor:'#000B',alignItems:'center',justifyContent:'center',padding:20},panel:{width:'100%',maxWidth:480,maxHeight:'90%',backgroundColor:'#172A2D',borderRadius:16,padding:20,gap:16},title:{color:'#FAF6E9',fontSize:19,fontWeight:'700'},text:{color:'#E8DBB9',fontSize:14},input:{color:'#FAF6E9',backgroundColor:'#101C18',padding:12,minHeight:100,fontSize:16},row:{flexDirection:'row',justifyContent:'flex-end',gap:12},button:{minWidth:88}});

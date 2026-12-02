@@ -98,7 +98,7 @@ const APPROVAL = () => {
       const btns = a.btn ?? [];
       check(`${tag}: approval buttons share one height / corner / type size (${[...new Set(btns.map(b => `${b.h}/${b.radius}/${b.font}`))].join(' | ')})`, btns.length >= 4 && new Set(btns.map(b => `${b.h}/${b.radius}/${b.font}`)).size === 1);
       check(`${tag}: approval buttons ≥ 44 px tall`, btns.every(b => b.h >= 44));
-      check(`${tag}: approval buttons use the gem finish (approve champagne, decline dark ruby)`, btns.length >= 4 && btns.every(b => b.gem)
+      check(`${tag}: approval buttons use the shared face (6-5-1: approve deep green, decline ruby)`, btns.length >= 4 && btns.every(b => b.gem)
         && btns.filter(b => /승인/.test(b.name)).every(b => b.tone === 'approve') && btns.filter(b => /거절/.test(b.name)).every(b => b.tone === 'decline'));
       // Seat approval: double tap → one decision, a processing state until the request disappears.
       const approve = panel.getByRole('button', { name: '승인', exact: true }).first();

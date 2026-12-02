@@ -1,9 +1,9 @@
 # Boardgame · Table Mate
 
-친구끼리 즐기는 무료 가상 칩 기반 최대 6인 비공개 텍사스 홀덤입니다. 웹/PWA 우선으로 개발하며 Android/iOS 호환성을 유지합니다.
-공식 서비스명은 **Table Mate(테이블 메이트)**, 슬로건은 **PLAY · LEARN · IMPROVE**입니다. 현재 제공 범위는 홀덤이며, 향후 오마하·GTO 학습·핸드 복기로 확장할 포커 플랫폼입니다.
+승인된 지인끼리 즐기는 무료 가상 칩 기반 비공개 텍사스 홀덤입니다(착석 2~10명, 방 입장 20명). 모바일 웹/PWA 우선으로 개발하며 Android/iOS 호환성을 유지합니다. 광고·결제·수익화 계획은 없습니다.
+공식 서비스명은 **Table Mate(테이블 메이트)**, 슬로건은 **PLAY · LEARN · IMPROVE**입니다. 현재 제공 범위는 홀덤이며(핸드 복기 포함), GTO 학습·공개 서비스 확장은 현재 개발 범위 밖입니다(2026-12-03 결정).
 
-Codex는 [Codex 작업 지침](AGENTS.md), [현재 상태](docs/PROJECT_STATUS.md), [개발·인수인계 절차](docs/DEVELOPMENT_WORKFLOW.md) 순으로 읽습니다. [문서 색인](docs/README.md)에서 기능 근거와 검증 절차를, [npm 보안 감사](docs/security/npm-audit.md)에서 의존성 보안 상태를 확인할 수 있습니다.
+Codex는 [작업 지침](AGENTS.md), [AI 인계](docs/ai/HANDOFF.md)(0절 읽는 순서), [현재 상태](docs/PROJECT_STATUS.md), [개발·인수인계 절차](docs/DEVELOPMENT_WORKFLOW.md) 순으로 읽습니다. [문서 색인](docs/README.md)에서 기능 근거와 검증 절차를, [npm 보안 감사](docs/security/npm-audit.md)에서 의존성 보안 상태를 확인할 수 있습니다.
 
 ## 홀덤 플레이
 

@@ -5,6 +5,7 @@ import { chipLabel } from '../services/betting';
 import { currentHand, turnVisual, winningHands } from '../services/gameInformation';
 import { latestEquityRunner, equityKey, publicEquityInput, type EquityResult } from '../services/showdownEquity';
 import { PlayingCard } from './PokerCards';
+import { TableButton } from '../design/TableButton';
 
 export function CurrentHandLabel({ hand, playerId, boardCount, hidden }: { hand: HoldemView; playerId: string | null; boardCount?: number; hidden?: boolean }) {
   const best = hidden ? null : currentHand(hand, playerId, boardCount);
@@ -25,7 +26,7 @@ export function TurnTimer({ hand, playerId, seconds, durationMs = 30000, compact
 function Sheet({ title, close, children }: { title: string; close: () => void; children: React.ReactNode }) {
   return <Modal visible transparent animationType="none" onRequestClose={close}><View style={styles.backdrop}><View accessibilityViewIsModal style={styles.sheet}>
     <Text style={styles.title}>{title}</Text><ScrollView style={{ maxHeight: '80%' }}>{children}</ScrollView>
-    <Pressable accessibilityRole="button" accessibilityLabel={`${title} 닫기`} onPress={close} style={styles.button}><Text style={styles.label}>닫기</Text></Pressable>
+    <TableButton title="닫기" accessibilityLabel={`${title} 닫기`} onPress={close} />
   </View></View></Modal>;
 }
 export function PotDetails({ hand, inBB }: { hand: HoldemView; inBB: boolean }) {
@@ -96,7 +97,6 @@ const styles = StyleSheet.create({
   handLabel: { color: '#E3C98A', fontSize: 12, lineHeight: 15, fontWeight: '600', textAlign: 'center', backgroundColor: 'rgba(6,10,9,0.72)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, marginTop: 2, overflow: 'hidden' },
   detail: { color: '#C6D9D0', fontSize: 11, textAlign: 'center', marginVertical: 3 }, section: { gap: 5, marginVertical: 12, alignItems: 'center' },
   backdrop: { flex: 1, backgroundColor: '#0009', justifyContent: 'center', alignItems: 'center', padding: 16 }, sheet: { width: '100%', maxWidth: 480, maxHeight: '90%', padding: 16, borderRadius: 16, backgroundColor: '#142D24' },
-  button: { minHeight: 44, justifyContent: 'center' },
   // 6-4-5 (FT-UI-013): 44 px touch box; the negative margins keep the drawn pill (28 px) exactly where it was.
   // Web hit-tests the whole box; native (parent bounds) keeps at least the drawn pill.
   potTouch: { minHeight: 44, marginVertical: -8, justifyContent: 'center' }, track: { height: 3, width: '100%', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 2, overflow: 'hidden', marginTop: 1 },

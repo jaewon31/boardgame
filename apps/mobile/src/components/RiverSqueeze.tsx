@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, PanResponder, StyleSheet, Text, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Card } from '@boardgame/shared';
 import { ClassicCardDrawing as CardDrawing } from './ClassicCard';
+import { TableButton } from '../design/TableButton';
 
 interface Props { card: Card; deadline: number; connected: boolean; onReveal: () => void }
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -88,7 +89,7 @@ export function RiverSqueeze({ card, deadline, connected, onReveal }: Props) {
         </View>}
       </View>
       <Text style={styles.hint}>{pending ? '공개하는 중…' : !connected ? '연결 복구 중 · 시간이 끝나면 자동 공개' : '오른쪽으로 천천히 밀어보세요'}</Text>
-      <Pressable accessibilityRole="button" disabled={!connected || pending} style={[styles.publish, (!connected || pending) && { opacity: .4 }]} onPress={reveal}><Text style={styles.publishText}>모두에게 리버 공개</Text></Pressable>
+      <TableButton role="primary" title="모두에게 리버 공개" disabled={!connected || pending} onPress={reveal} style={styles.publish} />
     </View>
   </Modal>;
 }
@@ -99,6 +100,5 @@ const styles = StyleSheet.create({
   clock: { color: '#EAD39E', fontSize: 16, fontWeight: '700' },
   stage: { flex: 1, minHeight: 0, justifyContent: 'center', alignItems: 'center' },
   hint: { color: '#9EBAB0', textAlign: 'center', fontSize: 12 },
-  publish: { minHeight: 44, backgroundColor: '#DCC58D', borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  publishText: { color: '#19372E', fontWeight: '800', fontSize: 14 },
+  publish: { marginTop: 8 },
 });

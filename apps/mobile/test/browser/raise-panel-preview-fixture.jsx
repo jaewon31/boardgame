@@ -138,22 +138,22 @@ function Preview() {
           </View>
         </View>
       </Section>
-      <Section id="rp-finish" title="버튼 광택 개선 전 / 후 (v1 첫 프리뷰 → v2 보완)">
-        <Caption>색상·크기·위치·두께는 같고 명암 구조만 바꿨습니다. v2: 위→아래 곡면 명암, 테두리를 따라가는 윗면 반사광, 좌우 끝 곡면 그늘과 가장자리 반사광, 모서리 베벨.</Caption>
-        {[['v1', '개선 전 (v1)'], ['v2', '개선 후 (v2)']].map(([finish, name]) => <View key={finish} testID={`rp-finish-${finish}`} style={{ gap: 6 }}>
-          <Caption>{name} · 휴대폰 폭</Caption>
+      <Section id="rp-finish" title="버튼 면 (6-5-1 공통 버튼, unified-button-system.png)">
+        <Caption>각진 사각(반경 5)·1px 샴페인 테두리·절제된 세로 그라데이션. 누르면 어두워지기만 합니다. 6-4-4 보석 v1·v2 비교는 6-5-1 승인으로 정리했습니다.</Caption>
+        <View testID="rp-finish-flat" style={{ gap: 6 }}>
+          <Caption>휴대폰 폭</Caption>
           <View testID="rp-finish-phone" style={{ maxWidth: 370, width: '100%', gap: 6 }}>
-            <GemBar hand={HAND} finish={finish} testID={`rp-finish-bar-${finish}`} />
-            <GemBar hand={OFF} preAction="call" finish={finish} testID={`rp-finish-off-${finish}`} />
+            <GemBar hand={HAND} testID="rp-finish-bar" />
+            <GemBar hand={OFF} preAction="call" testID="rp-finish-off" />
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <PressedGem tone="fold" finish={finish}><Label tone="fold">폴드</Label></PressedGem>
-              <PressedGem tone="call" finish={finish}><Label tone="call" sub="400">콜</Label></PressedGem>
-              <PressedGem tone="raise" finish={finish}><Label tone="raise">레이즈</Label></PressedGem>
+              <PressedGem tone="fold"><Label tone="fold">폴드</Label></PressedGem>
+              <PressedGem tone="call"><Label tone="call" sub="400">콜</Label></PressedGem>
+              <PressedGem tone="raise"><Label tone="raise">레이즈</Label></PressedGem>
             </View>
           </View>
-          <Caption>{name} · PC 폭 (900px 액션 바)</Caption>
-          <View testID="rp-finish-pc" style={{ width: 900, maxWidth: '100%', gap: 6 }}><GemBar hand={HAND} finish={finish} testID={`rp-finish-pc-${finish}`} /></View>
-        </View>)}
+          <Caption>PC 폭 (900px 액션 바)</Caption>
+          <View testID="rp-finish-pc" style={{ width: 900, maxWidth: '100%', gap: 6 }}><GemBar hand={HAND} testID="rp-finish-pc-bar" /></View>
+        </View>
       </Section>
       <Section id="rp-game-title" title="실제 테이블 위 동작 (별도 인터랙티브 프리뷰)">
         <Caption>테이블 고정·오버레이 배치, 분리된 세로 게이지, 키보드 [완료]는 /table 에서 직접 조작합니다 (실제 PokerTable·좌석 배치 계산 사용).</Caption>

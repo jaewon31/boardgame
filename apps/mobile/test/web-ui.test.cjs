@@ -15,9 +15,11 @@ function ui(navigator={}) {
     react:{useState:()=>['',()=>{}],useSyncExternalStore:(_subscribe,get)=>get()},
     'react/jsx-runtime':{jsx,jsxs:jsx},
     'react-native':{...Object.fromEntries(['Modal','Pressable','Text','TextInput','View'].map(k=>[k,k])),StyleSheet:{create:x=>x}},
+    // 6-5-1: dialog buttons are the shared TableButton (contract stand-in: Pressable + Text title, role kept).
+    '../design/TableButton':({TableButton:p=>({type:'Pressable',props:{accessibilityRole:'button',accessibilityLabel:p.accessibilityLabel??p.title,onPress:p.onPress,disabled:!!p.disabled,role:p.role,children:{type:'Text',props:{children:p.title}}}})}),
   },{navigator});
 }
-function nodes(tree){if(!tree||typeof tree!=='object')return [];if(Array.isArray(tree))return tree.flatMap(nodes);return [tree,...nodes(tree.props?.children)];}
+function nodes(tree){if(!tree||typeof tree!=='object')return [];if(Array.isArray(tree))return tree.flatMap(nodes);if(typeof tree.type==='function')return nodes(tree.type(tree.props));return [tree,...nodes(tree.props?.children)];}
 function press(api,label){const n=nodes(api.WebDialogs()).find(n=>n.type==='Pressable'&&nodes(n).some(c=>c.type==='Text'&&c.props.children===label));assert.ok(n,label);n.props.onPress();}
 test('web confirmations preserve cancel/destructive callbacks and queued alerts',()=>{
   const api=ui();let accepted=0;

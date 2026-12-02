@@ -625,6 +625,45 @@ Windows Node24.19.0·Chrome157, f037ec0+작업본. 타입0·서버416/416·모�
 | `CAPTURE_ONLY=1 node scripts/capture-ingame.cjs .qa-web/ingame-after-icons` | 43장, 문제 0 |
 | E2E table-ux · social · seat · game · review-focus · input · betting · capacity | 43 · 42 · 통과 · 통과 · 통과 · 통과 · 30 · 26 |
 
+## 6-5-1 공통 버튼 디자인 개편 (FT-UI-031, 2026-12-02)
+
+Claude Code · Windows Node 24.19.0 · Chrome headless · 로컬만(127.0.0.1, 배포 없음). 중간에 PC 재부팅이 있었고, 재부팅 뒤 변경 파일 41개가 온전한지(`git diff --check`, 타입·단위 테스트) 확인하고 실패하던 브라우저 검사를 다시 돌렸다.
+
+| 명령 | 결과 |
+| --- | --- |
+| `npm run typecheck` · `npm test`(서버) · `npm run test --workspace=@boardgame/mobile` | 0 · 428/428 · 178/178 |
+| `npm run export:web --workspace=@boardgame/mobile` · `node scripts/check-web-release.cjs apps/mobile/dist` | 통과 · 통과(로컬 빌드만) |
+| `node scripts/test-unified-buttons.cjs before` / `after` / `compare`(신규) | 각 39장, 검사 실패 0. 320·360·390·1440에서 테이블·좌석·내 패널·보드·팟·푸터·액션 버튼·헤더·리본·토글 위치·크기가 HEAD와 **완전히 같음**(12개 비교 0 차이). 누름 시 폴드 상자 변화 0·어두운 막만·액션 전송 없음, 거절·승인 동작, 폴드 후 예약 버튼 3개 비활성, 버튼 면 전부 `flat`, 반경 5px |
+| `test-menu-approval` · `test-ingame-icons` · `test-raise-ingame` · `test-ingame-ux` · `test-ingame-card-chip` | 53/53 · 115/115 · 93/93 · 128/128 · 통과 |
+| `test-seat-e2e` · `test-social-e2e` · `test-game-e2e` · `test-table-ux-e2e` · `test-capacity-e2e` · `test-betting-e2e` · `test-input-browser` | 모두 통과(social 65) |
+| `test-design-system` · `test-raise-panel-preview` · `test-icon-preview` · `test-card-chip-preview` · `test-card-reveal-preview` | 48/48 · 130/130 · 46/46 · 통과 · 36/36(첫 실행 1280 예약 취소 1건은 재실행에서 통과, 타이밍) |
+| `test-p2-browser` | 844×390만 실패: 알려진 FT-BUG-024(6-4와 같음). 1366·1920·375·390·430 통과 |
+
+- 승인된 새 디자인에 맞춰 바꾼 검사(삭제·무력화 없음): 토큰 색(`action-finish`·`function-icons` 단위, `test-raise-panel-preview` SPEC·잉크·올인 색, `test-icon-preview` 위험 기호 색), 마감 판별(`test-raise-ingame` v2→flat, `test-design-system` 초점 링·마감 층·기준 색), 버튼 이름(`test-p2-browser` "취소 ✕"→"취소"), 설명 문구(`test-menu-approval`). `test-icon-preview`의 "누르면 1px 내려감"은 6-4-5부터 이동 0 정책이라 이미 맞지 않던 검사였고 "이동 0 + 어두운 막"으로 고쳤다.
+- 단위 테스트 하네스: 디자인 모듈 간 새 의존(`GemSurface`·`actionFinish`)과 `TableButton`·`GemSurface` 스텁 추가, 함수 컴포넌트를 펼쳐 보는 walker(웹 확인 창·사운드 설정).
+- 실제 App 전 화면 재촬영(모바일 103·PC 32, `.qa-web/ui-651-after/`)과 이전/이후 비교 모음 3장(`overview/compare-0*.png`). 이 촬영은 "새 경기 준비" 확인의 최종 버튼을 루비로 바꾸기 전이라 촬영 094는 녹색이다(코드는 루비).
+- 미검증: 실기기(iOS Safari·Android·설치형 PWA), 네이티브 `Alert` 모양(OS가 그림), 스크린리더 실제 낭독, 고대비 모드.
+
+### 6-5-1 정리 검증 (2026-12-03, 사용자 최종 승인 후 미사용 코드 정리)
+
+정리 범위는 [디자인 시스템 6-5-1](table-mate-design-system.md#6-5-1-공통-버튼-디자인-개편-ft-ui-031) "정리 완료". 서버 무변경이라 서버 전체 테스트는 다시 돌리지 않았다(직전 428/428).
+
+| 명령 | 결과 |
+| --- | --- |
+| `git diff --check` · `npm run typecheck` · `tsc --noEmit --noUnusedLocals`(모바일) | 통과 · 0 · 0 |
+| `npm run test --workspace=@boardgame/mobile` | 176/176 |
+| `npm run export:web --workspace=@boardgame/mobile` · `node scripts/check-web-release.cjs apps/mobile/dist` | 통과 · 통과 |
+| `test-unified-buttons.cjs after` + `compare`(정리 전 HEAD `bfbb8c6` 대비) | 레이아웃 12개 비교 차이 0, 검사 22/22 |
+| `test-design-system` · `test-menu-approval` · `test-ingame-icons` · `test-icon-preview` · `test-raise-panel-preview` · `test-raise-ingame` | 48/48 · 53/53 · 115/115 · 46/46 · 128/128 · 93/93 |
+| `test-ingame-ux` · `test-social-e2e` · `test-seat-e2e` · `test-input-browser` | 128/128 · 65 · 통과 · 통과 |
+| `test-p2-browser` | 844×390만 실패(알려진 FT-BUG-024), 나머지 폭 통과 |
+
+- 테스트 이관(삭제한 검사의 유효 범위 유지):
+  - `table-seating` 메뉴 테스트는 금속 버튼 기준으로 바꿨다. 제목·비활성 규칙·처리기 검사는 그대로이고, 두 모양 비교 검사는 "하나의 모양: 이름·오프라인 비활성·처리기" 검사로 바꿨다.
+  - `action-finish` 단위: 삭제된 `GEM_PRESSED`·v2 광택 검사 2건을 뺐다. 누름은 어두워지기만, 이동 값 없음, 절제된 빛 검사는 `BUTTON_FACE` 검사에 이미 있다. 결과 178 → 176.
+  - `test-raise-panel-preview`: v1→v2 비교 절을 현재 면 절로 바꿨다. 토큰 색, 테두리 1개(샴페인·골드 위 크림·비활성 회색), 그라데이션 id 고유, 필터·애니메이션·광택 층 없음, 레이즈 글자색, 실제 배경 위 글자 대비 4.5 이상(휴대폰·PC)을 이관했다. v2 전용 볼록 빛 분포 검사는 디자인 자체가 없어져 뺐다. 130 → 128.
+- 정리 중 첫 실행에서 레이즈 프리뷰의 새 테두리 검사가 비활성 버튼의 회색 테두리를 허용하지 않아 1건 실패했다. 검사의 허용 목록을 디자인대로 고쳐 128/128.
+
 ## 2026-12-02 6-4 마무리 검증 (Claude Code)
 
 | 명령 | 결과 (Windows Node 24.19.0, Chrome) |

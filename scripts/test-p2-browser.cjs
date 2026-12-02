@@ -27,7 +27,7 @@ const ids=['00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-00000
     await page.goto(`${base}?screen=lobby&variant=${variant}`);
     const settings=page.getByRole('button',{name:/방 설정 변경/});await settings.scrollIntoViewIfNeeded();const box=await settings.boundingBox();assert.ok(box.width>=44&&box.height>=44);
     await page.waitForTimeout(150);await settings.scrollIntoViewIfNeeded();await page.waitForTimeout(150);await page.screenshot({path:path.join(out,`${variant}-${width}-settings.png`)});
-    await settings.click();await page.getByRole('textbox',{name:'시작 칩',exact:true}).waitFor();await page.getByRole('button',{name:'취소 ✕'}).click();assert.equal(await page.getByRole('textbox',{name:'시작 칩',exact:true}).count(),0);
+    await settings.click();await page.getByRole('textbox',{name:'시작 칩',exact:true}).waitFor();await page.getByRole('button',{name:'취소',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:'시작 칩',exact:true}).count(),0);
     await page.goto(`${base}?variant=${variant}&count=6&showdown=1`);await page.waitForTimeout(200);
     await page.screenshot({path:path.join(out,`${variant}-${width}-cards.png`)});
    }

@@ -1,4 +1,4 @@
-const { approvalButtons, tableButton } = require('./design-stubs.cjs');
+const { approvalButtons, tableButton, designModules } = require('./design-stubs.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -134,6 +134,7 @@ test('room settings: fifth step for the rebuy limit, shown in the room summary',
     react: { useState: v => [typeof v === 'function' ? v() : v, () => {}], useRef: v => ({ current: v }) },
     'react-native': { ...native, Keyboard: { dismiss() {} }, Pressable: 'Pressable' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
+    '../design/GemSurface': designModules['../design/GemSurface'], '../design/MetalIcon': designModules['../design/MetalIcon'],
   });
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }), /리바이 최대 1,000$/);
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: 7000 }), /리바이 최대 7,000$/);

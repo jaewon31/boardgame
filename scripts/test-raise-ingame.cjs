@@ -131,8 +131,8 @@ const COVER = () => {
     }
     // Gem finish on the real bar (6-4-4): v2 face, 52 px, pressed = shade only.
     await page.setViewportSize({ width: 390, height: 844 }); await page.goto(`${origin}/?seats=6&scenario=raise&chat=1`); await page.getByRole('button', { name: '레이즈 금액 선택' }).waitFor(); await page.waitForTimeout(300);
-    const bar = await page.evaluate(() => [...document.querySelectorAll('[data-testid="web-game-actions"] > [role="button"]')].map(b => ({ h: Math.round(b.getBoundingClientRect().height), v2: !!b.querySelector('[data-finish="v2"]') })));
-    check(`real bar: 3 gem buttons, 52 px, finish v2 (${JSON.stringify(bar)})`, bar.length === 3 && bar.every(b => b.h === 52 && b.v2));
+    const bar = await page.evaluate(() => [...document.querySelectorAll('[data-testid="web-game-actions"] > [role="button"]')].map(b => ({ h: Math.round(b.getBoundingClientRect().height), flat: !!b.querySelector('[data-finish="flat"]') })));
+    check(`real bar: 3 buttons, 52 px, 6-5-1 flat face (${JSON.stringify(bar)})`, bar.length === 3 && bar.every(b => b.h === 52 && b.flat));
     const fold = page.getByRole('button', { name: '폴드', exact: true }), r0 = await fold.boundingBox();
     await page.mouse.move(r0.x + r0.width / 2, r0.y + r0.height / 2); await page.mouse.down(); await page.waitForTimeout(150);
     const held = await fold.evaluate(e => { const r = e.getBoundingClientRect(); return { y: r.y, h: r.height, w: r.width, shade: !!e.querySelector('[data-testid="gem-shade"]'), tf: getComputedStyle(e).transform }; });

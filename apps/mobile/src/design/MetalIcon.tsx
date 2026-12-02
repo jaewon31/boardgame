@@ -3,8 +3,10 @@
 // layer, gradient ids unique per instance. Handlers, accessibility labels and testIDs come from the caller.
 import { useId, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 import { font } from './tokens';
+import { FaceSvg } from './GemSurface';
+import { BUTTON_FACE } from './actionFinish';
 import { GLYPHS, ICON_BADGE, ICON_INK, iconLook, iconMetrics, type FunctionIconName, type Glyph, type IconState } from './functionIcons';
 
 const uid = (raw: string) => raw.replace(/[^a-zA-Z0-9_-]/g, '');
@@ -17,7 +19,7 @@ export function MetalGlyph({ name, size = 24, state = 'default' }: { name: Funct
   // Wrapped in a View so the symbol paints above the absolutely positioned MetalFrame on web and native.
   return <View pointerEvents="none" style={{ width: size, height: size }}><Svg testID={`icon-glyph-${name}`} width={size} height={size} viewBox="0 0 24 24" accessible={false} aria-hidden>
     <Defs><LinearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22">{spread(look.glyph)}</LinearGradient></Defs>
-    <G transform="translate(0 0.9)" opacity={0.6}>
+    <G transform="translate(0 0.9)" opacity={0.35}>
       {g.fill && <Path d={g.fill} fill="#000000" fillRule="evenodd" />}
       {g.stroke && <Path d={g.stroke} fill="none" stroke="#000000" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />}
     </G>
@@ -27,37 +29,15 @@ export function MetalGlyph({ name, size = 24, state = 'default' }: { name: Funct
   </Svg></View>;
 }
 
-const HALO = 4; // px the frame Svg extends past the button for the active halo and the drop shadow
+const HALO = 4; // px the frame Svg extends past the button (room for the static active ring)
 
-/** Button frame: drop shadow, diagonal gold rim, dark gap, thin inner gold line, deep-green body, upper sheen. */
+/** 6-5-1 (FT-UI-031): the shared flat face (square, thin champagne border, deep-green body; ruby for danger, grey
+ * disabled, a brighter ring for active). Replaces the 6-4-2 double metal rim, radial body and drop shadow. */
 export function MetalFrame({ width, height, radius, state = 'default', pressed = false }:
   { width: number; height: number; radius: number; state?: IconState; pressed?: boolean }) {
-  const id = `tm-frame-${uid(useId())}`, look = iconLook(state), s = Math.min(width, height);
-  const rim = Math.max(1.6, s * 0.045), gap = Math.max(0.8, s * 0.018), inner = Math.max(0.8, s * 0.016);
-  const box = (inset: number) => ({ x: HALO + inset, y: HALO + inset, width: Math.max(0, width - inset * 2), height: Math.max(0, height - inset * 2), rx: Math.max(0, radius - inset) });
-  const body = box(rim + gap + inner);
-  return <View testID="metal-frame" pointerEvents="none" accessible={false} style={{ position: 'absolute', left: -HALO, top: -HALO, width: width + HALO * 2, height: height + HALO * 2 }}>
-    <Svg width={width + HALO * 2} height={height + HALO * 2} accessible={false} aria-hidden>
-      <Defs>
-        <LinearGradient id={`${id}-rim`} x1="0%" y1="0%" x2="100%" y2="100%">{spread(look.rim)}</LinearGradient>
-        <LinearGradient id={`${id}-in`} x1="0%" y1="0%" x2="0%" y2="100%">{spread(look.inner)}</LinearGradient>
-        <RadialGradient id={`${id}-body`} cx="50%" cy="22%" rx="80%" ry="90%" fx="50%" fy="18%">{spread(look.body)}</RadialGradient>
-        <LinearGradient id={`${id}-sheen`} x1="0%" y1="0%" x2="0%" y2="100%"><Stop offset="0%" stopColor="#FFFFFF" stopOpacity={pressed ? look.sheen * 0.4 : look.sheen} /><Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} /></LinearGradient>
-        <LinearGradient id={`${id}-ref`} x1="0%" y1="0%" x2="100%" y2="0%"><Stop offset="0%" stopColor={look.inner[0]} stopOpacity={0} /><Stop offset="50%" stopColor={look.inner[0]} stopOpacity={0.35} /><Stop offset="100%" stopColor={look.inner[0]} stopOpacity={0} /></LinearGradient>
-      </Defs>
-      {look.halo && <>
-        <Rect testID="metal-halo" x={1} y={1} width={width + HALO * 2 - 2} height={height + HALO * 2 - 2} rx={radius + HALO - 1} fill="none" stroke={look.halo} strokeOpacity={0.22} strokeWidth={2} />
-        <Rect x={HALO - 1.2} y={HALO - 1.2} width={width + 2.4} height={height + 2.4} rx={radius + 1.2} fill="none" stroke={look.halo} strokeOpacity={0.5} strokeWidth={1.4} />
-      </>}
-      <Rect {...box(0)} y={HALO + 1.6} fill="#000000" opacity={0.5} />
-      <Rect {...box(0)} fill={`url(#${id}-rim)`} />
-      <Rect {...box(rim)} fill={look.gap} />
-      <Rect {...box(rim + gap)} fill={`url(#${id}-in)`} />
-      <Rect {...body} fill={`url(#${id}-body)`} />
-      <Rect x={body.x + 1} y={body.y + 0.5} width={Math.max(0, body.width - 2)} height={body.height * 0.48} rx={Math.max(0, body.rx - 1)} fill={`url(#${id}-sheen)`} />
-      <Rect x={body.x + body.width * 0.2} y={body.y + body.height - Math.max(2, body.height * 0.08)} width={body.width * 0.6} height={1} fill={`url(#${id}-ref)`} />
-      {pressed && <Rect {...body} fill="#000000" opacity={0.24} />}
-    </Svg>
+  const look = iconLook(state);
+  return <View testID="metal-frame" {...({ dataSet: { state } } as object)} pointerEvents="none" accessible={false} style={{ position: 'absolute', left: -HALO, top: -HALO, width: width + HALO * 2, height: height + HALO * 2 }}>
+    <FaceSvg width={width} height={height} pad={HALO} body={look.body} edge={look.edge} radius={radius} pressed={pressed} halo={look.halo} />
   </View>;
 }
 
@@ -83,7 +63,9 @@ export interface MetalIconButtonProps extends Omit<PressableProps, 'children' | 
 /** Icon tile (or round chip). `label` is the accessibility name; `caption` only where the screen already shows a word. */
 export function MetalIconButton({ icon, label, size = 48, shape = 'tile', active, danger, badge, badgeTestID, caption, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalIconButtonProps) {
   const [down, setDown] = useState(false);
-  const state = stateOf({ disabled, active, danger }), m = iconMetrics(size), radius = shape === 'round' ? size / 2 : m.radius;
+  // 6-5-1: 'round' is drawn square too (same radius as tiles); the prop stays so callers keep their sizes.
+  const state = stateOf({ disabled, active, danger }), m = iconMetrics(size), radius = m.radius;
+  void shape;
   const pressed = down && !disabled;
   return <Pressable android_disableSound accessibilityRole="button" accessibilityLabel={label} {...props} disabled={disabled}
     accessibilityState={{ ...accessibilityState, disabled: !!disabled, selected: !!active }}
@@ -101,7 +83,8 @@ export function MetalIconButton({ icon, label, size = 48, shape = 'tile', active
 }
 
 export interface MetalLabelButtonProps extends Omit<PressableProps, 'children' | 'style'> {
-  icon: FunctionIconName; title: string; active?: boolean; danger?: boolean; height?: number; badge?: number | boolean;
+  /** Optional since 6-5-1 (text-only general buttons share the same face). */
+  icon?: FunctionIconName; title: string; active?: boolean; danger?: boolean; height?: number; badge?: number | boolean;
   /** Smaller label and padding for the 48 px in-game header (text size never below 13 px). */
   compact?: boolean; style?: StyleProp<ViewStyle>; children?: ReactNode;
 }
@@ -119,8 +102,8 @@ export function MetalLabelButton({ icon, title, active, danger, height = 44, bad
     style={[styles.pillTouch, style]}>
     <View testID="metal-pill" onLayout={e => { const w = Math.round(e.nativeEvent.layout.width); setWidth(old => old === w ? old : w); }}
       style={[styles.pill, { height, paddingHorizontal: compact ? 10 : Math.round(height * 0.4), gap: compact ? 5 : 8 }]}>
-      {width > 0 && <MetalFrame width={width} height={height} radius={height / 2} state={state} pressed={pressed} />}
-      <MetalGlyph name={icon} size={Math.round(height * (compact ? 0.48 : 0.5))} state={state} />
+      {width > 0 && <MetalFrame width={width} height={height} radius={BUTTON_FACE.radius} state={state} pressed={pressed} />}
+      {icon && <MetalGlyph name={icon} size={Math.round(height * (compact ? 0.48 : 0.5))} state={state} />}
       <Text testID="icon-label" numberOfLines={1} style={[styles.label, compact && styles.labelCompact, state === 'disabled' && { color: ICON_INK.labelDisabled }]}>{title}</Text>
       {badge !== undefined && <Badge badge={badge} />}
     </View>

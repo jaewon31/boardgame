@@ -1,7 +1,41 @@
 # Table Mate 공통 디자인 시스템 · 6-2
 
+> **현재 기준(2026-12-03):** 버튼은 [6-5-1 공통 버튼](#6-5-1-공통-버튼-디자인-개편-ft-ui-031)(최종 승인)이 유일한 기준이다. 아래 6-4-4 보석 버튼·6-3-1 버튼 마감 절은 당시 기록이며 해당 코드는 정리됐다. 확정 원칙 요약은 [decisions 2026-12-03](decisions.md#2026-12-03--6-5-1-최종-승인-운영-방향-개발-순서-구현-담당-전환-사용자-지시).
+
 2026-11-29 KST · Codex · `feature/seat-management` · 시작 `f037ec0`.
 작업 ID **FT-UI-010**. 공통 기반 구현·로컬 검증 완료. 전체 화면 리뉴얼과 실제 그래픽 교체는 후속 단계.
+
+## 6-5-1 공통 버튼 디자인 개편 (FT-UI-031)
+
+2026-12-02~03 KST · Claude Code · `feature/seat-management`. **2026-12-03 사용자 최종 승인(FT-UI-031 VERIFIED, 로컬 검증 범위).** 최종 승인 레퍼런스 [unified-button-system.png](design/references/unified-button-system.png)(사용자 지시: 별도 시안 승인 없이 앱에 바로 적용). 결정 기록 [6-5-1](decisions.md#2026-12-02--6-5-1-공통-버튼-디자인-개편-사용자-지시).
+
+- **한 가지 버튼 면(face):** 모든 버튼 계열이 `design/GemSurface.tsx`의 `FaceSvg`/`ButtonFace` 하나를 그린다. 이미지 잘라 쓰기 없음(SVG 그라데이션 + 토큰).
+  - 각진 사각형: `radius.button` 12 → **5**(`tokens.ts`), 아이콘 타일 6(`iconMetrics`). 'round' 모양도 사각형으로 그린다(속성은 호환용으로 남김).
+  - 얇은 샴페인 골드 테두리 1px(`FACE_EDGE #C9A75A`, 골드 버튼은 밝은 크림 `#F1E2B6`). 이중·삼중 금속 림, 방사형 몸체, 볼록 광택, 끝단 반사광, 그림자 제거.
+  - 절제된 수직 그라데이션 4단계 + 위쪽 옅은 빛(알파 0.13, 높이 50%까지) + 1px 윗선(0.2) + 아래 그늘(0.2).
+- **토큰:** `design/actionFinish.ts` `GEM_LOOKS`(톤별 몸체·테두리·글자), `BUTTON_FACE`(반경·테두리·누름·선택·비활성), `design/functionIcons.ts` `ICON_LOOKS`(아이콘 버튼 기본·활성·비활성·위험).
+- **역할 → 색:**
+
+| 역할 | 톤 | 쓰는 곳 |
+|---|---|---|
+| 폴드 | `fold` 루비 | 액션 바 |
+| 체크·콜 | `call` 딥그린 | 액션 바 |
+| 베팅·레이즈 | `raise` 샴페인 골드(어두운 글자) | 액션 바, 레이즈 확정 |
+| 올인(액션) | `allIn` 자수정 | 액션 바·레이즈 패널 |
+| 일반 기능 | `neutral`/`approve` 딥그린(아이보리 글자, 골드 아이콘) | 방 만들기·입장·복귀·홀덤 시작·칩 추가·초대·복사·승인·칩 지급 승인·결과 공유·설정·확인·닫기·취소 |
+| 위험·거절 | `decline` 루비 | 방 나가기, 거절, 친구 삭제·요청 취소, 확인 창의 파괴적 버튼(올인 확인의 "올인" 포함) |
+| 아이콘 버튼 | 딥그린 사각(위험=루비: 게임 헤더 나가기·메뉴 방 나가기) | 메뉴·기록·채팅·복기·사운드·칩/BB·닫기·이전/다음 |
+
+- **상태:** 누름 = 어두운 막 0.3만(위치·크기·두께 변화 0). 비활성 = 회색 막(알파 0.62)·회색 테두리·전체 불투명도 0.78(글자 판독 유지). 선택 = 테두리 안쪽 2px 밝은 샴페인 링(폴드 예약·무조건 콜 예약·프리셋·비교 대상). 처리 중 = 최대 밝기로 잠금(TableButton 그대로). 정적이라 동작 줄이기 추가 대응 없음.
+- **컴포넌트(신규 버튼 컴포넌트 없음):**
+  - `GemSurface`·`TableButton`·`ApprovalButtons`·액션 바: 모두 같은 면(마감 선택 속성 없음).
+  - `MetalFrame`(`MetalIconButton`·`MetalLabelButton`, 레이즈 프리셋): 같은 면을 그린다. `MetalLabelButton`의 아이콘은 선택(글자만 버튼).
+  - `design/components.tsx` `Button`·`ActionSurface`: `GemSurface`로 그린다(`FACE_TONE` 매핑, `ButtonTone`에 `approve`·`danger` 추가). `ActionButton`은 기본·secondary 모두 딥그린, `danger`·`selected` 속성 추가.
+- **화면 적용:** 계정(닫기), 메인(헤더 친구·프로필, 정원 −/＋, 방 설정, 방 나가기 루비), 대기실(헤더를 게임과 같은 메뉴·기록·채팅 아이콘 버튼, 방 설정 변경, 방 나가기 루비, 좌측 메뉴 금속 판), 방 설정 창(취소, 프리셋), 친구(뒤로·추가, 거절·삭제·취소 루비), 전적 비교(선택 링), 바이인 프리셋, 사운드 설정 전 버튼, 팟 상세·올인 승률 닫기, 리버 째기 공개, 웹 확인·복사 창(`platformUI.web.tsx`).
+- **유지:** 테이블·배경·카드·칩·플레이어 패널·아바타·턴 네온·승리 막대·카드 공개 효과, 서버·프로토콜·게임 로직·효과음, 버튼 위치·높이·터치 영역(44px), 레이즈 확정·게이지·직접 입력·예약 로직.
+- **바꾸지 않은 것(버튼이 아닌 선택 컨트롤·레이아웃 범위):** 메인 탭(새 방 만들기/코드로 입장)·게임 선택 카드, 친구 탭, 이모티콘 선택 칸, 채팅의 이전 메시지(︿), 레이즈 입력란 안의 "완료"(반경만 5로). 네이티브 `Alert`는 OS가 그린다(웹만 공통 면).
+- **정리 완료(2026-12-03):** `SideMenu`·`RoomRecords`·`TableChat`·`HandReview`·`SoundSettings`의 비금속 분기와 `metal` 속성(로비·게임 모두 금속 아이콘 버튼), `Gradient`의 버튼 광택 분기, `tokens`의 `buttonBorders`·`buttonGlow`·`buttonInk`·`inkFor`, 보석 v1·v2(`GemFace` finish·`GemFaceV2`·`GemGlints`·`GEM_FINISH`·`GEM_BODY_STOPS(_V2)`·`GEM_PRESSED`·`GEM_RESERVED`·`gemRim`, 룩의 rim·inner·gap·sheen·reflect)와 레이즈 프리뷰의 v1→v2 비교 절, 6-5-1로 쓰이지 않게 된 스타일·import. 레이즈 시트 틀(`SheetFrame`)의 테두리 색은 `actionFinish.ts`로 옮겨 유지. 6-5-1과 무관하게 전부터 쓰이지 않던 스타일 키(`HomeScreen` `eyebrow`·`gameSymbol`, `LobbyScreen` `grid`·`player` 계열)는 6-5-2에서 화면과 함께 정리 대상으로 남겼다.
+- **검증:** [testing.md 6-5-1](testing.md#6-5-1-공통-버튼-디자인-개편-ft-ui-031-2026-12-02).
 
 ## 6-4-3 레이즈 패널 (FT-UI-017) · 6-4-4 액션 버튼 (FT-UI-023) 독립 프리뷰
 
