@@ -16,6 +16,7 @@ function compile(file, imports = {}) {
   vm.runInNewContext(code, { exports, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
+    if (id === "../design/outsideGame") return { outsideGame: {} };
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;

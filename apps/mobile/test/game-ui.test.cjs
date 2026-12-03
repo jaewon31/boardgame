@@ -16,6 +16,7 @@ function compile(file, imports) {
   vm.runInNewContext(code, { exports, performance, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
+    if (id === "../design/outsideGame") return { outsideGame: {} };
     if (id === './GameInformation') return require('./game-information-harness.cjs').components;
     if (id === '../services/gameInformation') return require('./game-information-harness.cjs').info;
     throw Error(`Unexpected import: ${id}`);
@@ -122,10 +123,13 @@ test('invalid totals cannot raise; boundaries and short-stack maximum remain acc
   const short = harness({ legal: { minRaiseTo: 40, maxRaiseTo: 30 } });
   short.press('레이즈 금액 선택'); short.input('30'); assert.equal(short.button('레이즈 30 확정').props.disabled, false);
 });
-test('all-in sits in the sheet (amethyst gem) and requires explicit confirmation; round X closes', () => {
+test('all-in sits in the sheet (matte purple) and requires explicit confirmation; round X closes', () => {
   const h = harness(); h.press('레이즈 금액 선택');
   const allIn = h.button('올인');
-  assert.ok(allIn); assert.equal(flatStyle(allIn.props.style).backgroundColor, actionFinish.GEM_LOOKS.allIn.body[2]);
+  assert.ok(allIn);
+  const face = h.render().find(n => n.props.testID === 'gem-face' && n.props.dataSet?.tone === 'allIn');
+  assert.equal(face?.props.dataSet.finish, 'matte');
+  assert.equal(flatStyle(face.props.style).backgroundColor, '#5B4669');
   h.press('올인'); assert.deepEqual(h.actions, []);
   assert.equal(h.alerts[0][2][0].style, 'cancel');
   assert.equal(h.alerts[0][2][1].style, 'destructive');

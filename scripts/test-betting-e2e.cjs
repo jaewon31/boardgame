@@ -54,8 +54,13 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     await C.getByRole('button', { name: '콜 예약', exact: true }).click();
     await handUntil(C, x => x.preAction?.action === 'call', 'C call reserved');
     // 6-4-4: the reserved gem draws a static champagne ring inside the same 52 px box (was a CSS border).
-    const ring = await C.getByRole('button', { name: '콜 예약 취소' }).evaluate(n => n.querySelector('[data-testid="gem-reserved"]')?.getAttribute('stroke') ?? null);
-    check('call reservation highlighted (label + champagne ring)', (ring || '').toUpperCase() === '#F6E3AE', ring);
+    const ring = await C.getByRole('button', { name: '콜 예약 취소' }).evaluate(n => {
+      const marker = n.querySelector('[data-testid="gem-reserved"]');
+      if (!marker) return null;
+      const style = getComputedStyle(marker);
+      return { width: style.borderTopWidth, color: style.borderTopColor };
+    });
+    check('call reservation highlighted (label + champagne ring)', ring?.width === '1px' && ring.color === 'rgb(220, 195, 143)', ring);
     check('unconditional call notice shown the first time, approved wording', (await C.getByTestId('pre-action-notice').textContent()) === '상대가 레이즈해도 자동으로 콜합니다.');
     await shot('C', 'call-reserved', '내 차례가 아닐 때 콜 예약: 버튼 강조 + 최초 1회 무조건 콜 안내(5초)');
     await sleep(3000);

@@ -1,3 +1,4 @@
+import { outsideGame } from '../design/outsideGame';
 import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { HoldemView } from '@boardgame/shared';
@@ -26,7 +27,7 @@ export function TurnTimer({ hand, playerId, seconds, durationMs = 30000, compact
 function Sheet({ title, close, children }: { title: string; close: () => void; children: React.ReactNode }) {
   return <Modal visible transparent animationType="none" onRequestClose={close}><View style={styles.backdrop}><View accessibilityViewIsModal style={styles.sheet}>
     <Text style={styles.title}>{title}</Text><ScrollView style={{ maxHeight: '80%' }}>{children}</ScrollView>
-    <TableButton title="닫기" accessibilityLabel={`${title} 닫기`} onPress={close} />
+    <TableButton matte="secondary" title="닫기" accessibilityLabel={`${title} 닫기`} onPress={close} />
   </View></View></Modal>;
 }
 export function PotDetails({ hand, inBB }: { hand: HoldemView; inBB: boolean }) {
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
   // 6-4-6 (FT-UI-016): 11 → 12 px (own 19 px slot under the hero cards; nothing else moves).
   handLabel: { color: '#E3C98A', fontSize: 12, lineHeight: 15, fontWeight: '600', textAlign: 'center', backgroundColor: 'rgba(6,10,9,0.72)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, marginTop: 2, overflow: 'hidden' },
   detail: { color: '#C6D9D0', fontSize: 11, textAlign: 'center', marginVertical: 3 }, section: { gap: 5, marginVertical: 12, alignItems: 'center' },
-  backdrop: { flex: 1, backgroundColor: '#0009', justifyContent: 'center', alignItems: 'center', padding: 16 }, sheet: { width: '100%', maxWidth: 480, maxHeight: '90%', padding: 16, borderRadius: 16, backgroundColor: '#142D24' },
+  backdrop: { flex: 1, backgroundColor: '#0009', justifyContent: 'center', alignItems: 'center', padding: 16 }, sheet: { width: '100%', maxWidth: 480, maxHeight: '90%', padding: 16, borderRadius: 16, backgroundColor: outsideGame.panel },
   // 6-4-5 (FT-UI-013): 44 px touch box; the negative margins keep the drawn pill (28 px) exactly where it was.
   // Web hit-tests the whole box; native (parent bounds) keeps at least the drawn pill.
   potTouch: { minHeight: 44, marginVertical: -8, justifyContent: 'center' }, track: { height: 3, width: '100%', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 2, overflow: 'hidden', marginTop: 1 },

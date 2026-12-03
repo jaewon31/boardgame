@@ -1,3 +1,4 @@
+import { matteFace, type MatteRole } from './outsideGame';
 // Button faces and the raise sheet frame.
 // 6-5-1 (FT-UI-031): ButtonFace is the one face every button draws (GemSurface / TableButton / action bar, MetalFrame icon
 // and label buttons, design Button / ActionButton). Reference docs/design/references/unified-button-system.png: square
@@ -7,7 +8,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { BUTTON_FACE, GEM_LOOKS, RAISE_SHEET, type GemTone } from './actionFinish';
+import { ACTION_MATTE, ACTION_SELECTION, type ActionMatteTone, BUTTON_FACE, GEM_LOOKS, RAISE_SHEET, type GemTone } from './actionFinish';
 import { radius as radii } from './tokens';
 
 const uid = (raw: string) => raw.replace(/[^a-zA-Z0-9_-]/g, '');
@@ -64,39 +65,41 @@ export function GemFace({ tone, width, height, radius = radii.button, pressed = 
 
 export type GemSurfaceProps =Omit<PressableProps, 'style' | 'children'> & { tone: GemTone; selected?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode;
   /** Draw dimmed (default: when disabled). A button locked while its own request is processed stays at full strength. */
-  dim?: boolean };
+  dim?: boolean; matte?: MatteRole; actionMatte?: ActionMatteTone };
 /** Pressable on the shared face (every app button). `selected` = static champagne ring (reservation, chosen option). */
-export function GemSurface({ tone, selected = false, disabled, dim = !!disabled, style, children, onPressIn, onPressOut, ...props }: GemSurfaceProps) {
+export function GemSurface({ actionMatte, matte, tone, selected = false, disabled, dim = !!disabled, style, children, onPressIn, onPressOut, ...props }: GemSurfaceProps) {
   const [pressed, setPressed] = useState(false);
   const [size, onLayout] = useSize();
   const down = pressed && !disabled;
+  const [focused, setFocused] = useState(false);
   return <Pressable android_disableSound accessibilityRole="button" {...props} disabled={disabled} onLayout={onLayout}
+    onFocus={e => { setFocused(true); props.onFocus?.(e); }} onBlur={e => { setFocused(false); props.onBlur?.(e); }}
     onPressIn={e => { setPressed(true); onPressIn?.(e); }} onPressOut={e => { setPressed(false); onPressOut?.(e); }}
-    style={[styles.surface, { backgroundColor: GEM_LOOKS[tone].body[2] }, style, dim && styles.dimFace]}>
-    {size.w > 0 && <GemFace tone={tone} width={size.w} height={size.h} pressed={down} reserved={selected} disabled={dim} />}
+    style={[styles.surface, { backgroundColor: matte || actionMatte ? 'transparent' : GEM_LOOKS[tone].body[2] }, style, !matte && !actionMatte && dim && styles.dimFace]}>
+    {actionMatte && <ActionMatteFace tone={actionMatte} disabled={dim} pressed={down} selected={selected || focused} />}
+    {matte && <View pointerEvents="none" testID="matte-face" style={[StyleSheet.absoluteFill,
+      matteFace(matte, dim, selected || focused, down),
+      matte === 'secondary' && !dim && !selected && !focused && { borderWidth: 1, borderColor: '#C9A75A' }]} />}
+    {!matte && !actionMatte && size.w > 0 && <GemFace tone={tone} width={size.w} height={size.h} pressed={down} reserved={selected} disabled={dim} />}
     {children}
   </Pressable>;
 }
 
-/** Raise sheet frame: deep green → black body inside a double champagne border with a soft upper sheen. */
+export function ActionMatteFace({ tone, radius = radii.button, disabled = false, pressed = false, selected = false }:
+  { tone: ActionMatteTone; radius?: number; disabled?: boolean; pressed?: boolean; selected?: boolean }) {
+  const look = ACTION_MATTE[disabled ? 'disabled' : tone];
+  return <View pointerEvents="none" testID="gem-face" {...({ dataSet: { finish: 'matte', tone } } as object)}
+    style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: pressed ? look.pressed : look.fill }]}>
+    {pressed && <View pointerEvents="none" testID="gem-shade" />}
+    {selected && <View pointerEvents="none" testID="gem-reserved" style={{ position: 'absolute', top: 2, right: 2, bottom: 2, left: 2, borderRadius: Math.max(0, radius - 2), borderWidth: 1, borderColor: ACTION_SELECTION }} />}
+  </View>;
+}
+
 export function SheetFrame({ width, height }: { width: number; height: number }) {
-  const id = `tm-sheet-${uid(useId())}`, s = RAISE_SHEET, r = s.radius;
-  const box = (inset: number) => ({ x: inset, y: inset, width: Math.max(0, width - inset * 2), height: Math.max(0, height - inset * 2), rx: Math.max(0, r - inset) });
-  const body = box(2 + 1.5 + 1);
-  return <View testID="sheet-frame" pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}>
-    <Svg width={width} height={height} accessible={false} aria-hidden>
-      <Defs>
-        <LinearGradient id={`${id}-rim`} x1="0%" y1="0%" x2="100%" y2="100%">{spread(s.rim)}</LinearGradient>
-        <LinearGradient id={`${id}-in`} x1="0%" y1="0%" x2="0%" y2="100%">{spread(s.inner)}</LinearGradient>
-        <LinearGradient id={`${id}-body`} x1="0%" y1="0%" x2="0%" y2="100%">{spread(s.body)}</LinearGradient>
-        <LinearGradient id={`${id}-sheen`} x1="0%" y1="0%" x2="0%" y2="100%"><Stop offset="0%" stopColor="#FFFFFF" stopOpacity={s.sheen} /><Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} /></LinearGradient>
-      </Defs>
-      <Rect {...box(0)} fill={`url(#${id}-rim)`} />
-      <Rect {...box(2)} fill={s.gap} />
-      <Rect {...box(3.5)} fill={`url(#${id}-in)`} />
-      <Rect {...body} fill={`url(#${id}-body)`} />
-      <Rect x={body.x + 2} y={body.y + 1} width={Math.max(0, body.width - 4)} height={Math.min(28, body.height * 0.2)} rx={Math.max(0, body.rx - 2)} fill={`url(#${id}-sheen)`} />
-    </Svg>
+  const s = RAISE_SHEET;
+  return <View testID="sheet-frame" pointerEvents="none" accessible={false} style={[StyleSheet.absoluteFill, { borderRadius: s.radius, backgroundColor: s.edge }]}>
+    <View style={{ position: 'absolute', top: s.inset, left: s.inset, width: Math.max(0, width - 2 * s.inset), height: Math.max(0, height - 2 * s.inset),
+      borderRadius: s.radius - s.inset, backgroundColor: s.fill }} />
   </View>;
 }
 /** View that paints SheetFrame behind its children at its measured size. */

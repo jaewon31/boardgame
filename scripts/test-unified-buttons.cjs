@@ -76,7 +76,7 @@ const BOXES = () => {
     header: pick('[data-testid="web-game-header"] [role="button"]'), ribbon: pick('[data-testid="web-game-ribbon"] [role="button"]'),
     toggles: pick('[data-testid="history-toggle"],[data-testid="chat-toggle"]') };
 };
-const FACES = () => { const f = [...document.querySelectorAll('[data-testid="gem-face"]')]; return { faces: f.length, flat: f.filter(e => e.dataset.finish === 'flat').length,
+const FACES = () => { const f = [...document.querySelectorAll('[data-testid="gem-face"]')]; return { faces: f.length, matte: f.filter(e => e.dataset.finish === 'matte').length,
   metal: document.querySelectorAll('[data-testid="metal-frame"]').length }; };
 
 (async () => {
@@ -162,7 +162,7 @@ const FACES = () => { const f = [...document.querySelectorAll('[data-testid="gem
     check('after folding every reservation button is disabled', dis.length === 3 && dis.every(v => v === 'true'), dis);
     if (variant === 'after') {
       const faces = await pages[actor].evaluate(FACES);
-      check('every gem face is the flat 6-5-1 face', faces.faces > 0 && faces.flat === faces.faces, faces);
+      check('every action face is the approved Matte face', faces.faces > 0 && faces.matte === faces.faces, faces);
       const radius = await pages[actor].evaluate(() => [...document.querySelectorAll('[data-testid="web-game-preactions"] [role="button"]')].map(b => getComputedStyle(b).borderTopLeftRadius));
       check('action buttons are square (radius 5)', radius.every(r => r === '5px'), radius);
     }

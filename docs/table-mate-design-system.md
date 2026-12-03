@@ -697,3 +697,17 @@ Windows Node 24.19.0 · Chrome 157.0.8103.80 · 실제 저장소의 로컬 작�
 로그: 작업공간 `C:/Users/jwseo/Documents/ChatGPT/앱/ds-{types,server,server-retry,mobile-final,web-final,input,table-ux,seat,betting}.log`. 생성물·로그는 커밋 제외. 기존 미추적 SQL SHA-256 `89CCBA7A1054846E1689020E39045B91736B9996C9CE96BAC1B5695A06F63C49` 불변.
 
 미검증: Android/iOS 실기기·스크린리더·실제 OS 키보드, 설치 PWA, 배포/실사용 계정, 최종 테이블 에셋 합성, 20인 장시간 플레이. FT-TEST-013 및 후속 UI 단계에서 확인한다.
+
+## 6-5-2 승인된 Matte 디자인 (FT-UI-020)
+
+일반 UI는 고정 D안 토큰 outsideGame.ts를 사용한다. 게임 액션은 actionFinish.ts의 ACTION_MATTE를 사용하고 기존 조작 영역을 유지한다.
+
+| 역할 | 기본 | 눌림 | 글자 |
+| --- | --- | --- | --- |
+| FOLD | #8C303E | #772735 | #F5E9E2 |
+| CHECK / CALL | #39444F | #303A44 | #F0ECE2 |
+| BET / RAISE | #C4B28C | #B2A07E | #1C1D20 |
+| ALL-IN | #5B4669 | #4F3C5E | #F4ECF7 |
+| 비활성 | #292C30 | 해당 없음 | #A5A29A |
+
+선택선 #DCC38F, 레이즈 패널 #24272B, 입력창 #1A1C1F. 게이지의 표시 영역과 입력 산식은 기존과 같다. 6-5-1의 기존 스타일은 위 적용 범위의 역사적 기준이다.

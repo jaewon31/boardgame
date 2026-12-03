@@ -20,6 +20,7 @@ function compile(file, imports = {}) {
   vm.runInNewContext(code, { exports, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
+    if (id === '../design/outsideGame') return { outsideGame: {} };
     if (id === './GameInformation') return require('./game-information-harness.cjs').components;
     if (id === '../services/gameInformation') return require('./game-information-harness.cjs').info;
     throw Error(`Unexpected import: ${id}`);
@@ -35,8 +36,10 @@ const participationModule = compile('apps/mobile/src/services/participation.ts')
 const layout = compile('apps/mobile/src/services/tableLayout.ts');
 const tableSeat = compile('apps/mobile/src/components/TableSeat.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react: hooks, 'react-native': native });
 // TableSeatMap measures its width with onLayout; the test renders it at 390 px.
-const { TableSeatMap } = compile('apps/mobile/src/components/TableSeatMap.tsx', { react: { useState: () => [390, () => {}] }, 'react-native': native,
-  '../services/participation': participationModule, '../services/tableLayout': layout, './TableSeat': tableSeat });
+const { TableSeatMap } = compile('apps/mobile/src/components/TableSeatMap.tsx', { react: { useState: () => [390, () => {}] }, 'react-native': { ...native, Image: 'Image', useWindowDimensions: () => ({ height: 844 }) },
+  '../services/participation': participationModule, '../services/tableLayout': layout, './TableSeat': tableSeat,
+  './PlayerPanel': { EmptySeatPanel: 'EmptySeatPanel', PlayerPanel: 'PlayerPanel' }, '../services/playerPanel': playerPanel,
+  '../design/tableSkins': compile('apps/mobile/src/design/tableSkins.ts', { './assets': { assets: { tables: { holdemPortrait: { aspectRatio: 941 / 1672 } } } } }) });
 const { ParticipationBanner } = compile('apps/mobile/src/components/ParticipationBanner.tsx', { 'react-native': native, '../services/participation': participationModule, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
 const approvals = compile('apps/mobile/src/components/ApprovalPanel.tsx', { 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
 const rebuyPanel = compile('apps/mobile/src/components/RebuyPanel.tsx', { 'react-native': native, '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
@@ -305,14 +308,14 @@ test('chip reset warnings: settings that reset chips (and the ranking) are detec
   assert.match(fs.readFileSync(path.join(root, 'apps/mobile/src/screens/GameScreen.tsx'), 'utf8'), /새 경기를 준비할까요\?[^\n]*칩 증감 순위표\(순수익\)도 0부터 다시 시작/);
 });
 
-test('[6-4-2 / 6-5-1 metal menu] every menu action is a named pill button; offline disables all but code copy; handlers run', () => {
+test('[6-4-2 / 6-5-1 metal menu] every menu action is a named pill button; offline disables all actions; handlers run', () => {
   // The previous (ActionButton) look was removed in 6-5-1; this keeps the titles, the disabled rule and the handlers covered.
   const names = view => view.pills.map(n => n.props.accessibilityLabel);
   for (const [room, who] of [[held(), 'g'], [held(), 'x'], [{ ...held(), rebuyRequests: [] }, 'g']]) for (const connected of [true, false]) {
     const view = menu(room, who, connected);
-    assert.ok(view.pills.length >= 3, `${who}: ${view.pills.length} buttons`);
+    assert.equal(names(view).includes('초대 코드 복사'), false);
     for (const title of ['초대 링크 공유', '방 나가기']) assert.ok(names(view).includes(title), `${who} has ${title}`);
-    for (const n of view.pills) if (n.props.accessibilityLabel !== '초대 코드 복사') assert.equal(!!n.props.disabled, !connected, `${who} ${n.props.accessibilityLabel} connected=${connected}`);
+    for (const n of view.pills) assert.equal(!!n.props.disabled, !connected, `${who} ${n.props.accessibilityLabel} connected=${connected}`);
   }
   const view = menu(held(), 'g', true);
   view.button('자리에서 일어나기').props.onPress();

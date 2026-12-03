@@ -1,3 +1,4 @@
+import { matteInk, type MatteRole } from './outsideGame';
 import { useId, useState, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View,
   type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
@@ -51,13 +52,13 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   title: string; detail?: string; tone?: ButtonTone; busy?: boolean; selected?: boolean;
   compact?: boolean; icon?: ReactNode; style?: StyleProp<ViewStyle>;
 }
-export function Button({ title, detail, tone = 'gold', busy = false, selected, compact = false,
-  icon, disabled, style, accessibilityState, onFocus, onBlur, ...props }: ButtonProps) {
+export function Button({ matte, title, detail, tone = 'gold', busy = false, selected, compact = false,
+  icon, disabled, style, accessibilityState, onFocus, onBlur, ...props }: ButtonProps & { matte?: MatteRole }) {
   const [focused, setFocused] = useState(false);
   const blocked = !!disabled || busy;
-  const face = FACE_TONE[tone], ink = faceInk(face);
+  const face = FACE_TONE[tone], ink = matte ? matteInk(matte, !!disabled) : faceInk(face);
   // Busy keeps full strength (only disabled greys); selected and keyboard focus show the champagne ring.
-  return <GemSurface {...props} tone={face} selected={!!selected || focused} disabled={blocked} dim={!!disabled}
+  return <GemSurface {...props} matte={matte} tone={face} selected={!!selected || focused} disabled={blocked} dim={!!disabled}
     accessibilityLabel={props.accessibilityLabel ?? [title, detail].filter(Boolean).join(' ')}
     accessibilityState={{ ...accessibilityState, selected, disabled: blocked, busy }}
     {...(Platform.OS === 'web' ? { 'aria-pressed': selected, 'aria-busy': busy, 'aria-disabled': blocked } : {})}

@@ -1,3 +1,4 @@
+import { outsideGame } from '../design/outsideGame';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MAX_REBUY_CHIPS, rebuyLimit, DEFAULT_SETTINGS, type LobbyRoom } from '@boardgame/shared';
 import { TableButton } from '../design/TableButton';
@@ -37,8 +38,8 @@ export function RebuyForm({ stack, pending, amount, connected, limit = MAX_REBUY
     <View style={styles.line}><Text style={styles.label}>승인 후 예상 칩</Text><Text style={[styles.value, styles.gold]}>{value === null ? '-' : n(expected)}</Text></View>
     <Text style={styles.hint}>{host ? '방장은 승인 없이 바로 추가돼요.' : '방장이 승인하면 추가돼요.'} 게임 중이면 이번 판이 끝난 뒤 반영돼요.</Text>
     <View style={styles.actions}>
-      <View style={styles.grow}><TableButton title="닫기" onPress={onClose} /></View>
-      <View style={styles.grow}><TableButton role="primary" title={host ? '칩 추가하기' : '요청 보내기'} disabled={!connected || value === null} onPress={() => { if (value !== null) onSubmit(value); }} /></View>
+      <View style={styles.grow}><TableButton matte="secondary" title="닫기" onPress={onClose} /></View>
+      <View style={styles.grow}><TableButton matte="primary" role="primary" title={host ? '칩 추가하기' : '요청 보내기'} disabled={!connected || value === null} onPress={() => { if (value !== null) onSubmit(value); }} /></View>
     </View>
   </View>;
 }
@@ -62,7 +63,7 @@ export function RebuyPanel({ room, playerId, connected, onCancel }: PanelProps) 
   return <View testID="rebuy-panel" style={styles.panel}>
     <View style={styles.statusRow}>
       <Text accessibilityLiveRegion="polite" style={[styles.status, styles.grow]}>{status}</Text>
-      {mine && <TableButton title="요청 취소" disabled={!connected} onPress={onCancel} />}
+      {mine && <TableButton matte="secondary" title="요청 취소" disabled={!connected} onPress={onCancel} />}
     </View>
   </View>;
 }
@@ -72,13 +73,13 @@ const styles = StyleSheet.create({
   status: { color: '#D5BD7F', fontSize: 12, lineHeight: 18 },
   actions: { flexDirection: 'row', gap: 8 },
   grow: { flex: 1 },
-  form: { width: '100%', maxWidth: 480, backgroundColor: '#14271F', padding: 16, borderRadius: 22, gap: 10 },
+  form: { width: '100%', maxWidth: 480, backgroundColor: outsideGame.panel, padding: 16, borderRadius: 22, gap: 10 },
   title: { color: '#FAF6E9', fontSize: 17, fontWeight: '700' },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   label: { color: '#A8B6AD', fontSize: 13 },
   value: { color: '#FAF6E9', fontSize: 15, fontWeight: '600' },
   gold: { color: '#DDC88F' },
-  input: { backgroundColor: '#091B12', color: '#F3F7F2', padding: 12, borderRadius: 10, fontSize: 18, minHeight: 48 },
+  input: { backgroundColor: outsideGame.input, color: '#F3F7F2', padding: 12, borderRadius: 10, fontSize: 18, minHeight: 48 },
   warn: { color: '#F2A29A', fontSize: 12 },
   hint: { color: '#A8B6AD', fontSize: 12, lineHeight: 18 },
 });

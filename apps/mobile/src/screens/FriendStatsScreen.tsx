@@ -1,3 +1,4 @@
+import { outsideGame } from '../design/outsideGame';
 import {useEffect,useState} from 'react';
 import {ActivityIndicator,StyleSheet,Text,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -23,9 +24,9 @@ export function FriendStatsScreen({friendId,name,firstId,firstName='나',onClose
  const chips=(n:number)=>(n>0?'+':'')+n.toLocaleString();
  const percent=(wins:number,hands:number)=>hands?((wins/hands)*100).toFixed(1)+'%':'—';
  return <View testID="web-stats" style={[styles.screen,{paddingTop:insets.top+12,paddingBottom:insets.bottom+12}]}>
-   <View style={styles.header}><ActionButton compact secondary title="‹ 친구 목록" onPress={onClose}/><Text style={styles.title}>함께한 기록</Text></View>
+   <View style={styles.header}><ActionButton matte="secondary" compact secondary title="‹ 친구 목록" onPress={onClose}/><Text style={styles.title}>함께한 기록</Text></View>
    <Text numberOfLines={1} style={styles.name}>{firstName} · {name}</Text>
-   <View style={styles.body}>{loading?<ActivityIndicator color="#DFC98D"/>:error?<><Text accessibilityRole="alert" style={styles.note}>{error}</Text><ActionButton title="다시 시도" onPress={()=>setReload(v=>v+1)}/></>:stats?<>
+   <View style={styles.body}>{loading?<ActivityIndicator color="#DFC98D"/>:error?<><Text accessibilityRole="alert" style={styles.note}>{error}</Text><ActionButton matte="normal" title="다시 시도" onPress={()=>setReload(v=>v+1)}/></>:stats?<>
      <Text style={styles.note}>함께 플레이한 홀덤</Text><Text style={styles.total}>{stats.hands.toLocaleString()}판</Text>
      {!stats.hands?<Text style={styles.note}>아직 함께한 기록이 없어요.{"\n"}같은 방에서 한 판을 끝내면 여기에 쌓여요.</Text>:<>
        <View style={styles.row}><Text style={styles.label}>기록</Text><Text style={styles.cell}>{firstName}</Text><Text numberOfLines={1} style={styles.cell}>{name}</Text></View>
@@ -35,7 +36,7 @@ export function FriendStatsScreen({friendId,name,firstId,firstName='나',onClose
      </>}
      <Text style={styles.note}>같이 참여한 판만 집계해요. 나눠 가진 팟은 양쪽 모두 획득으로 세며, 다른 참가자의 결과도 있어 일대일 승률과는 달라요. 획득률은 팟을 받은 핸드 수 ÷ 함께한 전체 핸드 수예요. 칩 증감은 함께한 핸드에서 각자의 전체 순손익이며, 두 사람 사이의 이동액은 아니에요.</Text>
    </>:null}</View>
-   <ActionButton compact secondary title="새로고침" disabled={loading} onPress={()=>setReload(v=>v+1)}/>
+   <ActionButton matte="secondary" compact secondary title="새로고침" disabled={loading} onPress={()=>setReload(v=>v+1)}/>
  </View>;
 }
-const styles=StyleSheet.create({screen:{flex:1,backgroundColor:'#101C18',paddingHorizontal:20,gap:12},header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},title:{color:'#FAF6E9',fontSize:18,fontWeight:'800'},name:{color:'#DFC98D',fontSize:22,fontWeight:'800'},body:{flex:1,justifyContent:'center',gap:14,width:'100%',maxWidth:540,alignSelf:'center'},note:{color:'#A5B5A9',fontSize:12,lineHeight:20,textAlign:'center'},total:{color:'#FAF6E9',fontSize:40,fontWeight:'800',textAlign:'center'},row:{flexDirection:'row',paddingVertical:10,borderBottomColor:'#31453A',borderBottomWidth:1,gap:6},label:{color:'#A5B5A9',flex:1,fontSize:12},cell:{color:'#FAF6E9',flex:1,textAlign:'right',fontSize:14,fontWeight:'700'}});
+const styles=StyleSheet.create({screen:{flex:1,backgroundColor: outsideGame.background,paddingHorizontal:20,gap:12},header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},title:{color:outsideGame.text,fontSize:18,fontWeight:'800'},name:{color:'#DFC98D',fontSize:22,fontWeight:'800'},body:{flex:1,justifyContent:'center',gap:14,width:'100%',maxWidth:540,alignSelf:'center'},note:{color:outsideGame.text,fontSize:12,lineHeight:20,textAlign:'center'},total:{color:outsideGame.text,fontSize:40,fontWeight:'800',textAlign:'center'},row:{flexDirection:'row',paddingVertical:10,borderBottomColor:outsideGame.border,borderBottomWidth:1,gap:6},label:{color:outsideGame.text,flex:1,fontSize:12},cell:{color:outsideGame.text,flex:1,textAlign:'right',fontSize:14,fontWeight:'700'}});

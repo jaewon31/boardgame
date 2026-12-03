@@ -1,3 +1,4 @@
+import { outsideGame } from '../design/outsideGame';
 import { StyleSheet, Text, View } from 'react-native';
 import type { LobbyRoom } from '@boardgame/shared';
 import { ApprovalButtons, useDecisionLock } from './ApprovalButtons';
@@ -39,6 +40,6 @@ export function ApprovalPanel({ room, playerId, connected, onResolveSeat, onReso
 const styles = StyleSheet.create({
   panel: { gap: 8 },
   empty: { color: '#A8B6AD', fontSize: 12 },
-  request: { backgroundColor: '#24392C', borderRadius: 14, padding: 8, gap: 6 },
+  request: { backgroundColor: outsideGame.panel, borderRadius: 14, padding: 8, gap: 6 },
   text: { color: '#FAF6E9', fontSize: 13, lineHeight: 19 },
 });

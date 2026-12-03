@@ -1,6 +1,8 @@
+import type { MatteRole } from '../design/outsideGame';
 import { Button } from '../design/components';
 
 interface Props {
+  matte?: MatteRole;
   compact?: boolean;
   title: string;
   onPress: () => void;

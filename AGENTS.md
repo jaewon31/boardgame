@@ -63,7 +63,7 @@
 
 인게임 테이블·좌석·플레이어 패널·보드·팟·내 카드·베팅 기준 좌표는 메뉴·모달·키보드·액션·상태 변화로 바뀌면 안 된다(의도된 개별 카드 애니메이션만 허용). [테이블 절대 고정 정책](docs/decisions.md#테이블-절대-고정-정책-2026-12-01-사용자-지시-모든-인게임-ui-필수-원칙).
 
-버튼은 최종 승인된 6-5-1 공통 버튼(`docs/design/references/unified-button-system.png`: 각진 사각 5px·1px 샴페인 골드 테두리·절제된 그라데이션, 일반 딥그린·위험 루비·폴드 루비·콜 딥그린·레이즈 골드·올인 자수정, 누름은 어두워지기만, 터치 44px 이상)만 쓴다. 새 버튼 컴포넌트를 만들지 않고 `GemSurface`·`TableButton`·`MetalIconButton`·`MetalLabelButton`·`ActionButton`과 `design/actionFinish.ts` 토큰을 재사용한다. [디자인 시스템 6-5-1](docs/table-mate-design-system.md#6-5-1-공통-버튼-디자인-개편-ft-ui-031).
+버튼은 승인된 6-5-2 디자인을 사용한다. 일반 UI는 차콜 D안, 게임 액션은 의미별 Matte 색을 사용한다. 버튼 배치, 크기, 터치 영역과 게임 입력 정책을 유지하고 기존 GemSurface, TableButton, MetalIconButton, MetalLabelButton, ActionButton을 재사용한다. [디자인 시스템](docs/table-mate-design-system.md#6-5-2-승인된-matte-디자인-ft-ui-020).
 
 ## 완료 순서
 
@@ -133,3 +133,11 @@ DB 마이그레이션은 현재 스키마와 비교한 뒤 적용한다.
 - 표준 흐름: 로컬 수정 → TypeScript·관련 단위 테스트 → (서버 변경 시) 서버 테스트·테스트 Railway 배포 → (웹 변경 시) Cloudflare Preview 빌드·배포 → Health·Origin·WebSocket 검사 → (주요 멀티플레이 변경 시) 실제 다중 브라우저 테스트 → 검증 결과 기록 → 별도 승인 후 Production 배포. 서버 코드가 바뀌지 않았으면 Railway 재배포를, 웹 코드가 바뀌지 않았으면 Cloudflare 재배포를 생략할 수 있다.
 - 비용 절감용 서버 중지·재시작은 문서화된 방법을 따르되, 데이터 보존과 재시작 가능 여부를 테스트 환경에서 검증하기 전에는 실행하지 않는다.
 - 구축되지 않은 테스트 환경을 완료로 기록하지 않는다.
+
+## UI/UX 스킬 및 검증
+
+- UI/UX 신규 개발과 수정 전 `.agents/skills/ui-ux-pro-max/SKILL.md`를 직접 읽고 관련 검색 스크립트를 실행한다. Windows에서는 Codex 번들 Python의 절대 경로를 사용한다.
+- design-system, ui-styling, design, brand 등 추가 스킬은 필요한 경우에만 사용한다. 전체 데이터와 작업에 무관한 검색 결과를 불러오지 않는다.
+- 확정된 Table Mate 정책과 승인된 디자인이 스킬 권고보다 우선한다. React Native 및 Expo 권고는 프로젝트에 설치된 버전과 대조한다.
+- 구현 후 Playwright로 실제 화면과 반응형 레이아웃을 검증한다. 결과 보고에 반영한 주요 권고와 기존 정책과 충돌하여 적용하지 않은 권고를 기록한다.
+- 스킬 파일을 임의로 변경하거나 재설치 또는 업데이트하지 않는다.

@@ -16,6 +16,7 @@ function compile(file, imports) {
   vm.runInNewContext(code, { exports, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
+    if (id === "../design/outsideGame") return { outsideGame: {} };
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;
@@ -129,17 +130,18 @@ test('a request dropped because the limit was lowered says why', () => {
   assert.match(view.all, /리바이 최대 수량이 500칩으로 바뀌어 칩 추가 요청\(\+800\)이 취소됐어요/);
 });
 
-test('room settings: fifth step for the rebuy limit, shown in the room summary', () => {
+test('room settings: all fields share one form and the summary includes the rebuy limit', () => {
   const { settingsLabel, RoomSettingsEditor } = compile('apps/mobile/src/components/RoomSettingsEditor.tsx', {
     react: { useState: v => [typeof v === 'function' ? v() : v, () => {}], useRef: v => ({ current: v }) },
-    'react-native': { ...native, Keyboard: { dismiss() {} }, Pressable: 'Pressable' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
+    '../design/outsideGame': { outsideGame: {} }, 'react-native': { ...native, ScrollView: 'ScrollView', Keyboard: { dismiss() {} }, Pressable: 'Pressable' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
     '../design/GemSurface': designModules['../design/GemSurface'], '../design/MetalIcon': designModules['../design/MetalIcon'],
   });
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }), /리바이 최대 1,000$/);
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: 7000 }), /리바이 최대 7,000$/);
   const editor = walk(RoomSettingsEditor({ initial: { startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }, onSave() {}, onClose() {} }));
-  assert.match(editor.all, /방 설정 · 1\/5/);
+  for (const label of ['시작 칩', '스몰 블라인드', '빅 블라인드', '차례당 제한 시간', '리바이 1회 최대']) assert.ok(editor.all.includes(label), label);
+  assert.ok(editor.button('설정 적용'));
   assert.ok(shared.validRoomSettings({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }), 'older settings without maxRebuy stay valid');
   for (const bad of [0, -1, 1.5, 1_000_000_001]) assert.equal(shared.validRoomSettings({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: bad }), false, String(bad));
 });

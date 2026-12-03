@@ -195,11 +195,7 @@ const ownTurn = s => s.hand?.legal && s.hand.actorId === s.playerId;
     const shared = await linkBox.count() ? await linkBox.inputValue() : await B.getByTestId('side-menu').innerText();
     check('invite share from the menu: link dialog or https-only notice', shared.includes(`/join/${a.code}`) || /공유 창을 열지 못했어요/.test(shared), shared.slice(0, 200));
     if (await linkBox.count()) await B.getByRole('button', { name: '닫기', exact: true }).click();
-    await B.getByRole('button', { name: '초대 코드 복사' }).click();
-    await B.getByTestId('web-modal-panel').waitFor();
-    const copied = await B.getByTestId('web-modal-panel').innerText();
-    check('invite code copy from the menu', /복사 완료/.test(copied) || copied.includes(a.code), copied.slice(0, 200));
-    await B.getByTestId('web-modal-panel').getByRole('button').last().click();
+    check('duplicate invite code copy is absent in the menu', await B.getByRole('button', { name: '초대 코드 복사' }).count() === 0);
     await closeMenu(B);
 
     // 12. A player leaves mid-hand: shown at its hand seat with its status until the hand ends.

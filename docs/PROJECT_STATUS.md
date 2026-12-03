@@ -1,6 +1,8 @@
 # Table Mate 현재 개발·배포 상태
 
-갱신: 2026-12-03 KST (6-5-1 공통 버튼 최종 승인·미사용 코드 정리·Codex 인계 준비).
+갱신: 2026-12-03 KST (6-5-2 승인 디자인 반영).
+
+> **현재:** 일반 UI D안 및 게임 액션·레이즈 Matte 적용. 승인된 중복 경로 정리 포함. 2026-12-04 사용자 최종 승인 및 로컬 검증 완료. 실기기와 설치형 PWA는 7단계 FT-TEST-013.
 
 > **진행 (2026-12-03): 6-5-1 공통 버튼 디자인 개편 완료(FT-UI-031 VERIFIED, 로컬 검증 범위, 사용자 최종 승인).** 레퍼런스 `docs/design/references/unified-button-system.png`대로 모든 버튼을 한 면(각진 사각 5px·1px 골드 테두리·절제된 그라데이션)으로 통일, 대체된 이전 버튼 코드 정리, 로컬 커밋 `refactor: unify button design and prepare Codex handoff`(push·배포 없음). **다음 구현 담당은 Codex**, 다음 단계 6-5-2(사용자 승인 시안 대기). 순서는 체크리스트 9절, 인계는 [HANDOFF](ai/HANDOFF.md). 실기기 미검증.
 
@@ -136,3 +138,8 @@ HEAD 1b09bd1 (codex/consolidate-friends-table), 시작 clean. [상세 조사 및
 2026-12-02 읽기 전용 확인(Claude Code, 인계 문서): Railway 운영 `@boardgame/server` 최근 배포 2026-11-23 `main` `e230511`, Cloudflare Pages `friends-table-staging` Production 최근 배포는 `deploy/web-staging`(약 1주 전), `feature/seat-management` push는 빌드·게시를 만들지 않음. 즉 **6-3 이후 UI(6-4·6-5-1 포함)는 어떤 환경에도 배포되지 않았다.** 2026-11-26 사용자 결정으로 Pages·Railway 자동 배포는 꺼져 있다고 기록돼 있으며, 이번 세션에서 설정을 다시 확인하지는 않았다.
 
 6단계의 배포 승인 대기/deploy/web-staging 브랜치는 당시 기록이다. 현재 스테이징 URL 보고를 부정하지 않으며 URL만으로 최신 코드 배포를 증명하지도 않는다. Railway main 자동 배포 enabled는 당시 사용자 확인값으로 현재 설정은 재확인 필요. main push/병합을 피하고 승인 전 배포/DB 변경을 하지 않는다. [배포 절차](web-deployment.md), [6단계 이력](web-phase6-deployment-readiness.md) 참조.
+
+
+### 2026-12-04 · 6-5-2 완료
+
+FT-UI-020 사용자 최종 승인. 자동 검증 근거는 testing.md의 6-5-2 절. 실기기·설치 PWA는 FT-TEST-013에서 확인한다. 6-5-3은 FT-UI-032 인게임 일반 인터페이스이며 친구·전적·프로필은 6-5-4 FT-UI-033이다.

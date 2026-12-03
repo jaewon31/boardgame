@@ -1,41 +1,50 @@
+import { Image, Text, View, useWindowDimensions } from 'react-native';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 import type { LobbyRoom } from '@boardgame/shared';
 import { canPickSeat, seatCountOf, viewerSeat } from '../services/participation';
-import { ringSlots, rowTops, seatRing } from '../services/tableLayout';
+import { seatRing } from '../services/tableLayout';
 import { seatInfo, TableSeat } from './TableSeat';
-
-// Pre-game table: every physical seat around the felt, the viewer's seat at the bottom centre.
+import { EmptySeatPanel, PlayerPanel } from './PlayerPanel';
+import { animalFor, panelMetrics } from '../services/playerPanel';
+import { tableSkinFor } from '../design/tableSkins';
 
 interface Props { room: LobbyRoom; playerId: string | null; connected: boolean; onPick: (seat: number) => void }
 
-const ROW = 54;
 export function TableSeatMap({ room, playerId, connected, onPick }: Props) {
   const [width, setWidth] = useState(0);
-  const count = seatCountOf(room);
+  const { height: viewport } = useWindowDimensions();
+  const skin = tableSkinFor(room.game);
   const mine = viewerSeat(room, playerId);
-  const slots = ringSlots(seatRing(count, mine));
-  const { tops, needed } = rowTops(slots, () => true, ROW, ROW, 0);
-  const seatWidth = Math.max(92, Math.min(132, Math.floor(width / 3) - 6));
+  const count = seatCountOf(room);
+  const seats = seatRing(count, mine);
+  if (mine !== null) seats.push(mine);
+  const anchors = [...skin.ring, skin.bottom];
+  // Keep the rail spacing on short screens. The lobby scrolls above its fixed footer.
+  const height = Math.max(600, Math.min(610, viewport - 250));
+  const imageWidth = Math.min(width, height * skin.asset.aspectRatio);
+  const base = panelMetrics(imageWidth);
+  const targetWidth = Math.max(44, base.width);
+  const metrics = { ...base, width: targetWidth };
   const pickable = canPickSeat(room, playerId, connected);
-  const stackOf = (seat: number) => room.players.find(p => p.seat === seat)?.stack;
-  const height = needed + (mine !== null ? ROW + 8 : 0) + 8;
-  return <View testID="table-seat-map" style={[styles.map, { height }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
-    <View pointerEvents="none" style={[styles.rail, { bottom: mine !== null ? ROW + 2 : 8 }]}><View style={styles.felt}><Text style={styles.brand}>TEXAS HOLD’EM</Text>
-      <Text style={styles.capacity}>착석 정원 {room.maxPlayers}명 · 좌석 {count}개</Text></View></View>
-    {width > 0 && slots.map(slot => <View key={slot.seat} style={[styles.slot, { left: slot.x * (width - seatWidth), top: 4 + tops[slot.row] }]}>
-      <TableSeat info={seatInfo(room, slot.seat, playerId)} pickable={pickable} width={seatWidth} stack={stackOf(slot.seat)} onPress={onPick} />
-    </View>)}
-    {width > 0 && mine !== null && <View style={[styles.slot, { left: (width - seatWidth) / 2, top: needed + 10 }]}>
-      <TableSeat info={seatInfo(room, mine, playerId)} pickable={false} width={seatWidth} stack={stackOf(mine)} onPress={onPick} />
-    </View>}
+  return <View testID="table-seat-map" style={{ height }} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+    <Image testID="lobby-table-art" source={skin.asset.source} resizeMode="contain"
+      accessibilityIgnoresInvertColors style={{ position: 'absolute', left: (width - imageWidth) / 2, width: imageWidth, height }} />
+    {width > 0 && seats.map((seat, index) => {
+      const [x, y] = mine !== null && seat === mine ? skin.bottom : anchors[index];
+      const center = (width - imageWidth) / 2 + x * imageWidth;
+      const left = Math.min(width - targetWidth, Math.max(0, center - targetWidth / 2));
+      const info = seatInfo(room, seat, playerId);
+      const occupant = room.players.find(p => p.seat === seat);
+      const panel = occupant
+        ? <PlayerPanel decorative name={occupant.nickname} stack={(occupant.stack ?? 0).toLocaleString()}
+            metrics={metrics} animal={animalFor(occupant.id)} state={{ connected: occupant.connected, held: !!occupant.seatHeldUntil, standingUp: occupant.standingUp }} />
+        : <EmptySeatPanel decorative metrics={metrics} kind={info.reserved ? 'pending' : pickable ? 'open' : 'idle'} />;
+      return <View key={seat} style={{ position: 'absolute', left, top: height * (0.06 + 0.88 * y) - 22 }}>
+        <TableSeat variant="table" info={info} pickable={pickable} width={targetWidth} onPress={onPick} panel={panel} />
+        {info.detail !== '' && (!info.reserved || info.mine) && <View pointerEvents="none" style={{ position: 'absolute', top: 44, width: targetWidth }}>
+          <Text numberOfLines={1} accessibilityLabel={info.detail} style={{ color: '#E7D4A8', fontSize: 9, textAlign: 'center' }}>{info.detail}</Text>
+        </View>}
+      </View>;
+    })}
   </View>;
 }
-const styles = StyleSheet.create({
-  map: { position: 'relative', width: '100%', marginVertical: 4 },
-  rail: { position: 'absolute', top: 24, left: 34, right: 34, borderRadius: 140, padding: 5, backgroundColor: '#26423A' },
-  felt: { flex: 1, borderRadius: 130, backgroundColor: '#1B5545', justifyContent: 'center', alignItems: 'center', gap: 4 },
-  brand: { color: '#4C8A74', fontSize: 10, letterSpacing: 2 },
-  capacity: { color: '#AACDBD', fontSize: 11 },
-  slot: { position: 'absolute', zIndex: 2 },
-});

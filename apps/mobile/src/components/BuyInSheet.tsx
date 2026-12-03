@@ -1,3 +1,4 @@
+import { outsideGame } from '../design/outsideGame';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { type LobbyRoom } from '@boardgame/shared';
@@ -67,7 +68,7 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
           <TextInput accessibilityLabel="바이인 금액" accessibilityHint={`${n(limits.min)}부터 ${n(limits.max)}까지의 정수`} placeholder={String(limits.held)} placeholderTextColor="#7E9587"
             value={amount} onChangeText={text => setAmount(text.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={12} returnKeyType="done"
             blurOnSubmit={Platform.OS === 'web' ? false : undefined} onSubmitEditing={confirm} style={styles.input} />
-          <View style={styles.presets}>{presets.map(v => <GemSurface tone="neutral" key={v} accessibilityLabel={`바이인 ${n(v)}칩`} accessibilityState={{ selected: total === v }} selected={total === v}
+          <View style={styles.presets}>{presets.map(v => <GemSurface matte="normal" tone="neutral" key={v} accessibilityLabel={`바이인 ${n(v)}칩`} accessibilityState={{ selected: total === v }} selected={total === v}
             onPress={() => setAmount(String(v))} style={styles.preset}><Text style={styles.presetText}>{n(v)}</Text></GemSurface>)}</View>
           <Text style={styles.hint}>보유 칩 그대로부터 최대 {n(limits.max)}칩까지 · 보유 칩을 넘는 금액은 칩 추가(리바이, 1회 최대 {n(roomRebuyLimit(room))}칩)로 기록돼요.</Text>
         </> : <Text style={styles.hint}>{rebuySupported(room) ? '대기 중인 칩 추가 요청이 있어 보유 칩으로 앉아요.' : '보유 칩으로 앉아요.'}</Text>}
@@ -75,8 +76,8 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
         <View style={styles.line}><Text style={styles.label}>착석 후 칩</Text><Text style={[styles.value, styles.gold]}>{'error' in plan ? '-' : `${n(limits.held + extra)}${extra ? ` (추가 +${n(extra)})` : ''}`}</Text></View>
         <Text style={styles.hint}>{host ? '빈자리에 바로 앉고, 추가 칩도 바로 반영돼요.' : '방장이 한 번에 확인해요. 승인되면 자리와 추가 칩이 함께 반영되고, 거절되거나 자리가 없으면 칩도 지급되지 않아요.'}{inHand ? ' 진행 중인 판에는 끼어들지 않고 다음 판부터 참여해요.' : ''}</Text>
         <View style={styles.actions}>
-          <View style={styles.grow}><TableButton title="닫기" onPress={onClose} /></View>
-          <View style={styles.grow}><TableButton role="primary" title={host ? '바로 앉기' : '착석 요청 보내기'} disabled={!connected || 'error' in plan} onPress={confirm} /></View>
+          <View style={styles.grow}><TableButton matte="secondary" title="닫기" onPress={onClose} /></View>
+          <View style={styles.grow}><TableButton matte="primary" role="primary" title={host ? '바로 앉기' : '착석 요청 보내기'} disabled={!connected || 'error' in plan} onPress={confirm} /></View>
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -84,15 +85,15 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
 }
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000B', paddingHorizontal: 16 },
-  sheet: { width: '100%', maxWidth: 480, backgroundColor: '#14271F', padding: 16, borderRadius: 22, gap: 10 },
+  sheet: { width: '100%', maxWidth: 480, backgroundColor: outsideGame.panel, padding: 16, borderRadius: 22, gap: 10 },
   title: { color: '#FAF6E9', fontSize: 17, fontWeight: '700' },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   label: { color: '#A8B6AD', fontSize: 13 },
   value: { color: '#FAF6E9', fontSize: 15, fontWeight: '600' },
   gold: { color: '#DDC88F' },
-  input: { backgroundColor: '#091B12', color: '#F3F7F2', padding: 12, borderRadius: 10, fontSize: 18, minHeight: 48 },
+  input: { backgroundColor: outsideGame.input, color: '#F3F7F2', padding: 12, borderRadius: 10, fontSize: 18, minHeight: 48 },
   presets: { flexDirection: 'row', gap: 8 },
-  preset: { flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: '#263D32', justifyContent: 'center', alignItems: 'center' },
+  preset: { flex: 1, minHeight: 44, borderRadius: 10, backgroundColor: outsideGame.panel, justifyContent: 'center', alignItems: 'center' },
   presetText: { color: '#F3F7F2', fontSize: 13, fontWeight: '600' },
   warn: { color: '#F2A29A', fontSize: 12 },
   hint: { color: '#A8B6AD', fontSize: 12, lineHeight: 18 },

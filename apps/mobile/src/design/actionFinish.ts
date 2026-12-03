@@ -13,8 +13,17 @@ export interface GemLook {
   /** Text under the main label (amounts, 예약). */
   sub: string;
 }
-/** Raise sheet frame rim (diagonal champagne rail) and thin inner line — the 6-4-2 metal values, used by SheetFrame only. */
-const RIM = ['#F4E4B8', '#D9BC7C', '#A9853F', '#E2C98E', '#7C5C26'], INNER = ['#E8D29C', '#B8964F', '#6E5322'];
+export const ACTION_MATTE = {
+  fold: { fill: '#8C303E', pressed: '#772735', ink: '#F5E9E2' },
+  call: { fill: '#39444F', pressed: '#303A44', ink: '#F0ECE2' },
+  raise: { fill: '#C4B28C', pressed: '#B2A07E', ink: '#1C1D20' },
+  allIn: { fill: '#5B4669', pressed: '#4F3C5E', ink: '#F4ECF7' },
+  neutral: { fill: '#303439', pressed: '#292D32', ink: '#E9E4D8' },
+  disabled: { fill: '#292C30', pressed: '#292C30', ink: '#A5A29A' },
+} as const;
+export type ActionMatteTone = Exclude<keyof typeof ACTION_MATTE, 'disabled'>;
+export const ACTION_SELECTION = '#DCC38F';
+
 /** Thin champagne border shared by every dark face (tokens.gold.base). */
 export const FACE_EDGE = '#C9A75A';
 /** 6-5-1 (FT-UI-031) general / approve green: the same deep green as the icon tiles (MetalFrame). */
@@ -51,14 +60,12 @@ export const BUTTON_FACE = {
 } as const;
 // ── Raise sheet ────────────────────────────────────────────────────────────────────────────────────
 export const RAISE_SHEET = {
-  /** Deep green → black body (top → bottom), double champagne border: outer rim, dark gap, thin inner line. */
-  body: ['#123726', '#0B2419', '#07150F', '#040906'],
-  rim: RIM, inner: INNER, gap: '#050B08', sheen: 0.16,
+  fill: '#24272B', edge: '#76694F', inset: 4.5,
   radius: 16, pad: 10, gap8: 8,
   /** Gauge column width (touch strip 44 px + pill overhang). */
   gaugeWidth: 64,
   title: '#F2EBD9', label: '#B9C7BE', amount: '#F0D89C', warn: '#FFB4A3',
-  field: { fill: '#050D09', border: '#8E6A2D', focus: '#F0D89C', text: '#FBEFC9' },
+  field: { fill: '#1A1C1F', border: '#8E6A2D', focus: '#F0D89C', text: '#E9E4D8' },
   /** Layout heights used for planning the footer: header row, preset row, amount row. */
   rows: { header: 44, preset: 44, amount: 46 },
 } as const;
@@ -98,9 +105,8 @@ export function gaugeDock({ bottom, top, xs, obstacles, min = GAUGE_DOCK.min, ma
 // ── Gold metal gauge ───────────────────────────────────────────────────────────────────────────────
 export const GAUGE_METAL = {
   groove: 10, thumbW: 30, thumbH: 18,
-  grooveFill: ['#020504', '#0A1712'], rim: ['#F4E4B8', '#A9853F', '#7C5C26'],
-  fill: ['#F4DFA6', '#C9A75A', '#8E6A2D'],
-  thumb: ['#FFF6DC', '#EBD39A', '#B8964F', '#7C5C26'], thumbEdge: '#3B2A0E',
+  grooveFill: '#1A1C1F', rim: '#625A49', fill: '#A79673',
+  thumb: '#C4B28C', thumbEdge: '#3B2A0E',
   tick: 'rgba(227,201,138,0.42)',
   pill: { fill: '#07130D', border: 'rgba(201,167,90,0.7)', text: '#E6D3A3' },
 } as const;

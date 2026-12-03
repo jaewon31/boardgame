@@ -371,7 +371,7 @@ export class RoomClient {
   }
 
   enter(request: EntryRequest) {
-    if (this.disposed || (this.state.status !== 'idle' && !(this.state.status === 'disconnected' && !this.state.room))) return;
+    if (this.disposed || (this.state.status !== 'idle' && !(!this.state.room && (this.state.status === 'disconnected' || this.state.status === 'error')))) return;
     this.remember(null);
     this.retryUntil = 0;
     this.update({ ...emptyState, notice: undefined, status: 'connecting' });

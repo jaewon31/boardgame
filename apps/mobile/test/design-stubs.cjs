@@ -7,7 +7,7 @@ function load(file, imports) {
   const exports = {};
   imports = { 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' }, ...imports };
   const code = ts.transpileModule(fs.readFileSync(path.join(root, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  vm.runInNewContext(code, { exports, require(id) { if (id in imports) return imports[id]; throw Error(`Unexpected import in ${file}: ${id}`); } });
+  vm.runInNewContext(code, { exports, require(id) { if (id in imports) return imports[id]; if (id === "./outsideGame") return load("apps/mobile/src/design/outsideGame.ts", {}); throw Error(`Unexpected import in ${file}: ${id}`); } });
   return exports;
 }
 const reactNative = { Platform: { OS: 'android' }, StyleSheet: { create: x => x, absoluteFill: {} } };

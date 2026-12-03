@@ -10,9 +10,9 @@ import { Alert } from '../services/platformUI';
 import { RaiseGauge } from './RaiseGauge';
 import { METAL_GAUGE } from './RaiseGaugeMetal';
 import { ChipStack } from './PokerChip';
-import { GemSurface, SheetBox } from '../design/GemSurface';
-import { MetalFrame, MetalIconButton } from '../design/MetalIcon';
-import { GEM_LOOKS, RAISE_SHEET } from '../design/actionFinish';
+import { ActionMatteFace, GemSurface, SheetBox } from '../design/GemSurface';
+import { MetalIconButton } from '../design/MetalIcon';
+import { ACTION_MATTE, RAISE_SHEET } from '../design/actionFinish';
 import { font } from '../design/tokens';
 
 /** The amount being chosen; `initial` exists only so the preview can pin a state. */
@@ -32,18 +32,17 @@ export function useRaiseDraft(hand: HoldemView, legal: LegalActions, inBB: boole
 }
 export type RaiseDraft = ReturnType<typeof useRaiseDraft>;
 
-/** 2x/3x/4x (or 1/3·1/2·팟) chip: 6-4-2 metal frame; the selected one takes the bright "active" look. */
+/** Presets use the neutral Matte face and a champagne selection ring. */
 function Preset({ label, value, selected, clamped, disabled, onPress }: { label: string; value: string; selected: boolean; clamped: boolean; disabled?: boolean; onPress: () => void }) {
-  const [w, setW] = useState(0);
   const [down, setDown] = useState(false);
   return <Pressable android_disableSound testID="raise-preset" accessibilityRole="button" accessibilityLabel={`${label} ${value}`} accessibilityState={{ selected, disabled: !!disabled }}
     {...(Platform.OS === 'web' ? { 'aria-pressed': selected } : {})}
     accessibilityHint={clamped ? '합법 범위에 맞춰 조정된 금액' : undefined} disabled={disabled} onPress={onPress}
     onPressIn={() => setDown(true)} onPressOut={() => setDown(false)}
-    onLayout={e => { const x = Math.round(e.nativeEvent.layout.width); setW(o => o === x ? o : x); }} style={styles.preset}>
-    {w > 0 && <MetalFrame width={w} height={44} radius={10} state={disabled ? 'disabled' : selected ? 'active' : 'default'} pressed={down && !disabled} />}
-    <Text numberOfLines={1} style={[styles.presetLabel, selected && styles.presetLabelOn]}>{label}</Text>
-    <Text numberOfLines={1} style={[styles.presetValue, selected && styles.presetValueOn]}>{value}</Text>
+    style={styles.preset}>
+    <ActionMatteFace tone="neutral" radius={10} disabled={disabled} selected={selected} pressed={down && !disabled} />
+    <Text numberOfLines={1} style={[styles.presetLabel, { color: ACTION_MATTE[disabled ? "disabled" : "neutral"].ink }]}>{label}</Text>
+    <Text numberOfLines={1} style={[styles.presetValue, { color: ACTION_MATTE[disabled ? "disabled" : "neutral"].ink }]}>{value}</Text>
   </Pressable>;
 }
 
@@ -83,10 +82,10 @@ export function RaiseSheet({ hand, legal, inBB, connected, draft, confirm, onSub
   }, [escapeCloses, onClose]);
   const invalid = !check.ok && text !== '' && legal.canRaise;
   const gauge = !gaugeOutside && legal.canRaise && max > min;
-  const allInButton = (wide: boolean) => <GemSurface testID="raise-allin" tone="allIn" accessibilityLabel="올인" disabled={!connected || !legal.canAllIn} onPress={allIn} style={wide ? styles.confirmBtn : styles.allInSide}>
-    <Text numberOfLines={1} style={[styles.gemText, { color: GEM_LOOKS.allIn.ink.color }]}>올인</Text>
-    <Text numberOfLines={1} style={[styles.gemSub, { color: GEM_LOOKS.allIn.sub }]}>{show(max)}</Text></GemSurface>;
-  const close = <MetalIconButton testID="raise-close" icon="close" label="닫기" shape="round" size={34} onPress={onClose} />;
+  const allInButton = (wide: boolean) => <GemSurface testID="raise-allin" actionMatte="allIn" tone="allIn" accessibilityLabel="올인" disabled={!connected || !legal.canAllIn} onPress={allIn} style={wide ? styles.confirmBtn : styles.allInSide}>
+    <Text numberOfLines={1} style={[styles.gemText, { color: ACTION_MATTE[!connected || !legal.canAllIn ? "disabled" : "allIn"].ink }]}>올인</Text>
+    <Text numberOfLines={1} style={[styles.gemSub, { color: ACTION_MATTE[!connected || !legal.canAllIn ? "disabled" : "allIn"].ink }]}>{show(max)}</Text></GemSurface>;
+  const close = <MetalIconButton actionMatte testID="raise-close" icon="close" label="닫기" shape="round" size={34} onPress={onClose} />;
   // My panel can sit under the sheet, so the exact stack is repeated in the amount field (detached layout).
   const stack = hand.players.find(p => p.id === hand.actorId)?.stack;
   const reason = invalid ? (check as { reason: string }).reason : '';
@@ -131,9 +130,9 @@ export function RaiseSheet({ hand, legal, inBB, connected, draft, confirm, onSub
         </View>
         {confirm === 'panel' && <View style={styles.row}>
           {allInButton(true)}
-          <GemSurface testID="raise-confirm" tone="raise" accessibilityLabel={kind} accessibilityHint={check.ok ? `${show(check.amount)}까지 ${kind}` : undefined}
+          <GemSurface testID="raise-confirm" actionMatte="raise" tone="raise" accessibilityLabel={kind} accessibilityHint={check.ok ? `${show(check.amount)}까지 ${kind}` : undefined}
             disabled={!connected || !check.ok} onPress={submit} style={[styles.confirmBtn, { flex: 1.4 }]}>
-            <Text numberOfLines={1} style={[styles.gemText, { color: GEM_LOOKS.raise.ink.color }]}>{kind}{check.ok ? ` ${show(check.amount)}` : ''}</Text></GemSurface>
+            <Text numberOfLines={1} style={[styles.gemText, { color: ACTION_MATTE[!connected || !check.ok ? "disabled" : "raise"].ink }]}>{kind}{check.ok ? ` ${show(check.amount)}` : ''}</Text></GemSurface>
         </View>}
       </View>
       {gauge && <RaiseGauge look={METAL_GAUGE} min={min} max={max} value={chips !== null ? Math.min(max, Math.max(min, chips)) : min} label={show} disabled={!connected} onChange={pick} />}
@@ -157,9 +156,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 6 },
   preset: { flex: 1, minWidth: 0, height: S.rows.preset, alignItems: 'center', justifyContent: 'center' },
   presetLabel: { ...font('semibold'), fontSize: 13, lineHeight: 16, color: '#F2EBD9' },
-  presetLabelOn: { color: '#FFF8E2' },
   presetValue: { ...font('medium'), fontSize: 11, lineHeight: 14, color: '#D9BC7C', fontVariant: ['tabular-nums'] },
-  presetValueOn: { color: '#FFF4D2' },
   field: { flex: 1, minWidth: 0, height: S.rows.amount, borderRadius: 12, borderWidth: 1, borderColor: S.field.border, backgroundColor: S.field.fill,
     flexDirection: 'row', alignItems: 'center', paddingLeft: 8, paddingRight: 10, gap: 6 },
   fieldWide: { flex: 2.2, minWidth: 170 },

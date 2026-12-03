@@ -1,3 +1,4 @@
+import { outsideGame } from '../design/outsideGame';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,14 +38,14 @@ export function HandReviewButton({ room, playerId = null, inBB = false, details 
   return <View pointerEvents="box-none" style={styles.layer}>
     {open && <View testID="web-review" style={[styles.panel, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
       <View style={styles.row}>
-        <MetalIconButton testID="review-older" icon="chevronLeft" label="이전 핸드" shape="round" size={36} disabled={!entry || index >= entries.length - 1} onPress={() => setSelected(entries[index + 1].handId)} />
+        <MetalIconButton matte="normal" testID="review-older" icon="chevronLeft" label="이전 핸드" shape="round" size={36} disabled={!entry || index >= entries.length - 1} onPress={() => setSelected(entries[index + 1].handId)} />
         <Text testID="review-title" style={styles.title}>{entry ? `#${entry.number} · ${chips(entry.smallBlind)}/${chips(entry.bigBlind)}` : '—'}</Text>
-        <MetalIconButton testID="review-newer" icon="chevronRight" label="다음 핸드" shape="round" size={36} disabled={!entry || index === 0} onPress={() => setSelected(entries[index - 1].handId)} />
-        <MetalIconButton icon="close" label="히스토리 닫기" shape="round" size={36} onPress={() => setOpen(false)} />
+        <MetalIconButton matte="normal" testID="review-newer" icon="chevronRight" label="다음 핸드" shape="round" size={36} disabled={!entry || index === 0} onPress={() => setSelected(entries[index - 1].handId)} />
+        <MetalIconButton matte="normal" icon="close" label="히스토리 닫기" shape="round" size={36} onPress={() => setOpen(false)} />
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {/* FT-BUG-016: the latest revision could not be fetched → retry; an older cached copy stays visible below. */}
-        {entry && failed === entry.handId && <MetalIconButton testID="review-retry" icon="retry" label="다시 불러오기" shape="round" size={36} onPress={() => onRequest?.(entry.handId)} style={{ alignSelf: 'center' }} />}
+        {entry && failed === entry.handId && <MetalIconButton matte="normal" testID="review-retry" icon="retry" label="다시 불러오기" shape="round" size={36} onPress={() => onRequest?.(entry.handId)} style={{ alignSelf: 'center' }} />}
         {entry && !review && failed !== entry.handId && <Text testID="review-loading" style={[styles.note, styles.center]}>…</Text>}
         {review && hand && <>
           <View style={styles.block}>{hand.players.map(p => { const start = startingStack(review, p.id), net = review.netChips?.[p.id], best = finalHandName(hand, p.id, playerId);
@@ -75,20 +76,20 @@ export function HandReviewButton({ room, playerId = null, inBB = false, details 
         </>}
       </ScrollView>
     </View>}
-    <MetalIconButton testID="history-toggle" icon={open ? 'chevronRight' : 'chevronLeft'} shape="round" size={40} label={open ? '핸드 히스토리 접기' : '핸드 히스토리 열기'}
+    <MetalIconButton matte="normal" testID="history-toggle" icon={open ? 'chevronRight' : 'chevronLeft'} shape="round" size={40} label={open ? '핸드 히스토리 접기' : '핸드 히스토리 열기'}
         accessibilityState={{ expanded: open }} onPress={() => setOpen(v => !v)} style={[styles.toggle, toggleStyle]} />
   </View>;
 }
 const styles = StyleSheet.create({
   layer: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 30 },
-  panel: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '92%', maxWidth: 400, backgroundColor: '#0D171D', paddingHorizontal: 12, paddingRight: 44, gap: 10, borderLeftWidth: 1, borderLeftColor: '#456054' },
+  panel: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '92%', maxWidth: 400, backgroundColor: outsideGame.background, paddingHorizontal: 12, paddingRight: 44, gap: 10, borderLeftWidth: 1, borderLeftColor: outsideGame.border },
   toggle: { position: 'absolute', right: 0, top: '45%' },
   scroll: { flex: 1 }, content: { gap: 10, paddingBottom: 20 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   title: { color: '#FAF6E9', fontSize: 15, fontWeight: '800', flex: 1, textAlign: 'center' },
   text: { color: '#E8DBB9', fontSize: 12 }, note: { color: '#A8B6AD', fontSize: 11 }, dim: { opacity: .55 },
   heading: { color: '#E3C98A', fontSize: 16, fontWeight: '700' },
-  block: { backgroundColor: '#172A2D', padding: 10, borderRadius: 8, gap: 6 },
+  block: { backgroundColor: outsideGame.panel, padding: 10, borderRadius: 8, gap: 6 },
   player: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   position: { color: '#E3C98A', fontSize: 10, fontWeight: '700', width: 44 },
   grow: { flex: 1, minWidth: 0 }, cards: { flexDirection: 'row', gap: 3 },

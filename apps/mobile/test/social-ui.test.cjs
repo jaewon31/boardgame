@@ -21,6 +21,7 @@ function compile(file, imports = {}) {
     if (id === '../design/MetalIcon') return designModules['../design/MetalIcon']; // 6-4-2 in-game metal icons (real)
     if (id === './GameInformation') return require('./game-information-harness.cjs').components;
     if (id === '../services/gameInformation') return require('./game-information-harness.cjs').info;
+    if (id === '../design/outsideGame') return { outsideGame: {} };
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;

@@ -1,3 +1,4 @@
+import { outsideGame } from '../design/outsideGame';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -30,14 +31,14 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
   if (!chat) return null;
   function send() { if (onSend(text)) setText(''); }
   return <>
-    <MetalIconButton testID="chat-toggle" icon="chat" shape="round" size={40} label={unread ? `채팅 새 메시지 ${unread}개` : '채팅'}
+    <MetalIconButton matte="normal" testID="chat-toggle" icon="chat" shape="round" size={40} label={unread ? `채팅 새 메시지 ${unread}개` : '채팅'}
       badge={unread > 0} badgeTestID="chat-unread" onPress={() => setOpen(true)} />
     <Modal visible={open} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setOpen(false)}>
       <View testID="web-modal-overlay" style={styles.overlay}>
         <Pressable accessibilityLabel="채팅 닫기" style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
         {/* FT-BUG-014: on web the panel fits the visible viewport (useWebLayout: min(280px, 100%)); only the list shrinks. */}
         <View testID="web-modal-panel" {...({ dataSet: { chatPanel: 'true' } } as object)} style={[styles.panel, Platform.OS !== 'web' && styles.nativeMin]}>
-          <View style={styles.head}><View accessibilityLabel="채팅"><MetalGlyph name="chat" size={22} /></View><MetalIconButton icon="close" label="채팅 닫기" shape="round" size={36} onPress={() => setOpen(false)} /></View>
+          <View style={styles.head}><View accessibilityLabel="채팅"><MetalGlyph name="chat" size={22} /></View><MetalIconButton matte="normal" icon="close" label="채팅 닫기" shape="round" size={36} onPress={() => setOpen(false)} /></View>
           <ScrollView testID="chat-list" ref={list as never} style={styles.list} contentContainerStyle={styles.items} scrollEventThrottle={100}
             onScroll={e => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
               atBottom.current = contentOffset.y + layoutMeasurement.height >= contentSize.height - 40;
@@ -52,7 +53,7 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
           <View style={styles.inputRow}>
             <TextInput testID="chat-input" value={text} onChangeText={setText} maxLength={CHAT_MAX_LENGTH} placeholder="메시지" placeholderTextColor="#6F877B"
               returnKeyType="send" onSubmitEditing={send} blurOnSubmit={false} editable={connected} style={styles.input} />
-            <MetalIconButton testID="chat-send" icon="send" label="보내기" shape="round" size={44} disabled={!connected || !text.trim()} onPress={send} />
+            <MetalIconButton matte="primary" testID="chat-send" icon="send" label="보내기" shape="round" size={44} disabled={!connected || !text.trim()} onPress={send} />
           </View>
         </View>
       </View>
@@ -61,16 +62,16 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
 }
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#0006', paddingHorizontal: 12, paddingBottom: 12 },
-  panel: { width: '100%', maxWidth: 480, alignSelf: 'center', height: '62%', maxHeight: '100%', backgroundColor: '#14271F', borderRadius: 18, padding: 12, gap: 8 },
+  panel: { width: '100%', maxWidth: 480, alignSelf: 'center', height: '62%', maxHeight: '100%', backgroundColor: outsideGame.panel, borderRadius: 18, padding: 12, gap: 8 },
   nativeMin: { minHeight: 280 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   list: { flex: 1, minHeight: 0 }, items: { gap: 6, paddingVertical: 4 },
   older: { alignSelf: 'center', minHeight: 32, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
-  message: { alignSelf: 'flex-start', maxWidth: '86%', backgroundColor: '#1F3A2F', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
-  mine: { alignSelf: 'flex-end', backgroundColor: '#2F5240' },
+  message: { alignSelf: 'flex-start', maxWidth: '86%', backgroundColor: outsideGame.input, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
+  mine: { alignSelf: 'flex-end', backgroundColor: outsideGame.border },
   name: { color: '#D6FF94', fontSize: 11, fontWeight: '700', marginBottom: 2 },
   text: { color: '#F3F7F2', fontSize: 14, lineHeight: 19 },
   meta: { color: '#9CB6A9', fontSize: 14 },
   inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  input: { flex: 1, minHeight: 44, backgroundColor: '#091B12', color: '#F3F7F2', paddingHorizontal: 12, borderRadius: 12, fontSize: 16 },
+  input: { flex: 1, minHeight: 44, backgroundColor: outsideGame.input, color: '#F3F7F2', paddingHorizontal: 12, borderRadius: 12, fontSize: 16 },
 });

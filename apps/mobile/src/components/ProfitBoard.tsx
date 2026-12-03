@@ -1,3 +1,4 @@
+import { outsideGame } from '../design/outsideGame';
 import { StyleSheet, Text, View } from 'react-native';
 import type { LobbyRoom } from '@boardgame/shared';
 import { formatNet, profitBoard, profitSupported } from '../services/profit';
@@ -19,7 +20,7 @@ export function ProfitBoard({ room, playerId }: { room: LobbyRoom; playerId: str
 }
 const styles = StyleSheet.create({
   board: { gap: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingHorizontal: 8, backgroundColor: '#172A22', borderRadius: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingHorizontal: 8, backgroundColor: outsideGame.panel, borderRadius: 10 },
   me: { borderWidth: 1, borderColor: '#DDC88F' },
   rank: { width: 20, color: '#D5BD7F', fontWeight: '700', fontSize: 12, textAlign: 'center' },
   name: { flex: 1, color: '#FAF6E9', fontSize: 13 },

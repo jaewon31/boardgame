@@ -1,9 +1,9 @@
+import { outsideGame } from '../design/outsideGame';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LobbyRoom } from '@boardgame/shared';
 import { shareInvite } from '../services/shareInvite';
-import { copyText } from '../services/platformUI';
 import { canStandUp } from '../services/participation';
 import { ApprovalPanel, pendingApprovals } from './ApprovalPanel';
 import { ProfitBoard } from './ProfitBoard';
@@ -31,11 +31,11 @@ export interface MenuActions {
 export function SideMenuButton({ room, playerId, onOpen }: { room: LobbyRoom; playerId: string | null; onOpen: () => void }) {
   const count = pendingApprovals(room, playerId);
   const label = count > 0 ? `메뉴 열기 · 승인 요청 ${count}건` : '메뉴 열기';
-  return <MetalIconButton testID="side-menu-toggle" icon="menu" label={label} size={40} badge={count} badgeTestID="side-menu-badge" onPress={onOpen} />;
+  return <MetalIconButton matte="normal" testID="side-menu-toggle" icon="menu" label={label} size={40} badge={count} badgeTestID="side-menu-badge" onPress={onOpen} />;
 }
 
-interface DrawerProps extends MenuActions { room: LobbyRoom; playerId: string | null; connected: boolean; open: boolean; onClose: () => void }
-export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLeave, onStandUp, onResolveSeat, onRequestRebuy, onCancelRebuy, onResolveRebuy }: DrawerProps) {
+interface DrawerProps extends MenuActions { hideEmptyApprovals?: boolean; room: LobbyRoom; playerId: string | null; connected: boolean; open: boolean; onClose: () => void }
+export function SideMenuDrawer({ hideEmptyApprovals, room, playerId, connected, open, onClose, onLeave, onStandUp, onResolveSeat, onRequestRebuy, onCancelRebuy, onResolveRebuy }: DrawerProps) {
   const insets = useSafeAreaInsets();
   const [rebuyOpen, setRebuyOpen] = useState(false);
   const [amount, setAmount] = useState('');
@@ -50,7 +50,7 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
   const approvals = pendingApprovals(room, playerId);
   function close() { setRebuyOpen(false); onClose(); }
   const button = (icon: FunctionIconName, title: string, onPress: () => void, extra: { disabled?: boolean; danger?: boolean } = {}) =>
-    <MetalLabelButton icon={icon} title={title} onPress={onPress} disabled={extra.disabled} danger={extra.danger} height={MENU_PILL} style={styles.menuButton} />;
+    <MetalLabelButton matte={extra.danger ? "danger" : "normal"} icon={icon} title={title} onPress={onPress} disabled={extra.disabled} danger={extra.danger} height={MENU_PILL} style={styles.menuButton} />;
   // The invite heading has no symbol: the share button right below already carries it (6-4-5 duplicate cleanup);
   // its empty slot keeps the heading text in line with the others.
   const heading = (icon: FunctionIconName | null, text: string) => <View style={styles.headingRow}>
@@ -64,11 +64,11 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
     <View style={[styles.panel, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 10 }]}>
       <View style={styles.header}>
         <View><Text style={styles.title}>메뉴</Text><Text style={styles.meta}>{room.code} · 착석 {room.players.filter(p => p.seat !== null && p.seat !== undefined).length}/{room.maxPlayers} · 입장 {room.players.length}/{room.maxMembers ?? room.maxPlayers}</Text></View>
-        <MetalIconButton icon="close" label="메뉴 닫기" shape="round" size={36} onPress={close} />
+        <MetalIconButton matte="normal" icon="close" label="메뉴 닫기" shape="round" size={36} onPress={close} />
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {/* 6-4-6: no participation line here (the table shows it); the actions below follow the same state. */}
-        {host && <View testID="menu-section" style={styles.section}>
+        {host && (!hideEmptyApprovals || approvals > 0) && <View testID="menu-section" style={styles.section}>
           {heading('approve', `승인 요청${approvals > 0 ? ` ${approvals}건` : ''}`)}
           <ApprovalPanel room={room} playerId={playerId} connected={connected} onResolveSeat={onResolveSeat} onResolveRebuy={onResolveRebuy} />
         </View>}
@@ -86,7 +86,6 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
         <View testID="menu-section" style={styles.section}>
           {heading(null, '초대')}
           {button('invite', '초대 링크 공유', () => void share(), { disabled: !connected })}
-          {Platform.OS === 'web' && button('copy', '초대 코드 복사', () => void copyText(room.code))}
           {shareError && <Text accessibilityRole="alert" style={styles.error}>{shareError}</Text>}
         </View>
         <View testID="menu-section" style={styles.section}>
@@ -101,7 +100,7 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
 const styles = StyleSheet.create({
   layer: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 40, flexDirection: 'row' },
   backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#0008' },
-  panel: { width: '86%', maxWidth: 360, height: '100%', backgroundColor: '#0E1C16', paddingHorizontal: 14, gap: 8, borderRightWidth: 1, borderRightColor: 'rgba(185,146,74,0.45)' },
+  panel: { width: '86%', maxWidth: 360, height: '100%', backgroundColor: outsideGame.background, paddingHorizontal: 14, gap: 8, borderRightWidth: 1, borderRightColor: 'rgba(185,146,74,0.45)' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   title: { color: '#FAF6E9', fontSize: 17, fontWeight: '800' },
   meta: { color: '#9CB6A9', fontSize: 11, marginTop: 2 },

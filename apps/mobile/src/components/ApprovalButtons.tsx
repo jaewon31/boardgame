@@ -45,7 +45,7 @@ export function ApprovalButtons({ id, connected, approveTitle, choice, onLock, o
   };
   const button = (c: Choice, title: string) => {
     const busy = choice === c;
-    return <TableButton role={c === 'approve' ? 'primary' : 'danger'} title={title} busy={busy} disabled={!!choice || !connected}
+    return <TableButton matte={c === "approve" ? "primary" : "danger"} role={c === 'approve' ? 'primary' : 'danger'} title={title} busy={busy} disabled={!!choice || !connected}
       dim={!connected || (!!choice && !busy)} testID={busy ? 'approval-busy' : undefined} onPress={() => decide(c)} />;
   };
   return <View style={styles.row}>

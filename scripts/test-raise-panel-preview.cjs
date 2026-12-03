@@ -103,7 +103,13 @@ async function measureGem(pg, loc) {
     const bodies = await pg.evaluate(() => [...document.querySelectorAll('[data-finish="flat"] [data-testid="gem-body"]')].map(r => { const id = (r.getAttribute('fill') || '').match(/url\(#(.+)\)/)?.[1];
         const g = id && document.getElementById(id); return g ? `${g.tagName}:` + [...g.querySelectorAll('stop')].map(s => (s.getAttribute('stop-color') || '').toUpperCase()).join(' ') : ''; }));
     for (const [tone, stops] of Object.entries(SPEC)) check(`face ${tone}: token colours, laid top → bottom (${stops.join(' → ')})`, bodies.includes(`linearGradient:${stops.join(' ')}`));
-    check('every gem face is the 6-5-1 flat face (no v1 / v2 left)', await pg.evaluate(() => { const f = [...document.querySelectorAll('[data-testid="gem-face"]')]; return f.length > 0 && f.every(e => e.dataset.finish === 'flat'); }));
+    check('reference and product faces use only their approved finishes', await pg.evaluate(() => {
+      const faces = [...document.querySelectorAll('[data-testid="gem-face"]')];
+      const matte = faces.filter(e => e.dataset.finish === 'matte');
+      return faces.some(e => e.dataset.finish === 'flat') && matte.length > 0
+        && faces.every(e => ['flat','matte'].includes(e.dataset.finish))
+        && matte.every(e => !e.querySelector('linearGradient, radialGradient, filter'));
+    }));
     const edges = await pg.evaluate(() => [...new Set([...document.querySelectorAll('[data-finish="flat"] rect[fill="none"]')].filter(r => r.getAttribute('stroke-width') === '1').map(r => (r.getAttribute('stroke') || '').toUpperCase()))]);
     check(`one thin border per face: champagne, cream on gold, grey when disabled (${edges.join(' ')})`, edges.includes('#C9A75A') && edges.every(c => ['#C9A75A', '#F1E2B6', '#6A6D6B'].includes(c)));
     const ids = await pg.evaluate(() => [...document.querySelectorAll('linearGradient[id^="tm-"], radialGradient[id^="tm-"]')].map(g => g.id));

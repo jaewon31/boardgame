@@ -71,3 +71,15 @@ test('gaugeDock: rightmost clear column, capped at max, longest spot when nothin
   d = finish.gaugeDock({ bottom: 700, top: 50, xs: [300], obstacles: [{ x: 300, y: 680, w: 10, h: 40 }] });
   assert.equal(d.length, 0);
 });
+
+test('approved Matte action colours retain contrast for normal, pressed and disabled labels', () => {
+  const expected = { fold: '#8C303E', call: '#39444F', raise: '#C4B28C', allIn: '#5B4669', disabled: '#292C30' };
+  for (const [tone, fill] of Object.entries(expected)) {
+    const look = finish.ACTION_MATTE[tone];
+    assert.equal(look.fill, fill, tone);
+    assert.ok(icons.contrast(look.ink, look.fill) >= 4.5, tone);
+    assert.ok(icons.contrast(look.ink, look.pressed) >= 4.5, tone + ' pressed');
+    if (tone !== 'disabled') assert.ok(icons.contrast(look.pressed, '#000000') < icons.contrast(look.fill, '#000000'), tone + ' pressed darkens');
+  }
+  assert.equal(finish.ACTION_SELECTION, '#DCC38F');
+});

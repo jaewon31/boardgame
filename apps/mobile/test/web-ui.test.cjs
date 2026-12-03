@@ -12,6 +12,7 @@ function load(file,imports={},globals={}) {
 function ui(navigator={}) {
   const jsx=(type,props)=>({type,props});
   return load('platformUI.web.tsx',{
+    '../design/outsideGame': { outsideGame: { panel: '#24272B', input: '#1A1C1F' } },
     react:{useState:()=>['',()=>{}],useSyncExternalStore:(_subscribe,get)=>get()},
     'react/jsx-runtime':{jsx,jsxs:jsx},
     'react-native':{...Object.fromEntries(['Modal','Pressable','Text','TextInput','View'].map(k=>[k,k])),StyleSheet:{create:x=>x}},

@@ -113,12 +113,12 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
     <View testID="web-game-header" style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} />
       <View style={styles.grow}><Text numberOfLines={1} style={styles.title}>홀덤 #{hand.number} · {streets[hand.street]}</Text><Text numberOfLines={1} style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind} · 착석 {seated}/{room.seatCount ?? room.maxPlayers ?? hand.players.length}</Text></View>
       <RoomRecords iconOnly={narrowHeader} room={room} />
-      {narrowHeader ? <MetalIconButton testID="game-leave" icon="leave" label="나가기" size={36} danger onPress={leave} />
-        : <MetalLabelButton testID="game-leave" icon="leave" title="나가기" height={34} compact danger onPress={leave} />}</View>
+      {narrowHeader ? <MetalIconButton matte="danger" testID="game-leave" icon="leave" label="나가기" size={36} danger onPress={leave} />
+        : <MetalLabelButton matte="danger" testID="game-leave" icon="leave" title="나가기" height={34} compact danger onPress={leave} />}</View>
     <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height,y}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height&&old.y===y?old:{width,height,y}); }}>
       {size.width > 0 && size.height > 0 && <PokerTable social={tableSocial} presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onPickSeat={setPickSeat} />}
       {/* Status and table preferences float over the room backdrop above the table; chat sits at the lower-left corner. */}
-      <View testID="web-game-ribbon" pointerEvents="box-none" style={[styles.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}>{!!status && <Text testID="ribbon-status" numberOfLines={1} style={styles.status}>{status}</Text>}<Text testID="turn-announce" accessibilityLiveRegion="polite" style={styles.srOnly}>{turnNote}</Text><View style={styles.grow} />{scrolls && chat}<SoundSettings audio={audio} /><MetalLabelButton testID="unit-toggle" icon="unitSwap" title={inBB ? 'BB' : '칩'} height={34} compact accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} /></View>
+      <View testID="web-game-ribbon" pointerEvents="box-none" style={[styles.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}>{!!status && <Text testID="ribbon-status" numberOfLines={1} style={styles.status}>{status}</Text>}<Text testID="turn-announce" accessibilityLiveRegion="polite" style={styles.srOnly}>{turnNote}</Text><View style={styles.grow} />{scrolls && chat}<SoundSettings audio={audio} /><MetalLabelButton matte="normal" testID="unit-toggle" icon="unitSwap" title={inBB ? 'BB' : '칩'} height={34} compact accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} /></View>
       {!scrolls && chat && <View style={[styles.chat, { left: inset }]}>{chat}</View>}
     </View>
     <View testID="web-game-footer" style={[styles.footer, panel === 'raise' && styles.footerRaised]}>
@@ -130,7 +130,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />
       </View>
       {done ? <>
-        <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><TableButton role="primary" title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', style: 'destructive', onPress: onReset }])} /></View>}</View>
+        <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><TableButton matte="primary" role="primary" title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', style: 'destructive', onPress: onReset }])} /></View>}</View>
       </> : me ? <TurnActions hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.action : null}
         open={panel === 'raise'} onOpen={() => setPanel('raise')} onClose={() => setPanel(null)}
         onAct={(action, amount) => { if (amount === undefined) onAct(action); else onAct(action, amount); }} onPreAction={action => onPreAction?.(action)} /> : null}

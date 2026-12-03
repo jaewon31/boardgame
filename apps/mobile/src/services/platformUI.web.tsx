@@ -1,3 +1,4 @@
+import { outsideGame } from '../design/outsideGame';
 import { useState, useSyncExternalStore } from 'react';
 import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
 import { TableButton } from '../design/TableButton';
@@ -35,20 +36,23 @@ export const Share = {
   },
 };
 const subscribe=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
-export function WebDialogs() {
+export function WebDialogs({ outside = false }: { outside?: boolean } = {}) {
   const dialog=useSyncExternalStore(subscribe,()=>current,()=>null);
   const [copyStatus,setCopyStatus]=useState('');
   if(!dialog)return null;
+  // The betting confirmation stays with the game action styling.
+  const allIn = dialog.title === '올인할까요?';
+  const matte = outside || !allIn;
   const close=(button?:AlertButton)=>{setCopyStatus('');finish(button);};
   const cancel=()=>{const button=dialog.buttons.find(b=>b.style==='cancel');if(button||dialog.copy||dialog.buttons.length===1)close(button??dialog.buttons[0]);};
   return <Modal visible transparent animationType="fade" onRequestClose={cancel}>
-    <View testID="web-modal-overlay" style={styles.overlay}><View testID="web-modal-panel" accessibilityViewIsModal accessibilityLabel={dialog.title} style={styles.panel}>
+    <View testID="web-modal-overlay" style={styles.overlay}><View testID="web-modal-panel" accessibilityViewIsModal accessibilityLabel={dialog.title} style={[styles.panel, (matte || allIn) && { backgroundColor: outsideGame.panel }]}>
       <Text style={styles.title}>{dialog.title}</Text><Text style={styles.text}>{dialog.message}</Text>
-      {dialog.copy!==undefined&&<><TextInput accessibilityLabel="복사할 내용" multiline readOnly value={dialog.copy} style={styles.input}/>
-        <TableButton title="내용 복사" onPress={()=>{void writeClipboard(dialog.copy!).then(()=>setCopyStatus('복사했어요.')).catch(()=>setCopyStatus('내용을 선택한 뒤 직접 복사해 주세요.'));}} />
-        {typeof navigator.share==='function'&&<TableButton title="기기 공유" onPress={()=>{void navigator.share({text:dialog.copy}).catch(()=>setCopyStatus('공유를 완료하지 못했어요. 내용을 복사해 전달할 수 있어요.'));}} />}
+      {dialog.copy!==undefined&&<><TextInput accessibilityLabel="복사할 내용" multiline readOnly value={dialog.copy} style={[styles.input, matte && { backgroundColor: outsideGame.input }]}/>
+        <TableButton matte={matte ? "secondary" : undefined} title="내용 복사" onPress={()=>{void writeClipboard(dialog.copy!).then(()=>setCopyStatus('복사했어요.')).catch(()=>setCopyStatus('내용을 선택한 뒤 직접 복사해 주세요.'));}} />
+        {typeof navigator.share==='function'&&<TableButton matte={matte ? "secondary" : undefined} title="기기 공유" onPress={()=>{void navigator.share({text:dialog.copy}).catch(()=>setCopyStatus('공유를 완료하지 못했어요. 내용을 복사해 전달할 수 있어요.'));}} />}
         {!!copyStatus&&<Text accessibilityRole="status" style={styles.text}>{copyStatus}</Text>}</>}
-      <View style={styles.row}>{dialog.buttons.map((button,i)=><TableButton key={i} role={button.style==='destructive'?'danger':'secondary'} title={button.text??'확인'} onPress={()=>close(button)} style={styles.button} />)}</View>
+      <View style={styles.row}>{dialog.buttons.map((button,i)=><TableButton key={i} actionMatte={allIn ? button.style === "destructive" ? "fold" : "neutral" : undefined} matte={matte ? button.style === "destructive" ? "danger" : "secondary" : undefined} role={button.style==='destructive'?'danger':'secondary'} title={button.text??'확인'} onPress={()=>close(button)} style={styles.button} />)}</View>
     </View></View>
   </Modal>;
 }

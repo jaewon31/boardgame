@@ -1,3 +1,4 @@
+import { matteFace, matteInk, type MatteRole } from './outsideGame';
 // 6-4-2 (FT-UI-012) function icons: metal symbol (MetalGlyph) and button frame (MetalFrame) are separate layers;
 // MetalIconButton / MetalLabelButton combine them with a Pressable. Static by design (no glow animation), one Svg per
 // layer, gradient ids unique per instance. Handlers, accessibility labels and testIDs come from the caller.
@@ -5,7 +6,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 import { font } from './tokens';
-import { FaceSvg } from './GemSurface';
+import { ActionMatteFace, FaceSvg } from './GemSurface';
 import { BUTTON_FACE } from './actionFinish';
 import { GLYPHS, ICON_BADGE, ICON_INK, iconLook, iconMetrics, type FunctionIconName, type Glyph, type IconState } from './functionIcons';
 
@@ -61,7 +62,8 @@ export interface MetalIconButtonProps extends Omit<PressableProps, 'children' | 
   badgeTestID?: string;
 }
 /** Icon tile (or round chip). `label` is the accessibility name; `caption` only where the screen already shows a word. */
-export function MetalIconButton({ icon, label, size = 48, shape = 'tile', active, danger, badge, badgeTestID, caption, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalIconButtonProps) {
+export function MetalIconButton({ actionMatte, matte, icon, label, size = 48, shape = 'tile', active, danger, badge, badgeTestID, caption, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalIconButtonProps & { matte?: MatteRole; actionMatte?: boolean }) {
+  const [focused, setFocused] = useState(false);
   const [down, setDown] = useState(false);
   // 6-5-1: 'round' is drawn square too (same radius as tiles); the prop stays so callers keep their sizes.
   const state = stateOf({ disabled, active, danger }), m = iconMetrics(size), radius = m.radius;
@@ -70,11 +72,12 @@ export function MetalIconButton({ icon, label, size = 48, shape = 'tile', active
   return <Pressable android_disableSound accessibilityRole="button" accessibilityLabel={label} {...props} disabled={disabled}
     accessibilityState={{ ...accessibilityState, disabled: !!disabled, selected: !!active }}
     {...(Platform.OS === 'web' ? { 'aria-disabled': !!disabled, 'aria-pressed': active === undefined ? undefined : !!active } : {})}
+    onFocus={e => { setFocused(true); props.onFocus?.(e); }} onBlur={e => { setFocused(false); props.onBlur?.(e); }}
     onPressIn={e => { setDown(true); onPressIn?.(e); }} onPressOut={e => { setDown(false); onPressOut?.(e); }}
     style={[styles.column, { minWidth: Math.max(44, size) }, caption ? null : { minHeight: 44, justifyContent: 'center' }, style]}>
     {/* react-native-web ignores hitSlop, so the touch box itself is ≥ 44 px and a smaller tile sits centred in it. */}
     <View testID="metal-icon" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <MetalFrame width={size} height={size} radius={radius} state={state} pressed={pressed} />
+      {actionMatte ? <ActionMatteFace tone="neutral" radius={radius} disabled={disabled} selected={active || focused} pressed={pressed} /> : matte ? <View testID="matte-face" pointerEvents="none" style={[StyleSheet.absoluteFill, matteFace(matte, disabled, active || focused, pressed)]} /> : <MetalFrame width={size} height={size} radius={radius} state={state} pressed={pressed} />}
       <MetalGlyph name={icon} size={m.glyph} state={state} />
       {badge !== undefined && <Badge badge={badge} testID={badgeTestID} />}
     </View>
@@ -91,20 +94,25 @@ export interface MetalLabelButtonProps extends Omit<PressableProps, 'children' |
 /** Pill with symbol + flat ivory label (no metal gradient on the text). Same frame and states as the tiles.
  * Pressed = the frame darkens only (6-4-5: no position or size change, tiles included).
  * The pressable box is at least 44 px tall even when the drawn pill is shorter. */
-export function MetalLabelButton({ icon, title, active, danger, height = 44, badge, compact, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalLabelButtonProps) {
+export function MetalLabelButton({ matte, icon, title, active, danger, height = 44, badge, compact, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalLabelButtonProps & { matte?: MatteRole }) {
+  const [focused, setFocused] = useState(false);
   const [down, setDown] = useState(false);
   const [width, setWidth] = useState(0);
   const state = stateOf({ disabled, active, danger }), pressed = down && !disabled;
   return <Pressable android_disableSound accessibilityRole="button" accessibilityLabel={title} {...props} disabled={disabled}
     accessibilityState={{ ...accessibilityState, disabled: !!disabled, selected: !!active }}
     {...(Platform.OS === 'web' ? { 'aria-disabled': !!disabled } : {})}
+    onFocus={e => { setFocused(true); props.onFocus?.(e); }} onBlur={e => { setFocused(false); props.onBlur?.(e); }}
     onPressIn={e => { setDown(true); onPressIn?.(e); }} onPressOut={e => { setDown(false); onPressOut?.(e); }}
     style={[styles.pillTouch, style]}>
     <View testID="metal-pill" onLayout={e => { const w = Math.round(e.nativeEvent.layout.width); setWidth(old => old === w ? old : w); }}
       style={[styles.pill, { height, paddingHorizontal: compact ? 10 : Math.round(height * 0.4), gap: compact ? 5 : 8 }]}>
-      {width > 0 && <MetalFrame width={width} height={height} radius={BUTTON_FACE.radius} state={state} pressed={pressed} />}
+       {matte && <View pointerEvents="none" testID="matte-face" style={[StyleSheet.absoluteFill,
+        matteFace(matte, disabled, active || focused, pressed),
+        matte === 'secondary' && !disabled && !active && !focused && { borderWidth: 1, borderColor: '#C9A75A' }]} />}
+      {!matte && width > 0 && <MetalFrame width={width} height={height} radius={BUTTON_FACE.radius} state={state} pressed={pressed} />}
       {icon && <MetalGlyph name={icon} size={Math.round(height * (compact ? 0.48 : 0.5))} state={state} />}
-      <Text testID="icon-label" numberOfLines={1} style={[styles.label, compact && styles.labelCompact, state === 'disabled' && { color: ICON_INK.labelDisabled }]}>{title}</Text>
+      <Text testID="icon-label" numberOfLines={1} style={[styles.label, compact && styles.labelCompact, state === 'disabled' && { color: ICON_INK.labelDisabled }, matte && matteInk(matte, disabled)]}>{title}</Text>
       {badge !== undefined && <Badge badge={badge} />}
     </View>
   </Pressable>;
