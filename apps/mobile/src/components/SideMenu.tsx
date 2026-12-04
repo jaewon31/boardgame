@@ -34,8 +34,8 @@ export function SideMenuButton({ room, playerId, onOpen }: { room: LobbyRoom; pl
   return <MetalIconButton matte="normal" testID="side-menu-toggle" icon="menu" label={label} size={40} badge={count} badgeTestID="side-menu-badge" onPress={onOpen} />;
 }
 
-interface DrawerProps extends MenuActions { hideEmptyApprovals?: boolean; room: LobbyRoom; playerId: string | null; connected: boolean; open: boolean; onClose: () => void }
-export function SideMenuDrawer({ hideEmptyApprovals, room, playerId, connected, open, onClose, onLeave, onStandUp, onResolveSeat, onRequestRebuy, onCancelRebuy, onResolveRebuy }: DrawerProps) {
+interface DrawerProps extends MenuActions { room: LobbyRoom; playerId: string | null; connected: boolean; open: boolean; onClose: () => void }
+export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLeave, onStandUp, onResolveSeat, onRequestRebuy, onCancelRebuy, onResolveRebuy }: DrawerProps) {
   const insets = useSafeAreaInsets();
   const [rebuyOpen, setRebuyOpen] = useState(false);
   const [amount, setAmount] = useState('');
@@ -68,7 +68,7 @@ export function SideMenuDrawer({ hideEmptyApprovals, room, playerId, connected, 
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {/* 6-4-6: no participation line here (the table shows it); the actions below follow the same state. */}
-        {host && (!hideEmptyApprovals || approvals > 0) && <View testID="menu-section" style={styles.section}>
+        {host && approvals > 0 && <View testID="menu-section" style={styles.section}>
           {heading('approve', `승인 요청${approvals > 0 ? ` ${approvals}건` : ''}`)}
           <ApprovalPanel room={room} playerId={playerId} connected={connected} onResolveSeat={onResolveSeat} onResolveRebuy={onResolveRebuy} />
         </View>}
@@ -89,7 +89,7 @@ export function SideMenuDrawer({ hideEmptyApprovals, room, playerId, connected, 
           {shareError && <Text accessibilityRole="alert" style={styles.error}>{shareError}</Text>}
         </View>
         <View testID="menu-section" style={styles.section}>
-          {heading('rank', '칩 증감 순위표')}
+          {heading('rank', '방 누적 순수익')}
           <ProfitBoard room={room} playerId={playerId} />
         </View>
         {button('leave', '방 나가기', () => { close(); onLeave(); }, { disabled: !connected, danger: true })}

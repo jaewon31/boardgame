@@ -2,6 +2,7 @@ import { outsideGame } from '../design/outsideGame';
 import { BRAND_NAME } from '../brand';
 import { DEFAULT_SETTINGS, type RoomSettings } from '@boardgame/shared';
 import { RoomSettingsEditor, settingsLabel } from '../components/RoomSettingsEditor';
+import { HandReviewButton } from '../components/HandReview';
 import { RoomRecords } from '../components/RoomRecords';
 import { shareInvite } from '../services/shareInvite';
 import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -39,9 +40,10 @@ interface Props {
   onCancelRebuy?: () => void;
   onResolveRebuy?: (requestId: string, approve: boolean) => void;
   /** FT-FEAT-011: the same table chat is available in the lobby. */
-  social?: Pick<SocialProps, 'chat' | 'sendChat' | 'loadOlderChat'>;
+  social?: Pick<SocialProps, 'chat' | 'sendChat' | 'loadOlderChat' | 'reviewDetails' | 'requestReview' | 'releaseReview' | 'reviewFailed'>;
 }
 export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry, onLeave, onStart, onSettings, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, social }: Props) {
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [editing, setEditing] = useState<{settings: RoomSettings; revision: number | undefined} | null>(null);
   const settings = room.settings ?? DEFAULT_SETTINGS;
   const seated = seatsOf(room).flatMap(s => s.player ? [s.player] : []);
@@ -58,7 +60,7 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
   return (<View style={styles.screen}>
     <ScrollView testID="web-lobby" style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
       {/* 6-5-1 (FT-UI-031): the lobby uses the same icon buttons as the game (menu, records, chat). */}
-      <View style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><Text style={styles.brand}>{BRAND_NAME}</Text><RoomRecords iconOnly={width < NARROW_HEADER} room={room} />{social && <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} />}<Text style={styles.status}>{connected ? '● 연결됨' : '○ 연결 확인 중'}</Text></View>
+      <View style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><Text style={styles.brand}>{BRAND_NAME}</Text><RoomRecords iconOnly={width < NARROW_HEADER} room={room} onReview={() => setReviewOpen(true)} />{social && <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} />}<Text style={styles.status}>{connected ? '● 연결됨' : '○ 연결 확인 중'}</Text></View>
       <Text style={styles.eyebrow}>{room.game === 'holdem' ? '텍사스 홀덤' : '섯다'} · 비공개 대기실</Text>
 
       <View style={styles.invite}>
@@ -86,8 +88,10 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
       <View style={{ flexDirection: 'row', gap: 8 }}>{room.game === 'holdem' && room.hostId === playerId && <View style={{ flex: 1 }}><ActionButton matte="primary" compact title="홀덤 시작" onPress={onStart} disabled={!connected || seated.filter(p => p.connected).length < 2} /></View>}
       <View style={{ flex: 1 }}><ActionButton matte="danger" compact danger title="방 나가기" onPress={onLeave} disabled={!connected} /></View></View>
     </View>
+    <HandReviewButton hideToggle open={reviewOpen} onOpenChange={setReviewOpen} room={room} playerId={playerId}
+      details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
-    <SideMenuDrawer hideEmptyApprovals room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
+    <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
       onLeave={onLeave} onStandUp={onStandUp} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />
   </View>);
 }

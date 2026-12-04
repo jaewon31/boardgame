@@ -30,7 +30,7 @@ export function RebuyForm({ stack, pending, amount, connected, limit = MAX_REBUY
     <Text style={styles.title}>{host ? '칩 추가' : '칩 추가 요청'}</Text>
     <View style={styles.line}><Text style={styles.label}>보유 칩</Text><Text style={styles.value}>{n(stack)}{pending > 0 ? ` (+${n(pending)} 반영 예정)` : ''}</Text></View>
     <Text style={styles.label}>추가 요청 칩</Text>
-    <TextInput accessibilityLabel="추가 요청 칩" accessibilityHint={`1부터 ${n(limit)}까지의 정수`} placeholder="예: 1000" placeholderTextColor="#7E9587"
+    <TextInput accessibilityLabel="추가 요청 칩" accessibilityHint={`1부터 ${n(limit)}까지의 정수`} placeholder="예: 1000" placeholderTextColor={outsideGame.disabledText}
       value={amount} onChangeText={text => onChange(text.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={10} returnKeyType="done"
       blurOnSubmit={Platform.OS === 'web' ? false : undefined} onSubmitEditing={() => { if (connected && value !== null) onSubmit(value); }} style={styles.input} />
     <Text style={styles.hint}>1회 최대 {n(limit)}칩</Text>
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   status: { color: '#D5BD7F', fontSize: 12, lineHeight: 18 },
   actions: { flexDirection: 'row', gap: 8 },
   grow: { flex: 1 },
-  form: { width: '100%', maxWidth: 480, backgroundColor: outsideGame.panel, padding: 16, borderRadius: 22, gap: 10 },
+  form: { width: '100%', maxWidth: 480, backgroundColor: outsideGame.panel, padding: 16, borderRadius: 16, gap: 10 },
   title: { color: '#FAF6E9', fontSize: 17, fontWeight: '700' },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   label: { color: '#A8B6AD', fontSize: 13 },

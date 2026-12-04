@@ -30,7 +30,16 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await A.evaluate(()=>window.e2e.room.act('fold'));await A.waitForFunction(()=>window.e2e.room.room.holdem?.street==='complete');
  const handId=await A.evaluate(()=>window.e2e.room.room.holdem.id),aid=await A.evaluate(()=>window.e2e.room.playerId),bid=await B.evaluate(()=>window.e2e.room.playerId);
  // Empty-cache timeout: actual default 8 seconds, retry button, late response ignored without pending.
- await D.evaluate(()=>window.dropReview=true);const begin=Date.now();await D.getByTestId('history-toggle').click();await D.waitForFunction(()=>window.dropped.length>0);
+ await D.getByTestId('records-toggle').click();
+ await D.getByRole('button',{name:'결과 공유',exact:true}).click();
+ const share=await D.getByRole('textbox',{name:'복사할 내용'}).inputValue();
+ check('results share includes the aggregate and player rows',share.includes('오늘의 게임 결과')&&share.includes('판 승리'));
+ await D.getByRole('button',{name:'닫기',exact:true}).last().click();
+ await D.evaluate(()=>window.dropReview=true);const begin=Date.now();
+ await D.getByRole('button',{name:'핸드 복기',exact:true}).click();
+ await D.waitForFunction(()=>window.dropped.length>0);
+ check('today results close and open exactly one review',await D.getByText('오늘의 게임 결과',{exact:true}).count()===0&&await D.getByTestId('web-review').count()===1&&await D.getByTestId('history-toggle').count()===0);
+ check('results entry requests a single hand detail',await D.evaluate(()=>window.reviewRequests)===1);
  await D.getByTestId('review-retry').waitFor({timeout:11000});const elapsed=Date.now()-begin;check('default timeout approximately 8 seconds',elapsed>=7800&&elapsed<11000);
  await D.evaluate(()=>window.replayOldReview());check('timed-out late response ignored',await D.evaluate(()=>Object.keys(window.e2e.room.reviewDetails).length===0));
  await D.evaluate(()=>window.dropReview=false);await D.getByTestId('review-retry').click();await D.getByTestId('review-player').first().waitFor();check('retry button loads detail',true);

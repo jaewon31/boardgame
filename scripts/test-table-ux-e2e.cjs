@@ -130,9 +130,24 @@ const ownTurn = s => s.hand?.legal && s.hand.actorId === s.playerId;
     const opacities = [];
     for (let i = 0; i < 8; i++) { opacities.push(await pulse.evaluate(n => Number(getComputedStyle(n.parentElement).opacity))); await sleep(150); }
     check('empty seats pulse during a hand', Math.max(...opacities) - Math.min(...opacities) > 0.15, opacities);
+    const checkParticipationControls = async label => {
+      for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+        await D.setViewportSize(viewport);
+        await D.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const [note, chat, review, table] = await Promise.all(['participation', 'chat-toggle', 'history-toggle', 'web-game-table'].map(id => D.getByTestId(id).boundingBox()));
+        const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+        check(label + ' participation is clear of controls and table at ' + viewport.width, !!note && [chat, review, table].every(box => box && !overlaps(note, box)), { note, chat, review, table });
+        await D.getByTestId('chat-toggle').click();
+        await D.getByRole('button', { name: '채팅 닫기', exact: true }).last().click();
+        await D.getByTestId('history-toggle').click();
+        await D.getByRole('button', { name: '히스토리 닫기', exact: true }).click();
+      }
+    };
+    await checkParticipationControls('spectator');
     await shot('D', 'game-empty-seats', '게임 중 빈자리 은은한 깜빡임, 관전자 착석 가능 안내');
     await sit(D, 9, 1300);
     await until(A, s => s.requests.length === 1 && s.requests[0].extra === 300, 'D seat + buy-in request in game');
+    await checkParticipationControls('pending approval');
     await inMenu(A, () => A.getByRole('button', { name: '거절', exact: true }).click());
     const dRejected = await until(D, s => s.notice?.approved === false, 'D rejected');
     check('rejected state shown', await banner(D) === 'rejected' && /9번 자리 요청을 거절/.test(await bannerText(D)), await bannerText(D));

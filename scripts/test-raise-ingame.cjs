@@ -113,7 +113,7 @@ const COVER = () => {
       await step('chat open', () => page.getByTestId('chat-toggle').click());
       await step('chat close', () => page.getByRole('button', { name: '채팅 닫기' }).last().click());
       await step('review open', () => page.getByTestId('history-toggle').click());
-      await step('review close', () => page.getByTestId('history-toggle').click());
+      await step('review close', () => page.getByRole('button',{name:'히스토리 닫기',exact:true}).click());
       await step('menu open', () => page.getByTestId('side-menu-toggle').click());
       await step('menu close', () => page.getByRole('button', { name: '메뉴 닫기', exact: true }).click());
       // Bet actions: the server's next snapshot is applied locally (fixture); geometry must stay put (FT-BUG-023 = fold).

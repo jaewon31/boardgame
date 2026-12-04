@@ -65,7 +65,7 @@ export function RoomSettingsEditor({ initial, onSave, onClose, existingRoom, cap
               <Text style={styles.note}>{field.note}</Text>
               <TextInput accessibilityLabel={field.title} editable={!saving} value={values[field.key]}
                 onChangeText={v => { setValues(old => ({ ...old, [field.key]: Platform.OS === 'web' ? v : v.replace(/[^0-9]/g, '') })); setError(''); }}
-                keyboardType="number-pad" maxLength={field.key === 'maxRebuy' ? 10 : 6} style={[styles.input, { backgroundColor: outsideGame.input, color: outsideGame.text }]} />
+                keyboardType="number-pad" returnKeyType="done" onSubmitEditing={save} maxLength={field.key === 'maxRebuy' ? 10 : 6} style={[styles.input, { backgroundColor: outsideGame.input, color: outsideGame.text }]} />
               {!!problem && <Text accessibilityRole="alert" style={styles.error}>{problem}</Text>}
               <View style={styles.row}>{field.presets.map(v => <GemSurface matte="normal" tone="neutral" key={v} disabled={saving}
                 selected={values[field.key] === String(v)} accessibilityState={{ selected: values[field.key] === String(v) }}

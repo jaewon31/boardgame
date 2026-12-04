@@ -6,6 +6,7 @@ import { chipLabel } from '../services/betting';
 import { currentHand, turnVisual, winningHands } from '../services/gameInformation';
 import { latestEquityRunner, equityKey, publicEquityInput, type EquityResult } from '../services/showdownEquity';
 import { PlayingCard } from './PokerCards';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TableButton } from '../design/TableButton';
 
 export function CurrentHandLabel({ hand, playerId, boardCount, hidden }: { hand: HoldemView; playerId: string | null; boardCount?: number; hidden?: boolean }) {
@@ -25,8 +26,9 @@ export function TurnTimer({ hand, playerId, seconds, durationMs = 30000, compact
   </View>;
 }
 function Sheet({ title, close, children }: { title: string; close: () => void; children: React.ReactNode }) {
-  return <Modal visible transparent animationType="none" onRequestClose={close}><View style={styles.backdrop}><View accessibilityViewIsModal style={styles.sheet}>
-    <Text style={styles.title}>{title}</Text><ScrollView style={{ maxHeight: '80%' }}>{children}</ScrollView>
+  const insets = useSafeAreaInsets();
+  return <Modal visible transparent animationType="none" onRequestClose={close}><View testID="web-modal-overlay" style={[styles.backdrop, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}><View testID="web-modal-panel" accessibilityViewIsModal style={styles.sheet}>
+    <Text style={styles.title}>{title}</Text><ScrollView testID="modal-scroll-body" style={{ flexGrow: 0, flexShrink: 1 }}>{children}</ScrollView>
     <TableButton matte="secondary" title="닫기" accessibilityLabel={`${title} 닫기`} onPress={close} />
   </View></View></Modal>;
 }
@@ -36,6 +38,7 @@ export function PotDetails({ hand, inBB }: { hand: HoldemView; inBB: boolean }) 
   return <>
     <Pressable accessibilityRole="button" accessibilityLabel="팟 상세 정보" onPress={() => setOpened(hand.id)} style={styles.potTouch}><Text style={styles.pot}>POT  {chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB)}</Text></Pressable>
     {opened === hand.id && <Sheet title="팟 상세 정보" close={() => setOpened(null)}>
+      <View style={styles.section}><Text style={styles.label}>전체 팟 · {chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB)}</Text></View>
       {!hand.potDisplay && <Text style={styles.label}>서버 업데이트 후 상세 정보를 볼 수 있어요.</Text>}
       {hand.potDisplay?.pots.map((pot, i) => <View key={i} style={styles.section}><Text style={styles.label}>{i ? `사이드팟 ${i}` : '메인팟'} · {chipLabel(pot.amount, hand.bigBlind, inBB)}</Text><Text style={styles.detail}>승리 자격 · {pot.eligibleIds.map(name).join(', ')}</Text></View>)}
       {hand.potDisplay?.refunds.map((refund, i) => <Text key={i} style={styles.detail}>{name(refund.playerId)} · {hand.street === 'complete' ? '반환' : '베팅 종료 · 반환 확정 (정산 시 반영)'} {chipLabel(refund.amount, hand.bigBlind, inBB)} · 팟에서 제외</Text>)}

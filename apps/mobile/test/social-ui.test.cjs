@@ -18,6 +18,7 @@ function compile(file, imports = {}) {
   vm.runInNewContext(code, { exports, performance: { now: () => 1000 }, Date, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
+    if (id === 'react-native-safe-area-context') return { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) };
     if (id === '../design/MetalIcon') return designModules['../design/MetalIcon']; // 6-4-2 in-game metal icons (real)
     if (id === './GameInformation') return require('./game-information-harness.cjs').components;
     if (id === '../services/gameInformation') return require('./game-information-harness.cjs').info;
@@ -30,7 +31,7 @@ const shared = { ...compile('packages/shared/src/handEvaluation.ts'), EMOTE_IDS:
   THROW_IDS: ['water-gun', 'heart-throw', 'arrow', 'tomato', 'egg', 'rose'], CHAT_MAX_LENGTH: 200 };
 const social = compile('apps/mobile/src/services/social.ts');
 const review = compile('apps/mobile/src/services/handReview.ts', { '@boardgame/shared': shared });
-const native = { View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView', TextInput: 'TextInput', Modal: 'Modal',
+const native = { View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView', TextInput: 'TextInput', Modal: 'Modal', KeyboardAvoidingView: 'KeyboardAvoidingView',
   Platform: { OS: 'web' }, StyleSheet: { create: x => x, absoluteFill: {} },
   Animated: { View: 'AnimatedView', Value: function (v) { this.v = v; this.interpolate = () => 0; }, loop: () => ({ start() {}, stop() {} }), sequence() {}, timing: () => ({ start() {}, stop() {} }) }, Easing: { linear: 0 } };
 function walk(node, out = { nodes: [], text: [] }) {
@@ -290,7 +291,7 @@ test('review panel recovery (FT-BUG-016): closing releases the request; a failed
   v = draw('h2');
   assert.equal(v.nodes.some(n => n.props?.testID === 'review-loading'), false, 'not stuck loading after a failure');
   v.nodes.find(n => n.props?.testID === 'review-retry').props.onPress();
-  v.nodes.find(n => n.props?.testID === 'history-toggle').props.onPress();
+  v.nodes.find(n => n.props?.accessibilityLabel === '히스토리 닫기').props.onPress();
   draw(null);
   eq(calls, [['release'], ['request', 'h2'], ['request', 'h2'], ['release']], 'release while closed, request on open, retry on tap, release on close');
 });
@@ -352,8 +353,11 @@ test('[6-4-2 metal] chat and hand review keep names, testIDs, unread badge and p
   const t = v.nodes.find(n => n.props?.testID === 'history-toggle');
   assert.equal(t.props.accessibilityLabel, '핸드 히스토리 열기'); assert.equal(t.props.accessibilityState.expanded, false);
   t.props.onPress(); v = draw();
-  assert.equal(v.nodes.find(n => n.props?.testID === 'history-toggle').props.accessibilityLabel, '핸드 히스토리 접기');
+  assert.equal(v.nodes.some(n => n.props?.testID === 'history-toggle'), false, 'the table arrow is hidden while review is open');
   assert.equal(v.nodes.find(n => n.props?.testID === 'review-newer').props.disabled, true, 'newest: no next');
   assert.equal(v.nodes.find(n => n.props?.testID === 'review-older').props.disabled, false);
-  assert.ok(v.nodes.some(n => n.props?.accessibilityLabel === '히스토리 닫기'));
+  const close = v.nodes.find(n => n.props?.accessibilityLabel === '히스토리 닫기');
+  assert.ok(close);
+  close.props.onPress();
+  assert.ok(draw().nodes.some(n => n.props?.testID === 'history-toggle'), 'the arrow returns after closing review');
 });

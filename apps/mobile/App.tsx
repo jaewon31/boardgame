@@ -9,6 +9,7 @@ import { BackHandler, Linking, Platform } from 'react-native';
 import { Alert, WebDialogs } from './src/services/platformUI';
 import { inviteCode } from './src/services/invite';
 import { consumeInvite } from './src/services/consumeInvite';
+import { LeaveRoomDialog } from './src/components/LeaveRoomDialog';
 import { GameScreen } from './src/screens/GameScreen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -31,10 +32,14 @@ function Screens() {
     return () => sub.remove();
   }, [room.room?.code, roomOpen]);
   function returnToRoom() { room.refresh(); setRoomOpen(true); }
+  const [leaveRoomCode, setLeaveRoomCode] = useState<string | null>(null);
+  useEffect(() => setLeaveRoomCode(null), [room.room?.code]);
   function leaveRoom() {
-    Alert.alert('방에서 나갈까요?', '참여 상태가 정리됩니다. 방장이 나가면 다른 참여자에게 위임되고, 마지막 참여자가 나가면 방이 닫힙니다. 진행 중인 패는 폴드됩니다.', [
-      { text: '취소', style: 'cancel' }, { text: '방 나가기', style: 'destructive', onPress: room.leave },
-    ]);
+    setLeaveRoomCode(room.room?.code ?? null);
+  }
+  function confirmLeave() {
+    setLeaveRoomCode(null);
+    room.leave();
   }
   const [accountOpen,setAccountOpen] = useState(false);
   const [friendsOpen,setFriendsOpen] = useState(false);
@@ -79,6 +84,7 @@ function Screens() {
     <StatusBar style="light" />
     {roomOpen && room.room?.holdem ? <GameScreen audio={audio} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error} onLeave={leaveRoom} onReset={room.resetChips} onAct={room.act} onRevealRiver={room.revealRiver} onPreAction={room.preAction} social={social} {...roomActions} /> : roomOpen && room.room ? <LobbyScreen key={`${account.user?.id}:${room.room.code}`} onRetry={room.refresh} onHome={()=>setRoomOpen(false)} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error} onLeave={leaveRoom} onStart={room.startHand} onSettings={room.updateSettings} social={social} {...roomActions} />
       : <HomeScreen phase={room.phase} notice={room.notice} onDismissNotice={room.clearNotice} activeRoom={room.room} playerId={room.playerId} connected={room.status === 'connected'} onReturn={returnToRoom} onLeave={leaveRoom} onRetry={room.refresh} onFriends={()=>setFriendsOpen(true)} accountName={account.profile?.display_name} onAccount={()=>setAccountOpen(true)} invite={invite} onCancel={room.cancel} onEnter={request=>{if(!account.user||!account.profile||setup||account.sessionBlocked){setAccountOpen(true);return;}setRoomOpen(true);room.enter(request);}} busy={room.status === 'connecting' || room.status === 'reconnecting'} error={room.error} />}
+    {leaveRoomCode && leaveRoomCode === room.room?.code && <LeaveRoomDialog onCancel={() => setLeaveRoomCode(null)} onConfirm={confirmLeave} />}
     <WebDialogs outside={!(roomOpen && room.room)} />
   </>;
 }

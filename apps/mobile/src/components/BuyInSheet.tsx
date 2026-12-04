@@ -1,6 +1,6 @@
 import { outsideGame } from '../design/outsideGame';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, ScrollView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { type LobbyRoom } from '@boardgame/shared';
 import { TableButton } from '../design/TableButton';
 import { GemSurface } from '../design/GemSurface';
@@ -59,13 +59,14 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
     onRequestSeat(plan.seat, plan.extra);
   }
   return <Modal visible transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={onClose}>
-    <KeyboardAvoidingView enabled={Platform.OS !== 'web'} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
-      <View testID="buy-in-sheet" style={styles.sheet}>
+    <KeyboardAvoidingView testID="web-modal-overlay" enabled={Platform.OS !== 'web'} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
+      <View testID="buy-in-sheet" accessibilityViewIsModal style={styles.sheet}>
         <Text style={styles.title}>{seat + 1}번 자리 {host ? '앉기' : '착석 요청'}</Text>
+        <ScrollView testID="modal-scroll-body" keyboardShouldPersistTaps="handled" style={styles.body} contentContainerStyle={styles.bodyContent}>
         <View style={styles.line}><Text style={styles.label}>보유 칩 (이 방에서 받은 칩)</Text><Text style={styles.value}>{n(limits.held)}칩</Text></View>
         {limits.canAdd ? <>
           <Text style={styles.label}>바이인 금액</Text>
-          <TextInput accessibilityLabel="바이인 금액" accessibilityHint={`${n(limits.min)}부터 ${n(limits.max)}까지의 정수`} placeholder={String(limits.held)} placeholderTextColor="#7E9587"
+          <TextInput accessibilityLabel="바이인 금액" accessibilityHint={`${n(limits.min)}부터 ${n(limits.max)}까지의 정수`} placeholder={String(limits.held)} placeholderTextColor={outsideGame.disabledText}
             value={amount} onChangeText={text => setAmount(text.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={12} returnKeyType="done"
             blurOnSubmit={Platform.OS === 'web' ? false : undefined} onSubmitEditing={confirm} style={styles.input} />
           <View style={styles.presets}>{presets.map(v => <GemSurface matte="normal" tone="neutral" key={v} accessibilityLabel={`바이인 ${n(v)}칩`} accessibilityState={{ selected: total === v }} selected={total === v}
@@ -75,6 +76,7 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
         {'error' in plan && <Text accessibilityRole="alert" style={styles.warn}>{plan.error}</Text>}
         <View style={styles.line}><Text style={styles.label}>착석 후 칩</Text><Text style={[styles.value, styles.gold]}>{'error' in plan ? '-' : `${n(limits.held + extra)}${extra ? ` (추가 +${n(extra)})` : ''}`}</Text></View>
         <Text style={styles.hint}>{host ? '빈자리에 바로 앉고, 추가 칩도 바로 반영돼요.' : '방장이 한 번에 확인해요. 승인되면 자리와 추가 칩이 함께 반영되고, 거절되거나 자리가 없으면 칩도 지급되지 않아요.'}{inHand ? ' 진행 중인 판에는 끼어들지 않고 다음 판부터 참여해요.' : ''}</Text>
+        </ScrollView>
         <View style={styles.actions}>
           <View style={styles.grow}><TableButton matte="secondary" title="닫기" onPress={onClose} /></View>
           <View style={styles.grow}><TableButton matte="primary" role="primary" title={host ? '바로 앉기' : '착석 요청 보내기'} disabled={!connected || 'error' in plan} onPress={confirm} /></View>
@@ -84,8 +86,9 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
   </Modal>;
 }
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000B', paddingHorizontal: 16 },
-  sheet: { width: '100%', maxWidth: 480, backgroundColor: outsideGame.panel, padding: 16, borderRadius: 22, gap: 10 },
+  overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000B', padding: 16 },
+  sheet: { width: '100%', maxWidth: 480, backgroundColor: outsideGame.panel, padding: 16, maxHeight: '100%', borderRadius: 16, gap: 12 },
+  body: { flexGrow: 0, flexShrink: 1 }, bodyContent: { gap: 10 },
   title: { color: '#FAF6E9', fontSize: 17, fontWeight: '700' },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   label: { color: '#A8B6AD', fontSize: 13 },

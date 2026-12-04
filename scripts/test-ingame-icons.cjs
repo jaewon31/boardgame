@@ -82,7 +82,7 @@ const PANEL = id => {
       page.on('pageerror', e => errors.push(`${w}/${seats}: ${e.message}`));
       await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
       // Opponent on the clock (the neon belongs to a seat); the chat gets one new message from another player.
-      await page.goto(`${origin}/?seats=${seats}&scenario=bets&chat=1&actor=p2`);
+      await page.goto(`${origin}/?seats=${seats}&scenario=bets&chat=1&actor=p2&approvals=1`);
       await page.getByTestId('web-game-table').waitFor();
       await page.waitForFunction(() => document.querySelectorAll('[data-testid="board-cards"]').length > 0, null, { timeout: 8000 });
       await page.evaluate(async () => { await document.fonts.ready; window.addChat('안녕'); });
@@ -107,7 +107,7 @@ const PANEL = id => {
         await page.getByRole('button', { name: '메뉴 닫기', exact: true }).click();
         await page.getByTestId('history-toggle').click(); await page.getByTestId('web-review').waitFor();
         const r = await page.evaluate(PANEL, 'web-review');
-        check(`${tag}: hand history header icons fit and are 44 px (${JSON.stringify(r)})`, !r.off && r.small === 0);
+        check(`${tag}: hand history header icons fit and are 44 px (${JSON.stringify(r)})`, !r.off && r.small === 0 && await page.getByTestId('history-toggle').count() === 0);
         await page.screenshot({ path: path.join(out, `history-${tag}.png`) });
         await page.getByRole('button', { name: '히스토리 닫기' }).click();
         await page.getByTestId('chat-toggle').click(); await page.getByTestId('chat-input').waitFor();

@@ -1,7 +1,8 @@
 import { outsideGame } from '../design/outsideGame';
 import { useState, useSyncExternalStore } from 'react';
-import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { TableButton } from '../design/TableButton';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AlertButton } from 'react-native';
 
 type Dialog = { title: string; message: string; buttons: AlertButton[]; copy?: string };
@@ -37,6 +38,7 @@ export const Share = {
 };
 const subscribe=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
 export function WebDialogs({ outside = false }: { outside?: boolean } = {}) {
+  const insets = useSafeAreaInsets();
   const dialog=useSyncExternalStore(subscribe,()=>current,()=>null);
   const [copyStatus,setCopyStatus]=useState('');
   if(!dialog)return null;
@@ -45,15 +47,18 @@ export function WebDialogs({ outside = false }: { outside?: boolean } = {}) {
   const matte = outside || !allIn;
   const close=(button?:AlertButton)=>{setCopyStatus('');finish(button);};
   const cancel=()=>{const button=dialog.buttons.find(b=>b.style==='cancel');if(button||dialog.copy||dialog.buttons.length===1)close(button??dialog.buttons[0]);};
-  return <Modal visible transparent animationType="fade" onRequestClose={cancel}>
-    <View testID="web-modal-overlay" style={styles.overlay}><View testID="web-modal-panel" accessibilityViewIsModal accessibilityLabel={dialog.title} style={[styles.panel, (matte || allIn) && { backgroundColor: outsideGame.panel }]}>
-      <Text style={styles.title}>{dialog.title}</Text><Text style={styles.text}>{dialog.message}</Text>
+  const body = <><Text style={styles.text}>{dialog.message}</Text>
       {dialog.copy!==undefined&&<><TextInput accessibilityLabel="복사할 내용" multiline readOnly value={dialog.copy} style={[styles.input, matte && { backgroundColor: outsideGame.input }]}/>
         <TableButton matte={matte ? "secondary" : undefined} title="내용 복사" onPress={()=>{void writeClipboard(dialog.copy!).then(()=>setCopyStatus('복사했어요.')).catch(()=>setCopyStatus('내용을 선택한 뒤 직접 복사해 주세요.'));}} />
         {typeof navigator.share==='function'&&<TableButton matte={matte ? "secondary" : undefined} title="기기 공유" onPress={()=>{void navigator.share({text:dialog.copy}).catch(()=>setCopyStatus('공유를 완료하지 못했어요. 내용을 복사해 전달할 수 있어요.'));}} />}
         {!!copyStatus&&<Text accessibilityRole="status" style={styles.text}>{copyStatus}</Text>}</>}
+    </>;
+  return <Modal visible transparent animationType="fade" onRequestClose={cancel}>
+    <View testID="web-modal-overlay" style={[styles.overlay, !allIn && { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}><View testID="web-modal-panel" accessibilityViewIsModal accessibilityLabel={dialog.title} style={[styles.panel, { backgroundColor: outsideGame.panel }, !allIn && styles.commonPanel]}>
+      <Text style={styles.title}>{dialog.title}</Text>
+      {allIn ? body : <ScrollView testID="modal-scroll-body" style={styles.body} contentContainerStyle={styles.bodyContent}>{body}</ScrollView>}
       <View style={styles.row}>{dialog.buttons.map((button,i)=><TableButton key={i} actionMatte={allIn ? button.style === "destructive" ? "fold" : "neutral" : undefined} matte={matte ? button.style === "destructive" ? "danger" : "secondary" : undefined} role={button.style==='destructive'?'danger':'secondary'} title={button.text??'확인'} onPress={()=>close(button)} style={styles.button} />)}</View>
     </View></View>
   </Modal>;
 }
-const styles=StyleSheet.create({overlay:{flex:1,backgroundColor:'#000B',alignItems:'center',justifyContent:'center',padding:20},panel:{width:'100%',maxWidth:480,maxHeight:'90%',backgroundColor:'#172A2D',borderRadius:16,padding:20,gap:16},title:{color:'#FAF6E9',fontSize:19,fontWeight:'700'},text:{color:'#E8DBB9',fontSize:14},input:{color:'#FAF6E9',backgroundColor:'#101C18',padding:12,minHeight:100,fontSize:16},row:{flexDirection:'row',justifyContent:'flex-end',gap:12},button:{minWidth:88}});
+const styles=StyleSheet.create({commonPanel:{padding:16,gap:12},body:{flexGrow:0,flexShrink:1},bodyContent:{gap:12},overlay:{flex:1,backgroundColor:'#000B',alignItems:'center',justifyContent:'center',padding:20},panel:{width:'100%',maxWidth:480,maxHeight:'90%',backgroundColor:'#172A2D',borderRadius:16,padding:20,gap:16},title:{color:'#FAF6E9',fontSize:19,fontWeight:'700'},text:{color:'#E8DBB9',fontSize:14},input:{color:'#FAF6E9',backgroundColor:'#101C18',padding:12,minHeight:100,fontSize:16},row:{flexDirection:'row',justifyContent:'flex-end',gap:12},button:{minWidth:88}});

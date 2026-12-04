@@ -14,7 +14,7 @@ export function ProfitBoard({ room, playerId }: { room: LobbyRoom; playerId: str
       <Text numberOfLines={1} style={styles.name}>{row.nickname}{row.id === playerId ? ' (나)' : ''}</Text>
       <Text style={[styles.net, row.tone === 'up' && styles.up, row.tone === 'down' && styles.down, row.tone === 'unknown' && styles.unknown]}>{formatNet(row.net)}</Text>
     </View>)}
-    <Text style={styles.note}>순수익 = 보유 칩 − 누적 지급 칩(바이인·리바이) · 핸드가 끝날 때 갱신</Text>
+    <Text style={styles.note}>이 방의 보유 칩 − 누적 지급 칩 · 핸드 종료 시 갱신</Text>
     {rows.some(r => r.net === null) && <Text style={styles.note}>집계 불가: 이 기능 이전에 저장된 방이라 지급 기록이 없어요. 방장이 칩을 초기화하면 다시 집계돼요.</Text>}
   </View>;
 }

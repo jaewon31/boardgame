@@ -9,7 +9,7 @@ const shared=compile('packages/shared/src/handEvaluation.ts',{});
 const info=compile('apps/mobile/src/services/gameInformation.ts',{'@boardgame/shared':shared});
 const equity=compile('apps/mobile/src/services/showdownEquity.ts',{'@boardgame/shared':shared,'./equitySeed.ts':compile('apps/mobile/src/services/equitySeed.ts',{}),'./equityScheduling.ts':compile('apps/mobile/src/services/equityScheduling.ts',{})});
 const components=compile('apps/mobile/src/components/GameInformation.tsx',{
- react:{useState:v=>[v,()=>{}],useEffect(){},useMemo:fn=>fn()},'react-native':native,
+ react:{useState:v=>[v,()=>{}],useEffect(){},useMemo:fn=>fn()},'react-native':native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
  '../services/betting':compile('apps/mobile/src/services/betting.ts',{}),'../services/gameInformation':info,'../services/showdownEquity':equity,'./PokerCards':{PlayingCard:'PlayingCard'},
  // 6-5-1: the sheet close is the shared TableButton (contract stand-in: Pressable + Text title).
  '../design/TableButton':({TableButton:p=>({type:'Pressable',props:{accessibilityRole:'button',accessibilityLabel:p.accessibilityLabel??p.title,onPress:p.onPress,disabled:!!p.disabled,role:p.role,children:{type:'Text',props:{children:p.title}}}})}),

@@ -62,6 +62,7 @@ interface Props {
 export const NARROW_HEADER = 400;
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
 export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickSeat, setPickSeat] = useState<number | null>(null);
   const hand = room.holdem!;
@@ -112,7 +113,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   return <View testID="web-game" style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View testID="web-game-header" style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} />
       <View style={styles.grow}><Text numberOfLines={1} style={styles.title}>홀덤 #{hand.number} · {streets[hand.street]}</Text><Text numberOfLines={1} style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind} · 착석 {seated}/{room.seatCount ?? room.maxPlayers ?? hand.players.length}</Text></View>
-      <RoomRecords iconOnly={narrowHeader} room={room} />
+      <RoomRecords iconOnly={narrowHeader} room={room} onReview={() => setReviewOpen(true)} />
       {narrowHeader ? <MetalIconButton matte="danger" testID="game-leave" icon="leave" label="나가기" size={36} danger onPress={leave} />
         : <MetalLabelButton matte="danger" testID="game-leave" icon="leave" title="나가기" height={34} compact danger onPress={leave} />}</View>
     <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height,y}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height&&old.y===y?old:{width,height,y}); }}>
@@ -122,21 +123,19 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
       {!scrolls && chat && <View style={[styles.chat, { left: inset }]}>{chat}</View>}
     </View>
     <View testID="web-game-footer" style={[styles.footer, panel === 'raise' && styles.footerRaised]}>
-      {/* Table-fixed policy: lines that come and go sit over the table above the bar instead of growing the footer. */}
-      <View testID="web-game-footer-notes" pointerEvents="box-none" style={[styles.notes, !scrolls && styles.notesBesideToggle]}>
+      {/* Use the reserved footer for viewers without actions. Keep active controls in place. */}
+      <View testID="web-game-footer-notes" pointerEvents="box-none" style={[styles.notes, me && !done && styles.notesAboveActions, me && !done && !scrolls && { left: inset + 48, right: inset + 48 }]}>
         {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={() => Alert.alert('게임 오류', error)}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={[styles.error, styles.noteBox]}>{error}</Text></Pressable>}
         {/* 6-4-6: running out of chips is said once, by the participation line below (no second note). */}
         {done && ended && <Text numberOfLines={1} style={[styles.text, styles.noteBox]}>칩이 남은 플레이어가 승리했어요.</Text>}
         <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />
       </View>
-      {done ? <>
-        <View style={styles.row}>{ended && room.hostId === playerId && <View style={styles.grow}><TableButton matte="primary" role="primary" title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', style: 'destructive', onPress: onReset }])} /></View>}</View>
-      </> : me ? <TurnActions hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.action : null}
+      {done ? ended && room.hostId === playerId && <View style={styles.grow}><TableButton matte="primary" role="primary" title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', style: 'destructive', onPress: onReset }])} /></View> : me ? <TurnActions hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.action : null}
         open={panel === 'raise'} onOpen={() => setPanel('raise')} onClose={() => setPanel(null)}
         onAct={(action, amount) => { if (amount === undefined) onAct(action); else onAct(action, amount); }} onPreAction={action => onPreAction?.(action)} /> : null}
     </View>
     {runout?.phase === 'squeezing' && runout.playerId === playerId && runout.card && <RiverSqueeze key={hand.id} card={runout.card} deadline={runout.deadline} connected={connected} onReveal={() => onRevealRiver(hand.id)} />}
-    <HandReviewButton room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed}
+    <HandReviewButton open={reviewOpen} onOpenChange={setReviewOpen} room={room} playerId={playerId} inBB={inBB} details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed}
       toggleStyle={size.height > 0 ? [{ right: inset, top: scrolls ? size.y + 4 : size.y + size.height - 52 }] : undefined} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
     <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
@@ -157,9 +156,8 @@ const styles = StyleSheet.create({
   footer: { minHeight: 68, paddingHorizontal: 10, paddingTop: 8, paddingBottom: 8, gap: 6, backgroundColor: '#0B0908', position: 'relative', zIndex: 5 },
   // While the raise sheet is open it must sit above the table's own corner buttons (history toggle layer is 30).
   footerRaised: { zIndex: 35 },
-  notes: { position: 'absolute', left: 10, right: 10, bottom: '100%', marginBottom: 6, gap: 6, alignItems: 'stretch' },
-  // The history toggle sits at the table's lower right when the table does not scroll: keep the notes clear of it.
-  notesBesideToggle: { right: 58 },
+  notes: { gap: 2 },
+  notesAboveActions: { position: 'absolute', left: 10, right: 10, bottom: '100%', marginBottom: 6 },
   noteBox: { backgroundColor: 'rgba(6,10,9,0.86)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
   error: { color: '#FFB4AA', fontSize: 12 }, text: { color: '#B2C4B8', fontSize: 12 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between' }, grow: { flex: 1 },

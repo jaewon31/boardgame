@@ -141,7 +141,7 @@ const TEXT = () => {
           await l.click(); await page.waitForTimeout(350);
           const during = await page.evaluate(TABLE);
           await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-          if (await page.getByTestId(id).first().isVisible()) { const closeBtn = page.getByRole('button', { name: /닫기/ }).last(); if (await closeBtn.count()) await closeBtn.click().catch(() => {}); }
+          if (id === 'history-toggle' || await page.getByTestId(id).first().isVisible()) { const closeBtn = page.getByRole('button', { name: /닫기/ }).last(); if (await closeBtn.count()) await closeBtn.click().catch(() => {}); }
           await page.waitForTimeout(250);
           check(`${tag}: ${id} open/close moves no table element`, JSON.stringify(base) === JSON.stringify(during) && JSON.stringify(base) === JSON.stringify(await page.evaluate(TABLE)));
         }

@@ -310,7 +310,7 @@ async function measureGem(pg, loc) {
       await step('chat open', () => tp.getByTestId('chat-toggle').click()); await shot('chat');
       await step('chat close', () => tp.getByRole('button', { name: '채팅 닫기' }).last().click());
       await step('review open', () => tp.getByTestId('history-toggle').click()); await shot('review');
-      await step('review close', () => tp.getByTestId('history-toggle').click());
+      await step('review close', () => tp.getByRole('button',{name:'히스토리 닫기',exact:true}).click());
       await step('menu open', () => tp.getByTestId('side-menu-toggle').click()); await shot('menu');
       await step('menu close', () => tp.getByRole('button', { name: '메뉴 닫기', exact: true }).click());
       await step('result open', () => tp.evaluate(() => window.__preview.result(true))); await shot('result');

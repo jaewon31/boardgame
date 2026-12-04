@@ -15,7 +15,8 @@ function ui(navigator={}) {
     '../design/outsideGame': { outsideGame: { panel: '#24272B', input: '#1A1C1F' } },
     react:{useState:()=>['',()=>{}],useSyncExternalStore:(_subscribe,get)=>get()},
     'react/jsx-runtime':{jsx,jsxs:jsx},
-    'react-native':{...Object.fromEntries(['Modal','Pressable','Text','TextInput','View'].map(k=>[k,k])),StyleSheet:{create:x=>x}},
+    'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
+    'react-native':{...Object.fromEntries(['Modal','Pressable','Text','TextInput','View','ScrollView'].map(k=>[k,k])),StyleSheet:{create:x=>x}},
     // 6-5-1: dialog buttons are the shared TableButton (contract stand-in: Pressable + Text title, role kept).
     '../design/TableButton':({TableButton:p=>({type:'Pressable',props:{accessibilityRole:'button',accessibilityLabel:p.accessibilityLabel??p.title,onPress:p.onPress,disabled:!!p.disabled,role:p.role,children:{type:'Text',props:{children:p.title}}}})}),
   },{navigator});

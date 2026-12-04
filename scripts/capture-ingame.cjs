@@ -155,7 +155,7 @@ function analyse(m) {
     await pages.A.getByRole('button', { name: '메뉴 닫기', exact: true }).click().catch(() => {});
     await pages.A.getByTestId('history-toggle').click(); await sleep(300);
     await shot('A', '10p-right-history', [[390, 844]]);
-    await pages.A.getByTestId('history-toggle').click(); await sleep(200);
+    await pages.A.getByRole('button',{name:'히스토리 닫기',exact:true}).click(); await sleep(200);
     // Reconnect: reload a seated player.
     await pages.J.reload(); await pages.J.waitForFunction(() => window.e2e?.room?.status === 'connected' && !!window.e2e.room.room?.holdem);
     await shot('J', '10p-reloaded', [[390, 844]]);

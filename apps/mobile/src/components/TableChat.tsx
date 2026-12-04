@@ -1,9 +1,10 @@
 import { outsideGame } from '../design/outsideGame';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CHAT_MAX_LENGTH } from '@boardgame/shared';
 import type { ChatState } from '../services/RoomClient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { unreadCount } from '../services/social';
 import { MetalGlyph, MetalIconButton } from '../design/MetalIcon';
 
@@ -15,6 +16,7 @@ interface Props { chat: ChatState | null | undefined; playerId: string | null; c
 // Icon buttons (toggle, close, send) use the shared metal icon look in the lobby and the game (6-4-2, 6-5-1).
 
 export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Props) {
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const reduced = useReducedMotion(); // Reduce Motion: the sheet appears without the fade
   const [text, setText] = useState('');
@@ -34,7 +36,7 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
     <MetalIconButton matte="normal" testID="chat-toggle" icon="chat" shape="round" size={40} label={unread ? `채팅 새 메시지 ${unread}개` : '채팅'}
       badge={unread > 0} badgeTestID="chat-unread" onPress={() => setOpen(true)} />
     <Modal visible={open} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setOpen(false)}>
-      <View testID="web-modal-overlay" style={styles.overlay}>
+      <KeyboardAvoidingView testID="web-modal-overlay" enabled={Platform.OS !== 'web'} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.overlay, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]}>
         <Pressable accessibilityLabel="채팅 닫기" style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
         {/* FT-BUG-014: on web the panel fits the visible viewport (useWebLayout: min(280px, 100%)); only the list shrinks. */}
         <View testID="web-modal-panel" {...({ dataSet: { chatPanel: 'true' } } as object)} style={[styles.panel, Platform.OS !== 'web' && styles.nativeMin]}>
@@ -44,6 +46,7 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
               atBottom.current = contentOffset.y + layoutMeasurement.height >= contentSize.height - 40;
               if (contentOffset.y < 40 && chat.hasMore && !chat.loading) onLoadOlder(); }}>
             {chat.hasMore && <Pressable testID="chat-older" accessibilityRole="button" accessibilityLabel="이전 메시지" disabled={chat.loading} onPress={onLoadOlder} style={styles.older}><Text style={styles.meta}>{chat.loading ? '…' : '︿'}</Text></Pressable>}
+            {!messages.length && !chat.loading && <Text style={styles.meta}>아직 메시지가 없어요.</Text>}
             {messages.map(m => { const mine = m.senderId === playerId;
               return <View key={m.seq} testID="chat-message" style={[styles.message, mine && styles.mine]}>
                 {!mine && <Text numberOfLines={1} style={styles.name}>{m.nickname}</Text>}
@@ -51,12 +54,12 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
               </View>; })}
           </ScrollView>
           <View style={styles.inputRow}>
-            <TextInput testID="chat-input" value={text} onChangeText={setText} maxLength={CHAT_MAX_LENGTH} placeholder="메시지" placeholderTextColor="#6F877B"
+            <TextInput testID="chat-input" value={text} onChangeText={setText} maxLength={CHAT_MAX_LENGTH} accessibilityLabel="채팅 메시지" placeholder="메시지" placeholderTextColor={outsideGame.disabledText}
               returnKeyType="send" onSubmitEditing={send} blurOnSubmit={false} editable={connected} style={styles.input} />
             <MetalIconButton matte="primary" testID="chat-send" icon="send" label="보내기" shape="round" size={44} disabled={!connected || !text.trim()} onPress={send} />
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   </>;
 }
@@ -69,9 +72,9 @@ const styles = StyleSheet.create({
   older: { alignSelf: 'center', minHeight: 32, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   message: { alignSelf: 'flex-start', maxWidth: '86%', backgroundColor: outsideGame.input, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
   mine: { alignSelf: 'flex-end', backgroundColor: outsideGame.border },
-  name: { color: '#D6FF94', fontSize: 11, fontWeight: '700', marginBottom: 2 },
-  text: { color: '#F3F7F2', fontSize: 14, lineHeight: 19 },
-  meta: { color: '#9CB6A9', fontSize: 14 },
-  inputRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  name: { color: '#DFCCA0', fontSize: 11, fontWeight: '700', marginBottom: 2 },
+  text: { color: outsideGame.text, fontSize: 14, lineHeight: 19 },
+  meta: { color: outsideGame.disabledText, fontSize: 14 },
+  inputRow: { borderTopWidth: 1, borderTopColor: outsideGame.border, paddingTop: 8, flexDirection: 'row', gap: 8, alignItems: 'center' },
   input: { flex: 1, minHeight: 44, backgroundColor: outsideGame.input, color: '#F3F7F2', paddingHorizontal: 12, borderRadius: 12, fontSize: 16 },
 });

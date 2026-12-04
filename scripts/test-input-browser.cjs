@@ -28,9 +28,16 @@ const {chromium}=require(path.join(root,'.qa-web/node_modules/playwright'));
  assert.equal(await name.inputValue(),'Ab1한글');
  await page.evaluate(()=>fixture.setLoading(true));await page.waitForTimeout(250);assert.equal(await name.evaluate(el=>el===document.activeElement),true);assert.equal(await name.inputValue(),'Ab1한글');
  await name.press('Enter');assert.deepEqual(await page.evaluate(()=>actions),['Ab1한글']);
- await page.goto(url+'?screen=home');await page.getByRole('textbox',{name:'닉네임',exact:true}).fill('테스터');await page.getByRole('tab',{name:'코드로 입장'}).click();const code=page.getByRole('textbox',{name:'초대 코드'});await code.fill('abcd2345');await code.press('Enter');assert.equal(await page.evaluate(()=>actions[0].code),'ABCD2345');
+ await page.goto(url+'?screen=home');await page.getByRole('textbox',{name:'닉네임',exact:true}).fill('테스터');const code=page.getByRole('textbox',{name:'초대 코드'});await code.fill('abcd2345');await code.press('Enter');assert.equal(await page.evaluate(()=>actions[0].code),'ABCD2345');
  await page.goto(url+'?screen=friends');await page.getByRole('button',{name:'＋ 추가'}).click();const friend=page.getByRole('textbox',{name:'친구 코드'});await friend.fill('abcdef123456');await friend.press('Enter');assert.deepEqual(await page.evaluate(()=>actions),['ABCDEF123456']);
- await page.goto(url+'?screen=settings');for(const [label,value] of [['시작 칩','1000'],['스몰 블라인드','10'],['빅 블라인드','20'],['차례당 제한 시간','30'],['리바이 1회 최대','1000']]){const input=page.getByRole('textbox',{name:label,exact:true});await input.fill(value);await input.press('Enter');}assert.equal(await page.evaluate(()=>actions[0].bigBlind),20);assert.equal(await page.evaluate(()=>actions[0].maxRebuy),1000);
+ await page.goto(url+'?screen=settings');
+ for(const [label,value] of [['시작 칩','1200'],['스몰 블라인드','10'],['빅 블라인드','20'],['차례당 제한 시간','35'],['리바이 1회 최대','1100']]){
+  const input=page.getByRole('textbox',{name:label,exact:true});await input.fill(value);assert.equal(await input.inputValue(),value);
+ }
+ assert.equal(await page.evaluate(()=>actions.length),0);
+ await page.getByRole('textbox',{name:'리바이 1회 최대',exact:true}).press('Enter');
+ await page.waitForFunction(()=>actions.length===1);
+ assert.deepEqual(await page.evaluate(()=>actions[0]),{startingChips:1200,smallBlind:10,bigBlind:20,turnSeconds:35,maxRebuy:1100});
  await page.goto(url);await page.getByRole('button',{name:'레이즈 금액 선택'}).click();const amount=page.getByRole('textbox',{name:'레이즈 총 금액'});await amount.fill('120');await page.waitForTimeout(1250);assert.equal(await amount.inputValue(),'120');assert.equal(await amount.evaluate(el=>el===document.activeElement),true);await amount.press('Backspace');assert.equal(await amount.inputValue(),'12');await amount.press('Enter');assert.equal(await amount.isVisible(),true);assert.equal(await page.evaluate(()=>actions.length),0);await amount.fill('140');await amount.press('Enter');assert.equal(await page.evaluate(()=>actions.length),0,'6-4-3 A: Enter only closes the keyboard');assert.equal(await amount.inputValue(),'140');await page.getByRole('button',{name:'레이즈 140 확정'}).click();assert.deepEqual(await page.evaluate(()=>actions),[['raise',140]]);
  await page.screenshot({path:path.join(out,'desktop.png')});
  for(const viewport of [{width:390,height:844},{width:844,height:390}]){

@@ -8,6 +8,7 @@ test('rendered preview buttons route all 16 named events (FT-UI-026 adds cardSho
  vm.runInNewContext(code,{exports,require(id){
   if(id==='react')return {useState:()=>[open,v=>{open=v;}],useEffect:()=>{}};
   if(id==='react/jsx-runtime')return {jsx,jsxs:jsx,Fragment:'Fragment'};
+  if(id==='react-native-safe-area-context')return { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) };
   if(id==='react-native')return {...Object.fromEntries(['Modal','Pressable','ScrollView','Text','View'].map(v=>[v,v])),StyleSheet:{create:v=>v}};
   if(id==='../design/outsideGame')return {outsideGame:{}};if(id==='../services/soundCatalog')return {soundCatalog};if(id==='../design/MetalIcon')return require('./design-stubs.cjs').metal;if(id==='../design/GemSurface')return require('./design-stubs.cjs').gemSurface;throw Error(id);
  }});
