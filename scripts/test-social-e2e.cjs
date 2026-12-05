@@ -139,8 +139,15 @@ const view = page => page.evaluate(() => { const r = window.e2e.room, room = r.r
     await waitView(RP, z => z.hand?.id === handId && z.hand.players.find(p => p.id === z.playerId)?.folded && z.hand.players.find(p => p.id === z.playerId)?.cards, 'reserver back after reload');
     await RP.waitForFunction(() => document.querySelector('[data-testid="reserve-card-1"] [data-card-look]')?.getAttribute('data-card-look') === 'reserved', null, { timeout: 5000 });
     check('reload restores the reservation (right only)', await lookOf(0) === 'folded');
-    { const raw = await RP.evaluate(() => localStorage.getItem('friends-table.settings.v1.table-show-reserve') ?? '');
-      check('storage holds flags only, no card value', raw.includes('[false,true]') && reserverCards.every(x => !raw.includes(x)), [raw, (await view(RP)).hand.street]); }
+    {
+      const raw = await RP.evaluate(() => localStorage.getItem('friends-table.settings.v1.table-show-reserve') ?? '');
+      const saved = JSON.parse(raw || 'null');
+      const key = `${reserverId}|${a.code}|${handId}`;
+      // The generated IDs can contain a card token as a substring. Require the complete
+      // flags-only record, including the exact known IDs and no extra or duplicate fields.
+      check('storage holds flags only, no card value',
+        Number.isFinite(saved?.at) && raw === JSON.stringify({ key, cards: [false, true], at: saved.at }));
+    }
     for (const u of USERS.filter(x => x !== reserver)) check(u + ' got nothing of the reservation while the hand runs',
       reserverCards.every(c => !(frames[u].join('\n')).includes(`"${c}"`)) && (await view(pages[u])).hand.players.find(p => p.id === reserverId).shown === null);
     check('no show request while the hand runs', sent[reserver].every(f => !f.includes('"showCard"') && !f.includes('"setShownCards"')));

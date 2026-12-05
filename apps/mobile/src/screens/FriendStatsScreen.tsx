@@ -1,42 +1,145 @@
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { outsideGame } from '../design/outsideGame';
-import {useEffect,useState} from 'react';
-import {ActivityIndicator,StyleSheet,Text,View} from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {authClient} from '../services/authClient';
-import {getServerUrl} from '../services/serverUrl';
-import {ActionButton} from '../components/ActionButton';
-interface Stats {hands:number;mine:{wins:number;netChips:number};friend:{wins:number;netChips:number}}
-export function FriendStatsScreen({friendId,name,firstId,firstName='나',onClose}:{friendId:string;name:string;firstId?:string;firstName?:string;onClose:()=>void}){
- const insets=useSafeAreaInsets(),[stats,setStats]=useState<Stats|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[reload,setReload]=useState(0);
- useEffect(()=>{
-   const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),8000);let active=true;setLoading(true);setError('');setStats(null);
-   void(async()=>{
-     try{
-       const session=await authClient?.auth.getSession();if(!session?.data.session)throw Error('로그인이 필요해요.');
-       const base=getServerUrl().replace(/^ws/,'http').replace(/\/lobby\/?$/,'');
-       const response=await fetch(base+'/friends/'+(firstId?encodeURIComponent(firstId)+'/':'')+encodeURIComponent(friendId)+'/stats',{headers:{Authorization:'Bearer '+session.data.session.access_token},signal:abort.signal});
-       if(!response.ok)throw Error(response.status===403?'선택한 두 사람과 나 사이의 모든 친구 관계가 수락 상태인지 확인해 주세요.':response.status===401?'다시 로그인해 주세요.':'전적을 불러오지 못했어요. 게임 서버 연결을 확인해 주세요.');
-       const data=await response.json();if(active)setStats(data);
-     }catch(e){if(active)setError(e instanceof Error&&e.name!=='AbortError'?e.message:'응답이 늦어지고 있어요. 다시 시도해 주세요.');}
-     finally{clearTimeout(timeout);if(active)setLoading(false);}
-   })();return()=>{active=false;abort.abort();clearTimeout(timeout);};
- },[friendId,firstId,reload]);
- const chips=(n:number)=>(n>0?'+':'')+n.toLocaleString();
- const percent=(wins:number,hands:number)=>hands?((wins/hands)*100).toFixed(1)+'%':'—';
- return <View testID="web-stats" style={[styles.screen,{paddingTop:insets.top+12,paddingBottom:insets.bottom+12}]}>
-   <View style={styles.header}><ActionButton matte="secondary" compact secondary title="‹ 친구 목록" onPress={onClose}/><Text style={styles.title}>함께한 기록</Text></View>
-   <Text numberOfLines={1} style={styles.name}>{firstName} · {name}</Text>
-   <View style={styles.body}>{loading?<ActivityIndicator color="#DFC98D"/>:error?<><Text accessibilityRole="alert" style={styles.note}>{error}</Text><ActionButton matte="normal" title="다시 시도" onPress={()=>setReload(v=>v+1)}/></>:stats?<>
-     <Text style={styles.note}>함께 플레이한 홀덤</Text><Text style={styles.total}>{stats.hands.toLocaleString()}판</Text>
-     {!stats.hands?<Text style={styles.note}>아직 함께한 기록이 없어요.{"\n"}같은 방에서 한 판을 끝내면 여기에 쌓여요.</Text>:<>
-       <View style={styles.row}><Text style={styles.label}>기록</Text><Text style={styles.cell}>{firstName}</Text><Text numberOfLines={1} style={styles.cell}>{name}</Text></View>
-       <View style={styles.row}><Text style={styles.label}>팟 획득</Text><Text style={styles.cell}>{stats.mine.wins}회</Text><Text style={styles.cell}>{stats.friend.wins}회</Text></View>
-       <View style={styles.row}><Text style={styles.label}>팟 획득률</Text><Text style={styles.cell}>{percent(stats.mine.wins,stats.hands)}</Text><Text style={styles.cell}>{percent(stats.friend.wins,stats.hands)}</Text></View>
-       <View style={styles.row}><Text style={styles.label}>칩 증감</Text><Text style={styles.cell}>{chips(stats.mine.netChips)}</Text><Text style={styles.cell}>{chips(stats.friend.netChips)}</Text></View>
-     </>}
-     <Text style={styles.note}>같이 참여한 판만 집계해요. 나눠 가진 팟은 양쪽 모두 획득으로 세며, 다른 참가자의 결과도 있어 일대일 승률과는 달라요. 획득률은 팟을 받은 핸드 수 ÷ 함께한 전체 핸드 수예요. 칩 증감은 함께한 핸드에서 각자의 전체 순손익이며, 두 사람 사이의 이동액은 아니에요.</Text>
-   </>:null}</View>
-   <ActionButton matte="secondary" compact secondary title="새로고침" disabled={loading} onPress={()=>setReload(v=>v+1)}/>
- </View>;
+import { authClient } from '../services/authClient';
+import { getServerUrl } from '../services/serverUrl';
+import { ActionButton } from '../components/ActionButton';
+import { AnimalAvatar } from '../components/AnimalAvatar';
+import { animalFor } from '../services/playerPanel';
+
+type RecordLine = { wins: number; netChips: number };
+interface Stats { hands: number; mine: RecordLine; friend: RecordLine }
+interface Props {
+  friendId: string;
+  name: string;
+  firstId?: string;
+  firstName?: string;
+  firstAccountId: string;
+  secondAccountId: string;
+  reverse?: boolean;
+  onClose: () => void;
+  onChangeTarget?: (index: 0 | 1) => void;
 }
-const styles=StyleSheet.create({screen:{flex:1,backgroundColor: outsideGame.background,paddingHorizontal:20,gap:12},header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},title:{color:outsideGame.text,fontSize:18,fontWeight:'800'},name:{color:'#DFC98D',fontSize:22,fontWeight:'800'},body:{flex:1,justifyContent:'center',gap:14,width:'100%',maxWidth:540,alignSelf:'center'},note:{color:outsideGame.text,fontSize:12,lineHeight:20,textAlign:'center'},total:{color:outsideGame.text,fontSize:40,fontWeight:'800',textAlign:'center'},row:{flexDirection:'row',paddingVertical:10,borderBottomColor:outsideGame.border,borderBottomWidth:1,gap:6},label:{color:outsideGame.text,flex:1,fontSize:12},cell:{color:outsideGame.text,flex:1,textAlign:'right',fontSize:14,fontWeight:'700'}});
+const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString();
+
+function Metric({ title, values, ratios, amounts }: {
+  title: string; values: [string, string]; ratios?: [number, number]; amounts?: [number, number];
+}) {
+  return <View style={styles.metric}>
+    <Text accessibilityRole="header" style={styles.label}>{title}</Text>
+    <View style={styles.columns}>{values.map((value, i) => {
+      const ratio = ratios?.[i];
+      const amount = amounts?.[i] ?? 0;
+      return <View key={i} style={styles.cell}>
+        <Text style={[styles.value, amount > 0 && styles.gain, amount < 0 && styles.loss]}>{value}</Text>
+        {ratio !== undefined && <View style={styles.track}><View style={[styles.fill,
+          i === 1 && styles.secondFill, { width: `${Math.min(1, Math.max(0, ratio)) * 100}%` }]} /></View>}
+      </View>;
+    })}</View>
+  </View>;
+}
+
+export function FriendStatsScreen({ friendId, name, firstId, firstName = '나', firstAccountId, secondAccountId, reverse, onClose, onChangeTarget }: Props) {
+  const insets = useSafeAreaInsets();
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0);
+  const fetching = useRef(true);
+  function refresh() {
+    if (fetching.current) return;
+    fetching.current = true;
+    setLoading(true);
+    setReload(value => value + 1);
+  }
+  useEffect(() => {
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 8000);
+    let active = true;
+    fetching.current = true;
+    setLoading(true);
+    setError('');
+    setStats(null);
+    void (async () => {
+      try {
+        const session = await authClient?.auth.getSession();
+        if (!session?.data.session) throw Error('로그인이 필요해요.');
+        const base = getServerUrl().replace(/^ws/, 'http').replace(/\/lobby\/?$/, '');
+        const response = await fetch(base + '/friends/' + (firstId ? encodeURIComponent(firstId) + '/' : '') + encodeURIComponent(friendId) + '/stats', {
+          headers: { Authorization: 'Bearer ' + session.data.session.access_token }, signal: abort.signal,
+        });
+        if (!response.ok) throw Error(response.status === 403
+          ? '선택한 두 사람과 나 사이의 모든 친구 관계가 수락 상태인지 확인해 주세요.'
+          : response.status === 401 ? '다시 로그인해 주세요.' : '전적을 불러오지 못했어요. 게임 서버 연결을 확인해 주세요.');
+        const data = await response.json();
+        if (active) setStats(data);
+      } catch (e) {
+        if (active) setError(e instanceof Error && e.name !== 'AbortError' ? e.message : '응답이 늦어지고 있어요. 다시 시도해 주세요.');
+      } finally {
+        clearTimeout(timeout);
+        if (active) {
+          fetching.current = false;
+          setLoading(false);
+        }
+      }
+    })();
+    return () => { active = false; abort.abort(); clearTimeout(timeout); };
+  }, [friendId, firstId, reload]);
+  const first = reverse ? stats?.friend : stats?.mine;
+  const second = reverse ? stats?.mine : stats?.friend;
+  const hands = stats?.hands ?? 0;
+  const ratios: [number, number] = hands && first && second ? [first.wins / hands, second.wins / hands] : [0, 0];
+
+  return <ScrollView testID="web-stats" contentContainerStyle={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
+    <View style={styles.header}>
+      <ActionButton matte="secondary" compact secondary title={onChangeTarget ? '‹ 대상 선택' : '‹ 친구 목록'} onPress={onClose} />
+      <Text accessibilityRole="header" style={styles.title}>함께한 기록</Text>
+    </View>
+    <View style={styles.columns}>
+      {[firstName, name].map((person, index) => <View key={index} style={styles.person}>
+        <AnimalAvatar kind={animalFor(index === 0 ? firstAccountId : secondAccountId)} size={36} />
+        <Text numberOfLines={2} style={styles.name}>{person}</Text>
+        {onChangeTarget && <ActionButton matte="secondary" compact secondary
+          title={index === 0 ? '첫 대상 변경' : '둘째 대상 변경'} onPress={() => onChangeTarget(index === 0 ? 0 : 1)} />}
+      </View>)}
+    </View>
+    {loading ? <View style={styles.metric}><ActivityIndicator color="#DFC98D" /><Text style={styles.note}>전적을 불러오는 중이에요.</Text></View>
+      : error ? <View style={styles.metric}>
+        <Text accessibilityRole="alert" style={styles.note}>{error}</Text>
+        <ActionButton matte="normal" title="다시 시도" onPress={refresh} />
+      </View> : stats && <>
+        <View style={styles.summary}>
+          <Text style={styles.label}>함께 플레이한 핸드</Text>
+          <Text style={styles.total}>{hands.toLocaleString()}판</Text>
+        </View>
+        {!hands || !first || !second ? <Text style={styles.note}>아직 함께한 기록이 없어요. 같은 방에서 한 판을 끝내면 여기에 쌓여요.</Text> : <>
+          <Metric title="팟 획득 횟수" values={[`${first.wins.toLocaleString()}회`, `${second.wins.toLocaleString()}회`]} ratios={ratios} />
+          <Metric title="팟 획득률" values={ratios.map(r => `${(r * 100).toFixed(1)}%`) as [string, string]} ratios={ratios} />
+          <Metric title="칩 순손익" values={[signed(first.netChips), signed(second.netChips)]} amounts={[first.netChips, second.netChips]} />
+        </>}
+        <Text style={styles.note}>함께한 판만 집계해요. 나눠 가진 팟은 두 사람 모두 획득으로 세므로 팟 획득률은 일대일 승률과 달라요. 칩 순손익은 각자의 전체 손익이에요.</Text>
+      </>}
+    {!loading && !error && <ActionButton matte="secondary" compact secondary title="새로고침" onPress={refresh} />}
+  </ScrollView>;
+}
+
+const styles = StyleSheet.create({
+  screen: { flexGrow: 1, backgroundColor: outsideGame.background, paddingHorizontal: 12, gap: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  title: { color: outsideGame.text, fontSize: 20, fontWeight: '800' },
+  columns: { flexDirection: 'row', gap: 8 },
+  person: { flex: 1, minWidth: 0, padding: 8, gap: 6, alignItems: 'center', backgroundColor: outsideGame.panel, borderRadius: 8 },
+  name: { color: outsideGame.text, fontSize: 15, fontWeight: '700', textAlign: 'center' },
+  note: { color: outsideGame.text, fontSize: 12, lineHeight: 20 },
+  summary: { alignItems: 'center', backgroundColor: outsideGame.panel, padding: 12, borderRadius: 8 },
+  total: { color: '#DFC98D', fontSize: 36, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  metric: { padding: 10, gap: 6, backgroundColor: outsideGame.panel, borderRadius: 8 },
+  label: { color: outsideGame.text, textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  cell: { flex: 1, minWidth: 0, gap: 4 },
+  value: { color: outsideGame.text, textAlign: 'center', fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  gain: { color: '#9BE38B' }, loss: { color: '#FF9C9C' },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: outsideGame.border },
+  fill: { height: '100%', backgroundColor: '#C4B28C' },
+  secondFill: { backgroundColor: '#9EAFBC' },
+});

@@ -18,7 +18,7 @@ function ui(navigator={}) {
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     'react-native':{...Object.fromEntries(['Modal','Pressable','Text','TextInput','View','ScrollView'].map(k=>[k,k])),StyleSheet:{create:x=>x}},
     // 6-5-1: dialog buttons are the shared TableButton (contract stand-in: Pressable + Text title, role kept).
-    '../design/TableButton':({TableButton:p=>({type:'Pressable',props:{accessibilityRole:'button',accessibilityLabel:p.accessibilityLabel??p.title,onPress:p.onPress,disabled:!!p.disabled,role:p.role,children:{type:'Text',props:{children:p.title}}}})}),
+    '../design/TableButton':({TableButton:p=>({type:'Pressable',props:{accessibilityRole:'button',accessibilityLabel:p.accessibilityLabel??p.title,onPress:p.onPress,disabled:!!p.disabled,role:p.role,matte:p.matte,children:{type:'Text',props:{children:p.title}}}})}),
   },{navigator});
 }
 function nodes(tree){if(!tree||typeof tree!=='object')return [];if(Array.isArray(tree))return tree.flatMap(nodes);if(typeof tree.type==='function')return nodes(tree.type(tree.props));return [tree,...nodes(tree.props?.children)];}
@@ -39,6 +39,18 @@ test('web copying succeeds or offers selectable text when browser clipboard is d
 test('web sharing always offers copy UI without depending on native share availability',async()=>{
   const api=ui();const done=api.Share.share({message:'https://example.test/join/ABCD2345'});
   assert.equal(nodes(api.WebDialogs()).find(n=>n.type==='TextInput').props.value,'https://example.test/join/ABCD2345');press(api,'닫기');await done;
+});
+test('friend-code sharing makes only the device action primary and preserves the payload',async()=>{
+  const shared=[];const api=ui({share:async data=>shared.push(data.text)});
+  const done=api.shareFriendCode('ABCDEF123456');
+  const buttons=nodes(api.WebDialogs()).filter(n=>n.type==='Pressable');
+  assert.equal(buttons.find(n=>n.props.accessibilityLabel==='기기 공유').props.matte,'primary');
+  for(const label of ['내용 복사','닫기'])assert.equal(buttons.find(n=>n.props.accessibilityLabel===label).props.matte,'secondary');
+  press(api,'기기 공유');assert.deepEqual(shared,['ABCDEF123456']);
+  press(api,'닫기');await done;
+  const other=api.Share.share({message:'other'});
+  assert.equal(nodes(api.WebDialogs()).find(n=>n.props.accessibilityLabel==='기기 공유').props.matte,'secondary');
+  press(api,'닫기');await other;
 });
 test('web lifecycle resumes visible tabs, ignores hidden resume events and removes listeners',()=>{
   const events=()=>{const handlers=new Map();return {handlers,addEventListener:(k,f)=>handlers.set(k,f),removeEventListener:(k,f)=>{if(handlers.get(k)===f)handlers.delete(k);}};};

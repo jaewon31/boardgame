@@ -14,7 +14,7 @@ function harness(rows, { loading = false, message = '', height = 800 } = {}) {
   const state = { rows, loading, message, busy: false, refresh() {}, request() {}, remove() {},
     respond: (...args) => calls.push(args) };
   const jsx = (type, props) => ({ type, props: props || {} });
-  const native = Object.fromEntries(['ActivityIndicator', 'KeyboardAvoidingView', 'Pressable', 'Text', 'TextInput', 'View'].map(x => [x, x]));
+  const native = Object.fromEntries(['ActivityIndicator', 'KeyboardAvoidingView', 'Pressable', 'ScrollView', 'Text', 'TextInput', 'View'].map(x => [x, x]));
   Object.assign(native, { StyleSheet: { create: x => x }, Platform: { OS: 'android' },
     useWindowDimensions: () => ({ height }), Alert: { alert() {} }, Share: { share: async () => {} } });
   function compile(file, imports) {
@@ -40,9 +40,11 @@ function harness(rows, { loading = false, message = '', height = 800 } = {}) {
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     '../brand': compile(path.join(root, 'apps/mobile/src/brand.ts'), {}),
     '../hooks/useFriends': { useFriends: () => state },
-    '../services/platformUI': {Alert:native.Alert,Share:native.Share},
+    '../services/platformUI': {Alert:native.Alert,shareFriendCode:text=>native.Share.share({message:text})},
     '../services/friendTypes': { normalizeFriendCode: x => x },
     '../components/ActionButton': { ActionButton },
+    '../components/AnimalAvatar': { AnimalAvatar: () => null },
+    '../services/playerPanel': compile(path.join(root, 'apps/mobile/src/services/playerPanel.ts'), {}),
     './FriendComparisonScreen': { FriendComparisonScreen: () => null },
     './FriendStatsScreen': { FriendStatsScreen: () => null },
   });
@@ -91,13 +93,16 @@ test('outgoing requests render cancellation', () => {
 test('accepted friends render stats and deletion, including empty and zero-like names', () => {
   for (const name of ['친구', '', '0']) {
     const h = harness([row('accepted', false, name)]); h.render();
-    assert.match(h.labels(), /전적/); assert.match(h.labels(), /삭제/);
+    assert.match(h.labels(), /전적/); assert.doesNotMatch(h.labels(), /삭제/);
+    h.press(name + ' 더보기'); h.render(); assert.match(h.labels(), /친구 삭제/);
   }
 });
-test('loading, alerts, and pagination remain text-safe', () => {
+test('loading, alerts, and incremental scrolling remain text-safe', () => {
   harness([], { loading: true }).render();
   for (const message of ['', '0', '완료']) harness([], { message }).render();
-  const h = harness(Array.from({ length: 3 }, (_, i) => ({ ...row('accepted', false, `이름${i}`), id: `id${i}` })), { height: 600 });
-  h.render(); assert.doesNotMatch(h.labels(), /이름2/);
-  h.press('다음'); h.render(); assert.match(h.labels(), /이름2/);
+  const h = harness(Array.from({ length: 20 }, (_, i) => ({ ...row('accepted', false, `이름${i}`), id: `id${i}` })), { height: 600 });
+  const list = h.render().find(n => n.props.testID === 'friends-list');
+  assert.doesNotMatch(h.labels(), /이름19|이전|다음/);
+  list.props.onScroll({nativeEvent:{contentSize:{height:1200},layoutMeasurement:{height:500},contentOffset:{y:699}}});
+  h.render(); assert.match(h.labels(), /이름19/);
 });

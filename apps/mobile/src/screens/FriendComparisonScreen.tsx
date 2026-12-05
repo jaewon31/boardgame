@@ -1,24 +1,81 @@
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { outsideGame } from '../design/outsideGame';
-import {useState} from 'react';
-import {ScrollView,StyleSheet,Text} from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {ActionButton} from '../components/ActionButton';
-import {FriendStatsScreen} from './FriendStatsScreen';
+import { ActionButton } from '../components/ActionButton';
+import { AnimalAvatar } from '../components/AnimalAvatar';
+import { animalFor } from '../services/playerPanel';
+import { FriendStatsScreen } from './FriendStatsScreen';
 
-export function FriendComparisonScreen({people,selfId,onClose}:{people:{id:string;name:string}[];selfId:string;onClose:()=>void}) {
- const insets=useSafeAreaInsets();
- const [first,setFirst]=useState<string>(selfId),[second,setSecond]=useState<string|null>(null);
- const left=people.find(p=>p.id===first),right=people.find(p=>p.id===second);
- if(left&&right)return <FriendStatsScreen friendId={right.id===selfId?left.id:right.id} name={right.id===selfId?left.name:right.name} firstId={left.id!==selfId&&right.id!==selfId?left.id:undefined} firstName={left.id!==selfId&&right.id!==selfId?left.name:'나'} onClose={()=>setSecond(null)}/>;
- return <ScrollView testID="web-stats" contentContainerStyle={[styles.content,{paddingTop:insets.top+20,paddingBottom:insets.bottom+20}]}>
-   <ActionButton matte="secondary" compact secondary title="‹ 친구 목록" onPress={onClose}/>
-   <Text style={styles.title}>상대 전적 비교</Text>
-   <Text style={styles.note}>본인 또는 친구 두 명을 선택하세요. 친구끼리 비교하려면 두 사람도 서로 친구여야 해요.</Text>
-   <Text style={styles.title}>1. 첫 번째 대상</Text>
-   {people.map((p,i)=><ActionButton matte="secondary" key={p.id} compact secondary selected={first===p.id} title={`${p.name}${p.id===selfId?' (나)':` · 친구 ${i}`}`} onPress={()=>{setFirst(p.id);setSecond(null);}}/>)}
-   <Text style={styles.title}>2. 두 번째 대상</Text>
-   {people.filter(p=>p.id!==first).map(p=><ActionButton matte="secondary" key={p.id} compact secondary title={`${p.name}${p.id===selfId?' (나)':` · 친구 ${people.findIndex(v=>v.id===p.id)}`} 전적 보기`} onPress={()=>setSecond(p.id)}/>)}
-   {people.length<2&&<Text style={styles.note}>수락된 친구가 아직 없어요.</Text>}
- </ScrollView>;
+type Slot = 0 | 1;
+
+export function FriendComparisonScreen({ people, selfId, onClose }: { people: { id: string; name: string }[]; selfId: string; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
+  const [ids, setIds] = useState<[string, string | null]>([selfId, null]);
+  const [slot, setSlot] = useState<Slot>(1);
+  const [showResult, setShowResult] = useState(false);
+  const left = people.find(p => p.id === ids[0]);
+  const right = people.find(p => p.id === ids[1]);
+  const otherId = ids[slot === 0 ? 1 : 0];
+
+  function choose(id: string) {
+    if (id === otherId) return;
+    setIds(slot === 0 ? [id, ids[1]] : [ids[0], id]);
+    if (slot === 0 && !ids[1]) setSlot(1);
+  }
+
+  function change(target: Slot) {
+    setSlot(target);
+    setShowResult(false);
+  }
+
+  if (showResult && left && right) {
+    const reversed = right.id === selfId;
+    return <FriendStatsScreen key={JSON.stringify(ids)}
+      friendId={reversed ? left.id : right.id} firstId={left.id !== selfId && !reversed ? left.id : undefined}
+      firstName={left.name} name={right.name} firstAccountId={left.id} secondAccountId={right.id} reverse={reversed}
+      onClose={() => setShowResult(false)} onChangeTarget={change} />;
+  }
+
+  return <ScrollView testID="web-stats" contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
+    <View style={styles.header}>
+      <ActionButton matte="secondary" compact secondary title="‹ 친구 목록" onPress={onClose} />
+      <Text accessibilityRole="header" style={styles.title}>상대 전적 비교</Text>
+    </View>
+    <View style={styles.slots}>
+      {([left, right] as const).map((person, i) => <Pressable key={i} accessibilityRole="button"
+        accessibilityLabel={i === 0 ? '첫 번째 대상 선택' : '두 번째 대상 선택'} accessibilityState={{ selected: i === slot }}
+        onPress={() => setSlot(i === 0 ? 0 : 1)} style={[styles.slot, i === slot && styles.selected]}>
+        <Text style={styles.note}>{i === 0 ? '첫 번째 대상' : '두 번째 대상'}</Text>
+        <Text numberOfLines={2} style={styles.name}>{person ? `${person.name}${person.id === selfId ? ' (나)' : ''}` : '선택하세요'}</Text>
+      </Pressable>)}
+    </View>
+    <ActionButton matte="primary" title="전적 비교하기" disabled={!left || !right} onPress={() => setShowResult(true)} />
+    <Text style={styles.note}>친구 두 명을 비교하려면 두 사람도 서로 친구여야 해요.</Text>
+    <Text accessibilityRole="header" style={styles.label}>{slot === 0 ? '첫 번째 대상' : '두 번째 대상'} 고르기</Text>
+    {people.length < 2 && <Text style={styles.note}>수락된 친구가 아직 없어요.</Text>}
+    {people.map(p => <Pressable key={p.id} accessibilityRole="button"
+      accessibilityState={{ selected: p.id === ids[slot], disabled: p.id === otherId }}
+      disabled={p.id === otherId} onPress={() => choose(p.id)}
+      style={[styles.person, p.id === ids[slot] && styles.selected, p.id === otherId && styles.unavailable]}>
+      <AnimalAvatar kind={animalFor(p.id)} size={32} />
+      <Text style={styles.personName}>{p.name}{p.id === selfId ? ' (나)' : ''}</Text>
+      {p.id === otherId && <Text style={styles.note}>다른 대상에 선택됨</Text>}
+    </Pressable>)}
+  </ScrollView>;
 }
-const styles=StyleSheet.create({content:{padding:20,gap:12,backgroundColor: outsideGame.background,flexGrow:1},title:{fontSize:18,color:outsideGame.text,fontWeight:'700'},note:{fontSize:13,lineHeight:20,color:outsideGame.text}});
+
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: 12, gap: 8, backgroundColor: outsideGame.background, flexGrow: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  title: { fontSize: 19, color: outsideGame.text, fontWeight: '800' },
+  note: { fontSize: 12, lineHeight: 18, color: outsideGame.text },
+  label: { fontSize: 15, color: outsideGame.text, fontWeight: '700' },
+  slots: { flexDirection: 'row', gap: 8 },
+  slot: { flex: 1, minWidth: 0, minHeight: 64, padding: 10, gap: 4, borderRadius: 8, backgroundColor: outsideGame.panel, borderWidth: 1, borderColor: outsideGame.border },
+  selected: { borderColor: '#C4B28C' },
+  name: { fontSize: 14, fontWeight: '700', color: outsideGame.text },
+  person: { minHeight: 48, padding: 8, gap: 8, flexDirection: 'row', alignItems: 'center', borderRadius: 8, backgroundColor: outsideGame.panel, borderWidth: 1, borderColor: outsideGame.border },
+  personName: { flex: 1, minWidth: 0, fontSize: 14, color: outsideGame.text },
+  unavailable: { backgroundColor: outsideGame.input },
+});

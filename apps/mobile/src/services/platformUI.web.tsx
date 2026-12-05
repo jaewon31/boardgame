@@ -5,7 +5,7 @@ import { TableButton } from '../design/TableButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AlertButton } from 'react-native';
 
-type Dialog = { title: string; message: string; buttons: AlertButton[]; copy?: string };
+type Dialog = { title: string; message: string; buttons: AlertButton[]; copy?: string; primaryShare?: boolean };
 let current: Dialog | null = null;
 const queue: Dialog[] = [], listeners = new Set<() => void>();
 const emit = () => listeners.forEach(fn => fn());
@@ -18,9 +18,10 @@ export const Alert = {
     show({title,message,buttons});
   },
 };
-async function copyFallback(text:string):Promise<void> {
-  return new Promise(resolve=>show({title:'복사·공유',message:'아래 내용을 복사해서 친구에게 전달해 주세요.',copy:text,buttons:[{text:'닫기',onPress:resolve}]}));
+async function copyFallback(text:string, primaryShare = false):Promise<void> {
+  return new Promise(resolve=>show({title:'복사·공유',message:'아래 내용을 복사해서 친구에게 전달해 주세요.',copy:text,primaryShare,buttons:[{text:'닫기',onPress:resolve}]}));
 }
+export function shareFriendCode(text: string) { return copyFallback(text, true); }
 async function writeClipboard(text:string) {
   let timer:ReturnType<typeof setTimeout>|undefined;
   try { await Promise.race([navigator.clipboard.writeText(text),new Promise<never>((_resolve,reject)=>{timer=setTimeout(()=>reject(new Error('Clipboard unavailable')),1500);})]); }
@@ -50,7 +51,7 @@ export function WebDialogs({ outside = false }: { outside?: boolean } = {}) {
   const body = <><Text style={styles.text}>{dialog.message}</Text>
       {dialog.copy!==undefined&&<><TextInput accessibilityLabel="복사할 내용" multiline readOnly value={dialog.copy} style={[styles.input, matte && { backgroundColor: outsideGame.input }]}/>
         <TableButton matte={matte ? "secondary" : undefined} title="내용 복사" onPress={()=>{void writeClipboard(dialog.copy!).then(()=>setCopyStatus('복사했어요.')).catch(()=>setCopyStatus('내용을 선택한 뒤 직접 복사해 주세요.'));}} />
-        {typeof navigator.share==='function'&&<TableButton matte={matte ? "secondary" : undefined} title="기기 공유" onPress={()=>{void navigator.share({text:dialog.copy}).catch(()=>setCopyStatus('공유를 완료하지 못했어요. 내용을 복사해 전달할 수 있어요.'));}} />}
+        {typeof navigator.share==='function'&&<TableButton matte={dialog.primaryShare ? "primary" : matte ? "secondary" : undefined} role={dialog.primaryShare ? "primary" : "secondary"} title="기기 공유" onPress={()=>{void navigator.share({text:dialog.copy}).catch(()=>setCopyStatus('공유를 완료하지 못했어요. 내용을 복사해 전달할 수 있어요.'));}} />}
         {!!copyStatus&&<Text accessibilityRole="status" style={styles.text}>{copyStatus}</Text>}</>}
     </>;
   return <Modal visible transparent animationType="fade" onRequestClose={cancel}>
