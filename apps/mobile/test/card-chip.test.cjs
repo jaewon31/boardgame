@@ -8,8 +8,9 @@ function load(file, imports) {
   vm.runInNewContext(code, { exports, require(id) { if (id in imports) return imports[id]; throw Error(`Unexpected import in ${file}: ${id}`); } });
   return exports;
 }
-const svg = { __esModule: true, default: 'Svg', Circle: 'Circle', Defs: 'Defs', G: 'G', Path: 'Path', Pattern: 'Pattern', Rect: 'Rect', Text: 'SvgText' };
-const base = { 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' }, react: { memo: f => f, useId: () => ':r1:' }, 'react-native': { Platform: { OS: 'android' } }, 'react-native-svg': svg };
+const svg = { __esModule: true, default: 'Svg', Circle: 'Circle', Defs: 'Defs', G: 'G', Image: 'SvgImage', Path: 'Path', Pattern: 'Pattern', Rect: 'Rect', Text: 'SvgText' };
+const backAsset = '../../assets/cards/classic-navy-back.png';
+const base = { [backAsset]: backAsset, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' }, react: { memo: f => f, useId: () => ':r1:' }, 'react-native': { Platform: { OS: 'android' } }, 'react-native-svg': svg };
 const chipStack = load('apps/mobile/src/services/chipStack.ts', {});
 const tokens = { fontStacks: { sans: 'sans' }, nativeFontFamily: { bold: 'TMInter-Bold' } };
 /** Expand function components and collect host nodes. */
@@ -40,7 +41,7 @@ test('pile columns are capped for drawing but keep the real counts', () => {
   assert.deepEqual([1, 25, 100, 1000, 5000, 50000].map(chipValueLabel), ['1', '25', '100', '1K', '5K', '50K']);
 });
 
-test('classic cards: ivory face, upright corner index, red/black suits, plain navy back', () => {
+test('classic cards: ivory face, upright corner index, red/black suits, shared navy back', () => {
   const { ClassicCardArtwork, rankLabel, cardInk } = load('apps/mobile/src/components/ClassicCard.tsx', base);
   for (const suit of ['s', 'h', 'd', 'c']) for (let rank = 2; rank <= 14; rank++) {
     const card = `${rank}${suit}`, all = nodes(ClassicCardArtwork({ card, width: 44 }));
@@ -55,10 +56,10 @@ test('classic cards: ivory face, upright corner index, red/black suits, plain na
   }
   for (const props of [{ back: true, card: '14s' }, {}]) {
     const all = nodes(ClassicCardArtwork({ ...props, width: 30 }));
-    // 2026-11-30: no lattice, emblem or gradient; only the thin ivory border around a navy field.
-    assert.deepEqual(all.map(n => n.type).join(), 'Svg,G,Rect,Rect');
-    assert.ok(all.some(n => n.type === 'Rect' && n.props.fill === cardInk.face));
-    assert.ok(all.some(n => n.type === 'Rect' && n.props.fill === cardInk.back));
+    assert.deepEqual(all.map(n => n.type).join(), 'Svg,SvgImage');
+    assert.equal(all[1].props.href, backAsset);
+    assert.equal(all[1].props.width, 100);
+    assert.equal(all[1].props.height, 140);
     assert.ok(!all.some(n => n.type === 'SvgText'), 'back never shows a rank');
   }
 });

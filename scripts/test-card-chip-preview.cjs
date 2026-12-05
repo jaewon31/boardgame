@@ -9,7 +9,7 @@ const serveOnly = process.argv.includes('--serve');
   const result = await build({ entryPoints: [path.join(root, 'apps/mobile/test/browser/card-chip-preview-fixture.jsx')], bundle: true, write: false,
     platform: 'browser', format: 'iife', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', global: 'globalThis' },
     resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.json'],
-    loader: { '.otf': 'dataurl', '.ttf': 'dataurl', '.woff': 'dataurl', '.jpg': 'dataurl' },
+    loader: { '.otf': 'dataurl', '.ttf': 'dataurl', '.woff': 'dataurl', '.jpg': 'dataurl', '.png': 'dataurl' },
     alias: { '@react-native/assets-registry/registry': path.join(root, 'node_modules/react-native-web/dist/modules/AssetRegistry/index.js'),
       'react-native': path.join(root, 'apps/mobile/test/browser/native-web-shim.js'),
       'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts'),
@@ -40,11 +40,12 @@ const serveOnly = process.argv.includes('--serve');
     check('mixed piles render', await page.getByTestId('mixed-stack').count() === 5);
     // 6-4-6: the legacy CardArtwork row is gone with the component; the adopted face is still checked below.
     check('adopted classic row present, legacy CardArtwork gone', await page.getByTestId('compare-classic').count() === 1 && await page.getByTestId('compare-legacy').count() === 0);
-    // Classic faces: ivory body, red/black suits, blue back, no pure white face.
+    // Classic faces: ivory body, red/black suits, PNG back, no pure white face.
     const fills = await page.getByTestId('compare-classic').locator('rect, path, circle').evaluateAll(n => n.map(e => (e.getAttribute('fill') || '').toUpperCase()));
     check('ivory face (no #FFFFFF face)', fills.includes('#F4EEDD') && !fills.includes('#FFFFFF'));
     check('red and black suits', fills.includes('#A61C2B') && fills.includes('#15181D'));
-    check('blue back', fills.includes('#1C3A72'));
+    const backs = await page.getByTestId('compare-classic').locator('svg image').evaluateAll(images => images.map(image => image.getAttribute('href')));
+    check('shared PNG card back', backs.length > 0 && new Set(backs).size === 1 && backs[0]?.startsWith('data:image/png'));
     // Performance: drawn SVG nodes for ten capped piles (one svg per pile).
     const perf = await page.getByTestId('perf-stack').evaluateAll(n => ({ svgs: n.reduce((a, e) => a + e.querySelectorAll('svg').length, 0), nodes: n.reduce((a, e) => a + e.querySelectorAll('svg *').length, 0) }));
     check(`10 piles = 10 svg (got ${perf.svgs})`, perf.svgs === 10);
@@ -52,11 +53,11 @@ const serveOnly = process.argv.includes('--serve');
     await page.getByRole('button', { name: '다시 뒤집기' }).click();
     await page.waitForTimeout(450);
     check('round 1 / adopted rows side by side', (await Promise.all(['round1', 'adopted'].map(k => page.getByTestId(`tune-${k}`).count()))).every(n => n === 1));
-    // Adopted face: heavier index than round 1; the plain back has no pattern, emblem or gradient.
+    // Adopted face: heavier index than round 1; the back uses one raster node.
     const strokes = await Promise.all(['round1', 'adopted'].map(k => page.getByTestId(`tune-${k}`).locator('text').first().getAttribute('stroke-width')));
     check(`index weight round1 ${strokes[0]} < adopted ${strokes[1]}`, Number(strokes[1]) > Number(strokes[0]));
-    const back = await page.getByTestId('compare-classic').evaluate(e => ({ patterns: e.querySelectorAll('pattern, linearGradient, radialGradient').length, fills: [...e.querySelectorAll('svg')].pop().querySelectorAll('*').length }));
-    check(`plain back: no pattern/gradient (${back.patterns}), border + navy only (${back.fills} nodes)`, back.patterns === 0 && back.fills <= 3);
+    const backNodes = await page.getByTestId('compare-classic').locator('svg image').evaluateAll(images => images.map(image => image.parentElement.childElementCount));
+    check('back uses a single artwork node', backNodes.length > 0 && backNodes.every(count => count === 1));
     /** Static table checks at the current viewport (real artwork + stageLayout geometry). */
     async function tableChecks(w) {
       for (const [n, bets] of [[6, 3], [10, 5]]) {

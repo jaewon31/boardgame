@@ -1,19 +1,19 @@
 import { memo } from 'react';
 import { Platform } from 'react-native';
-import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Image as SvgImage, Path, Rect, Text as SvgText } from 'react-native-svg';
 import type { Card } from '@boardgame/shared';
 
-// Table Mate classic card (preview stage, not wired into the game yet). Same props as CardArtwork so the
-// game can switch by swapping the component. Drawn upright (no table perspective), one layout at every size:
+// Table Mate classic card. Drawn upright (no table perspective), one layout at every size:
 // a large corner index (rank + suit) for small sizes and a large suit at the lower right, as on the concept board.
 // Presentation only: card values come from the server state as before.
+
+const classicNavyBack = require('../../assets/cards/classic-navy-back.png');
 
 export const cardInk = {
   face: '#F4EEDD', // ivory, not paper white
   edge: '#CDBE9C',
   red: '#A61C2B',
   black: '#15181D',
-  back: '#1C3A72',
 } as const;
 
 /** Suit shapes on a 24-unit box centred at 0,0 (classic proportions, original drawing). */
@@ -77,17 +77,11 @@ function Face({ card, spec }: { card: Card; spec: ClassicFaceSpec }) {
   </G>;
 }
 
-/** Back (2026-11-30 decision): plain navy field inside the thin ivory card border. No pattern, emblem or gradient. */
-function Back() {
-  return <G>
-    <Rect x={0.75} y={0.75} width={98.5} height={138.5} rx={7} fill={cardInk.face} stroke={cardInk.edge} strokeWidth={1.2} />
-    <Rect x={6} y={6} width={88} height={128} rx={4} fill={cardInk.back} />
-  </G>;
-}
-
 /** SVG content in a 100×140 box (for embedding); a missing card draws the back. */
 export function ClassicCardDrawing({ card, back = false, spec = faceAdopted }: { card?: Card; back?: boolean; spec?: ClassicFaceSpec }) {
-  return back || !card ? <Back /> : <Face card={card} spec={spec} />;
+  return back || !card
+    ? <SvgImage href={classicNavyBack} width={100} height={140} />
+    : <Face card={card} spec={spec} />;
 }
 
 /** Card artwork with a fixed face spec; same props as CardArtwork ({ card, back, width }). */
