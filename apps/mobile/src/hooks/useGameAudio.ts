@@ -32,6 +32,7 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   const players = useMemo(() => ({ deal, check, call, bet, raise, fold, flopReveal, turnReveal, riverReveal, cardShow, potCollect, victory, myTurn, warning, shuffle, allIn }),
     [deal, check, call, bet, raise, fold, flopReveal, turnReveal, riverReveal, cardShow, potCollect, victory, myTurn, warning, shuffle, allIn]);
   const [level, setLevelState] = useState(DEFAULT_MASTER_LEVEL), [muted, setMutedState] = useState(false);
+  const [gameEnabled, setGameEnabledState] = useState(true);
   const [gains, setGains] = useState({ ...defaultSoundGains });
   const [loaded, setLoaded] = useState(false), [ready, setReady] = useState(false);
   const [active, setActive] = useState(AppState.currentState === 'active');
@@ -57,8 +58,8 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   const writes = useRef(Promise.resolve());
   const mix = useRef({ level, gains });
   mix.current = { level, gains };
-  const gate = useRef({ loaded, ready, muted, level, connected, previewOpen });
-  gate.current = { loaded, ready, muted, level, connected, previewOpen };
+  const gate = useRef({ loaded, ready, muted, gameEnabled, level, connected, previewOpen });
+  gate.current = { loaded, ready, muted, gameEnabled, level, connected, previewOpen };
   const scheduler = useMemo(() => new AudioScheduler({
     player: sound => players[sound],
     gain: sound => playerGain(mix.current.level, mix.current.gains[sound]),
@@ -84,6 +85,7 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
       const value = JSON.parse(raw);
       if (typeof value.level === 'number' && value.level >= 0 && value.level <= 1) setLevelState(value.level);
       if (typeof value.muted === 'boolean') setMutedState(value.muted);
+      if (typeof value.gameEnabled === 'boolean') setGameEnabledState(value.gameEnabled);
       setGains(readSoundGains(value.gains));
     }).catch(() => { if (live) setError('소리 설정을 불러오지 못했어요.'); }).finally(() => { if (live) setLoaded(true); });
     void setAudioModeAsync({ playsInSilentMode: false, shouldPlayInBackground: false, allowsRecording: false, interruptionMode: 'mixWithOthers' })
@@ -97,7 +99,7 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
         events.current.update(null, null, false, Date.now());
       } else {
         const current = gate.current;
-        scheduler.setEnabled(current.loaded && current.ready && !current.muted && current.level > 0 && (current.connected || current.previewOpen));
+        scheduler.setEnabled(current.loaded && current.ready && !current.muted && current.gameEnabled && current.level > 0 && (current.connected || current.previewOpen));
       }
       setActive(state === 'active');
     });
@@ -108,15 +110,15 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   useEffect(() => {
     if (!loaded) return;
     let live = true;
-    const raw = JSON.stringify({ level, muted, gains });
+    const raw = JSON.stringify({ level, muted, gameEnabled, gains });
     writes.current = writes.current.then(() => settingsStorage.setItemAsync('table-audio', raw))
       .catch(() => { if (live) setError('소리 설정을 저장하지 못했어요.'); });
     return () => { live = false; };
-  }, [level, muted, gains, loaded]);
+  }, [level, muted, gameEnabled, gains, loaded]);
   useEffect(() => {
-    scheduler.setEnabled(loaded && ready && !muted && level > 0 && active && (connected || previewOpen));
+    scheduler.setEnabled(loaded && ready && !muted && gameEnabled && level > 0 && active && (connected || previewOpen));
     scheduler.refreshVolumes();
-  }, [scheduler, loaded, ready, muted, level, gains, active, connected, previewOpen]);
+  }, [scheduler, loaded, ready, muted, gameEnabled, level, gains, active, connected, previewOpen]);
   useLayoutEffect(() => {
     if (!previewMode.current) scheduler.cancel();
   }, [scheduler, hand?.id, playerId]);
@@ -142,6 +144,11 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
     if (value) scheduler.setEnabled(false);
     setMutedState(value);
   }
+  function setGameEnabled(value: boolean) {
+    gate.current.gameEnabled = value;
+    if (!value) scheduler.setEnabled(false);
+    setGameEnabledState(value);
+  }
   function setLevel(value: number) {
     if (!Number.isFinite(value)) return;
     const next = Math.max(0, Math.min(1, value));
@@ -159,7 +166,7 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
     setPreviewOpen(open);
   }, [scheduler]);
   const previews = useRef(0);
-  return { presentation, level, muted, gains, loaded, error, setLevel, setMuted, setSoundGain, setPreviewMode,
+  return { presentation, level, muted, gameEnabled, setGameEnabled, gains, loaded, error, setLevel, setMuted, setSoundGain, setPreviewMode,
     preview: (sound: GameSound = 'myTurn') => scheduler.preview({ id: `preview:${++previews.current}`, sound }) };
 }
 export type GameAudio = ReturnType<typeof useGameAudio>;

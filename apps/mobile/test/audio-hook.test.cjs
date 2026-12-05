@@ -176,3 +176,40 @@ test('rapid CHECK previews cancel stale seek without double-starting the same vo
   h.players[1].finish();h.audio.preview('check');await h.flush();assert.equal(h.players[1].plays,2);
   h.dispose();
 });
+
+
+test('game sound preference gates playback independently of master and survives reload with legacy gains', async () => {
+  const h = harness(JSON.stringify({ level: 0.4, muted: false, gains: { call: 0.2 } }));
+  await h.flush();
+  assert.equal(h.audio.gameEnabled, true);
+  let finishSeek;
+  h.players[2].seek = () => new Promise(resolve => { finishSeek = resolve; });
+  h.audio.preview('call');
+  h.audio.setGameEnabled(false);
+  finishSeek();
+  await h.flush();
+  assert.equal(h.players[2].plays, 0);
+  h.audio.setMuted(true);
+  await h.flush();
+  h.audio.setMuted(false);
+  await h.flush();
+  h.audio.preview('call');
+  await h.flush();
+  assert.equal(h.players[2].plays, 0);
+  const saved = h.writes.at(-1);
+  assert.equal(saved.gameEnabled, false);
+  assert.equal(saved.muted, false);
+  assert.equal(saved.level, 0.4);
+  assert.equal(saved.gains.call, 0.2);
+  h.dispose();
+
+  const restored = harness(JSON.stringify(saved));
+  await restored.flush();
+  assert.equal(restored.audio.gameEnabled, false);
+  restored.audio.setGameEnabled(true);
+  await restored.flush();
+  restored.audio.preview('call');
+  await restored.flush();
+  assert.equal(restored.players[2].plays, 1);
+  restored.dispose();
+});

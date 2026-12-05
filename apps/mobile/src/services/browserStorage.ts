@@ -62,6 +62,7 @@ export function validBrowserSettings(key: string, value: string): boolean {
     const data = JSON.parse(value);
     return !!data && typeof data === 'object' && !Array.isArray(data)
       && typeof data.muted === 'boolean' && typeof data.level === 'number' && data.level >= 0 && data.level <= 1
+      && (data.gameEnabled === undefined || typeof data.gameEnabled === 'boolean')
       && !!data.gains && typeof data.gains === 'object' && !Array.isArray(data.gains)
       && Object.values(data.gains).every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1);
   } catch { return false; }
