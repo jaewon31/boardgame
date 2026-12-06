@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { outsideGame } from '../design/outsideGame';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { EMOTE_IDS, THROW_IDS, type ReactionId } from '@boardgame/shared';
 import { REACTION_EMOJI, REACTION_LABEL } from '../services/social';
@@ -68,7 +69,7 @@ export function ReactionPicker({ mode, at, width, ready, onPick, onClose }: { mo
 const styles = StyleSheet.create({
   bubble: { position: 'absolute', width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center', zIndex: 20 },
   emoji: { fontSize: 24, lineHeight: 30, textAlign: 'center' },
-  picker: { position: 'absolute', zIndex: 25, flexDirection: 'row', padding: 6, borderRadius: 24, backgroundColor: '#14271FEE', borderWidth: 1, borderColor: '#3F5D4E' },
+  picker: { position: 'absolute', zIndex: 25, flexDirection: 'row', padding: 6, borderRadius: 24, backgroundColor: outsideGame.panel, borderWidth: 1, borderColor: outsideGame.border },
   choice: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
   cooling: { opacity: .35 },
 });

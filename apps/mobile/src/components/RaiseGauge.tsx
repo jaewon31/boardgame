@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { PanResponder, Platform, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { PanResponder, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { gaugeRatio, gaugeValue } from '../services/betting';
 
 // Vertical drag gauge: bottom = minimum legal total, top = maximum (all-in). Dragging only changes the
@@ -19,8 +19,8 @@ interface Props {
   /** Label for the current value (already in the chosen unit). */
   label: (value: number) => string;
   onChange: (value: number) => void;
-  /** Omitted = today's look (the game passes nothing). */
-  look?: GaugeLook;
+  /** The drawing (6-5-6: required; every caller passes the metal look, the unused green default skin was removed). */
+  look: GaugeLook;
 }
 /** Thumb half-height: the thumb centre travels between these insets, so the very ends snap to min/max. */
 const PAD = 7;
@@ -48,28 +48,20 @@ export function RaiseGauge({ min, max, value, disabled, label, onChange, look }:
   }), []);
   const ratio = gaugeRatio(value, min, max);
   // The skinned look also exposes the value to web screen readers (react-native-web drops accessibilityValue).
-  const webValue = look && Platform.OS === 'web' ? { 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': label(value) } : {};
-  return <View style={look ? look.wrap : styles.wrap}>
-    {look ? look.edge(label(max), 'max') : <Text style={styles.edge}>{label(max)}</Text>}
+  const webValue = Platform.OS === 'web' ? { 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': label(value) } : {};
+  return <View style={look.wrap}>
+    {look.edge(label(max), 'max')}
     <View testID="raise-gauge" accessibilityRole="adjustable" accessibilityLabel="베팅 금액 게이지" accessibilityValue={{ min, max, now: value, text: label(value) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={e => { const step = Math.max(1, Math.round((max - min) / 20)); onChange(Math.min(max, Math.max(min, value + (e.nativeEvent.actionName === 'increment' ? step : -step)))); }}
       {...webValue}
-      onLayout={e => setHeight(e.nativeEvent.layout.height)} style={[look ? look.track : styles.track, disabled && styles.disabled, Platform.OS === 'web' && styles.webNoScroll]} {...responder.panHandlers}>
-      {look ? height > 0 && look.body(height, ratio, PAD) : <>
-        <View pointerEvents="none" style={[styles.fill, { height: `${ratio * 100}%` }]} />
-        <View pointerEvents="none" style={[styles.thumb, { bottom: `${ratio * 100}%` }]} />
-      </>}
+      onLayout={e => setHeight(e.nativeEvent.layout.height)} style={[look.track, disabled && styles.disabled, Platform.OS === 'web' && styles.webNoScroll]} {...responder.panHandlers}>
+      {height > 0 && look.body(height, ratio, PAD)}
     </View>
-    {look ? look.edge(label(min), 'min') : <Text style={styles.edge}>{label(min)}</Text>}
+    {look.edge(label(min), 'min')}
   </View>;
 }
 const styles = StyleSheet.create({
-  wrap: { width: 64, alignItems: 'center', gap: 6, alignSelf: 'stretch' },
-  track: { flex: 1, minHeight: 160, width: 36, borderRadius: 18, backgroundColor: '#0B1A13', borderWidth: 1, borderColor: '#3C5946', overflow: 'visible', justifyContent: 'flex-end' },
-  fill: { position: 'absolute', left: 0, right: 0, bottom: 0, borderRadius: 18, backgroundColor: '#3C5946' },
-  thumb: { position: 'absolute', left: -6, right: -6, height: 14, marginBottom: -7, borderRadius: 7, backgroundColor: '#E3C98A' },
-  edge: { color: '#9CB6A9', fontSize: 10, textAlign: 'center' },
   disabled: { opacity: .4 },
   // Web: keep touch drags on the gauge from scrolling or zooming the page.
   webNoScroll: { touchAction: 'none', userSelect: 'none', cursor: 'ns-resize' } as object,

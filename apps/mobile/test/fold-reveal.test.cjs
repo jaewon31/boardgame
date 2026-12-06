@@ -20,6 +20,10 @@ function compile(file, imports = {}) {
     if (id === '../design/MetalIcon') return designModules['../design/MetalIcon'];
     if (id === './GameInformation') return require('./game-information-harness.cjs').components;
     if (id === '../services/gameInformation') return require('./game-information-harness.cjs').info;
+    // 6-5-6: shared fonts / Reduce Motion / metal glyph stand-ins for components that now use them.
+    if (id === '../design/tokens') return { font: () => ({}) };
+    if (id === '../hooks/useReducedMotion') return { useReducedMotion: () => false };
+    if (id === '../design/MetalIcon') return { MetalGlyph: 'MetalGlyph', MetalIconButton: 'MetalIconButton', MetalLabelButton: 'MetalLabelButton' };
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;

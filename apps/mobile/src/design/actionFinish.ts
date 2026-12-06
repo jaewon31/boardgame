@@ -2,6 +2,7 @@
 // References: docs/design/references/raise-panel-prototype.png (sheet), unified-button-system.png (buttons). React-free so unit
 // tests can load it directly. Pressed = darker only: no translate, no size or thickness change.
 import { ICON_LOOKS } from './functionIcons';
+import { outsideGame } from './outsideGame';
 
 export type GemTone = 'fold' | 'call' | 'raise' | 'allIn' | 'approve' | 'decline' | 'neutral';
 export interface GemLook {
@@ -16,13 +17,13 @@ export interface GemLook {
 export const ACTION_MATTE = {
   fold: { fill: '#8C303E', pressed: '#772735', ink: '#F5E9E2' },
   call: { fill: '#39444F', pressed: '#303A44', ink: '#F0ECE2' },
-  raise: { fill: '#C4B28C', pressed: '#B2A07E', ink: '#1C1D20' },
+  raise: { fill: outsideGame.primary, pressed: '#B2A07E', ink: outsideGame.primaryText },
   allIn: { fill: '#5B4669', pressed: '#4F3C5E', ink: '#F4ECF7' },
   neutral: { fill: '#303439', pressed: '#292D32', ink: '#E9E4D8' },
   disabled: { fill: '#292C30', pressed: '#292C30', ink: '#A5A29A' },
 } as const;
 export type ActionMatteTone = Exclude<keyof typeof ACTION_MATTE, 'disabled'>;
-export const ACTION_SELECTION = '#DCC38F';
+export const ACTION_SELECTION = outsideGame.selection;
 
 /** Thin champagne border shared by every dark face (tokens.gold.base). */
 export const FACE_EDGE = '#C9A75A';
@@ -106,7 +107,7 @@ export function gaugeDock({ bottom, top, xs, obstacles, min = GAUGE_DOCK.min, ma
 export const GAUGE_METAL = {
   groove: 10, thumbW: 30, thumbH: 18,
   grooveFill: '#1A1C1F', rim: '#625A49', fill: '#A79673',
-  thumb: '#C4B28C', thumbEdge: '#3B2A0E',
+  thumb: outsideGame.primary, thumbEdge: '#3B2A0E',
   tick: 'rgba(227,201,138,0.42)',
-  pill: { fill: '#07130D', border: 'rgba(201,167,90,0.7)', text: '#E6D3A3' },
+  pill: { fill: outsideGame.input, border: 'rgba(201,167,90,0.7)', text: '#E6D3A3' },
 } as const;

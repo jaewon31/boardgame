@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { font } from '../design/tokens';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { outsideGame } from '../design/outsideGame';
@@ -147,12 +148,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: outsideGame.background },
   content: { flex: 1, minHeight: 0, paddingHorizontal: 12, width: '100%', maxWidth: 600, alignSelf: 'center', gap: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  title: { fontSize: 21, fontWeight: '800', color: outsideGame.text },
+  title: { ...font('bold'), fontSize: 21, color: outsideGame.text },
   headerSpacer: { width: 52 },
-  label: { fontSize: 14, fontWeight: '700', color: outsideGame.text },
-  note: { fontSize: 12, color: outsideGame.text, lineHeight: 18 },
+  label: { ...font('bold'), fontSize: 14, color: outsideGame.text },
+  note: { ...font('regular'), fontSize: 12, color: outsideGame.text, lineHeight: 18 },
   myCode: { backgroundColor: outsideGame.panel, padding: 12, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  code: { fontSize: 17, fontWeight: '800', letterSpacing: 1, color: '#DFC98D' },
+  code: { ...font('bold'), fontSize: 17, letterSpacing: 1, color: '#DFC98D' },
   tabs: { flexDirection: 'row', gap: 6 },
   tab: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', backgroundColor: outsideGame.input, borderRadius: 8, borderWidth: 1, borderColor: outsideGame.border },
   selected: { backgroundColor: outsideGame.panel, borderColor: '#C4B28C' },
@@ -161,11 +162,11 @@ const styles = StyleSheet.create({
   friend: { backgroundColor: outsideGame.panel, borderRadius: 8, padding: 8, gap: 8 },
   friendRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 },
   identity: { flex: 1, minWidth: 0 },
-  name: { color: outsideGame.text, fontSize: 14, fontWeight: '700' },
+  name: { ...font('bold'), color: outsideGame.text, fontSize: 14 },
   more: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: '#303439', borderRadius: 7 },
-  moreText: { color: outsideGame.text, fontSize: 21 },
-  empty: { backgroundColor: outsideGame.panel, borderRadius: 8, padding: 14, color: outsideGame.text, fontSize: 13, lineHeight: 21 },
+  moreText: { ...font('regular'), color: outsideGame.text, fontSize: 21 },
+  empty: { ...font('regular'), backgroundColor: outsideGame.panel, borderRadius: 8, padding: 14, color: outsideGame.text, fontSize: 13, lineHeight: 21 },
   add: { backgroundColor: outsideGame.panel, padding: 12, borderRadius: 8, gap: 8 },
-  input: { minHeight: 50, color: outsideGame.text, fontSize: 17, letterSpacing: 1.5, backgroundColor: outsideGame.input, borderColor: outsideGame.border, borderWidth: 1, borderRadius: 8, padding: 12 },
-  message: { fontSize: 12, lineHeight: 18, color: '#E7D4A8' },
+  input: { ...font('regular'), minHeight: 50, color: outsideGame.text, fontSize: 17, letterSpacing: 1.5, backgroundColor: outsideGame.input, borderColor: outsideGame.border, borderWidth: 1, borderRadius: 8, padding: 12 },
+  message: { ...font('regular'), fontSize: 12, lineHeight: 18, color: '#E7D4A8' },
 });

@@ -1,4 +1,5 @@
 import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 import { BRAND_NAME } from '../brand';
 import { signed } from '../services/handReview';
 import { useState } from 'react';
@@ -74,17 +75,17 @@ export function RoomRecords({ room, iconOnly = false, onReview }: { room: LobbyR
   </>;
 }
 const styles = StyleSheet.create({
-  net: { color: outsideGame.text, fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  net: { ...font('bold'), color: outsideGame.text, fontSize: 14, fontVariant: ['tabular-nums'] },
   gain: { color: '#9BE38B' }, loss: { color: '#FF9C9C' },
   body: { flexGrow: 0, flexShrink: 1 }, entries: { gap: 8 },
   overlay: { flex: 1, backgroundColor: '#000B', paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
   panel: { width: '100%', maxWidth: 480, maxHeight: '100%', backgroundColor: outsideGame.panel, borderRadius: 16, padding: 12, gap: 8 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between' },
   grow: { flex: 1 },
-  title: { color: '#FAF6E9', fontSize: 17, fontWeight: '700' },
-  note: { color: '#A8B6AD', fontSize: 11 },
+  title: { ...font('bold'), color: '#FAF6E9', fontSize: 17 },
+  note: { ...font('regular'), color: outsideGame.textMuted, fontSize: 11 },
   entry: { backgroundColor: outsideGame.input, borderRadius: 8, padding: 8, gap: 3 },
-  name: { color: '#FAF6E9', fontSize: 14, fontWeight: '600' },
-  empty: { color: '#A8B6AD', paddingVertical: 20, textAlign: 'center' },
-  error: { color: '#FFC09E', fontSize: 12 },
+  name: { ...font('semibold'), color: '#FAF6E9', fontSize: 14 },
+  empty: { color: outsideGame.textMuted, paddingVertical: 20, textAlign: 'center' },
+  error: { ...font('regular'), color: '#FFC09E', fontSize: 12 },
 });

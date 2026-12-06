@@ -1,4 +1,6 @@
 import { serverClockNow, turnRemaining } from '../services/gameInformation';
+import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 import { useBettingUnit } from '../hooks/useBettingUnit';
 import { SoundSettings } from '../components/SoundSettings';
 import type { GameAudio } from '../hooks/useGameAudio';
@@ -146,10 +148,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#0B0908' },
   // 6-3 in-game chrome: one slim header, overlays on the room backdrop, the table fills everything between.
   header: { height: 48, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0B0908', borderBottomWidth: 1, borderBottomColor: 'rgba(185,146,74,0.18)' },
-  meta: { color: '#9CA7A3', fontSize: 10, lineHeight: 13 }, title: { color: '#F4F0E6', fontSize: 14, lineHeight: 18, fontWeight: '600' }, 
+  meta: { ...font('regular'), color: outsideGame.textMuted, fontSize: 10, lineHeight: 13 }, title: { ...font('semibold'), color: '#F4F0E6', fontSize: 14, lineHeight: 18 },
   ribbon: { position: 'absolute', top: 4, flexDirection: 'row', alignItems: 'center', gap: 4, zIndex: 4 },
   srOnly: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' },
-  status: { flexShrink: 1, color: gold.light, fontSize: 12, lineHeight: 16, fontWeight: '600', backgroundColor: 'rgba(6,10,9,0.66)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
+  status: { ...font('semibold'), flexShrink: 1, color: gold.light, fontSize: 12, lineHeight: 16, backgroundColor: 'rgba(6,10,9,0.66)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
   chat: { position: 'absolute', bottom: 4, zIndex: 4 },
   table: { flex: 1, minHeight: 0, width: '100%' },
   // Fixed bar area (8 + 52 + 8): nothing a button opens changes it, so the table keeps its size.
@@ -159,6 +161,6 @@ const styles = StyleSheet.create({
   notes: { gap: 2 },
   notesAboveActions: { position: 'absolute', left: 10, right: 10, bottom: '100%', marginBottom: 6 },
   noteBox: { backgroundColor: 'rgba(6,10,9,0.86)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
-  error: { color: '#FFB4AA', fontSize: 12 }, text: { color: '#B2C4B8', fontSize: 12 },
-  row: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between' }, grow: { flex: 1 },
+  error: { ...font('regular'), color: '#FFB4AA', fontSize: 12 }, text: { ...font('regular'), color: outsideGame.textMuted, fontSize: 12 },
+  grow: { flex: 1 },
 });

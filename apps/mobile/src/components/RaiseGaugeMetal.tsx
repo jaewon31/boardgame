@@ -3,6 +3,7 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import { GAUGE_DOCK, GAUGE_METAL } from '../design/actionFinish';
+import { font } from '../design/tokens';
 import { RaiseGauge, type GaugeLook } from './RaiseGauge';
 
 const W = 44;
@@ -26,7 +27,7 @@ const styles = StyleSheet.create({
   pill: { minWidth: 56, maxWidth: 64, height: 20, borderRadius: 10, paddingHorizontal: 4, backgroundColor: GAUGE_METAL.pill.fill, borderWidth: 1, borderColor: GAUGE_METAL.pill.border, alignItems: 'center', justifyContent: 'center' },
   dock: { width: GAUGE_DOCK.col, alignItems: 'center' },
   capsule: { position: 'absolute', left: 6, right: 6, top: 8, bottom: 8, borderRadius: 26, backgroundColor: 'rgba(4,9,7,0.72)', borderWidth: 1, borderColor: 'rgba(201,167,90,0.38)' },
-  pillText: { color: GAUGE_METAL.pill.text, fontSize: 10, lineHeight: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  pillText: { ...font('semibold'), color: GAUGE_METAL.pill.text, fontSize: 10, lineHeight: 13, fontVariant: ['tabular-nums'] },
 });
 /**
  * 6-4-3 revision: the gauge standing on its own beside the raise sheet. Same RaiseGauge (gesture, values, min/max

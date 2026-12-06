@@ -1,4 +1,5 @@
 import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 import { StyleSheet, Text, View } from 'react-native';
 import type { LobbyRoom } from '@boardgame/shared';
 import { formatNet, profitBoard, profitSupported } from '../services/profit';
@@ -22,11 +23,11 @@ const styles = StyleSheet.create({
   board: { gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingHorizontal: 8, backgroundColor: outsideGame.panel, borderRadius: 10 },
   me: { borderWidth: 1, borderColor: '#DDC88F' },
-  rank: { width: 20, color: '#D5BD7F', fontWeight: '700', fontSize: 12, textAlign: 'center' },
-  name: { flex: 1, color: '#FAF6E9', fontSize: 13 },
-  net: { color: '#C8D2C2', fontSize: 13, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  rank: { ...font('bold'), width: 20, color: '#D5BD7F', fontSize: 12, textAlign: 'center' },
+  name: { ...font('regular'), flex: 1, color: '#FAF6E9', fontSize: 13 },
+  net: { ...font('bold'), color: '#C8D2C2', fontSize: 13, fontVariant: ['tabular-nums'] },
   up: { color: '#9BE38B' },
   down: { color: '#FF9C9C' },
   unknown: { color: '#7E9587', fontWeight: '400' },
-  note: { color: '#A8B6AD', fontSize: 11, lineHeight: 16 },
+  note: { ...font('regular'), color: outsideGame.textMuted, fontSize: 11, lineHeight: 16 },
 });

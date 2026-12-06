@@ -36,11 +36,16 @@ const MEASURE = () => {
   const cardSvgs = tableSvgs.filter(s => s.getAttribute('viewBox') === '0 0 100 140');
   const backs = cardSvgs.filter(s => s.querySelector('image[href]')).length;
   const ivory = cardSvgs.filter(s => [...s.querySelectorAll('rect')].some(r => (r.getAttribute('fill') || '').toUpperCase() === '#F4EEDD')).length;
-  // Text-only pills (data-bet-variant=text, last-resort size on a crowded small table) carry no chip art by design.
-  const pills = all('[data-testid="seat-bet"], [data-testid="hero-bet"]').filter(e => e.getAttribute('data-bet-variant') !== 'text');
+  // Text-only pills carry no chip art by design: 'text' (the amount alone) and, since 6-4-6 (FT-UI-025), 'short' (the amount
+  // written short, 1M / 45K). 6-5-6 (R656-05): those are checked for what they must be instead of being counted as missing
+  // art — no chip picture, a visible label, and for 'short' a label shorter than the full amount (the accessible name).
+  const allPills = all('[data-testid="seat-bet"], [data-testid="hero-bet"]');
+  const textOnly = e => ['text', 'short'].includes(e.getAttribute('data-bet-variant'));
+  const pills = allPills.filter(e => !textOnly(e));
   const betSvgs = pills.filter(e => e.querySelector('svg')).length;
   const bets = pills.length;
-  return { vw: innerWidth, vh: innerHeight, docW: document.documentElement.scrollWidth, scroll: !!scroller, items, truncated, cards: cardSvgs.length, ivory, backs, bets, betSvgs,
+  const textPills = allPills.filter(textOnly).map(e => ({ variant: e.getAttribute('data-bet-variant'), label: e.textContent, full: e.getAttribute('aria-label') ?? '', art: !!e.querySelector('svg') }));
+  return { vw: innerWidth, vh: innerHeight, docW: document.documentElement.scrollWidth, scroll: !!scroller, items, truncated, cards: cardSvgs.length, ivory, backs, bets, betSvgs, textPills,
     betTexts: all('[data-testid="seat-bet"], [data-testid="hero-bet"]').map(e => e.textContent) };
 };
 function analyse(m) {
@@ -112,9 +117,14 @@ function analyse(m) {
         // Each classic card uses the ivory SVG face or the shared PNG back.
         if (m.cards === 0 || m.ivory + m.backs !== m.cards) problems.push(`cards not in the classic design ${m.ivory + m.backs}/${m.cards}`);
         if (m.bets && m.betSvgs < m.bets) problems.push(`bets without chip art ${m.betSvgs}/${m.bets}`);
+        for (const t of m.textPills) {
+          if (t.art) problems.push(`text-only bet (${t.variant}) draws chip art: ${t.label}`);
+          if (!t.label.trim()) problems.push(`text-only bet (${t.variant}) without an amount`);
+          if (t.variant === 'short' && !(t.label.length < t.full.length)) problems.push(`short bet label not shorter than the full amount: ${t.label} / ${t.full}`);
+        }
       }
       await page.screenshot({ path: path.join(out, file) });
-      shots.push({ file, scenario, seats, viewport: `${w}x${h}`, problems, scroll: m.scroll, cards: m.cards, ivory: m.ivory, backs: m.backs, bets: m.bets, betSvgs: m.betSvgs, betTexts: m.betTexts });
+      shots.push({ file, scenario, seats, viewport: `${w}x${h}`, problems, scroll: m.scroll, cards: m.cards, ivory: m.ivory, backs: m.backs, bets: m.bets, betSvgs: m.betSvgs, textPills: m.textPills, betTexts: m.betTexts });
     }
     // Feature spot checks at 390 × 844 (10 seats).
     const feature = async (name, scenario, act, verify) => {

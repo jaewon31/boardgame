@@ -1,11 +1,11 @@
 import { matteInk, type MatteRole } from './outsideGame';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View,
   type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { border, colors, gold, gradients, layout, radius, shadows, space, typography, type ButtonTone } from './tokens';
-import { GemSurface } from './GemSurface';
-import { GEM_LOOKS, type GemTone } from './actionFinish';
+import { GemSurface, TONE_FALLBACK } from './GemSurface';
+import { ACTION_MATTE, GEM_LOOKS, type GemTone } from './actionFinish';
 
 /** 6-5-1 (FT-UI-031): every design button draws the shared flat face. 'gold' (legacy primary) is the champagne face;
  * general app buttons pass 'approve' / 'neutral' (deep green) and destructive ones 'danger' (ruby). */
@@ -45,8 +45,6 @@ export function ActionSurface({ tone, selected = false, disabled, style, childre
   Omit<PressableProps, 'style' | 'children'> & { tone: ButtonTone; selected?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode }) {
   return <GemSurface {...props} tone={FACE_TONE[tone]} selected={selected} disabled={!!disabled} style={style}>{children}</GemSurface>;
 }
-/** Label style for a button tone (colour + legibility shadow). */
-export const buttonLabel = (tone: ButtonTone) => faceInk(FACE_TONE[tone]);
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   title: string; detail?: string; tone?: ButtonTone; busy?: boolean; selected?: boolean;
@@ -54,15 +52,16 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
 }
 export function Button({ matte, title, detail, tone = 'gold', busy = false, selected, compact = false,
   icon, disabled, style, accessibilityState, onFocus, onBlur, ...props }: ButtonProps & { matte?: MatteRole }) {
-  const [focused, setFocused] = useState(false);
   const blocked = !!disabled || busy;
-  const face = FACE_TONE[tone], ink = matte ? matteInk(matte, !!disabled) : faceInk(face);
+  // 6-5-6 (R656-14): without `matte` the face falls back like GemSurface (D-plan / action Matte), so the label follows it.
+  const face = FACE_TONE[tone], fallback = TONE_FALLBACK[face], used = matte ?? fallback.matte;
+  const ink = used ? matteInk(used, !!disabled) : fallback.actionMatte ? { color: ACTION_MATTE[disabled ? 'disabled' : fallback.actionMatte].ink } : faceInk(face);
   // Busy keeps full strength (only disabled greys); selected and keyboard focus show the champagne ring.
-  return <GemSurface {...props} matte={matte} tone={face} selected={!!selected || focused} disabled={blocked} dim={!!disabled}
+  return <GemSurface {...props} matte={matte} tone={face} selected={!!selected} disabled={blocked} dim={!!disabled}
     accessibilityLabel={props.accessibilityLabel ?? [title, detail].filter(Boolean).join(' ')}
     accessibilityState={{ ...accessibilityState, selected, disabled: blocked, busy }}
     {...(Platform.OS === 'web' ? { 'aria-pressed': selected, 'aria-busy': busy, 'aria-disabled': blocked } : {})}
-    onFocus={e => { setFocused(true); onFocus?.(e); }} onBlur={e => { setFocused(false); onBlur?.(e); }}
+    onFocus={onFocus} onBlur={onBlur}
     style={[styles.button, compact && styles.compact, actionLabel(title) && styles.actionPadding, style]}>
     <View pointerEvents="none" style={styles.buttonContent}>
       {busy ? <ActivityIndicator color={ink.color} /> : icon}

@@ -8,7 +8,8 @@ html, body, #root { width:100%; height:100%; margin:0; background:#101C18; }
 #root { container:table-shell / size; position:fixed; left:0; top:var(--visual-top,0px); height:100vh; height:100dvh; height:var(--table-viewport,100dvh); overflow:hidden; padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); box-sizing:border-box; }
 input, textarea { font-size:16px; scroll-margin-block:24px; }
 [role="button"], [role="tab"], [role="radio"] { touch-action:manipulation; flex-shrink:0; }
-[role="button"]:focus-visible, [role="tab"]:focus-visible { outline:2px solid #DFC98D; outline-offset:2px; }
+/* 6-5-6 (R656-02): keyboard focus is this outline only; the champagne ring means selected / reserved. */
+[role="button"]:focus-visible, [role="tab"]:focus-visible, [role="switch"]:focus-visible, [role="radio"]:focus-visible, [role="slider"]:focus-visible { outline:2px solid #DFC98D; outline-offset:2px; }
 [data-testid="web-page"] { height:var(--input-viewport,100dvh); max-height:var(--input-viewport,100dvh); overflow-y:auto; overflow-x:hidden; }
 [data-testid="web-page-content"] { flex-shrink:0; min-height:100%; }
 [data-testid="web-page-content"] > * { flex-shrink:0; }

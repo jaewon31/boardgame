@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Card } from '@boardgame/shared';
 import { ClassicCardDrawing as CardDrawing } from './ClassicCard';
 import { TableButton } from '../design/TableButton';
+import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 
 interface Props { card: Card; deadline: number; connected: boolean; onReveal: () => void }
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -54,7 +56,7 @@ export function RiverSqueeze({ card, deadline, connected, onReveal }: Props) {
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
 
   return <Modal visible statusBarTranslucent navigationBarTranslucent animationType={reduced ? 'none' : 'fade'} presentationStyle="fullScreen" onRequestClose={() => { /* Back must not accidentally publish the river. */ }}>
-    <View style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
+    <View testID="river-squeeze" style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
       <View style={styles.header}><Text style={styles.eyebrow}>RIVER</Text><Text style={styles.clock}>{seconds}초</Text></View>
       <View style={styles.stage} onLayout={e => setSize(e.nativeEvent.layout)}>
         {size.width > 0 && <View style={{ width: cardWidth, height: cardWidth * 1.4 }}>
@@ -89,16 +91,17 @@ export function RiverSqueeze({ card, deadline, connected, onReveal }: Props) {
         </View>}
       </View>
       <Text style={styles.hint}>{pending ? '공개하는 중…' : !connected ? '연결 복구 중 · 시간이 끝나면 자동 공개' : '오른쪽으로 천천히 밀어보세요'}</Text>
-      <TableButton role="primary" title="모두에게 리버 공개" disabled={!connected || pending} onPress={reveal} style={styles.publish} />
+      <TableButton matte="primary" role="primary" title="모두에게 리버 공개" disabled={!connected || pending} onPress={reveal} style={styles.publish} />
     </View>
   </Modal>;
 }
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#071B17', paddingHorizontal: 16 },
+  // 6-5-6 (R656-01): D-plan dark charcoal (was green #071B17); the card asset, gesture, clock and auto reveal are unchanged.
+  screen: { flex: 1, backgroundColor: outsideGame.background, paddingHorizontal: 16 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  eyebrow: { color: '#CEAE6E', fontSize: 10, letterSpacing: 3 },
-  clock: { color: '#EAD39E', fontSize: 16, fontWeight: '700' },
+  eyebrow: { ...font('semibold'), color: outsideGame.primary, fontSize: 12, lineHeight: 16, letterSpacing: 3 },
+  clock: { ...font('bold'), color: outsideGame.text, fontSize: 16, lineHeight: 20, fontVariant: ['tabular-nums'] },
   stage: { flex: 1, minHeight: 0, justifyContent: 'center', alignItems: 'center' },
-  hint: { color: '#9EBAB0', textAlign: 'center', fontSize: 12 },
+  hint: { ...font('regular'), color: outsideGame.textMuted, textAlign: 'center', fontSize: 12, lineHeight: 18 },
   publish: { marginTop: 8 },
 });

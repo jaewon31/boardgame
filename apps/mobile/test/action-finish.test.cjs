@@ -8,7 +8,8 @@ function load(file, deps = {}) {
   return exports;
 }
 const icons = load('apps/mobile/src/design/functionIcons.ts');
-const finish = load('apps/mobile/src/design/actionFinish.ts', { './functionIcons': icons });
+const outside = load('apps/mobile/src/design/outsideGame.ts');
+const finish = load('apps/mobile/src/design/actionFinish.ts', { './functionIcons': icons, './outsideGame': outside });
 
 // 6-5-1 (FT-UI-031): reference docs/design/references/unified-button-system.png — ruby FOLD, deep-green CALL, champagne
 // RAISE, amethyst ALL-IN; general / approve = the icon tiles' deep green; decline = ruby. One thin champagne border.

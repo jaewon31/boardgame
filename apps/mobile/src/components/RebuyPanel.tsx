@@ -1,4 +1,5 @@
 import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MAX_REBUY_CHIPS, rebuyLimit, DEFAULT_SETTINGS, type LobbyRoom } from '@boardgame/shared';
 import { TableButton } from '../design/TableButton';
@@ -70,16 +71,16 @@ export function RebuyPanel({ room, playerId, connected, onCancel }: PanelProps) 
 const styles = StyleSheet.create({
   panel: { gap: 6 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  status: { color: '#D5BD7F', fontSize: 12, lineHeight: 18 },
+  status: { ...font('regular'), color: '#D5BD7F', fontSize: 12, lineHeight: 18 },
   actions: { flexDirection: 'row', gap: 8 },
   grow: { flex: 1 },
   form: { width: '100%', maxWidth: 480, backgroundColor: outsideGame.panel, padding: 16, borderRadius: 16, gap: 10 },
-  title: { color: '#FAF6E9', fontSize: 17, fontWeight: '700' },
+  title: { ...font('bold'), color: '#FAF6E9', fontSize: 17 },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  label: { color: '#A8B6AD', fontSize: 13 },
-  value: { color: '#FAF6E9', fontSize: 15, fontWeight: '600' },
+  label: { ...font('regular'), color: outsideGame.textMuted, fontSize: 13 },
+  value: { ...font('semibold'), color: '#FAF6E9', fontSize: 15 },
   gold: { color: '#DDC88F' },
-  input: { backgroundColor: outsideGame.input, color: '#F3F7F2', padding: 12, borderRadius: 10, fontSize: 18, minHeight: 48 },
-  warn: { color: '#F2A29A', fontSize: 12 },
-  hint: { color: '#A8B6AD', fontSize: 12, lineHeight: 18 },
+  input: { ...font('regular'), backgroundColor: outsideGame.input, color: outsideGame.text, padding: 12, borderRadius: 10, fontSize: 18, minHeight: 48 },
+  warn: { ...font('regular'), color: '#F2A29A', fontSize: 12 },
+  hint: { ...font('regular'), color: outsideGame.textMuted, fontSize: 12, lineHeight: 18 },
 });

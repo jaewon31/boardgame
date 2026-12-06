@@ -17,6 +17,10 @@ function compile(file, imports = {}) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
     if (id === "../design/outsideGame") return { outsideGame: {} };
+    // 6-5-6: shared fonts / Reduce Motion / metal glyph stand-ins for components that now use them.
+    if (id === '../design/tokens') return { font: () => ({}) };
+    if (id === '../hooks/useReducedMotion') return { useReducedMotion: () => false };
+    if (id === '../design/MetalIcon') return { MetalGlyph: 'MetalGlyph', MetalIconButton: 'MetalIconButton', MetalLabelButton: 'MetalLabelButton' };
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;

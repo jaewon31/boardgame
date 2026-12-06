@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { font } from '../design/tokens';
 import { Modal, Platform, ScrollView, StyleSheet, Text, View, type PressableProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { matteFace, matteInk, outsideGame } from '../design/outsideGame';
@@ -22,11 +23,11 @@ function SoundSwitch({ label, checked, disabled, upcoming = false, onToggle }: {
     },
   } : undefined;
   return <GemSurface {...keyboard} tone="neutral" matte="normal" accessibilityRole="switch"
-    accessibilityLabel={label} accessibilityHint={upcoming ? '8단계 연결 예정' : undefined}
+    accessibilityLabel={label} accessibilityHint={upcoming ? '준비 중' : undefined}
     accessibilityState={{ checked, disabled }} aria-checked={checked} aria-disabled={disabled} disabled={disabled} onPress={onToggle} style={styles.row}>
     <View style={styles.labels}>
       <Text style={[styles.label, disabled && styles.note]}>{label}</Text>
-      {upcoming && <Text style={styles.note}>8단계 연결 예정</Text>}
+      {upcoming && <Text style={styles.note}>준비 중</Text>}
     </View>
     <View aria-hidden style={[styles.indicator, matteFace(finish), disabled && styles.locked]}>
       <Text style={[styles.switchText, matteInk(finish)]}>{checked ? 'ON' : 'OFF'}</Text>
@@ -76,14 +77,14 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000B', paddingHorizontal: 16 },
   panel: { width: '100%', maxWidth: 440, maxHeight: '100%', backgroundColor: outsideGame.panel, borderRadius: 16, padding: 14, gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: outsideGame.text, fontSize: 19, fontWeight: '800' },
+  title: { ...font('bold'), color: outsideGame.text, fontSize: 19 },
   body: { flexGrow: 0, flexShrink: 1 },
   options: { gap: 8 },
   row: { minHeight: 48, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   labels: { flex: 1, minWidth: 0 },
-  label: { color: outsideGame.text, fontWeight: '700', fontSize: 14 },
-  note: { color: outsideGame.disabledText, fontSize: 12, lineHeight: 17 },
+  label: { ...font('bold'), color: outsideGame.text, fontSize: 14 },
+  note: { ...font('regular'), color: outsideGame.disabledText, fontSize: 12, lineHeight: 17 },
   indicator: { width: 52, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
   locked: { opacity: 0.72 },
-  switchText: { fontWeight: '800', fontSize: 12 },
+  switchText: { ...font('bold'), fontSize: 12 },
 });

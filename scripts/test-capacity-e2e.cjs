@@ -21,10 +21,16 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH || path.join(root,'.qa-web/
     }
     const host=pages[0];
     check('creation defaults to six',await host.getByText('착석 정원 6명 · 입장 최대 20명',{exact:true}).count()===1);
-    for(let n=0;n<4;n++)await host.getByRole('button',{name:'착석 정원 줄이기'}).click();
-    check('capacity lower bound two',await host.getByRole('button',{name:'착석 정원 줄이기'}).isDisabled());
-    for(let n=0;n<8;n++)await host.getByRole('button',{name:'착석 정원 늘리기'}).click();
-    check('capacity upper bound ten',await host.getByRole('button',{name:'착석 정원 늘리기'}).isDisabled());
+    // 6-5-2 moved the home capacity ± into the room settings sheet (−/＋ steppers); 6-5-6 updates the entry path only,
+    // the bounds (2..10), the shown value and the server's selected capacity are checked as before.
+    await host.getByRole('button',{name:/^방 설정/}).click();
+    const minus=host.getByRole('button',{name:'−',exact:true}),plus=host.getByRole('button',{name:'＋',exact:true});
+    for(let n=0;n<4;n++)await minus.click();
+    check('capacity lower bound two',await minus.isDisabled()&&await host.getByText('최대 착석 인원 · 2명',{exact:true}).count()===1);
+    for(let n=0;n<8;n++)await plus.click();
+    check('capacity upper bound ten',await plus.isDisabled()&&await host.getByText('최대 착석 인원 · 10명',{exact:true}).count()===1);
+    await host.getByRole('button',{name:'설정 적용'}).click();
+    check('home shows the chosen capacity',await host.getByText('착석 정원 10명 · 입장 최대 20명',{exact:true}).count()===1);
     await host.getByRole('button',{name:'우리 방 만들기'}).click();
     const first=await until(host,s=>!!s.code,'create');
     check('server receives selected ten',await host.evaluate(()=>window.e2e.room.room.maxPlayers===10));

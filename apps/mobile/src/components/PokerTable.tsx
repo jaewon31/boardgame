@@ -24,6 +24,7 @@ import { animalFor, compactChips, heroMetrics, panelMetrics, panelStateFor, type
 import { colors, font, gold } from '../design/tokens';
 import { boardMark, holeMark, winningHighlight, type WinHighlight, type WinMarkKind } from '../services/gameInformation';
 import { WinMark } from './WinMark';
+import { MetalGlyph } from '../design/MetalIcon';
 /** The card as is, or inside its winning-hand mark (only when there is one, so the usual tree is unchanged). */
 const winWrap = (mark: WinMarkKind, width: number, card: ReactNode, key?: string, kind: 'board' | 'hole' = 'hole') => mark ? <WinMark key={key} mark={mark} width={width} kind={kind}>{card}</WinMark> : card;
 
@@ -148,7 +149,7 @@ function Community({ room, hand, stage, inBB, visual, social, connected, win }: 
   return <View testID="web-community" pointerEvents="box-none" style={StyleSheet.absoluteFill}>
     <View pointerEvents="box-none" style={[styles.potRow, { top: board.bottom + Math.max(4, image.height * 0.008) }]}>
       <View testID="pot-pill" style={styles.pot}><PotDetails hand={hand} inBB={inBB} /></View>
-      {rabbit && <Pressable testID="rabbit-hunt" accessibilityRole="button" accessibilityLabel="래빗 헌팅" disabled={!connected} onPress={social!.onRabbit} style={styles.rabbit}><Text style={styles.rabbitIcon}>🐇</Text></Pressable>}
+      {rabbit && <Pressable testID="rabbit-hunt" accessibilityRole="button" accessibilityLabel="래빗 헌팅" disabled={!connected} onPress={social!.onRabbit} style={styles.rabbit}><MetalGlyph name="rabbit" size={22} state={connected ? 'default' : 'disabled'} /></Pressable>}
     </View>
     <View testID="board-cards" pointerEvents="box-none" style={{ position: 'absolute', left: board.cards[0].left, top: board.cards[0].top, height: board.cardWidth * 1.4 }}>
       <View style={[styles.board, { gap }]}>{boardCards(hand, social?.rabbit, visual?.boardCount ?? hand.board.length).map((slot, i) => <PlayingCard key={`${hand.id}-${i}`} card={slot.card} width={board.cardWidth} motion={slot.rabbit ? social?.reveals[`rabbit:${i}`] : visual?.board[i]} />).map((card, i) => winWrap(boardMark(win, hand.board[i]), board.cardWidth, card, `${hand.id}-w${i}`, 'board'))}</View>
@@ -298,7 +299,8 @@ const styles = StyleSheet.create({
   seatTouch: { marginHorizontal: SEAT_TOUCH_INSET }, seatDrawn: { marginHorizontal: -SEAT_TOUCH_INSET },
   srOnly: { position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden' },
   // (the artwork's logo sits right behind this area, so every line here carries its own dark backing)
-  rabbit: { minWidth: 44, minHeight: 36, alignItems: 'center', justifyContent: 'center' }, rabbitIcon: { fontSize: 20 },
+  // 6-5-6 (R656-11): 44 px touch box; the −4 px margins keep the 36 px slot the board row was laid out with.
+  rabbit: { minWidth: 44, minHeight: 44, marginVertical: -4, alignItems: 'center', justifyContent: 'center' },
   hero: { position: 'absolute', alignItems: 'center', zIndex: 3 },
   heroCards: { flexDirection: 'row', marginBottom: 2 },
   heroPress: { marginTop: 3 },

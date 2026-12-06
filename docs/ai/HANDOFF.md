@@ -2,7 +2,7 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-04)** · FT-UI-032 완료. 아래 6-5-3 완료 기록과 6-5-4 조사 자료 경로를 우선 확인한다.
+**최신 인계 (2026-12-06)** · 6-5-6 FT-UI-028 사용자 최종 승인·Windows 로컬 검증 완료, 로컬 커밋 후 `feature/seat-management` push(배포 없음). 맨 아래 6-5-6 기록과 [testing.md 6-5-6](../testing.md#6-5-6-ft-ui-028-최종-디자인-통일ui-안정화)을 먼저 본다. 이전 기록(6-5-2~6-5-5)은 아래에 보존한다.
 
 ## 0. Codex가 처음 읽을 순서
 
@@ -14,19 +14,19 @@
 6. [디자인 시스템](../table-mate-design-system.md) 맨 위와 6-5-1 절, [아키텍처](../architecture.md) 마지막 절(화면 표시 계층).
 7. [테스트](../testing.md) 6-5-1 절, 배포 작업 전에는 [반복 배포 절차](../deployment-workflow.md).
 
-## 1. 기준점 (2026-12-03)
+## 1. 기준점 (2026-12-06 갱신)
 
 | 항목 | 값 |
 | --- | --- |
 | 프로젝트 | **Table Mate / 테이블 메이트** (PLAY · LEARN · IMPROVE). 저장소·패키지·저장 키·초대 URL·PWA 정체성 등 시스템 식별자는 옛 이름(`boardgame`, `friends-table`) 유지 |
 | 저장소 | `https://github.com/jaewon31/boardgame` · 작업본 `C:\Users\jwseo\Desktop\boardgame` |
 | 작업 브랜치 | `feature/seat-management` (신규 브랜치 생성·전환은 사용자 승인) |
-| 마지막 GitHub 백업 | `origin/feature/seat-management` = `bfbb8c6` (refactor: finalize in-game UI and remove legacy components) |
-| 최신 로컬 커밋 | `refactor: unify button design and prepare Codex handoff` (부모 `bfbb8c6`, 해시는 `git log -1`). **push 안 함** |
+| 마지막 GitHub 백업 | `origin/feature/seat-management` = `a3a29aa` (feat: finalize Table Mate sound settings toggles, 2026-12-06 로컬 추적 참조 기준) |
+| 최신 로컬 커밋 | 6-5-6 커밋 `feat: finalize Table Mate unified interface (6-5-6)` (부모 `a3a29aa`, 해시는 `git log -1`) |
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | 6-5-2(메인·로비·방 생성·입장·설정) — **사용자가 따로 승인한 시안을 받은 뒤** 착수 |
+| 다음 단계 | 6-6 FT-UI-034(로고·앱/PWA 아이콘·PWA 테마색 R656-09) → 7단계 FT-TEST-013(실기기, FT-BUG-025·026 접근성 포함) |
 
 ## 2. 기술 스택·구조·실행
 
@@ -210,3 +210,26 @@ FT-UI-021 후속 작업. `7196012` 기준으로 구현했으며 2026-12-06 사�
 - 변경 전후 모바일·PC 갤러리: `C:/Users/jwseo/AppData/Local/Temp/table-mate-655/index.html`. [검증 기록](../testing.md#6-5-5-ft-ui-029-사운드-설정).
 
 실기기 청취 및 설치형 PWA에서 사운드 설정 복원은 7단계 FT-TEST-013에 포함한다.
+
+### 2026-12-06 KST · Claude Code · 구현(6-5-6 FT-UI-028 최종 디자인 통일·UI 안정화)
+- 브랜치/HEAD/dirty: feature/seat-management / `a3a29aa` / 앱·테스트·검사 스크립트·문서 수정(미커밋), 신규 `apps/mobile/test/design-656.test.cjs`·`scripts/test-matte-sweep.cjs`. `.agents/`·007 SQL 미변경
+- 한 일: 독립 검토 R656-01·02·04·05·06·07·08·11·12·13·14 반영. 선택/포커스 분리, 기본 면 승인 Matte(`TONE_FALLBACK`·`ROLE_MATTE`, 프리뷰만 `legacyFace`·`legacyMetal`), `outsideGame` 토큰 확장, 일반 화면 `font()`, 리버 째기 D안, 녹색 잔존 정리, 래빗 SVG·44px, 모달 Reduce Motion, 문구 정리, 미사용 코드 정리(`TableSeat` grid, `RaiseGauge` 기본 스킨, `pressedShift`, `buttonLabel`, 미사용 스타일). 상세 [디자인 시스템 6-5-6](../table-mate-design-system.md#6-5-6-최종-통일-ft-ui-028)
+- 테스트: [testing.md 6-5-6](../testing.md#6-5-6-ft-ui-028-최종-디자인-통일ui-안정화) — 격리 환경(Node 22·Linux Chrome) 기준
+- 미실행·미검증: Windows Node 24 재실행, 웹/PWA 내보내기, `test-p2-browser`, 서버 pglite 6건, 실기기. 기존 실패: capacity E2E(제거된 홈 정원 버튼), player-panel-game 9/13, player-panel-preview 85/88
+- 레이즈 패널(v2): 2026-12-06 사용자 결정: 레이즈 패널은 기존 하단 고정 배치를 유지하고, 패널이 열린 동안의 일시적인 게임 화면 가림(작은 화면의 내 카드·패널 포함)을 허용한다. 6-5-6에서 시험한 상단 이동 로직과 이에 딸린 가림 실패 조건은 승인되지 않아 제거했고, 레이즈 배치 코드와 검사(`RaiseControls.tsx`·`test-raise-ingame.cjs`·`test-ingame-ux.cjs`)는 `a3a29aa`와 같다.
+- 검수 요청: 선택 링 색 `#D2BA82`→`#DCC38F` 통합, 일반 화면 글꼴 변경의 실기기 인상, 검사 기대값 교체(design-system·menu-approval)가 승인 디자인과 일치하는지
+- 승인 대기: 커밋·push·배포
+
+### 2026-12-06 KST · Claude Code · 검증(6-5-6 v2 Windows 재검증)
+- 브랜치/HEAD/dirty: feature/seat-management / `a3a29aa` / v2 패치 적용본 + 끝 공백 1건 정리, `test-capacity-e2e.cjs` 진입 경로 수정, FT-UI-001 대체 완료 처리(체크리스트). `.agents/`·007 SQL 미변경
+- 결정: 레이즈 패널 하단 고정·일시적 가림 허용 확정(디자인 재변경 없음). v2 변경 방향 사용자 승인
+- 테스트: [testing.md 6-5-6 v2 Windows](../testing.md#6-5-6-v2-windows-node-24-재검증-2026-12-06-사용자-승인-방향) — 12단계 중 11단계 통과, `test-p2-browser`는 6-5-4 이후 갱신되지 않은 친구 비교 단계에서 실패(기존 노후)
+- 미검증: 실기기·설치형 PWA·스크린리더(FT-TEST-013), FT-UI-008, p2-browser 나머지 폭
+- 승인 대기: 커밋·push·배포, `test-p2-browser` 친구 비교 단계 갱신 여부
+
+### 2026-12-06 KST · Claude Code · 마감(6-5-6 최종 완료·커밋·push)
+- 브랜치/HEAD: feature/seat-management / 6-5-6 로컬 커밋(부모 `a3a29aa`). 미추적 `.agents/`·007 SQL은 커밋 제외
+- 한 일: `test-p2-browser` 친구 비교 단계를 대상 슬롯 흐름으로 갱신, Windows 재실행(5개 폭 통과, 844×390 FT-BUG-024만), 진단으로 FT-BUG-020 겹침 0 확인. FT-UI-028·FT-BUG-020·FT-UI-025 VERIFIED, FT-BUG-025·026 등록
+- 테스트: [testing.md 6-5-6 최종 마감](../testing.md#6-5-6-최종-마감-test-p2-browser-갱신과-결함-분류-2026-12-06)
+- 미검증: 실기기·설치형 PWA·스크린리더(FT-TEST-013), FT-BUG-024·FT-UI-008
+- 배포: 없음(Railway·Cloudflare·Supabase 변경 없음)

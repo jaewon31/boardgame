@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { font } from '../design/tokens';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { outsideGame } from '../design/outsideGame';
@@ -68,14 +69,14 @@ export function FriendComparisonScreen({ people, selfId, onClose }: { people: { 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 12, gap: 8, backgroundColor: outsideGame.background, flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  title: { fontSize: 19, color: outsideGame.text, fontWeight: '800' },
-  note: { fontSize: 12, lineHeight: 18, color: outsideGame.text },
-  label: { fontSize: 15, color: outsideGame.text, fontWeight: '700' },
+  title: { ...font('bold'), fontSize: 19, color: outsideGame.text },
+  note: { ...font('regular'), fontSize: 12, lineHeight: 18, color: outsideGame.text },
+  label: { ...font('bold'), fontSize: 15, color: outsideGame.text },
   slots: { flexDirection: 'row', gap: 8 },
   slot: { flex: 1, minWidth: 0, minHeight: 64, padding: 10, gap: 4, borderRadius: 8, backgroundColor: outsideGame.panel, borderWidth: 1, borderColor: outsideGame.border },
   selected: { borderColor: '#C4B28C' },
-  name: { fontSize: 14, fontWeight: '700', color: outsideGame.text },
+  name: { ...font('bold'), fontSize: 14, color: outsideGame.text },
   person: { minHeight: 48, padding: 8, gap: 8, flexDirection: 'row', alignItems: 'center', borderRadius: 8, backgroundColor: outsideGame.panel, borderWidth: 1, borderColor: outsideGame.border },
-  personName: { flex: 1, minWidth: 0, fontSize: 14, color: outsideGame.text },
+  personName: { ...font('regular'), flex: 1, minWidth: 0, fontSize: 14, color: outsideGame.text },
   unavailable: { backgroundColor: outsideGame.input },
 });

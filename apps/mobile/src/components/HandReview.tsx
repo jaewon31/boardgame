@@ -1,4 +1,5 @@
 import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -103,13 +104,13 @@ const styles = StyleSheet.create({
   toggle: { position: 'absolute', right: 0, top: '45%' },
   scroll: { flex: 1 }, content: { gap: 10, paddingBottom: 20 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
-  title: { color: '#FAF6E9', fontSize: 15, fontWeight: '800', flex: 1, textAlign: 'center' },
-  text: { color: '#E8DBB9', fontSize: 12 }, note: { color: '#A8B6AD', fontSize: 11 }, dim: { opacity: .55 },
-  heading: { color: '#E3C98A', fontSize: 16, fontWeight: '700' },
+  title: { ...font('bold'), color: '#FAF6E9', fontSize: 15, flex: 1, textAlign: 'center' },
+  text: { ...font('regular'), color: '#E8DBB9', fontSize: 12 }, note: { ...font('regular'), color: outsideGame.textMuted, fontSize: 11 }, dim: { opacity: .55 },
+  heading: { ...font('bold'), color: '#E3C98A', fontSize: 16 },
   block: { backgroundColor: outsideGame.panel, padding: 10, borderRadius: 8, gap: 6 },
   player: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  position: { color: '#E3C98A', fontSize: 10, fontWeight: '700', width: 44 },
+  position: { ...font('bold'), color: '#E3C98A', fontSize: 10, width: 44 },
   grow: { flex: 1, minWidth: 0 }, cards: { flexDirection: 'row', gap: 3 },
-  center: { textAlign: 'center' }, show: { color: '#E3C98A', fontSize: 9, fontWeight: '700' },
-  net: { color: '#E8DBB9', fontSize: 12, fontWeight: '700', minWidth: 52, textAlign: 'right' }, gain: { color: '#9BE38B' }, loss: { color: '#FF9C9C' }, allIn: { color: '#E0B8F3' }, gold: { color: '#E3C98A' },
+  center: { textAlign: 'center' }, show: { ...font('bold'), color: '#E3C98A', fontSize: 9 },
+  net: { ...font('bold'), color: '#E8DBB9', fontSize: 12, minWidth: 52, textAlign: 'right' }, gain: { color: '#9BE38B' }, loss: { color: '#FF9C9C' }, allIn: { color: '#E0B8F3' }, gold: { color: '#E3C98A' },
 });

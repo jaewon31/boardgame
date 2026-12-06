@@ -33,13 +33,13 @@ interface Props {
   onPress: (seat: number) => void;
   /** FT-FEAT-011: an occupied seat opens the reaction menu (your own: emotions, someone else's: throws). */
   onPressOccupied?: () => void;
-  /** 6-3 in-game table look (round empty seat, compact panel). The lobby seat map keeps the default look. */
-  variant?: 'grid' | 'table';
+  /** 6-3 in-game table look (round empty seat, compact panel). 6-5-6: the only look; the unused green 'grid' look was removed. */
+  variant?: 'table';
   /** 6-4-1 (FT-UI-022): draw this instead of the table-variant look (empty seat ring / player panel). Press, labels and pulse are unchanged. */
   panel?: ReactNode;
 }
 
-export function TableSeat({ info, pickable, blink, width, stack, onPress, onPressOccupied, variant = 'grid', panel }: Props) {
+export function TableSeat({ info, pickable, blink, width, stack, onPress, onPressOccupied, panel }: Props) {
   const opacity = useRef(new Animated.Value(1)).current;
   // Reduce Motion: no blinking; the open seat keeps its static dashed gold ring.
   const reduced = useReducedMotion();
@@ -56,36 +56,21 @@ export function TableSeat({ info, pickable, blink, width, stack, onPress, onPres
   const empty = !info.occupied && !info.reserved;
   const enabled = empty && pickable;
   const touch = !empty && info.occupied && !!onPressOccupied;
-  const table = variant === 'table';
   return <Animated.View style={{ opacity, width }}>
     <Pressable testID={empty ? 'table-empty-seat' : 'table-seat'} android_disableSound accessibilityRole="button"
       accessibilityLabel={`${info.seat + 1}번 자리 ${info.label}`} accessibilityHint={enabled ? '눌러서 바이인 금액을 고르고 앉기' : undefined}
       accessibilityState={{ disabled: !enabled && !touch }} disabled={!enabled && !touch} onPress={() => touch ? onPressOccupied!() : onPress(info.seat)}
-      style={panel ? t.custom : table ? [t.seat, empty ? [t.empty, { height: width, borderRadius: width / 2 }] : t.panel, enabled && t.open, info.reserved && t.reserved, info.mine && t.mine]
-        : [styles.seat, empty && styles.empty, enabled && styles.open, info.reserved && styles.reserved, info.mine && styles.mine]}>
+      style={panel ? t.custom : [t.seat, empty ? [t.empty, { height: width, borderRadius: width / 2 }] : t.panel, enabled && t.open, info.reserved && t.reserved, info.mine && t.mine]}>
       {panel}
-      {!panel && (!table || empty) && <View style={table ? t.number : styles.number}><Text style={table ? t.numberText : styles.numberText}>{info.seat + 1}</Text></View>}
-      {!panel && !empty && <View style={table ? t.info : styles.info}>
-        <Text numberOfLines={1} style={table ? t.name : styles.name}>{info.label}</Text>
-        <Text numberOfLines={1} style={table ? t.detail : styles.detail}>{stack !== undefined && info.occupied ? `${stack.toLocaleString()} · ` : ''}{info.detail}</Text>
+      {!panel && empty && <View style={t.number}><Text style={t.numberText}>{info.seat + 1}</Text></View>}
+      {!panel && !empty && <View style={t.info}>
+        <Text numberOfLines={1} style={t.name}>{info.label}</Text>
+        <Text numberOfLines={1} style={t.detail}>{stack !== undefined && info.occupied ? `${stack.toLocaleString()} · ` : ''}{info.detail}</Text>
       </View>}
-      {!panel && empty && enabled && <Text numberOfLines={1} style={table ? t.cta : styles.cta}>앉기</Text>}
+      {!panel && empty && enabled && <Text numberOfLines={1} style={t.cta}>앉기</Text>}
     </Pressable>
   </Animated.View>;
 }
-const styles = StyleSheet.create({
-  seat: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#1A2B22', paddingVertical: 4, paddingHorizontal: 5, borderRadius: 14, borderWidth: 1, borderColor: '#2E463A' },
-  empty: { backgroundColor: '#13221B', justifyContent: 'center' },
-  open: { borderColor: '#D5BD7F', borderStyle: 'dashed', backgroundColor: '#1B2C21' },
-  reserved: { borderColor: '#6D8A6E' },
-  mine: { borderColor: '#DDC88F', borderWidth: 2 },
-  number: { backgroundColor: '#344B37', height: 22, width: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  numberText: { color: '#DFCCA0', fontWeight: '700', fontSize: 11 },
-  info: { flex: 1, minWidth: 0 },
-  name: { color: '#FAF6E9', fontSize: 11, fontWeight: '600' },
-  detail: { color: '#A8B6AD', fontSize: 9, marginTop: 1 },
-  cta: { color: '#D5BD7F', fontSize: 11, fontWeight: '700' },
-});
 // In-game table look (6-3): matches the seat panels drawn on the table artwork.
 const t = StyleSheet.create({
   seat: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },

@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   input: { ...font('bold'), color: S.field.text, fontSize: 20, lineHeight: 24, padding: 0, minWidth: 0, fontVariant: ['tabular-nums'], outlineStyle: 'none' } as object,
   equiv: { ...font('medium'), color: S.label, fontSize: 10, lineHeight: 12, fontVariant: ['tabular-nums'] },
   unit: { ...font('semibold'), color: S.amount, fontSize: 12, lineHeight: 16 },
-  done: { height: 44, minWidth: 52, marginRight: -8, paddingHorizontal: 10, borderRadius: 5, borderWidth: 1, borderColor: S.field.focus, backgroundColor: '#1A2A20', alignItems: 'center', justifyContent: 'center' },
+  done: { height: 44, minWidth: 52, marginRight: -8, paddingHorizontal: 10, borderRadius: 5, borderWidth: 1, borderColor: S.field.focus, backgroundColor: S.field.fill, alignItems: 'center', justifyContent: 'center' },
   doneText: { ...font('semibold'), color: S.field.text, fontSize: 13, lineHeight: 16 },
   allInSide: { width: 72, height: S.rows.amount, alignItems: 'center', justifyContent: 'center' },
   confirmBtn: { flex: 1, height: 48, alignItems: 'center', justifyContent: 'center' },

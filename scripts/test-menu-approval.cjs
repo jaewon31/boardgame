@@ -33,7 +33,7 @@ const APPROVAL = () => {
   const btn = [...panel.querySelectorAll('[role="button"]')].map(b => { const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
     const t = b.querySelector('[dir]') ?? b; const ts = getComputedStyle(t);
     return { name: b.getAttribute('aria-label') || b.textContent, h: Math.round(r.height), w: Math.round(r.width), radius: cs.borderTopLeftRadius, font: ts.fontSize, weight: ts.fontWeight,
-      bg: cs.backgroundColor, gem: !!b.querySelector('[data-testid="gem-face"]'), tone: b.getAttribute('data-tone') ?? b.dataset?.tone ?? null }; });
+      bg: cs.backgroundColor, gem: !!b.querySelector('[data-testid="gem-face"]'), matte: (f => f && getComputedStyle(f).backgroundColor)(b.querySelector('[data-testid="matte-face"]')), tone: b.getAttribute('data-tone') ?? b.dataset?.tone ?? null }; });
   return { btn };
 };
 
@@ -98,8 +98,10 @@ const APPROVAL = () => {
       const btns = a.btn ?? [];
       check(`${tag}: approval buttons share one height / corner / type size (${[...new Set(btns.map(b => `${b.h}/${b.radius}/${b.font}`))].join(' | ')})`, btns.length >= 4 && new Set(btns.map(b => `${b.h}/${b.radius}/${b.font}`)).size === 1);
       check(`${tag}: approval buttons ≥ 44 px tall`, btns.every(b => b.h >= 44));
-      check(`${tag}: approval buttons use the shared face (6-5-1: approve deep green, decline ruby)`, btns.length >= 4 && btns.every(b => b.gem)
-        && btns.filter(b => /승인/.test(b.name)).every(b => b.tone === 'approve') && btns.filter(b => /거절/.test(b.name)).every(b => b.tone === 'decline'));
+      // 6-5-6: since 6-5-2 (FT-UI-020, approved) approval buttons draw the D-plan Matte face — approve = champagne primary
+      // (#C4B28C), decline = ruby danger (#8F2937); the 6-5-1 deep-green / gem expectation was superseded and is updated here.
+      check(`${tag}: approval buttons use the approved Matte face (approve champagne, decline ruby)`, btns.length >= 4 && btns.every(b => b.matte && !b.gem)
+        && btns.filter(b => /승인/.test(b.name)).every(b => b.tone === 'approve' && b.matte === 'rgb(196, 178, 140)') && btns.filter(b => /거절/.test(b.name)).every(b => b.tone === 'decline' && b.matte === 'rgb(143, 41, 55)'));
       // Seat approval: double tap → one decision, a processing state until the request disappears.
       const approve = panel.getByRole('button', { name: '승인', exact: true }).first();
       const ab0 = await approve.boundingBox();

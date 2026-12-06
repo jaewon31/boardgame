@@ -46,25 +46,25 @@ const LegacyDrawerButton = ({ title }) => <View style={L.drawerBtn}><Text style=
 // Where each current control lives and what replaces it. `kind`: tile/round = icon only (label = accessibility name),
 // pill = icon + the word the screen already shows.
 const MAP = [
-  { where: '게임 헤더 왼쪽 · 좌측 메뉴 열기', legacy: <LegacyMenu count={2} />, next: <MetalIconButton icon="menu" label="메뉴 열기 · 승인 요청 2건" size={40} badge={2} onPress={noop} /> },
-  { where: '게임 헤더 · 오늘 결과', legacy: <LegacyText>초대·기록</LegacyText>, next: <MetalLabelButton icon="rank" title="초대·기록" height={34} compact onPress={noop} /> },
-  { where: '게임 헤더 · 방 나가기', legacy: <LegacyText style={L.text}>나가기 ↗</LegacyText>, next: <MetalLabelButton icon="leave" title="나가기" height={34} compact danger onPress={noop} /> },
-  { where: '상단 리본 · 효과음 설정', legacy: <LegacySound />, next: <MetalIconButton icon="soundOn" label="소리" shape="round" size={38} onPress={noop} /> },
-  { where: '상단 리본 · 효과음 꺼짐', legacy: <LegacySound off />, next: <MetalIconButton icon="soundOff" label="소리 꺼짐" shape="round" size={38} onPress={noop} /> },
-  { where: '상단 리본 · 칩/BB 전환', legacy: <LegacyText>칩 ⇄</LegacyText>, next: <MetalLabelButton icon="unitSwap" title="칩" height={34} compact onPress={noop} accessibilityLabel="칩과 BB 표시 전환" /> },
-  { where: '테이블 왼쪽 아래 · 채팅', legacy: <LegacyChat unread />, next: <MetalIconButton icon="chat" label="채팅 새 메시지 3개" shape="round" size={40} badge onPress={noop} /> },
-  { where: '테이블 오른쪽 아래 · 복기 패널 열기', legacy: <LegacyHistory />, next: <MetalIconButton icon="chevronLeft" label="핸드 히스토리 열기" shape="round" size={40} onPress={noop} /> },
-  { where: '복기 패널 · 접기', legacy: <LegacyHistory open />, next: <MetalIconButton icon="chevronRight" label="핸드 히스토리 접기" shape="round" size={40} onPress={noop} /> },
-  { where: '메뉴·기록·채팅·복기 · 닫기', legacy: <LegacyText>닫기 ✕</LegacyText>, next: <MetalIconButton icon="close" label="닫기" shape="round" size={36} onPress={noop} /> },
-  { where: '복기 · 다시 불러오기', legacy: <LegacyText>↻</LegacyText>, next: <MetalIconButton icon="retry" label="다시 불러오기" shape="round" size={36} onPress={noop} /> },
-  { where: '채팅 · 보내기', legacy: <View style={[L.menu, { backgroundColor: '#C9A75A', borderRadius: 22 }]}><Text style={{ color: '#17130B' }}>➤</Text></View>, next: <MetalIconButton icon="send" label="보내기" shape="round" size={40} onPress={noop} /> },
-  { where: '대기실 · 방 설정 변경', legacy: <LegacyText style={{ color: '#E7F2EA', fontSize: 14 }}>⚙ 방 설정 변경</LegacyText>, next: <MetalLabelButton icon="settings" title="방 설정 변경" onPress={noop} /> },
-  { where: '홈 · 친구', legacy: <LegacyText>친구</LegacyText>, next: <MetalLabelButton icon="friends" title="친구" onPress={noop} /> },
-  { where: '좌측 메뉴 · 칩 추가', legacy: <LegacyDrawerButton title="칩 추가" />, next: <MetalLabelButton icon="rebuy" title="칩 추가" onPress={noop} /> },
-  { where: '좌측 메뉴 · 자리에서 일어나기', legacy: <LegacyDrawerButton title="자리에서 일어나기" />, next: <MetalLabelButton icon="standUp" title="자리에서 일어나기" onPress={noop} /> },
-  { where: '좌측 메뉴 · 초대 링크 공유', legacy: <LegacyDrawerButton title="초대 링크 공유" />, next: <MetalLabelButton icon="invite" title="초대 링크 공유" onPress={noop} /> },
-  { where: '좌측 메뉴 · 초대 코드 복사', legacy: <LegacyDrawerButton title="초대 코드 복사" />, next: <MetalLabelButton icon="copy" title="초대 코드 복사" onPress={noop} /> },
-  { where: '좌측 메뉴 · 방 나가기', legacy: <LegacyDrawerButton title="방 나가기" />, next: <MetalLabelButton icon="leave" title="방 나가기" danger onPress={noop} /> },
+  { where: '게임 헤더 왼쪽 · 좌측 메뉴 열기', legacy: <LegacyMenu count={2} />, next: <MetalIconButton legacyMetal icon="menu" label="메뉴 열기 · 승인 요청 2건" size={40} badge={2} onPress={noop} /> },
+  { where: '게임 헤더 · 오늘 결과', legacy: <LegacyText>초대·기록</LegacyText>, next: <MetalLabelButton legacyMetal icon="rank" title="초대·기록" height={34} compact onPress={noop} /> },
+  { where: '게임 헤더 · 방 나가기', legacy: <LegacyText style={L.text}>나가기 ↗</LegacyText>, next: <MetalLabelButton legacyMetal icon="leave" title="나가기" height={34} compact danger onPress={noop} /> },
+  { where: '상단 리본 · 효과음 설정', legacy: <LegacySound />, next: <MetalIconButton legacyMetal icon="soundOn" label="소리" shape="round" size={38} onPress={noop} /> },
+  { where: '상단 리본 · 효과음 꺼짐', legacy: <LegacySound off />, next: <MetalIconButton legacyMetal icon="soundOff" label="소리 꺼짐" shape="round" size={38} onPress={noop} /> },
+  { where: '상단 리본 · 칩/BB 전환', legacy: <LegacyText>칩 ⇄</LegacyText>, next: <MetalLabelButton legacyMetal icon="unitSwap" title="칩" height={34} compact onPress={noop} accessibilityLabel="칩과 BB 표시 전환" /> },
+  { where: '테이블 왼쪽 아래 · 채팅', legacy: <LegacyChat unread />, next: <MetalIconButton legacyMetal icon="chat" label="채팅 새 메시지 3개" shape="round" size={40} badge onPress={noop} /> },
+  { where: '테이블 오른쪽 아래 · 복기 패널 열기', legacy: <LegacyHistory />, next: <MetalIconButton legacyMetal icon="chevronLeft" label="핸드 히스토리 열기" shape="round" size={40} onPress={noop} /> },
+  { where: '복기 패널 · 접기', legacy: <LegacyHistory open />, next: <MetalIconButton legacyMetal icon="chevronRight" label="핸드 히스토리 접기" shape="round" size={40} onPress={noop} /> },
+  { where: '메뉴·기록·채팅·복기 · 닫기', legacy: <LegacyText>닫기 ✕</LegacyText>, next: <MetalIconButton legacyMetal icon="close" label="닫기" shape="round" size={36} onPress={noop} /> },
+  { where: '복기 · 다시 불러오기', legacy: <LegacyText>↻</LegacyText>, next: <MetalIconButton legacyMetal icon="retry" label="다시 불러오기" shape="round" size={36} onPress={noop} /> },
+  { where: '채팅 · 보내기', legacy: <View style={[L.menu, { backgroundColor: '#C9A75A', borderRadius: 22 }]}><Text style={{ color: '#17130B' }}>➤</Text></View>, next: <MetalIconButton legacyMetal icon="send" label="보내기" shape="round" size={40} onPress={noop} /> },
+  { where: '대기실 · 방 설정 변경', legacy: <LegacyText style={{ color: '#E7F2EA', fontSize: 14 }}>⚙ 방 설정 변경</LegacyText>, next: <MetalLabelButton legacyMetal icon="settings" title="방 설정 변경" onPress={noop} /> },
+  { where: '홈 · 친구', legacy: <LegacyText>친구</LegacyText>, next: <MetalLabelButton legacyMetal icon="friends" title="친구" onPress={noop} /> },
+  { where: '좌측 메뉴 · 칩 추가', legacy: <LegacyDrawerButton title="칩 추가" />, next: <MetalLabelButton legacyMetal icon="rebuy" title="칩 추가" onPress={noop} /> },
+  { where: '좌측 메뉴 · 자리에서 일어나기', legacy: <LegacyDrawerButton title="자리에서 일어나기" />, next: <MetalLabelButton legacyMetal icon="standUp" title="자리에서 일어나기" onPress={noop} /> },
+  { where: '좌측 메뉴 · 초대 링크 공유', legacy: <LegacyDrawerButton title="초대 링크 공유" />, next: <MetalLabelButton legacyMetal icon="invite" title="초대 링크 공유" onPress={noop} /> },
+  { where: '좌측 메뉴 · 초대 코드 복사', legacy: <LegacyDrawerButton title="초대 코드 복사" />, next: <MetalLabelButton legacyMetal icon="copy" title="초대 코드 복사" onPress={noop} /> },
+  { where: '좌측 메뉴 · 방 나가기', legacy: <LegacyDrawerButton title="방 나가기" />, next: <MetalLabelButton legacyMetal icon="leave" title="방 나가기" danger onPress={noop} /> },
 ];
 
 /** A pressed tile drawn statically (the live buttons darken and sink 1 px while held). */
@@ -85,11 +85,11 @@ function GameMock({ width, height, design }) {
   const gap = board.cards[1].left - board.cards[0].left - board.cardWidth;
   return <View testID={`ic-game-${design}`} style={{ width, backgroundColor: '#0B0908' }}>
     <View testID="ic-game-header" style={{ height: 48, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: next ? 4 : 2, borderBottomWidth: 1, borderBottomColor: 'rgba(185,146,74,0.18)' }}>
-      {next ? <MetalIconButton testID="ic-h-menu" icon="menu" label="메뉴 열기 · 승인 요청 2건" size={40} badge={2} onPress={noop} /> : <LegacyMenu count={2} />}
+      {next ? <MetalIconButton legacyMetal testID="ic-h-menu" icon="menu" label="메뉴 열기 · 승인 요청 2건" size={40} badge={2} onPress={noop} /> : <LegacyMenu count={2} />}
       <View testID="ic-h-title" style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: '#F4F0E6', fontSize: 14, lineHeight: 18, fontWeight: '600' }}>홀덤 #12 · 턴</Text>
         <Text numberOfLines={1} style={{ color: '#9CA7A3', fontSize: 10, lineHeight: 13 }}>AB3D5FGH · 10/20 · 착석 6/6</Text></View>
-      {next ? <><MetalLabelButton testID="ic-h-records" icon="rank" title="초대·기록" height={34} compact onPress={noop} />
-        <MetalLabelButton testID="ic-h-leave" icon="leave" title="나가기" height={34} compact danger onPress={noop} /></>
+      {next ? <><MetalLabelButton legacyMetal testID="ic-h-records" icon="rank" title="초대·기록" height={34} compact onPress={noop} />
+        <MetalLabelButton legacyMetal testID="ic-h-leave" icon="leave" title="나가기" height={34} compact danger onPress={noop} /></>
         : <><LegacyText>초대·기록</LegacyText><LegacyText style={L.text}>나가기 ↗</LegacyText></>}
     </View>
     <View testID="ic-game-stage" style={{ width, height: stage.height, position: 'relative', overflow: 'hidden' }}>
@@ -108,14 +108,14 @@ function GameMock({ width, height, design }) {
       <View testID="ic-ribbon" style={{ position: 'absolute', top: 4, left: inset, right: inset, flexDirection: 'row', alignItems: 'center', gap: 4, zIndex: 4 }}>
         <Text testID="ic-status" numberOfLines={1} style={{ flexShrink: 1, color: gold.light, fontSize: 12, lineHeight: 16, fontWeight: '600', backgroundColor: 'rgba(6,10,9,0.66)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' }}>유나님 차례 · 12초</Text>
         <View style={{ flex: 1 }} />
-        {next ? <><MetalIconButton testID="ic-r-sound" icon="soundOn" label="소리" shape="round" size={38} onPress={noop} />
-          <MetalLabelButton testID="ic-r-unit" icon="unitSwap" title="칩" height={34} compact onPress={noop} accessibilityLabel="칩과 BB 표시 전환" /></>
+        {next ? <><MetalIconButton legacyMetal testID="ic-r-sound" icon="soundOn" label="소리" shape="round" size={38} onPress={noop} />
+          <MetalLabelButton legacyMetal testID="ic-r-unit" icon="unitSwap" title="칩" height={34} compact onPress={noop} accessibilityLabel="칩과 BB 표시 전환" /></>
           : <><LegacySound /><LegacyText>칩 ⇄</LegacyText></>}
       </View>
       <View testID="ic-chat" style={{ position: 'absolute', bottom: 4, left: inset, zIndex: 4 }}>
-        {next ? <MetalIconButton icon="chat" label="채팅 새 메시지 3개" shape="round" size={40} badge onPress={noop} /> : <LegacyChat unread />}</View>
+        {next ? <MetalIconButton legacyMetal icon="chat" label="채팅 새 메시지 3개" shape="round" size={40} badge onPress={noop} /> : <LegacyChat unread />}</View>
       <View testID="ic-history" style={{ position: 'absolute', bottom: 4, right: inset, zIndex: 4 }}>
-        {next ? <MetalIconButton icon="chevronLeft" label="핸드 히스토리 열기" shape="round" size={40} onPress={noop} /> : <LegacyHistory />}</View>
+        {next ? <MetalIconButton legacyMetal icon="chevronLeft" label="핸드 히스토리 열기" shape="round" size={40} onPress={noop} /> : <LegacyHistory />}</View>
     </View>
     <View style={{ height: 128, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderTopColor: 'rgba(185,146,74,0.12)' }}>
       <Caption>액션 버튼 영역 (변경 없음)</Caption></View>
@@ -129,11 +129,11 @@ function Drawer({ design, width, avail }) {
   const heading = (icon, text, badge) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
     {next && <View style={{ width: 22, alignItems: 'center' }}><MetalGlyph name={icon} size={20} /></View>}
     <Text style={{ color: '#FAF6E9', fontSize: 14, fontWeight: '700' }}>{text}{badge ? ` ${badge}건` : ''}</Text></View>;
-  const btn = (icon, title, extra = {}) => next ? <MetalLabelButton icon={icon} title={title} onPress={noop} style={{ alignSelf: 'stretch' }} {...extra} /> : <LegacyDrawerButton title={title} />;
+  const btn = (icon, title, extra = {}) => next ? <MetalLabelButton legacyMetal icon={icon} title={title} onPress={noop} style={{ alignSelf: 'stretch' }} {...extra} /> : <LegacyDrawerButton title={title} />;
   return <View testID={`ic-drawer-${design}`} style={{ width: panelW, backgroundColor: '#0E1C16', paddingHorizontal: 14, paddingVertical: 12, gap: 12, borderRightWidth: 1, borderRightColor: next ? 'rgba(185,146,74,0.45)' : '#456054', borderRadius: 4 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
       <View style={{ flexShrink: 1 }}><Text style={{ color: '#FAF6E9', fontSize: 17, fontWeight: '800' }}>메뉴</Text><Text style={{ color: '#9CB6A9', fontSize: 11, marginTop: 2 }}>AB3D5FGH · 착석 6/6 · 입장 8/20</Text></View>
-      {next ? <MetalIconButton testID="ic-drawer-close" icon="close" label="메뉴 닫기" shape="round" size={36} onPress={noop} /> : <LegacyText style={{ color: '#D6FF94', fontSize: 13, fontWeight: '700' }}>닫기 ✕</LegacyText>}
+      {next ? <MetalIconButton legacyMetal testID="ic-drawer-close" icon="close" label="메뉴 닫기" shape="round" size={36} onPress={noop} /> : <LegacyText style={{ color: '#D6FF94', fontSize: 13, fontWeight: '700' }}>닫기 ✕</LegacyText>}
     </View>
     <Text style={{ color: '#D5BD7F', fontSize: 12, lineHeight: 18 }}>게임 참여 중이에요.</Text>
     {heading('approve', '승인 요청', 2)}
@@ -155,10 +155,10 @@ function Drawer({ design, width, avail }) {
 function HistoryHeader({ design, avail }) {
   const next = design === 'new';
   return <View testID={`ic-history-${design}`} style={{ width: Math.min(360, avail), backgroundColor: 'rgba(9,12,11,0.94)', borderRadius: 14, borderWidth: 1, borderColor: 'rgba(185,146,74,0.35)', padding: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-    {next ? <MetalIconButton icon="chevronLeft" label="이전 핸드" shape="round" size={36} onPress={noop} /> : <LegacyText style={{ color: '#F4F0E6', fontSize: 16 }}>‹</LegacyText>}
+    {next ? <MetalIconButton legacyMetal icon="chevronLeft" label="이전 핸드" shape="round" size={36} onPress={noop} /> : <LegacyText style={{ color: '#F4F0E6', fontSize: 16 }}>‹</LegacyText>}
     <Text numberOfLines={1} style={{ flex: 1, textAlign: 'center', color: '#F4F0E6', fontSize: 14, fontWeight: '600' }}>핸드 #12 복기</Text>
-    {next ? <MetalIconButton icon="chevronRight" label="다음 핸드" shape="round" size={36} disabled onPress={noop} /> : <LegacyText style={{ color: '#F4F0E6', fontSize: 16, opacity: 0.4 }}>›</LegacyText>}
-    {next ? <MetalIconButton icon="close" label="히스토리 닫기" shape="round" size={36} onPress={noop} /> : <LegacyText style={{ color: '#B2C4B8', fontSize: 14 }}>✕</LegacyText>}
+    {next ? <MetalIconButton legacyMetal icon="chevronRight" label="다음 핸드" shape="round" size={36} disabled onPress={noop} /> : <LegacyText style={{ color: '#F4F0E6', fontSize: 16, opacity: 0.4 }}>›</LegacyText>}
+    {next ? <MetalIconButton legacyMetal icon="close" label="히스토리 닫기" shape="round" size={36} onPress={noop} /> : <LegacyText style={{ color: '#B2C4B8', fontSize: 14 }}>✕</LegacyText>}
   </View>;
 }
 
@@ -171,7 +171,7 @@ function Preview() {
       <Caption>6-4-2 · FT-UI-012 · 게임 화면 미적용 · 기준 docs/design/references/icon-design-prototype.png</Caption>
 
       <Section id="ic-set" title={`아이콘 세트 ${FUNCTION_ICONS.length}종 (기본 상태)`}>
-        <View style={[row, { gap: 14 }]}>{FUNCTION_ICONS.map(k => <MetalIconButton key={k} testID={`ic-set-${k}`} icon={k} label={ICON_LABELS[k]} caption={ICON_LABELS[k]} size={56} onPress={noop} style={{ width: 76 }} />)}</View>
+        <View style={[row, { gap: 14 }]}>{FUNCTION_ICONS.map(k => <MetalIconButton legacyMetal key={k} testID={`ic-set-${k}`} icon={k} label={ICON_LABELS[k]} caption={ICON_LABELS[k]} size={56} onPress={noop} style={{ width: 76 }} />)}</View>
         <Caption>이모티콘·착석·관전·방장 승인 아이콘은 세트에만 있습니다. 현재 게임에는 이 기능의 독립 버튼이 없어 새로 만들지 않았습니다(아래 '결정 필요' 참조).</Caption>
       </Section>
 
@@ -186,43 +186,43 @@ function Preview() {
 
       <Section id="ic-states" title="상태 (채팅 아이콘 기준)">
         <View style={[row, { gap: 16 }]}>
-          <StateCell name="기본"><MetalIconButton icon="chat" label="채팅" size={56} onPress={noop} /></StateCell>
-          <StateCell name="활성(선택)"><MetalIconButton icon="chat" label="채팅" size={56} active onPress={noop} /></StateCell>
-          <StateCell name="비활성"><MetalIconButton icon="chat" label="채팅" size={56} disabled onPress={noop} /></StateCell>
-          <StateCell name="알림(미확인)"><MetalIconButton icon="chat" label="채팅 새 메시지 3개" size={56} badge onPress={noop} /></StateCell>
-          <StateCell name="알림(건수)"><MetalIconButton icon="menu" label="메뉴 열기 · 승인 요청 12건" size={56} badge={12} onPress={noop} /></StateCell>
-          <StateCell name="위험 동작"><MetalIconButton icon="leave" label="방 나가기" size={56} danger onPress={noop} /></StateCell>
+          <StateCell name="기본"><MetalIconButton legacyMetal icon="chat" label="채팅" size={56} onPress={noop} /></StateCell>
+          <StateCell name="활성(선택)"><MetalIconButton legacyMetal icon="chat" label="채팅" size={56} active onPress={noop} /></StateCell>
+          <StateCell name="비활성"><MetalIconButton legacyMetal icon="chat" label="채팅" size={56} disabled onPress={noop} /></StateCell>
+          <StateCell name="알림(미확인)"><MetalIconButton legacyMetal icon="chat" label="채팅 새 메시지 3개" size={56} badge onPress={noop} /></StateCell>
+          <StateCell name="알림(건수)"><MetalIconButton legacyMetal icon="menu" label="메뉴 열기 · 승인 요청 12건" size={56} badge={12} onPress={noop} /></StateCell>
+          <StateCell name="위험 동작"><MetalIconButton legacyMetal icon="leave" label="방 나가기" size={56} danger onPress={noop} /></StateCell>
           <StateCell name="누르는 순간"><PressedTile icon="chat" /></StateCell>
         </View>
         <View style={[row, { gap: 16 }]}>
-          <StateCell name="원형 기본"><MetalIconButton icon="soundOn" label="소리" shape="round" size={40} onPress={noop} /></StateCell>
-          <StateCell name="원형 활성"><MetalIconButton icon="soundOn" label="소리" shape="round" size={40} active onPress={noop} /></StateCell>
-          <StateCell name="원형 비활성"><MetalIconButton icon="soundOff" label="소리 꺼짐" shape="round" size={40} disabled onPress={noop} /></StateCell>
-          <StateCell name="원형 알림"><MetalIconButton icon="chat" label="채팅" shape="round" size={40} badge onPress={noop} /></StateCell>
-          <StateCell name="원형 위험"><MetalIconButton icon="leave" label="나가기" shape="round" size={40} danger onPress={noop} /></StateCell>
+          <StateCell name="원형 기본"><MetalIconButton legacyMetal icon="soundOn" label="소리" shape="round" size={40} onPress={noop} /></StateCell>
+          <StateCell name="원형 활성"><MetalIconButton legacyMetal icon="soundOn" label="소리" shape="round" size={40} active onPress={noop} /></StateCell>
+          <StateCell name="원형 비활성"><MetalIconButton legacyMetal icon="soundOff" label="소리 꺼짐" shape="round" size={40} disabled onPress={noop} /></StateCell>
+          <StateCell name="원형 알림"><MetalIconButton legacyMetal icon="chat" label="채팅" shape="round" size={40} badge onPress={noop} /></StateCell>
+          <StateCell name="원형 위험"><MetalIconButton legacyMetal icon="leave" label="나가기" shape="round" size={40} danger onPress={noop} /></StateCell>
         </View>
         <Caption>활성은 밝은 테두리와 정적 후광만 쓰고 움직이지 않습니다. 현재 턴 플레이어의 네온(호흡·회전)이 화면에서 가장 강한 신호로 남습니다.</Caption>
       </Section>
 
       <Section id="ic-sizes" title="아이콘 단독 버튼 (크기별 · 터치 영역 44px 이상)">
         <View style={[row, { gap: 10, alignItems: 'center' }]}>{[36, 40, 44, 48, 56, 64].map(s => <View key={s} style={{ alignItems: 'center', gap: 4 }}>
-          <View style={{ borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.35)' }}><MetalIconButton testID={`ic-size-${s}`} icon="settings" label="설정" size={s} onPress={noop} /></View>
+          <View style={{ borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(227,201,138,0.35)' }}><MetalIconButton legacyMetal testID={`ic-size-${s}`} icon="settings" label="설정" size={s} onPress={noop} /></View>
           <Caption>{s}px</Caption></View>)}</View>
         <Caption>점선은 실제 누르는 영역입니다. 그림이 44px보다 작아도 누르는 영역은 44px입니다.</Caption>
       </Section>
 
       <Section id="ic-labels" title="아이콘 + 텍스트 버튼">
         <View style={[row, { gap: 10, alignItems: 'center' }]}>
-          <MetalLabelButton icon="chat" title="채팅" onPress={noop} />
-          <MetalLabelButton icon="chat" title="채팅" active onPress={noop} />
-          <MetalLabelButton icon="chat" title="채팅" disabled onPress={noop} />
-          <MetalLabelButton icon="leave" title="방 나가기" danger onPress={noop} />
-          <MetalLabelButton icon="approve" title="승인 요청" badge={2} onPress={noop} />
+          <MetalLabelButton legacyMetal icon="chat" title="채팅" onPress={noop} />
+          <MetalLabelButton legacyMetal icon="chat" title="채팅" active onPress={noop} />
+          <MetalLabelButton legacyMetal icon="chat" title="채팅" disabled onPress={noop} />
+          <MetalLabelButton legacyMetal icon="leave" title="방 나가기" danger onPress={noop} />
+          <MetalLabelButton legacyMetal icon="approve" title="승인 요청" badge={2} onPress={noop} />
         </View>
         <View style={[row, { gap: 6, alignItems: 'center' }]}>
-          <MetalLabelButton icon="rank" title="초대·기록" height={34} compact onPress={noop} />
-          <MetalLabelButton icon="leave" title="나가기" height={34} compact danger onPress={noop} />
-          <MetalLabelButton icon="unitSwap" title="BB" height={34} compact onPress={noop} />
+          <MetalLabelButton legacyMetal icon="rank" title="초대·기록" height={34} compact onPress={noop} />
+          <MetalLabelButton legacyMetal icon="leave" title="나가기" height={34} compact danger onPress={noop} />
+          <MetalLabelButton legacyMetal icon="unitSwap" title="BB" height={34} compact onPress={noop} />
           <Caption>헤더용 compact (그림 34px · 글자 13px · 누르는 영역 44px)</Caption>
         </View>
         <Caption>글자는 TM Inter + 한글 산세리프 SemiBold 14px, 아이보리 단색(#F2EBD9)입니다. 금속 그라데이션이나 강한 그림자는 넣지 않았습니다.</Caption>

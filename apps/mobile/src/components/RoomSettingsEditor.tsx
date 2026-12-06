@@ -1,4 +1,6 @@
 import { outsideGame } from '../design/outsideGame';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { font } from '../design/tokens';
 import { useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +22,7 @@ export const resetsChips = (initial: RoomSettings, values: Record<string, string
 export function RoomSettingsEditor({ initial, onSave, onClose, existingRoom, capacity }: { initial: RoomSettings; onSave: (settings: RoomSettings) => void | Promise<void>; onClose: () => void;
   /** Editing a running room (not creating one): warn before a save that resets chips. */ existingRoom?: boolean; capacity?: { value: number; onChange?: (value: number) => void } }) {
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion(); // 6-5-6 (R656-12): Reduce Motion opens without the fade
   // maxRebuy may be absent (older rooms): show the effective limit (starting chips) as the value.
   const [values, setValues] = useState(() => Object.fromEntries(Object.entries({ ...initial, maxRebuy: rebuyLimit(initial) }).map(([k,v]) => [k, String(v)])));
   const savingRef = useRef(false);
@@ -46,9 +49,9 @@ export function RoomSettingsEditor({ initial, onSave, onClose, existingRoom, cap
     catch (failure) { setError(failure instanceof Error ? failure.message : '설정을 저장하지 못했어요. 다시 시도해 주세요.'); }
     finally { savingRef.current = false; setSaving(false); }
   }
-  return <Modal visible transparent animationType="fade" onRequestClose={()=>{if(!savingRef.current)onClose();}}>
+  return <Modal visible transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={()=>{if(!savingRef.current)onClose();}}>
     <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-modal-overlay" behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.overlay, { paddingTop:insets.top + 8, paddingBottom:insets.bottom + 8 }]}>
-      <View testID="web-modal-panel" style={[styles.panel, { backgroundColor: outsideGame.panel }]}>
+      <View testID="web-modal-panel" style={styles.panel}>
         <View style={styles.row}><Text style={styles.heading}>방 설정</Text><MetalLabelButton matte="secondary" icon="close" title="취소" height={34} compact disabled={saving} onPress={onClose} /></View>
         <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 12 }}>
           {capacity && <View style={styles.row}>
@@ -65,7 +68,7 @@ export function RoomSettingsEditor({ initial, onSave, onClose, existingRoom, cap
               <Text style={styles.note}>{field.note}</Text>
               <TextInput accessibilityLabel={field.title} editable={!saving} value={values[field.key]}
                 onChangeText={v => { setValues(old => ({ ...old, [field.key]: Platform.OS === 'web' ? v : v.replace(/[^0-9]/g, '') })); setError(''); }}
-                keyboardType="number-pad" returnKeyType="done" onSubmitEditing={save} maxLength={field.key === 'maxRebuy' ? 10 : 6} style={[styles.input, { backgroundColor: outsideGame.input, color: outsideGame.text }]} />
+                keyboardType="number-pad" returnKeyType="done" onSubmitEditing={save} maxLength={field.key === 'maxRebuy' ? 10 : 6} style={styles.input} />
               {!!problem && <Text accessibilityRole="alert" style={styles.error}>{problem}</Text>}
               <View style={styles.row}>{field.presets.map(v => <GemSurface matte="normal" tone="neutral" key={v} disabled={saving}
                 selected={values[field.key] === String(v)} accessibilityState={{ selected: values[field.key] === String(v) }}
@@ -83,5 +86,5 @@ export function RoomSettingsEditor({ initial, onSave, onClose, existingRoom, cap
   </Modal>;
 }
 const styles = StyleSheet.create({
-  overlay:{flex:1,backgroundColor:'#000B',justifyContent:'center',alignItems:'center',paddingHorizontal:16}, panel:{width:'100%',maxWidth:480,maxHeight:'100%',padding:12,borderRadius:16,backgroundColor:'#172A2D',gap:6}, row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},grow:{flex:1}, heading:{color:'#FAF6E9',fontSize:17,fontWeight:'700'}, text:{color:'#DFCCA0',fontSize:13},note:{color:'#A8B6AD',fontSize:11}, input:{backgroundColor:'#101C18',color:'#FAF6E9',borderRadius:8,padding:8,minHeight:44,fontSize:20}, preset:{flex:1,minHeight:44,alignItems:'center',justifyContent:'center',backgroundColor:'#34483E',borderRadius:8},error:{color:'#FFC09E',fontSize:12}, warn:{color:'#F2C38A',fontSize:12,lineHeight:17},
+  overlay:{flex:1,backgroundColor:'#000B',justifyContent:'center',alignItems:'center',paddingHorizontal:16}, panel:{width:'100%',maxWidth:480,maxHeight:'100%',padding:12,borderRadius:16,backgroundColor:outsideGame.panel,gap:6}, row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8}, heading:{...font('bold'), color:'#FAF6E9',fontSize:17}, text:{...font('regular'), color:'#DFCCA0',fontSize:13},note:{...font('regular'), color:outsideGame.textMuted,fontSize:11}, input:{...font('regular'), backgroundColor:outsideGame.input,color:outsideGame.text,borderRadius:8,padding:8,minHeight:44,fontSize:20}, preset:{flex:1,minHeight:44,alignItems:'center',justifyContent:'center',backgroundColor:'transparent',borderRadius:8},error:{...font('regular'), color:'#FFC09E',fontSize:12}, warn:{...font('regular'), color:'#F2C38A',fontSize:12,lineHeight:17},
 });

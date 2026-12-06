@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { font } from '../design/tokens';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { outsideGame } from '../design/outsideGame';
@@ -118,7 +119,7 @@ export function FriendStatsScreen({ friendId, name, firstId, firstName = '나', 
           <Metric title="팟 획득률" values={ratios.map(r => `${(r * 100).toFixed(1)}%`) as [string, string]} ratios={ratios} />
           <Metric title="칩 순손익" values={[signed(first.netChips), signed(second.netChips)]} amounts={[first.netChips, second.netChips]} />
         </>}
-        <Text style={styles.note}>함께한 판만 집계해요. 나눠 가진 팟은 두 사람 모두 획득으로 세므로 팟 획득률은 일대일 승률과 달라요. 칩 순손익은 각자의 전체 손익이에요.</Text>
+        <Text style={styles.note}>함께한 판만 집계해요. 나눈 팟은 둘 다 획득으로 세요(일대일 승률과 다름). 칩 순손익은 각자의 전체 손익이에요.</Text>
       </>}
     {!loading && !error && <ActionButton matte="secondary" compact secondary title="새로고침" onPress={refresh} />}
   </ScrollView>;
@@ -127,17 +128,17 @@ export function FriendStatsScreen({ friendId, name, firstId, firstName = '나', 
 const styles = StyleSheet.create({
   screen: { flexGrow: 1, backgroundColor: outsideGame.background, paddingHorizontal: 12, gap: 8 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  title: { color: outsideGame.text, fontSize: 20, fontWeight: '800' },
+  title: { ...font('bold'), color: outsideGame.text, fontSize: 20 },
   columns: { flexDirection: 'row', gap: 8 },
   person: { flex: 1, minWidth: 0, padding: 8, gap: 6, alignItems: 'center', backgroundColor: outsideGame.panel, borderRadius: 8 },
-  name: { color: outsideGame.text, fontSize: 15, fontWeight: '700', textAlign: 'center' },
-  note: { color: outsideGame.text, fontSize: 12, lineHeight: 20 },
+  name: { ...font('bold'), color: outsideGame.text, fontSize: 15, textAlign: 'center' },
+  note: { ...font('regular'), color: outsideGame.text, fontSize: 12, lineHeight: 20 },
   summary: { alignItems: 'center', backgroundColor: outsideGame.panel, padding: 12, borderRadius: 8 },
-  total: { color: '#DFC98D', fontSize: 36, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  total: { ...font('bold'), color: '#DFC98D', fontSize: 36, fontVariant: ['tabular-nums'] },
   metric: { padding: 10, gap: 6, backgroundColor: outsideGame.panel, borderRadius: 8 },
-  label: { color: outsideGame.text, textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  label: { ...font('bold'), color: outsideGame.text, textAlign: 'center', fontSize: 13 },
   cell: { flex: 1, minWidth: 0, gap: 4 },
-  value: { color: outsideGame.text, textAlign: 'center', fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  value: { ...font('bold'), color: outsideGame.text, textAlign: 'center', fontSize: 16, fontVariant: ['tabular-nums'] },
   gain: { color: '#9BE38B' }, loss: { color: '#FF9C9C' },
   track: { height: 6, borderRadius: 3, overflow: 'hidden', backgroundColor: outsideGame.border },
   fill: { height: '100%', backgroundColor: '#C4B28C' },

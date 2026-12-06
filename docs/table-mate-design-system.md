@@ -723,3 +723,16 @@ Windows Node 24.19.0 · Chrome 157.0.8103.80 · 실제 저장소의 로컬 작�
 ### 6-5-5 사운드 설정
 
 2026-12-06 사용자 최종 승인. 차콜 모달에 전체·게임·배경 음악·UI 효과음 스위치 네 행을 배치한다. 선택 상태는 샴페인 골드, 해제 상태는 중립 회색이며 역할과 선택 상태를 보조 기술에 전달한다. 상단의 메탈 닫기 아이콘과 하단 닫기 버튼을 제공한다. 동작 줄이기에서는 모달 fade를 생략한다. 배경 음악과 UI 효과음은 8단계 연결 전까지 비활성으로 표시한다.
+
+## 6-5-6 최종 통일 (FT-UI-028)
+
+2026-12-06 · Claude Code · 사용자 최종 승인 대기. 근거는 독립 검토 R656-01~20과 [testing.md 6-5-6](testing.md#6-5-6-ft-ui-028-최종-디자인-통일ui-안정화).
+
+- **기본 면:** `matte`·`actionMatte`를 주지 않아도 승인 면을 그린다. `GemSurface`의 `TONE_FALLBACK`(fold·call·raise·allIn → 액션 Matte, approve → primary, decline → danger, neutral → normal), `TableButton`의 `ROLE_MATTE`(primary·secondary·danger), `MetalIconButton`·`MetalLabelButton`은 normal(위험은 danger). 6-5-1 flat 면과 6-4-2 금속 틀은 프리뷰 전용 `legacyFace`·`legacyMetal`을 명시할 때만 그린다.
+- **선택 ≠ 포커스:** 샴페인 링은 실제 선택·예약에만 그린다. 키보드 포커스는 웹 `:focus-visible` 2px 외곽선(`button`·`tab`·`switch`·`radio`·`slider`). 눌림은 지금처럼 어두워지기만 한다.
+- **토큰(`outsideGame`):** `textMuted #B4B0A6`(이전 녹회색 보조 글자 대체, 패널 대비 6.9:1), `selection #DCC38F`(일반·액션 선택 링 단일값, 이전 `#D2BA82` 통합), `primary #C4B28C`(일반 primary·RAISE·게이지 손잡이), `secondaryEdge #C9A75A`(보조 버튼 1px 테두리, `matteFace` 한 곳에서 처리).
+- **글꼴:** 일반 화면·인게임 모달의 글자 스타일을 `font()`(TM Inter·Pretendard·TM Sans KR 스택)로 통일. 크기·계층은 유지, 번들에 없는 800 굵기는 bold(700)로.
+- **녹색 잔존 정리:** 리버 째기 배경 → D안 차콜, 공개 버튼 → 샴페인 Matte. 반응 선택창 → D안 패널, 레이즈 '완료' → 입력창 색, 게이지 금액 알약 → 입력창 색, 모달 기본 스타일의 녹색 값 제거. 대기방 배경은 게임 블랙 유지(사용자 결정).
+- **레이즈 시트 배치:** 변경 없음. 2026-12-06 사용자 결정: 레이즈 패널은 기존 하단 고정 배치를 유지하고, 패널이 열린 동안의 일시적인 게임 화면 가림(작은 화면의 내 카드·패널 포함)을 허용한다. 6-5-6에서 시험한 상단 이동 로직과 이에 딸린 가림 실패 조건은 승인되지 않아 제거했고, 레이즈 배치 코드와 검사(`RaiseControls.tsx`·`test-raise-ingame.cjs`·`test-ingame-ux.cjs`)는 `a3a29aa`와 같다.
+- **래빗 헌팅:** 🐇 대신 금속 SVG `rabbit`(24종째), 터치 상자 44px(그려진 칸은 유지). 채팅 이전 메시지 터치 44px.
+- **동작 줄이기:** 퇴장 확인·방 설정·웹 확인 창도 Reduce Motion에서 fade 없이 연다.

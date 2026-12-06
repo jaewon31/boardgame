@@ -11,6 +11,8 @@ import { font } from './tokens';
 
 export type TableButtonRole = 'primary' | 'secondary' | 'danger';
 export const ROLE_TONE: Record<TableButtonRole, GemTone> = { primary: 'approve', secondary: 'neutral', danger: 'decline' };
+/** 6-5-6 (R656-14): approved D-plan Matte face of each role when the caller passes no `matte` / `actionMatte`. */
+export const ROLE_MATTE: Record<TableButtonRole, MatteRole> = { primary: 'primary', secondary: 'secondary', danger: 'danger' };
 
 export interface TableButtonProps {
   matte?: MatteRole;
@@ -22,8 +24,9 @@ export interface TableButtonProps {
   dim?: boolean; selected?: boolean; height?: number;
   testID?: string; accessibilityLabel?: string; style?: StyleProp<ViewStyle>;
 }
-export function TableButton({ actionMatte, matte, title, onPress, role = 'secondary', disabled, busy, busyTitle, dim, selected, height = 44, testID, accessibilityLabel, style }: TableButtonProps) {
+export function TableButton({ actionMatte, matte: matteProp, title, onPress, role = 'secondary', disabled, busy, busyTitle, dim, selected, height = 44, testID, accessibilityLabel, style }: TableButtonProps) {
   const tone = ROLE_TONE[role], ink = GEM_LOOKS[tone].ink, locked = !!disabled || !!busy;
+  const matte = matteProp ?? (actionMatte ? undefined : ROLE_MATTE[role]);
   return <GemSurface actionMatte={actionMatte} matte={matte} tone={tone} selected={selected} disabled={locked} dim={dim ?? (!!disabled && !busy)} testID={testID}
     style={[styles.button, { minHeight: Math.max(44, height) }, style]} {...({ dataSet: { tone, role } } as object)}
     accessibilityLabel={busy ? `${accessibilityLabel ?? title} 처리 중` : accessibilityLabel ?? title}

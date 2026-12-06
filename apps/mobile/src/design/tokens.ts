@@ -31,8 +31,6 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { badge: 6, button: 5, panel: 16, modal: 20, round: 999 } as const;
 export const border = { thin: 1, selected: 2 } as const;
 export const opacity = { disabled: 0.45, pressed: 0.84 } as const;
-/** Pressed buttons only darken: no position, size or opacity change (6-4-5, FT-UI-028). Kept at 0 for older imports. */
-export const pressedShift = 0;
 
 /**
  * Bundled families (assets/fonts, SIL OFL 1.1, no CDN):

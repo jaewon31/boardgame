@@ -65,21 +65,28 @@ export function GemFace({ tone, width, height, radius = radii.button, pressed = 
 
 export type GemSurfaceProps =Omit<PressableProps, 'style' | 'children'> & { tone: GemTone; selected?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode;
   /** Draw dimmed (default: when disabled). A button locked while its own request is processed stays at full strength. */
-  dim?: boolean; matte?: MatteRole; actionMatte?: ActionMatteTone };
+  dim?: boolean; matte?: MatteRole; actionMatte?: ActionMatteTone;
+  /** Preview fixtures only: keep the superseded 6-5-1 flat face when no matte is given. */
+  legacyFace?: boolean };
+/** 6-5-6 (R656-14): the approved face a tone falls back to when the caller passes neither `matte` nor `actionMatte` —
+ * game actions keep their Matte role colour, general buttons the D-plan Matte face. Nothing falls back to the 6-5-1 face. */
+export const TONE_FALLBACK: Record<GemTone, { matte?: MatteRole; actionMatte?: ActionMatteTone }> = {
+  fold: { actionMatte: 'fold' }, call: { actionMatte: 'call' }, raise: { actionMatte: 'raise' }, allIn: { actionMatte: 'allIn' },
+  approve: { matte: 'primary' }, decline: { matte: 'danger' }, neutral: { matte: 'normal' },
+};
 /** Pressable on the shared face (every app button). `selected` = static champagne ring (reservation, chosen option). */
-export function GemSurface({ actionMatte, matte, tone, selected = false, disabled, dim = !!disabled, style, children, onPressIn, onPressOut, ...props }: GemSurfaceProps) {
+export function GemSurface({ actionMatte: actionMatteProp, matte: matteProp, legacyFace = false, tone, selected = false, disabled, dim = !!disabled, style, children, onPressIn, onPressOut, ...props }: GemSurfaceProps) {
+  const fallback = matteProp || actionMatteProp || legacyFace ? null : TONE_FALLBACK[tone];
+  const matte = matteProp ?? fallback?.matte, actionMatte = actionMatteProp ?? fallback?.actionMatte;
   const [pressed, setPressed] = useState(false);
   const [size, onLayout] = useSize();
   const down = pressed && !disabled;
-  const [focused, setFocused] = useState(false);
   return <Pressable android_disableSound accessibilityRole="button" {...props} disabled={disabled} onLayout={onLayout}
-    onFocus={e => { setFocused(true); props.onFocus?.(e); }} onBlur={e => { setFocused(false); props.onBlur?.(e); }}
     onPressIn={e => { setPressed(true); onPressIn?.(e); }} onPressOut={e => { setPressed(false); onPressOut?.(e); }}
     style={[styles.surface, { backgroundColor: matte || actionMatte ? 'transparent' : GEM_LOOKS[tone].body[2] }, style, !matte && !actionMatte && dim && styles.dimFace]}>
-    {actionMatte && <ActionMatteFace tone={actionMatte} disabled={dim} pressed={down} selected={selected || focused} />}
+    {actionMatte && <ActionMatteFace tone={actionMatte} disabled={dim} pressed={down} selected={selected} />}
     {matte && <View pointerEvents="none" testID="matte-face" style={[StyleSheet.absoluteFill,
-      matteFace(matte, dim, selected || focused, down),
-      matte === 'secondary' && !dim && !selected && !focused && { borderWidth: 1, borderColor: '#C9A75A' }]} />}
+      matteFace(matte, dim, selected, down)]} />}
     {!matte && !actionMatte && size.w > 0 && <GemFace tone={tone} width={size.w} height={size.h} pressed={down} reserved={selected} disabled={dim} />}
     {children}
   </Pressable>;

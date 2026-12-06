@@ -69,17 +69,22 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH ?? path.join(root, '.qa
     check('busy announced', await page.getByRole('button', { name: '처리 중' }).getAttribute('aria-busy') === 'true');
     await reserved.focus(); await page.keyboard.press('Enter');
     check('keyboard Enter toggles', await reserved.getAttribute('aria-pressed') === 'true');
-    // 6-5-1: selected / focused buttons draw the champagne ring inside the shared face (SVG), not a CSS border.
+    // 6-5-1 / 6-5-6: a selected button draws the champagne ring inside its face (keyboard focus is the :focus-visible outline).
     check('focus highlight', await reserved.evaluate(n => !!n.querySelector('[data-testid="gem-reserved"]')));
     await page.screenshot({ path: path.join(out, 'selected-focus.png'), fullPage: true });
     const ids = await page.locator('linearGradient').evaluateAll(nodes => nodes.map(n => n.id));
-    check('independent SVG gradient IDs', ids.length > 10 && new Set(ids).size === ids.length);
-    // 6-5-1: buttons draw the GEM_LOOKS ruby (fold) stops through the shared face.
-    check('gradient reference colors', await page.locator('stop[stop-color="#A2232F"]').count() > 0 && await page.locator('stop[stop-color="#6C1220"]').count() > 0);
-    // 6-5-1 (FT-UI-031) shared flat face on every button: body gradient, soft upper light and base shade; the 6-3-1
-    // gloss layers (sheen, inner edge, reflection glow) are gone.
-    check('button finish layers', await page.locator('linearGradient[id$="-light"]').count() > 3 && await page.locator('linearGradient[id$="-shade"]').count() > 3
-      && await page.locator('[data-testid="gem-face"][data-finish="flat"]').count() > 3 && await page.locator('linearGradient[id$="-glow"]').count() === 0);
+    // 6-5-6 (R656-14): buttons now draw the approved Matte faces (plain fills, no SVG); the remaining SVG gradients are the
+    // panel / badge / dialog backgrounds, one per drawn surface — every one must still get its own id.
+    check(`independent SVG gradient IDs (${ids.length})`, ids.length >= 6 && new Set(ids).size === ids.length);
+    // 6-5-6 (R656-14, supersedes the 6-5-1 GEM_LOOKS stops): the FOLD / CHECK / RAISE buttons fall back to the approved
+    // action Matte colours (decisions 6-5-2: #8C303E / #39444F / #C4B28C).
+    const fills = await page.locator('[data-testid="gem-face"][data-finish="matte"]').evaluateAll(n => n.map(e => getComputedStyle(e).backgroundColor));
+    check('action Matte reference colors', ['rgb(140, 48, 62)', 'rgb(57, 68, 79)', 'rgb(196, 178, 140)'].every(c => fills.includes(c)));
+    // 6-5-6 (R656-14, supersedes the 6-5-1 flat-face layers): every button is an approved Matte face — no 6-5-1 flat
+    // face (body / light / shade gradients) and no 6-3-1 gloss glow is left.
+    check('button finish layers', await page.locator('[data-testid="gem-face"][data-finish="matte"]').count() + await page.locator('[data-testid="matte-face"]').count() > 3
+      && await page.locator('[data-testid="gem-face"][data-finish="flat"]').count() === 0 && await page.locator('linearGradient[id$="-light"]').count() === 0
+      && await page.locator('linearGradient[id$="-glow"]').count() === 0);
     await page.setViewportSize({ width: 320, height: 568 });
     await page.getByRole('button', { name: '공통 모달 열기' }).click();
     await page.getByRole('dialog', { name: '공통 모달' }).waitFor();

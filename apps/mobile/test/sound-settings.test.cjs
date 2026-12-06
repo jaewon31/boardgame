@@ -19,6 +19,7 @@ test('four sound switches expose their states, preserve disabled preferences, an
     };
     if (id === '../hooks/useReducedMotion') return { useReducedMotion: () => reduced };
     if (id === '../design/outsideGame') return { outsideGame: {}, matteFace: () => ({}), matteInk: () => ({}) };
+    if (id === '../design/tokens') return { font: () => ({}) };
     if (id === '../services/soundCatalog') return { DEFAULT_MASTER_LEVEL: 0.75 };
     if (id === '../design/MetalIcon') return { MetalIconButton: 'MetalIconButton' };
     if (id === '../design/GemSurface') return { GemSurface: 'GemSurface' };

@@ -1,4 +1,5 @@
 import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -102,14 +103,14 @@ const styles = StyleSheet.create({
   backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#0008' },
   panel: { width: '86%', maxWidth: 360, height: '100%', backgroundColor: outsideGame.background, paddingHorizontal: 14, gap: 8, borderRightWidth: 1, borderRightColor: 'rgba(185,146,74,0.45)' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  title: { color: '#FAF6E9', fontSize: 17, fontWeight: '800' },
-  meta: { color: '#9CB6A9', fontSize: 11, marginTop: 2 },
+  title: { ...font('bold'), color: '#FAF6E9', fontSize: 17 },
+  meta: { ...font('regular'), color: outsideGame.textMuted, fontSize: 11, marginTop: 2 },
   scroll: { flex: 1 },
   content: { gap: 12, paddingBottom: 24 },
   section: { gap: 2 },
-  heading: { color: '#FAF6E9', fontSize: 14, fontWeight: '700' },
+  heading: { ...font('bold'), color: '#FAF6E9', fontSize: 14 },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headingIcon: { width: 22, alignItems: 'center' },
   menuButton: { alignSelf: 'stretch' },
-  error: { color: '#FFC09E', fontSize: 12 },
+  error: { ...font('regular'), color: '#FFC09E', fontSize: 12 },
 });

@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..'), out = path.resolve(root, process.env
 const { build } = require(process.env.ESBUILD_PATH ?? path.join(root, '.qa-web/node_modules/esbuild'));
 const serveOnly = process.argv.includes('--serve');
 const VIEWPORTS = [[320, 568], [360, 800], [390, 844], [430, 932], [768, 1024], [1440, 900]];
-const GLYPH_COUNT = 23;
+const GLYPH_COUNT = 24; // 6-5-6: + rabbit (R656-11)
 
 /** Overlap / clipping geometry of the in-game chrome and both slide panels (new design). */
 const GEOMETRY = () => {

@@ -1,4 +1,5 @@
 import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -69,12 +70,13 @@ const styles = StyleSheet.create({
   nativeMin: { minHeight: 280 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   list: { flex: 1, minHeight: 0 }, items: { gap: 6, paddingVertical: 4 },
-  older: { alignSelf: 'center', minHeight: 32, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
+  // 6-5-6 (R656-11): 44 px touch box (was 32); −6 px margins keep the list spacing.
+  older: { alignSelf: 'center', minHeight: 44, minWidth: 44, marginVertical: -6, alignItems: 'center', justifyContent: 'center' },
   message: { alignSelf: 'flex-start', maxWidth: '86%', backgroundColor: outsideGame.input, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
   mine: { alignSelf: 'flex-end', backgroundColor: outsideGame.border },
-  name: { color: '#DFCCA0', fontSize: 11, fontWeight: '700', marginBottom: 2 },
-  text: { color: outsideGame.text, fontSize: 14, lineHeight: 19 },
-  meta: { color: outsideGame.disabledText, fontSize: 14 },
+  name: { ...font('bold'), color: '#DFCCA0', fontSize: 11, marginBottom: 2 },
+  text: { ...font('regular'), color: outsideGame.text, fontSize: 14, lineHeight: 19 },
+  meta: { ...font('regular'), color: outsideGame.disabledText, fontSize: 14 },
   inputRow: { borderTopWidth: 1, borderTopColor: outsideGame.border, paddingTop: 8, flexDirection: 'row', gap: 8, alignItems: 'center' },
-  input: { flex: 1, minHeight: 44, backgroundColor: outsideGame.input, color: '#F3F7F2', paddingHorizontal: 12, borderRadius: 12, fontSize: 16 },
+  input: { ...font('regular'), flex: 1, minHeight: 44, backgroundColor: outsideGame.input, color: outsideGame.text, paddingHorizontal: 12, borderRadius: 12, fontSize: 16 },
 });

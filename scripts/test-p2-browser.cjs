@@ -47,15 +47,37 @@ const ids=['00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-00000
    await page.goto(`${base}?screen=lobby&offline=1`);assert.equal(await page.getByRole('button',{name:/방 설정 변경/}).isDisabled(),true);
    let status=200,hands=3;const requests=[];
    await page.route('**/friends/**/stats',route=>{requests.push(route.request().url());return route.fulfill({status,contentType:'application/json',body:JSON.stringify({hands,mine:{wins:2,netChips:40},friend:{wins:1,netChips:-20}})});});
+   // 6-5-6: friend comparison follows the 6-5-4 target-slot screen (first slot = me, pick friends in the list, then
+   // '전적 비교하기'). Data checks are unchanged: pair URL, refresh error, empty result, self-vs-friend URL. The two friends
+   // share one nickname: they are told apart by list order, the disabled '다른 대상에 선택됨' entry, their avatars and the
+   // account ids sent to the server. (Their accessible names are identical — reported, not changed by this check.)
    await page.goto(`${base}?screen=friends`);await page.getByRole('button',{name:'상대 전적 비교',exact:true}).click();
+   // The entry already in the other slot adds '다른 대상에 선택됨' to its name, so rows are matched by prefix and order.
+   const same=page.getByRole('button',{name:/^동일 이름/});
+   assert.equal(await same.count(),2,'two friends with the same nickname are listed separately');
+   const avatars=await same.evaluateAll(list=>list.map(e=>e.querySelector('svg')?.innerHTML??''));
+   assert.ok(avatars[0]&&avatars[1]&&avatars[0]!==avatars[1],'same-name friends keep distinct avatars');
    await page.screenshot({path:path.join(out,`after-${width}-selection.png`)});
-   await page.getByRole('button',{name:'동일 이름 · 친구 1',exact:true}).click();await page.getByRole('button',{name:'동일 이름 · 친구 2 전적 보기',exact:true}).click();await page.getByText('3판',{exact:true}).waitFor();assert.ok(requests.at(-1).endsWith(`/friends/${ids[0]}/${ids[1]}/stats`));
+   await page.getByRole('button',{name:'첫 번째 대상 선택',exact:true}).click();await same.nth(0).click();
+   // react-native-web does not expose aria-selected on these buttons: the chosen slot is checked by its champagne border.
+   const ring=n=>page.getByRole('button',{name:n,exact:true}).evaluate(e=>getComputedStyle(e).borderTopColor);
+   assert.deepEqual([await ring('첫 번째 대상 선택'),await ring('두 번째 대상 선택')],['rgb(57, 61, 66)','rgb(196, 178, 140)'],'second slot follows');
+   assert.equal(await same.nth(0).isDisabled(),true,'the friend in the first slot cannot be picked again');
+   assert.equal(await page.getByText('다른 대상에 선택됨',{exact:true}).count(),1);
+   assert.equal(await same.nth(1).isDisabled(),false,'the other same-name friend stays selectable');
+   await same.nth(1).click();await page.getByRole('button',{name:'전적 비교하기',exact:true}).click();
+   await page.getByText('3판',{exact:true}).waitFor();assert.ok(requests.at(-1).endsWith(`/friends/${ids[0]}/${ids[1]}/stats`),requests.at(-1));
    await page.screenshot({path:path.join(out,`after-${width}-stats.png`)});
    await page.getByRole('button',{name:'새로고침',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:path.join(out,`after-${width}-stats-bottom.png`)});
    status=403;await page.getByRole('button',{name:'새로고침',exact:true}).click();await page.getByRole('alert').waitFor({state:'attached'});await page.getByRole('alert').scrollIntoViewIfNeeded();assert.equal(await page.getByText('3판',{exact:true}).count(),0);
    status=200;hands=0;await page.getByRole('button',{name:'다시 시도',exact:true}).click();await page.getByText('0판',{exact:true}).waitFor();
-   await page.getByRole('button',{name:'‹ 친구 목록'}).click();await page.getByRole('button',{name:'테스터 (나) 전적 보기'}).click();await page.getByText('0판',{exact:true}).waitFor();assert.ok(requests.at(-1).endsWith(`/friends/${ids[0]}/stats`));
-   assert.deepEqual(errors,[]);report.push({width,height,players:'2–6',settings:'host/guest/offline/modal',stats:'pair/self/403/empty',result:'PASS'});await context.close();
+   // Change only the first target to me: me vs the second same-name friend.
+   hands=3;await page.getByRole('button',{name:'첫 대상 변경',exact:true}).click();await page.getByRole('button',{name:'테스터 (나)',exact:true}).click();
+   await page.getByRole('button',{name:'전적 비교하기',exact:true}).click();await page.getByText('3판',{exact:true}).waitFor();assert.ok(requests.at(-1).endsWith(`/friends/${ids[1]}/stats`),requests.at(-1));
+   // Self vs the first friend from the friend list row (the other entry path).
+   hands=0;await page.getByRole('button',{name:'‹ 대상 선택',exact:true}).click();await page.getByRole('button',{name:'‹ 친구 목록',exact:true}).click();
+   await page.getByRole('button',{name:'전적',exact:true}).nth(0).click();await page.getByText('0판',{exact:true}).waitFor();assert.ok(requests.at(-1).endsWith(`/friends/${ids[0]}/stats`),requests.at(-1));
+   assert.deepEqual(errors,[]);report.push({width,height,players:'2–6',settings:'host/guest/offline/modal',stats:'slots/pair/same-name/self/403/empty',result:'PASS'});await context.close();
   }
   fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({browser:browser.version(),report},null,2));console.log(JSON.stringify(report));
  }finally{await browser?.close();for(const s of sockets.clients)s.terminate();sockets.close();await new Promise(resolve=>server.close(resolve));}

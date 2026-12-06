@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { font } from '../design/tokens';
 import type { LobbyRoom } from '@boardgame/shared';
 import { participation } from '../services/participation';
 import { TableButton } from '../design/TableButton';
@@ -22,7 +23,7 @@ export function ParticipationBanner({ room, playerId, connected, onCancelSeat, c
 }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  text: { color: '#D5BD7F', fontSize: 12, lineHeight: 18 },
+  text: { ...font('regular'), color: '#D5BD7F', fontSize: 12, lineHeight: 18 },
   warn: { color: '#F2B9A0' },
   grow: { flex: 1 },
 });

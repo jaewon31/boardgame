@@ -1,4 +1,5 @@
 import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 import { BRAND_NAME } from '../brand';
 import { DEFAULT_SETTINGS, type RoomSettings } from '@boardgame/shared';
 import { RoomSettingsEditor, settingsLabel } from '../components/RoomSettingsEditor';
@@ -102,15 +103,15 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#0B0908' },
   content: { gap: 6, justifyContent: 'flex-start', paddingHorizontal: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
-  brand: { color: '#F2E8CE', fontSize: 14, fontWeight: '800', letterSpacing: 2 },
-  status: { color: '#B1C7A5', fontSize: 11 },
-  eyebrow: { color: '#D5BD7F', fontSize: 12, marginTop: 2, marginBottom: 2 },
+  brand: { ...font('bold'), color: '#F2E8CE', fontSize: 14, letterSpacing: 2 },
+  status: { ...font('regular'), color: outsideGame.textMuted, fontSize: 11 },
+  eyebrow: { ...font('regular'), color: '#D5BD7F', fontSize: 12, marginTop: 2, marginBottom: 2 },
   invite: { backgroundColor: outsideGame.panel, padding: 10, borderRadius: 20, marginVertical: 4 },
-  label: { color: '#C8D2C2', fontSize: 12, textAlign: 'center' },
-  code: { color: '#F5EBD1', fontSize: 22, fontWeight: '800', letterSpacing: 4, textAlign: 'center', marginVertical: 6 },
-  section: { color: '#FAF6E9', fontSize: 18, fontWeight: '700' },
-  count: { color: '#D5BD7F', fontSize: 14 },
+  label: { ...font('regular'), color: outsideGame.textMuted, fontSize: 12, textAlign: 'center' },
+  code: { ...font('bold'), color: '#F5EBD1', fontSize: 22, letterSpacing: 4, textAlign: 'center', marginVertical: 6 },
+  section: { ...font('bold'), color: '#FAF6E9', fontSize: 18 },
+  count: { ...font('regular'), color: '#D5BD7F', fontSize: 14 },
   note: { paddingVertical: 4, marginBottom: 0 },
-  noteText: { color: '#A8B6AD', fontSize: 12, lineHeight: 20 },
-  error: { color: '#FFC09E', fontSize: 13, lineHeight: 21, marginBottom: 2 },
+  noteText: { ...font('regular'), color: outsideGame.textMuted, fontSize: 12, lineHeight: 20 },
+  error: { ...font('regular'), color: '#FFC09E', fontSize: 13, lineHeight: 21, marginBottom: 2 },
 });

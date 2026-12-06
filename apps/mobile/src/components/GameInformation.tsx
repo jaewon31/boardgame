@@ -1,4 +1,5 @@
 import { outsideGame } from '../design/outsideGame';
+import { font } from '../design/tokens';
 import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { HoldemView } from '@boardgame/shared';
@@ -43,7 +44,7 @@ export function PotDetails({ hand, inBB }: { hand: HoldemView; inBB: boolean }) 
       {hand.potDisplay?.pots.map((pot, i) => <View key={i} style={styles.section}><Text style={styles.label}>{i ? `사이드팟 ${i}` : '메인팟'} · {chipLabel(pot.amount, hand.bigBlind, inBB)}</Text><Text style={styles.detail}>승리 자격 · {pot.eligibleIds.map(name).join(', ')}</Text></View>)}
       {hand.potDisplay?.refunds.map((refund, i) => <Text key={i} style={styles.detail}>{name(refund.playerId)} · {hand.street === 'complete' ? '반환' : '베팅 종료 · 반환 확정 (정산 시 반영)'} {chipLabel(refund.amount, hand.bigBlind, inBB)} · 팟에서 제외</Text>)}
       {hand.street === 'complete' && <WinningFiveDetail hand={hand} />}
-      {hand.potDisplay?.phase === 'betting' && <><Text testID="pending-bets" style={styles.detail}>진행 중 베팅 · {chipLabel(hand.potDisplay.pending, hand.bigBlind, inBB)}</Text><Text style={styles.detail}>현재 스트리트 베팅은 진행 중 금액으로 분리합니다. 행동 가능한 플레이어의 승리 자격은 유지되며 베팅 종료 후 팟에 반영됩니다.</Text></>}
+      {hand.potDisplay?.phase === 'betting' && <><Text testID="pending-bets" style={styles.detail}>진행 중 베팅 · {chipLabel(hand.potDisplay.pending, hand.bigBlind, inBB)}</Text><Text style={styles.detail}>이번 스트리트 베팅은 베팅이 끝나면 팟에 더해져요.</Text></>}
     </Sheet>}
   </>;
 }
@@ -68,7 +69,7 @@ export function AllInEquity({ hand }: { hand: HoldemView }) {
   return <View testID="all-in-equity">
     <Pressable accessibilityRole="button" accessibilityLabel="올인 승률 상세" onPress={() => setOpened(hand.id)}><Text numberOfLines={2} style={styles.equity}>{result ? `기대 팟 지분 · ${result.shares.map(p => `${name(p.id)} ${percent(p.share)}`).join(' / ')}` : state?.key === key && state.failed ? '승률 계산 불가' : '공개 카드로 승률 계산 중…'}</Text></Pressable>
     {opened === hand.id && <Sheet title="올인 승률 상세" close={() => setOpened(null)}>
-      <Text style={styles.detail}>승리: 해당 팟 단독 1위 · 무승부: 공동 1위 · 지분: 분할을 반영한 기대 팟 비율(홀수 칩 제외)</Text>
+      <Text style={styles.detail}>승리: 단독 1위 · 무승부: 공동 1위 · 지분: 나눔을 반영한 기대 팟 비율(홀수 칩 제외)</Text>
       <Text style={styles.detail}>{result ? result.mode === 'exact' ? `전수 계산 · ${result.samples}개 보드` : `근사 계산 · ${result.samples}회 · 개별 비율의 95% 오차 약 ±2.2%p 이하 (통계적 추정)` : state?.key === key && state.failed ? '승률 계산 불가' : '계산 중…'}</Text>
       {result?.pots.map((pot, i) => <View key={i} style={styles.section}><Text style={styles.label}>{i ? `사이드팟 ${i}` : '메인팟'}</Text>{pot.players.map(p => <Text key={p.id} style={styles.detail}>{name(p.id)} · 승리 {percent(p.win)} · 무승부 {percent(p.tie)} · 지분 {percent(p.share)}</Text>)}</View>)}
     </Sheet>}
@@ -93,13 +94,13 @@ function WinningFiveDetail({ hand }: { hand: HoldemView }) {
   </View>;
 }
 const styles = StyleSheet.create({
-  label: { color: '#E3C98A', fontSize: 12, textAlign: 'center' }, title: { color: '#F3F7F2', fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  label: { ...font('regular'), color: '#E3C98A', fontSize: 12, textAlign: 'center' }, title: { ...font('bold'), color: outsideGame.text, fontSize: 18, textAlign: 'center' },
   // 6-3 on-table pieces: pot pill text, all-in share line and the hand-name tag under the hero cards.
-  pot: { color: '#E3C98A', fontSize: 14, lineHeight: 18, fontWeight: '600', textAlign: 'center', letterSpacing: 0.3, fontVariant: ['tabular-nums'] },
-  equity: { color: '#F4F0E6', fontSize: 11, lineHeight: 15, textAlign: 'center', backgroundColor: 'rgba(6,10,9,0.62)', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
+  pot: { ...font('semibold'), color: '#E3C98A', fontSize: 14, lineHeight: 18, textAlign: 'center', letterSpacing: 0.3, fontVariant: ['tabular-nums'] },
+  equity: { ...font('regular'), color: '#F4F0E6', fontSize: 11, lineHeight: 15, textAlign: 'center', backgroundColor: 'rgba(6,10,9,0.62)', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
   // 6-4-6 (FT-UI-016): 11 → 12 px (own 19 px slot under the hero cards; nothing else moves).
-  handLabel: { color: '#E3C98A', fontSize: 12, lineHeight: 15, fontWeight: '600', textAlign: 'center', backgroundColor: 'rgba(6,10,9,0.72)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, marginTop: 2, overflow: 'hidden' },
-  detail: { color: '#C6D9D0', fontSize: 11, textAlign: 'center', marginVertical: 3 }, section: { gap: 5, marginVertical: 12, alignItems: 'center' },
+  handLabel: { ...font('semibold'), color: '#E3C98A', fontSize: 12, lineHeight: 15, textAlign: 'center', backgroundColor: 'rgba(6,10,9,0.72)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, marginTop: 2, overflow: 'hidden' },
+  detail: { ...font('regular'), color: outsideGame.textMuted, fontSize: 11, textAlign: 'center', marginVertical: 3 }, section: { gap: 5, marginVertical: 12, alignItems: 'center' },
   backdrop: { flex: 1, backgroundColor: '#0009', justifyContent: 'center', alignItems: 'center', padding: 16 }, sheet: { width: '100%', maxWidth: 480, maxHeight: '90%', padding: 16, borderRadius: 16, backgroundColor: outsideGame.panel },
   // 6-4-5 (FT-UI-013): 44 px touch box; the negative margins keep the drawn pill (28 px) exactly where it was.
   // Web hit-tests the whole box; native (parent bounds) keeps at least the drawn pill.

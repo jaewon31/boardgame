@@ -13,6 +13,7 @@ function ui(navigator={}) {
   const jsx=(type,props)=>({type,props});
   return load('platformUI.web.tsx',{
     '../design/outsideGame': { outsideGame: { panel: '#24272B', input: '#1A1C1F' } },
+    '../design/tokens': { font: () => ({}) }, '../hooks/useReducedMotion': { useReducedMotion: () => false },
     react:{useState:()=>['',()=>{}],useSyncExternalStore:(_subscribe,get)=>get()},
     'react/jsx-runtime':{jsx,jsxs:jsx},
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },

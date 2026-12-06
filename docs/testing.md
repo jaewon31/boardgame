@@ -871,3 +871,58 @@ Claude Code · Windows Node 24.19.0 · Chrome headless · 로컬만(127.0.0.1, �
 로컬 Chrome에서 320×568 모달의 네 행 높이 44px 이상과 무스크롤, 상하 닫기, Space·Enter 조작, 브라우저 새로고침 복원, 전체 음소거 전후 게임 상태 보존, 기존 master·개별 gain 및 스피커 표시, Reduce Motion 설정을 확인했다. 게임 비활성 상태에서 대기 중인 소리가 시작되지 않고, 게임 설정을 복원하면 다시 재생되는지 오디오 단위 검사에서 확인했다. 모바일 실기기 청취와 설치형 PWA 재시작은 미검증이다.
 
 2026-12-06 승인 마감. 제거된 사용자 볼륨·미리 듣기 UI의 미사용 스타일을 점검했고 내부 gain·카탈로그·미리 듣기 회귀를 재검증했다. 실기기 청취와 설치형 PWA 설정 복원은 7단계 FT-TEST-013에 기록했다.
+
+## 6-5-6 FT-UI-028 최종 디자인 통일·UI 안정화
+
+2026-12-06 · Claude Code · 기준 `a3a29aa` + 작업본(미커밋). 검증 환경: 사용자 PC 작업본은 읽기만 하고, 같은 HEAD의 소스와 필요한 `node_modules`를 격리된 클라우드 작업 공간(Linux, Node 22.23.5, Chrome 158, Playwright·esbuild는 해당 환경 설치본)에 복사해 127.0.0.1 로컬 서버로만 실행했다. Windows Node 24 재실행은 아래 "남은 재실행"에 둔다.
+
+| 검사 | 결과 |
+| --- | --- |
+| TypeScript(mobile, strict) · 미사용 선언(`--noUnusedLocals --noUnusedParameters`) | 오류 0 · 0(변경 전과 동일) |
+| 모바일 단위 `node --test test/*.test.cjs` | 183/183(신규 `design-656.test.cjs` 4건 포함) |
+| 서버 단위 | 420/426. 실패 6건은 `@electric-sql/pglite`(Supabase SQL 시험 DB)가 격리 환경에 없어서이며 서버 코드는 6-5-1 이후 변경 없음 |
+| `test-raise-ingame` | 93/93(검사·배치 코드 모두 `a3a29aa`와 같음. 320×568에서 내 카드 일시 가림은 기존과 동일하며 사용자 결정으로 허용) |
+| `test-ingame-card-chip --expect-new` | 126장 0문제(변경 전 5장 실패: 320px `short` 베팅을 '칩 그림 없음'으로 오판) · 기능 5/5 |
+| `test-matte-sweep`(신규) | 85/85: 320×568·390×844·1440×900에서 게임·메뉴·기록·사운드·채팅·복기·팟 상세·레이즈·예약·리버 째기·래빗·홈·대기실(+메뉴·방 설정)·친구·계정·방 설정에 6-5-1 면·6-4-2 금속 틀 0, 예약 취소·프리셋·사운드 스위치 클릭 후 선택 링 없음, 키보드 `:focus-visible` 2px 외곽선. 변경 전 코드에서는 예약·스위치 선택 링 잔존으로 실패 재현 |
+| `test-unified-buttons before/after/compare` | 12개 상태 테이블 좌표·버튼 상자 차이 0 |
+| `test-design-system` | 48/48(6-5-1 면 기대값을 승인 Matte 기대값으로 교체: 액션 Matte 색·flat 면 0) |
+| `test-menu-approval` | 53/53(6-5-2 이후 남아 있던 6-5-1 딥그린 기대값을 승인 Matte로 교체. 변경 전 49/53) |
+| `test-ingame-ux` · `test-ingame-icons` · `test-icon-preview` | 128/128 · 115/115 · 46/46(`test-ingame-ux`는 `a3a29aa`와 같음, 아이콘 24종) |
+| `test-raise-panel-preview` · `test-card-reveal-preview` · `test-card-chip-preview` | 128/128 · 36/36 · 통과 |
+| E2E seat · social · game · table-ux · betting · information · input · review-focus | 통과 · 65 · 통과 · 47 · 34 · 26 · 통과 · 통과 |
+
+**수정판 v2(2026-12-06):** 2026-12-06 사용자 결정: 레이즈 패널은 기존 하단 고정 배치를 유지하고, 패널이 열린 동안의 일시적인 게임 화면 가림(작은 화면의 내 카드·패널 포함)을 허용한다. 6-5-6에서 시험한 상단 이동 로직과 이에 딸린 가림 실패 조건은 승인되지 않아 제거했고, 레이즈 배치 코드와 검사(`RaiseControls.tsx`·`test-raise-ingame.cjs`·`test-ingame-ux.cjs`)는 `a3a29aa`와 같다. v2 재실행: 모바일 단위 183/183, TypeScript·미사용 선언 0, `test-raise-ingame` 93/93, `test-ingame-ux` 128/128, `test-matte-sweep` 85/85, `test-raise-panel-preview` 128/128, betting E2E 34, `test-unified-buttons before/after/compare` 12개 상태 차이 0.
+
+변경 전과 같은 기존 실패(이번 변경과 무관, 변경 전 코드에서 같은 결과): `test-player-panel-preview` 85/88(320px·10인 KNOWN 임시 허용), `test-player-panel-game` 9/13(격리 환경 Chrome에서 발광 애니메이션 판정, 저사양·CPU 조건 의심), `test-capacity-e2e`(6-5-2에서 제거된 홈 '착석 정원 줄이기' 버튼을 찾음 — 검사 갱신 필요).
+
+미실행: `test-p2-browser`(git 이력의 기준 커밋을 읽는 검사라 격리 환경에서 실행 불가, 844×390은 FT-BUG-024 기존 실패), 웹/PWA 내보내기·`check-web-release`(Expo 내보내기 도구 미복사), 실기기·설치형 PWA·스크린리더(FT-TEST-013).
+
+남은 재실행(Windows 작업본, Node 24): `npm.cmd run typecheck`, `npm.cmd run test --workspace=@boardgame/mobile`, `npm.cmd test`, `node scripts/test-matte-sweep.cjs`, `node scripts/test-raise-ingame.cjs`, `node scripts/test-ingame-card-chip.cjs --expect-new`, `node scripts/test-unified-buttons.cjs before|after|compare`, `node scripts/test-p2-browser.cjs`, `npm.cmd run export:web --workspace=@boardgame/mobile` 후 `node scripts/check-web-release.cjs apps/mobile/dist`.
+
+### 6-5-6 v2 Windows Node 24 재검증 (2026-12-06, 사용자 승인 방향)
+
+Windows 작업본(HEAD `a3a29aa` + v2 패치 적용, Node 24.19.0 · npm 12.2.1)에서 `.qa-web/claude-656/run-656.ps1`로 실행했다(로그는 `.qa-web/claude-656/win/`, git 제외). 적용 상태는 변경 61개·신규 2개가 v2와 일치(48개 바이트 동일, 15개는 줄바꿈만 CRLF, 내용 동일), 레이즈 배치 파일 3개는 `a3a29aa`와 동일. `GameScreen.tsx` 끝 공백을 지워 `git diff --check` 통과.
+
+| 검사 | 결과 |
+| --- | --- |
+| `npm.cmd run typecheck`(mobile·server·shared) | 통과 |
+| 모바일 단위 | 183/183 |
+| 서버 단위 `npm.cmd test` | 428/428(격리 환경의 pglite 미설치 6건 포함 전부 통과) |
+| `export:web` · `check-web-release` | 통과(`apps/mobile/dist`, 배포 없음) |
+| `test-ingame-card-chip --expect-new` | 126장 0문제 · 기능 5/5 |
+| `test-raise-ingame` | 93/93(하단 고정 배치, `a3a29aa`와 같은 검사) |
+| `test-matte-sweep` | 85/85 |
+| `test-capacity-e2e` | 27 통과. 6-5-2에서 홈 정원 ±가 방 설정 창 −/＋로 옮겨진 뒤 남아 있던 옛 진입 경로를 수정(2~10 경계·서버 10명 확인 유지, 홈 표시 정원 확인 1건 추가) |
+| `test-player-panel-game` | 통과(격리 Linux 환경의 9/13은 환경 차이) |
+| `test-player-panel-preview` | 88/88(320px·10인 베팅 KNOWN 2건은 기존 임시 허용 표시) |
+| `test-p2-browser` | **실패(기존 검사 노후, 6-5-6 회귀 아님):** 1366 폭의 로비 설정·카드·겹침·복기 단계는 통과한 뒤, 친구 비교 단계에서 `'동일 이름 · 친구 1'` 버튼을 찾지 못함. 이 이름은 6-5-4(`7a32d13`)에서 비교 화면이 대상 슬롯 방식(`첫 번째 대상 선택`)으로 바뀌면서 사라졌고, 검사 파일은 그 이전(`327a8e4`) 이후 갱신되지 않았다. 6-5-6은 이 화면의 접근성 이름을 바꾸지 않았다(글꼴 토큰만). 첫 폭에서 중단되어 나머지 폭과 844×390(FT-BUG-024)은 이번에 미실행 |
+
+후속: `test-p2-browser`의 친구 비교 단계를 6-5-4 화면 흐름으로 갱신(별도 승인 후). 실기기·설치형 PWA·FT-UI-008은 FT-TEST-013 계획 유지.
+
+### 6-5-6 최종 마감: test-p2-browser 갱신과 결함 분류 (2026-12-06)
+
+- 검사 갱신(사용자 승인): 친구 비교 단계를 6-5-4 대상 슬롯 흐름(첫 번째 대상 선택 → 목록에서 선택 → '전적 비교하기', '첫 대상 변경', 친구 행 '전적')으로 바꿨다. 두 친구 비교 요청 주소, 403 오류, 빈 결과, 나와 친구 비교 요청 주소 검증은 유지했다. 같은 닉네임 두 친구는 목록 순서·서로 다른 아바타·'다른 대상에 선택됨' 비활성·서버 계정 ID로 구분한다. 제품 코드·접근성 이름은 바꾸지 않았다.
+- Windows `test-p2-browser`(Node 24): 1366×768·1920×1080·375×812·390×844·430×932 통과, 844×390에서 내 홀 카드 2장이 y 409로 화면 밖 → **FT-BUG-024(기존 보류)**. 신규 회귀 없음.
+- 진단 `.qa-web/claude-656/p2-diag.cjs`(검사 사본, 화면 밖·겹침을 기록만): 6개 폭 × 2~6인에서 쇼다운 카드 겹침 0 → **FT-BUG-020 해결 확인**. 화면 밖 카드는 844×390의 내 홀 카드 2장뿐이며 친구 비교 단계도 844×390에서 통과.
+- 320px·10인 베팅 KNOWN 2건: `test-player-panel-preview`의 6-4-1 프리뷰 전용 배치(`betPlace`)에서만 표시된다. 실제 게임 배치(FT-UI-025)는 `test-ingame-card-chip` 126장 0문제(320px 9·10인 포함). 실기기는 FT-TEST-013.
+- 분류: 기존 보류 결함 FT-BUG-024·FT-UI-008, 검사 노후(해결) p2 친구 비교 단계·정원 E2E 진입 경로, 신규 회귀 없음. 새로 보고한 접근성 문제 FT-BUG-025(동일 닉네임 접근성 이름)·FT-BUG-026(비교 슬롯 선택 상태 미노출)는 7단계.
