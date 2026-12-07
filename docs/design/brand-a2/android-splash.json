@@ -1,0 +1,43 @@
+{
+  "imageWidth": 172,
+  "source": "approved A2 unchanged",
+  "generator": "installed expo-splash-screen 58.0.15, actual density output",
+  "deviceTest": false,
+  "results": [
+    {
+      "density": "mdpi",
+      "width": 288,
+      "maxRadius": 91.304435817763,
+      "safeRadius": 96,
+      "outside": 0
+    },
+    {
+      "density": "hdpi",
+      "width": 432,
+      "maxRadius": 137.52272539475067,
+      "safeRadius": 144,
+      "outside": 0
+    },
+    {
+      "density": "xhdpi",
+      "width": 576,
+      "maxRadius": 182.70331140950896,
+      "safeRadius": 192,
+      "outside": 0
+    },
+    {
+      "density": "xxhdpi",
+      "width": 864,
+      "maxRadius": 273.91330745328895,
+      "safeRadius": 288,
+      "outside": 0
+    },
+    {
+      "density": "xxxhdpi",
+      "width": 1152,
+      "maxRadius": 365.7355602070983,
+      "safeRadius": 384,
+      "outside": 0
+    }
+  ]
+}

@@ -7,3 +7,7 @@
 
 # Preserve the upstream CC0 license byte-for-byte, including its blank first line.
 docs/audio-sources/kenney-casino/License.txt -text whitespace=-blank-at-eol
+
+# Preserve approved A2 artwork and upstream OFL bytes across platforms.
+apps/mobile/assets/brand/*.svg -text
+apps/mobile/assets/brand/OFL.txt -text whitespace=-blank-at-eol

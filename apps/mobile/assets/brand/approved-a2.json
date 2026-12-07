@@ -1,0 +1,170 @@
+{
+  "approval": "2026-12-06 A2 final design approved",
+  "files": [
+    {
+      "file": "android-adaptive-background.png",
+      "bytes": 25483,
+      "sha256": "9fd148d3c094ae1f778e4f9fa01f8ac3c1bfc49cc132bb61ccd8ea980b125c96"
+    },
+    {
+      "file": "android-adaptive-background.svg",
+      "bytes": 233,
+      "sha256": "29631a7129d70969ace763e4c34432873b9a6d8dfe0d3e93c20f60e7e7683a1d"
+    },
+    {
+      "file": "android-adaptive-foreground.png",
+      "bytes": 40621,
+      "sha256": "4ee38a65ec0db3cf588860045755750e1d5a22f0192c32851dbf2ce5aeba76b3"
+    },
+    {
+      "file": "android-adaptive-foreground.svg",
+      "bytes": 1108,
+      "sha256": "d8ce91c72fbd018b4f3a4e0e8f75328781e0b130790ab9b7667ab770d6e28b25"
+    },
+    {
+      "file": "android-adaptive-monochrome.png",
+      "bytes": 26011,
+      "sha256": "07272930f55f0d5cce10a9fab368dcf2dc018c21a1e1a6f575373c352b74b391"
+    },
+    {
+      "file": "android-adaptive-monochrome.svg",
+      "bytes": 1234,
+      "sha256": "6ddf410147c545b176e4abb546f4dfed208826e3da40974b90c3425a815ec085"
+    },
+    {
+      "file": "app-icon.svg",
+      "bytes": 1156,
+      "sha256": "78e3899bfd624dc1f74c22b4749c7f5b166f89d94300d5273220cc13903c830b"
+    },
+    {
+      "file": "favicon-16.png",
+      "bytes": 666,
+      "sha256": "200ca57c2bd59ae9e7d3536d0793c478d675dbb0ced69444ac94e0842abc93a5"
+    },
+    {
+      "file": "favicon-16.svg",
+      "bytes": 805,
+      "sha256": "146d79d306ddcd8fae7cf1aed5b7c2c92d77f472380f61f02a6e3e7cc06c40d0"
+    },
+    {
+      "file": "favicon-32.png",
+      "bytes": 1337,
+      "sha256": "e361bd812c0997083d7b97eebbcf000badcc4a4088799ad97c0688fedf0c6100"
+    },
+    {
+      "file": "favicon.ico",
+      "bytes": 2041,
+      "sha256": "97616920fecf642ea85626390bd0dfddb0f0323f7be2c788b039500da2014204"
+    },
+    {
+      "file": "favicon.svg",
+      "bytes": 1144,
+      "sha256": "188e74b008966cad4d07beed39ba6fc2ef8fc291e14f569c9db114ac08c222af"
+    },
+    {
+      "file": "icon-1024.png",
+      "bytes": 64901,
+      "sha256": "556e006384a745a959e8d709ece41d6e4dc819624735fa1327981f0e09874661"
+    },
+    {
+      "file": "icon-180.png",
+      "bytes": 7139,
+      "sha256": "ddab22f91f25245f8e66e99eec27e70ab0de4e805abc169711dde676dcd4ff63"
+    },
+    {
+      "file": "icon-192.png",
+      "bytes": 7684,
+      "sha256": "73c1b0b903baf22870af396aedaf2f6777db5184d2c63df4ce6598012bb3f39f"
+    },
+    {
+      "file": "icon-512.png",
+      "bytes": 25068,
+      "sha256": "26fdc3f893fd9ca96a4106a109da53e58f662263070f41baebfd8cc0c9622f8e"
+    },
+    {
+      "file": "logo-header.png",
+      "bytes": 23647,
+      "sha256": "4e3bced64fee4ab129cc378dca0ea34a53549dd52af7b224a935e94f38a3aefe"
+    },
+    {
+      "file": "logo-header.svg",
+      "bytes": 10897,
+      "sha256": "bf6aa5710d0e6f0f5bd6624f8db366d2dbb3b4478e9ed066fd0d585796f52676"
+    },
+    {
+      "file": "logo-horizontal.png",
+      "bytes": 25406,
+      "sha256": "2b1abfd854b826c15c71a404aeb20f729cf998ba34a5b8a156da6c754250a63f"
+    },
+    {
+      "file": "logo-horizontal.svg",
+      "bytes": 10896,
+      "sha256": "a262cdcd62f5d731fffc77ff4695737c6a499e3edc8f8f6a330993123b5cc54b"
+    },
+    {
+      "file": "logo-stacked.png",
+      "bytes": 32453,
+      "sha256": "bc4fac66a7a39e79f5d57b3eb91d88a35662614293628da3566e88041d4e01fa"
+    },
+    {
+      "file": "logo-stacked.svg",
+      "bytes": 10886,
+      "sha256": "496ad3d64ba5194473b5e36244bd083fa1799b4c7f38b77f975b957a47ff0ccf"
+    },
+    {
+      "file": "maskable-512.png",
+      "bytes": 24898,
+      "sha256": "324493c75a4422248e93adeeb10efadc8fb97646b39bd4b2122e4cb2e489ce65"
+    },
+    {
+      "file": "maskable-512.svg",
+      "bytes": 1153,
+      "sha256": "f5e8fa28a032b493442a0a68c5abb362d751dbbda3f960322554322aaf12088a"
+    },
+    {
+      "file": "OFL.txt",
+      "bytes": 4601,
+      "sha256": "28f6979946897ff9d8771ce4949e6c51fbfee99c29f31a93ffa575171ac37622"
+    },
+    {
+      "file": "splash-1080x1920.png",
+      "bytes": 84445,
+      "sha256": "543ed26d0c2c60f412dfd3f03dd57fc9af97c990ed6a1d562d2ddec31cc8651d"
+    },
+    {
+      "file": "splash-1080x1920.svg",
+      "bytes": 10946,
+      "sha256": "b7546556caf2f679568d36f9e08df9f460999e7295d8da0198f9d6230b04222a"
+    },
+    {
+      "file": "splash-brand.png",
+      "bytes": 32453,
+      "sha256": "bc4fac66a7a39e79f5d57b3eb91d88a35662614293628da3566e88041d4e01fa"
+    },
+    {
+      "file": "splash-brand.svg",
+      "bytes": 10886,
+      "sha256": "496ad3d64ba5194473b5e36244bd083fa1799b4c7f38b77f975b957a47ff0ccf"
+    },
+    {
+      "file": "symbol.png",
+      "bytes": 21989,
+      "sha256": "3d80fe530607da7f743e0e433061c7eab77bb9a04155cd64676b4846d83f978f"
+    },
+    {
+      "file": "symbol.svg",
+      "bytes": 1049,
+      "sha256": "b615ddb428772fe6677d02a7ddf7b03f624b1de45bd45a9f9ad25686f4f2ff96"
+    },
+    {
+      "file": "wordmark.png",
+      "bytes": 12412,
+      "sha256": "d15410b6978d00937392839c7ddd7006798bd56aeeb4a839de79a36c7151cfb1"
+    },
+    {
+      "file": "wordmark.svg",
+      "bytes": 9970,
+      "sha256": "e137b7099f21ca049a8ff7daa68668c388fce13b789eb6047ababf9ef970e496"
+    }
+  ]
+}

@@ -1,0 +1,916 @@
+{
+  "records": [
+    {
+      "label": "home",
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "count": 1,
+      "logo": {
+        "x": 20,
+        "y": 10,
+        "width": 130,
+        "height": 40,
+        "right": 150,
+        "bottom": 50,
+        "label": "Table Mate"
+      },
+      "gap": 7.953125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 180
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "친구",
+          "x": 157.953125,
+          "right": 222.875
+        },
+        {
+          "name": "내 프로필",
+          "x": 228.875,
+          "right": 300
+        },
+        {
+          "name": "방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000",
+          "x": 31,
+          "right": 289
+        },
+        {
+          "name": "우리 방 만들기",
+          "x": 31,
+          "right": 289
+        },
+        {
+          "name": "친구 방 입장하기",
+          "x": 31,
+          "right": 289
+        }
+      ],
+      "body": "친구\n내 프로필\n테스트방장님, 반가워요.\n♠ 텍사스 홀덤\n착석 정원 6명 · 입장 최대 20명\n방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000\n우리 방 만들기\n초대 코드\n친구 방 입장하기"
+    },
+    {
+      "label": "home",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "count": 1,
+      "logo": {
+        "x": 20,
+        "y": 10,
+        "width": 170,
+        "height": 40,
+        "right": 190,
+        "bottom": 50,
+        "label": "Table Mate"
+      },
+      "gap": 7.953125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 180
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "친구",
+          "x": 197.953125,
+          "right": 262.875
+        },
+        {
+          "name": "내 프로필",
+          "x": 268.875,
+          "right": 340
+        },
+        {
+          "name": "방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000",
+          "x": 31,
+          "right": 329
+        },
+        {
+          "name": "우리 방 만들기",
+          "x": 31,
+          "right": 329
+        },
+        {
+          "name": "친구 방 입장하기",
+          "x": 31,
+          "right": 329
+        }
+      ],
+      "body": "친구\n내 프로필\n친구들 모이면,\n여기가 테이블.\n♠  ♥  ♣  ♦\nPLAY · LEARN · IMPROVE\n테스트방장님, 반가워요.\n♠ 텍사스 홀덤\n착석 정원 6명 · 입장 최대 20명\n방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000\n우리 방 만들기\n초대 코드\n친구 방 입장하기"
+    },
+    {
+      "label": "home",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "count": 1,
+      "logo": {
+        "x": 20,
+        "y": 10,
+        "width": 190,
+        "height": 40,
+        "right": 210,
+        "bottom": 50,
+        "label": "Table Mate"
+      },
+      "gap": 17.953125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 180
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "친구",
+          "x": 227.953125,
+          "right": 292.875
+        },
+        {
+          "name": "내 프로필",
+          "x": 298.875,
+          "right": 370
+        },
+        {
+          "name": "방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000",
+          "x": 31,
+          "right": 359
+        },
+        {
+          "name": "우리 방 만들기",
+          "x": 31,
+          "right": 359
+        },
+        {
+          "name": "친구 방 입장하기",
+          "x": 31,
+          "right": 359
+        }
+      ],
+      "body": "친구\n내 프로필\n친구들 모이면,\n여기가 테이블.\n♠  ♥  ♣  ♦\nPLAY · LEARN · IMPROVE\n테스트방장님, 반가워요.\n♠ 텍사스 홀덤\n착석 정원 6명 · 입장 최대 20명\n방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000\n우리 방 만들기\n초대 코드\n친구 방 입장하기"
+    },
+    {
+      "label": "home",
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "count": 1,
+      "logo": {
+        "x": 20,
+        "y": 10,
+        "width": 190,
+        "height": 40,
+        "right": 210,
+        "bottom": 50,
+        "label": "Table Mate"
+      },
+      "gap": 57.953125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 180
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "친구",
+          "x": 267.953125,
+          "right": 332.875
+        },
+        {
+          "name": "내 프로필",
+          "x": 338.875,
+          "right": 410
+        },
+        {
+          "name": "방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000",
+          "x": 31,
+          "right": 399
+        },
+        {
+          "name": "우리 방 만들기",
+          "x": 31,
+          "right": 399
+        },
+        {
+          "name": "친구 방 입장하기",
+          "x": 31,
+          "right": 399
+        }
+      ],
+      "body": "친구\n내 프로필\n친구들 모이면,\n여기가 테이블.\n♠  ♥  ♣  ♦\nPLAY · LEARN · IMPROVE\n테스트방장님, 반가워요.\n♠ 텍사스 홀덤\n착석 정원 6명 · 입장 최대 20명\n방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000\n우리 방 만들기\n초대 코드\n친구 방 입장하기"
+    },
+    {
+      "label": "home",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "count": 1,
+      "logo": {
+        "x": 124,
+        "y": 10,
+        "width": 190,
+        "height": 40,
+        "right": 314,
+        "bottom": 50,
+        "label": "Table Mate"
+      },
+      "gap": 187.953125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 180
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "친구",
+          "x": 501.953125,
+          "right": 566.875
+        },
+        {
+          "name": "내 프로필",
+          "x": 572.875,
+          "right": 644
+        },
+        {
+          "name": "방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000",
+          "x": 135,
+          "right": 633
+        },
+        {
+          "name": "우리 방 만들기",
+          "x": 135,
+          "right": 633
+        },
+        {
+          "name": "친구 방 입장하기",
+          "x": 135,
+          "right": 633
+        }
+      ],
+      "body": "친구\n내 프로필\n친구들 모이면,\n여기가 테이블.\n♠  ♥  ♣  ♦\nPLAY · LEARN · IMPROVE\n테스트방장님, 반가워요.\n♠ 텍사스 홀덤\n착석 정원 6명 · 입장 최대 20명\n방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000\n우리 방 만들기\n초대 코드\n친구 방 입장하기"
+    },
+    {
+      "label": "home",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "count": 1,
+      "logo": {
+        "x": 460,
+        "y": 10,
+        "width": 190,
+        "height": 40,
+        "right": 650,
+        "bottom": 50,
+        "label": "Table Mate"
+      },
+      "gap": 187.953125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 180
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "친구",
+          "x": 837.953125,
+          "right": 902.875
+        },
+        {
+          "name": "내 프로필",
+          "x": 908.875,
+          "right": 980
+        },
+        {
+          "name": "방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000",
+          "x": 471,
+          "right": 969
+        },
+        {
+          "name": "우리 방 만들기",
+          "x": 471,
+          "right": 969
+        },
+        {
+          "name": "친구 방 입장하기",
+          "x": 471,
+          "right": 969
+        }
+      ],
+      "body": "친구\n내 프로필\n친구들 모이면,\n여기가 테이블.\n♠  ♥  ♣  ♦\nPLAY · LEARN · IMPROVE\n테스트방장님, 반가워요.\n♠ 텍사스 홀덤\n착석 정원 6명 · 입장 최대 20명\n방 설정 ›  1,000칩 · 10/20 · 30초 · 리바이 최대 1,000\n우리 방 만들기\n초대 코드\n친구 방 입장하기"
+    },
+    {
+      "label": "account",
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 264,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "시작하기",
+          "x": 24,
+          "right": 296
+        }
+      ],
+      "body": "어떻게 불러드릴까요?\n이메일 인증 없이 닉네임 하나로 시작해요.\n시작하기\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "account",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 264,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "시작하기",
+          "x": 24,
+          "right": 336
+        }
+      ],
+      "body": "어떻게 불러드릴까요?\n이메일 인증 없이 닉네임 하나로 시작해요.\n시작하기\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "account",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 264,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "시작하기",
+          "x": 24,
+          "right": 366
+        }
+      ],
+      "body": "어떻게 불러드릴까요?\n이메일 인증 없이 닉네임 하나로 시작해요.\n시작하기\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "account",
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 264,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "시작하기",
+          "x": 24,
+          "right": 406
+        }
+      ],
+      "body": "어떻게 불러드릴까요?\n이메일 인증 없이 닉네임 하나로 시작해요.\n시작하기\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "account",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "count": 1,
+      "logo": {
+        "x": 168,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 408,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "시작하기",
+          "x": 168,
+          "right": 600
+        }
+      ],
+      "body": "어떻게 불러드릴까요?\n이메일 인증 없이 닉네임 하나로 시작해요.\n시작하기\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "account",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "count": 1,
+      "logo": {
+        "x": 504,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 744,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "시작하기",
+          "x": 504,
+          "right": 936
+        }
+      ],
+      "body": "어떻게 불러드릴까요?\n이메일 인증 없이 닉네임 하나로 시작해요.\n시작하기\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "loading",
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 264,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [],
+      "body": "친구들과 한 테이블\n계정을 준비하고 있어요.\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "loading",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 264,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [],
+      "body": "친구들과 한 테이블\n계정을 준비하고 있어요.\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "loading",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 264,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [],
+      "body": "친구들과 한 테이블\n계정을 준비하고 있어요.\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "loading",
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 264,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [],
+      "body": "친구들과 한 테이블\n계정을 준비하고 있어요.\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "loading",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "count": 1,
+      "logo": {
+        "x": 168,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 408,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [],
+      "body": "친구들과 한 테이블\n계정을 준비하고 있어요.\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "loading",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "count": 1,
+      "logo": {
+        "x": 504,
+        "y": 16,
+        "width": 240,
+        "height": 56,
+        "right": 744,
+        "bottom": 72,
+        "label": "Table Mate"
+      },
+      "gap": null,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [],
+      "body": "친구들과 한 테이블\n계정을 준비하고 있어요.\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "profile",
+      "width": 320,
+      "height": 568,
+      "scrollWidth": 320,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 190,
+        "height": 44,
+        "right": 214,
+        "bottom": 60,
+        "label": "Table Mate"
+      },
+      "gap": 17.078125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "닫기",
+          "x": 231.078125,
+          "right": 296
+        },
+        {
+          "name": "저장하고 돌아가기",
+          "x": 24,
+          "right": 296
+        }
+      ],
+      "body": "닫기\n내 프로필\n닉네임\n저장하고 돌아가기\n내 친구 코드\n000002A1B2C3\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "profile",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 190,
+        "height": 44,
+        "right": 214,
+        "bottom": 60,
+        "label": "Table Mate"
+      },
+      "gap": 57.078125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "닫기",
+          "x": 271.078125,
+          "right": 336
+        },
+        {
+          "name": "저장하고 돌아가기",
+          "x": 24,
+          "right": 336
+        }
+      ],
+      "body": "닫기\n내 프로필\n닉네임\n저장하고 돌아가기\n내 친구 코드\n000002A1B2C3\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "profile",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 190,
+        "height": 44,
+        "right": 214,
+        "bottom": 60,
+        "label": "Table Mate"
+      },
+      "gap": 87.078125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "닫기",
+          "x": 301.078125,
+          "right": 366
+        },
+        {
+          "name": "저장하고 돌아가기",
+          "x": 24,
+          "right": 366
+        }
+      ],
+      "body": "닫기\n내 프로필\n닉네임\n저장하고 돌아가기\n내 친구 코드\n000002A1B2C3\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "profile",
+      "width": 430,
+      "height": 932,
+      "scrollWidth": 430,
+      "count": 1,
+      "logo": {
+        "x": 24,
+        "y": 16,
+        "width": 190,
+        "height": 44,
+        "right": 214,
+        "bottom": 60,
+        "label": "Table Mate"
+      },
+      "gap": 127.078125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "닫기",
+          "x": 341.078125,
+          "right": 406
+        },
+        {
+          "name": "저장하고 돌아가기",
+          "x": 24,
+          "right": 406
+        }
+      ],
+      "body": "닫기\n내 프로필\n닉네임\n저장하고 돌아가기\n내 친구 코드\n000002A1B2C3\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "profile",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "count": 1,
+      "logo": {
+        "x": 168,
+        "y": 16,
+        "width": 190,
+        "height": 44,
+        "right": 358,
+        "bottom": 60,
+        "label": "Table Mate"
+      },
+      "gap": 177.078125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "닫기",
+          "x": 535.078125,
+          "right": 600
+        },
+        {
+          "name": "저장하고 돌아가기",
+          "x": 168,
+          "right": 600
+        }
+      ],
+      "body": "닫기\n내 프로필\n닉네임\n저장하고 돌아가기\n내 친구 코드\n000002A1B2C3\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    },
+    {
+      "label": "profile",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "count": 1,
+      "logo": {
+        "x": 504,
+        "y": 16,
+        "width": 190,
+        "height": 44,
+        "right": 694,
+        "bottom": 60,
+        "label": "Table Mate"
+      },
+      "gap": 177.078125,
+      "images": [
+        {
+          "loaded": true,
+          "naturalWidth": 960,
+          "naturalHeight": 224
+        }
+      ],
+      "bg": "none",
+      "buttons": [
+        {
+          "name": "닫기",
+          "x": 871.078125,
+          "right": 936
+        },
+        {
+          "name": "저장하고 돌아가기",
+          "x": 504,
+          "right": 936
+        }
+      ],
+      "body": "닫기\n내 프로필\n닉네임\n저장하고 돌아가기\n내 친구 코드\n000002A1B2C3\n이 계정은 현재 브라우저에 저장돼요. 브라우저 데이터 삭제, 시크릿 창 종료 또는 다른 브라우저·기기 사용 시 계정과 친구 목록, 경기 기록을 복구하지 못할 수 있어요. 계정 연결 기능은 추후 제공 예정이에요."
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "hosts": [
+    "127.0.0.1:64548"
+  ],
+  "method": "Actual product App.tsx, no DOM brand overlay; fake auth + loopback in-memory server only."
+}

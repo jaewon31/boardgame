@@ -1,17 +1,7 @@
-// Reuse the native app asset; Expo's existing image pipeline generates install sizes.
-const fs = require('node:fs/promises');
+// FT-UI-034: publish byte-identical approved A2 exports; never regenerate the design.
+const fs = require('node:fs');
 const path = require('node:path');
-const { generateImageAsync } = require('@expo/image-utils');
-async function main() {
-  const projectRoot = path.resolve(__dirname, '../apps/mobile');
-  const output = path.join(projectRoot, 'public/icons');
-  await fs.mkdir(output, { recursive: true });
-  for (const [size, name] of [[192, 'icon-192.png'], [512, 'icon-512.png'], [180, 'apple-touch-icon.png']]) {
-    const { source } = await generateImageAsync({ projectRoot }, {
-      src: path.join(projectRoot, 'assets/icon.png'), width: size, height: size,
-      resizeMode: 'contain', removeTransparency: true, backgroundColor: '#101C18',
-    });
-    await fs.writeFile(path.join(output, name), source);
-  }
-}
-main().catch(() => { console.error('Web icon generation failed'); process.exitCode = 1; });
+const root = path.resolve(__dirname, '../apps/mobile');
+const copies = { 'icon-192.png':'icons/icon-192.png', 'icon-512.png':'icons/icon-512.png', 'icon-180.png':'icons/apple-touch-icon.png', 'maskable-512.png':'icons/maskable-512.png', 'favicon-16.png':'icons/favicon-16.png', 'favicon-32.png':'icons/favicon-32.png', 'favicon.ico':'favicon.ico', 'splash-brand.png':'brand/splash-brand.png' };
+for (const [src, dest] of Object.entries(copies)) { const target=path.join(root,'public',dest); fs.mkdirSync(path.dirname(target),{recursive:true}); fs.copyFileSync(path.join(root,'assets/brand',src),target); }
+console.log('Approved A2 public assets synchronized');

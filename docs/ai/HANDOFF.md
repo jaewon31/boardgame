@@ -2,7 +2,9 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-06)** · 6-5-6 FT-UI-028 사용자 최종 승인·Windows 로컬 검증 완료, 로컬 커밋 후 `feature/seat-management` push(배포 없음). 맨 아래 6-5-6 기록과 [testing.md 6-5-6](../testing.md#6-5-6-ft-ui-028-최종-디자인-통일ui-안정화)을 먼저 본다. 이전 기록(6-5-2~6-5-5)은 아래에 보존한다.
+**최신 인계 (2026-12-07) · FT-UI-034 VERIFIED** 2026-12-07 사용자 최종 승인: A2 디자인과 실제 화면 적용을 확정하고 6단계 전체 디자인 작업을 완료 처리했다. FT-UI-034 VERIFIED(승인·로컬 검증 범위). 설치형 PWA 아이콘 갱신 및 네이티브 실기기 검증은 FT-TEST-013에 미실행 상태로 유지한다. 타입·모바일186·디자인48·무광85·웹39파일·30개 화면 통과. 최종 승인 커밋명 `feat: finalize Table Mate A2 branding and phase 6 design`(부모 db96f54), 정확한 로컬·원격 해시는 git log/ls-remote로 확인. 사용자 승인 범위는 이 브랜치 백업까지이며 배포·main 병합·서버·DB 변경은 금지. [상세](../brand-a2-implementation.md).
+
+**이전 인계 (2026-12-06)** · 6-5-6 FT-UI-028 사용자 최종 승인·Windows 로컬 검증 완료, 로컬 커밋 후 `feature/seat-management` push(배포 없음). 맨 아래 6-5-6 기록과 [testing.md 6-5-6](../testing.md#6-5-6-ft-ui-028-최종-디자인-통일ui-안정화)을 먼저 본다. 이전 기록(6-5-2~6-5-5)은 아래에 보존한다.
 
 ## 0. Codex가 처음 읽을 순서
 
@@ -14,15 +16,15 @@
 6. [디자인 시스템](../table-mate-design-system.md) 맨 위와 6-5-1 절, [아키텍처](../architecture.md) 마지막 절(화면 표시 계층).
 7. [테스트](../testing.md) 6-5-1 절, 배포 작업 전에는 [반복 배포 절차](../deployment-workflow.md).
 
-## 1. 기준점 (2026-12-06 갱신)
+## 1. 기준점 (2026-12-07 갱신)
 
 | 항목 | 값 |
 | --- | --- |
 | 프로젝트 | **Table Mate / 테이블 메이트** (PLAY · LEARN · IMPROVE). 저장소·패키지·저장 키·초대 URL·PWA 정체성 등 시스템 식별자는 옛 이름(`boardgame`, `friends-table`) 유지 |
 | 저장소 | `https://github.com/jaewon31/boardgame` · 작업본 `C:\Users\jwseo\Desktop\boardgame` |
 | 작업 브랜치 | `feature/seat-management` (신규 브랜치 생성·전환은 사용자 승인) |
-| 마지막 GitHub 백업 | `origin/feature/seat-management` = `a3a29aa` (feat: finalize Table Mate sound settings toggles, 2026-12-06 로컬 추적 참조 기준) |
-| 최신 로컬 커밋 | 6-5-6 커밋 `feat: finalize Table Mate unified interface (6-5-6)` (부모 `a3a29aa`, 해시는 `git log -1`) |
+| 마지막 GitHub 백업 | 백업 전 원격 db96f54. 이번 승인 A2 최종 커밋을 feature/seat-management에 백업; 실제 결과는 git ls-remote origin refs/heads/feature/seat-management로 확인 |
+| 최신 로컬 커밋 | `feat: finalize Table Mate A2 branding and phase 6 design` (부모 db96f54, 해시는 git log -1) |
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |

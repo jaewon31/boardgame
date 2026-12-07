@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "mode": "in-memory Expo prebuild introspection; no native files generated or installed",
+  "version": "58.0.15",
+  "plugin": [
+    "expo-splash-screen",
+    {
+      "backgroundColor": "#151719",
+      "image": "./assets/brand/splash-brand.png",
+      "imageWidth": 240,
+      "resizeMode": "contain",
+      "android": {
+        "imageWidth": 172
+      }
+    }
+  ],
+  "ios": {
+    "bundleIdentifier": "com.jaewon31.boardgame",
+    "launchStoryboard": "SplashScreen"
+  },
+  "android": {
+    "package": "com.jaewon31.boardgame",
+    "adaptiveIcon": {
+      "backgroundColor": "#151719",
+      "foregroundImage": "./assets/brand/android-adaptive-foreground.png",
+      "backgroundImage": "./assets/brand/android-adaptive-background.png",
+      "monochromeImage": "./assets/brand/android-adaptive-monochrome.png"
+    }
+  },
+  "scheme": "friendstable"
+}

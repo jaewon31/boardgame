@@ -1,6 +1,7 @@
 import { outsideGame } from '../design/outsideGame';
 import { font } from '../design/tokens';
-import { BRAND_NAME, BRAND_SLOGAN } from '../brand';
+import { BRAND_SLOGAN } from '../brand';
+import { BrandLogo } from '../components/BrandLogo';
 import type { RoomPhase } from '../services/roomView';
 import { DEFAULT_SETTINGS, DEFAULT_MAX_PLAYERS, type RoomSettings } from '@boardgame/shared';
 import { RoomSettingsEditor, settingsLabel } from '../components/RoomSettingsEditor';
@@ -47,7 +48,7 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
   return (
     <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-page" style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View testID="web-page-content" onLayout={e => setAvailableHeight(e.nativeEvent.layout.height - insets.top - insets.bottom)} style={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
-        {(Platform.OS === 'web' || !tight) && <View style={styles.header}><Text style={styles.brand}>{BRAND_NAME}</Text>{/* 6-5-1 (FT-UI-031): header actions use the shared square button face. */}
+        {(Platform.OS === 'web' || !tight) && <View style={styles.header}><BrandLogo variant="header" />{/* 6-5-1 (FT-UI-031): header actions use the shared square button face. */}
           <View style={styles.headerActions}>{accountName&&<MetalLabelButton matte="normal" icon="friends" title="친구" height={34} compact disabled={busy} onPress={()=>onFriends?.()} />}<MetalLabelButton matte="normal" title={accountName ? '내 프로필' : '로그인'} height={34} compact disabled={busy} onPress={()=>onAccount?.()} /></View></View>}
 
         {availableHeight >= 620 && <Text style={styles.title}>친구들 모이면,{ '\n' }여기가 테이블.</Text>}
@@ -119,7 +120,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: outsideGame.background },
   content: { flex: 1, gap: 6, justifyContent: 'flex-start', paddingTop: 24, paddingHorizontal: 20, width: '100%', maxWidth: 560, alignSelf: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  brand: { ...font('bold'), color: '#F2E8CE', fontSize: 22, letterSpacing: 2 },
   title: { ...font('bold'), color:outsideGame.text, fontSize: 24, lineHeight: 30, letterSpacing: -1 },
   hero: { backgroundColor: outsideGame.panel, borderRadius: 50, padding: 16, alignItems: 'center', marginVertical: 10, borderWidth: 1, borderColor: outsideGame.border },
   suits: { ...font('regular'), color: '#DDC88F', fontSize: 28, letterSpacing: 5 },

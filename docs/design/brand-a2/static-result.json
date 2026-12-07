@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "approvedAssets": 33,
+  "publicCopies": 8,
+  "untrackedFilesUnchanged": 176,
+  "safety": [
+    {
+      "file": "maskable-512.png",
+      "maxRadius": 197.0190346134099,
+      "safeRadius": 204.8,
+      "outside": 0
+    },
+    {
+      "file": "android-adaptive-foreground.png",
+      "maxRadius": 314.91030469008155,
+      "safeRadius": 330,
+      "outside": 0
+    }
+  ],
+  "screens": [
+    {
+      "width": 240,
+      "scrollWidth": 320,
+      "background": "rgb(21, 23, 25)",
+      "loaded": true,
+      "x": 40,
+      "right": 280,
+      "sourceWidth": 640
+    },
+    {
+      "width": 240,
+      "scrollWidth": 360,
+      "background": "rgb(21, 23, 25)",
+      "loaded": true,
+      "x": 60,
+      "right": 300,
+      "sourceWidth": 640
+    },
+    {
+      "width": 240,
+      "scrollWidth": 390,
+      "background": "rgb(21, 23, 25)",
+      "loaded": true,
+      "x": 75,
+      "right": 315,
+      "sourceWidth": 640
+    },
+    {
+      "width": 240,
+      "scrollWidth": 430,
+      "background": "rgb(21, 23, 25)",
+      "loaded": true,
+      "x": 95,
+      "right": 335,
+      "sourceWidth": 640
+    },
+    {
+      "width": 240,
+      "scrollWidth": 768,
+      "background": "rgb(21, 23, 25)",
+      "loaded": true,
+      "x": 264,
+      "right": 504,
+      "sourceWidth": 640
+    },
+    {
+      "width": 240,
+      "scrollWidth": 1440,
+      "background": "rgb(21, 23, 25)",
+      "loaded": true,
+      "x": 600,
+      "right": 840,
+      "sourceWidth": 640
+    }
+  ],
+  "errors": [],
+  "notes": "Exported HTML before React; 3x screenshots. Installed PWA favicon/launcher update not tested."
+}

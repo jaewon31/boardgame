@@ -926,3 +926,13 @@ Windows 작업본(HEAD `a3a29aa` + v2 패치 적용, Node 24.19.0 · npm 12.2.1)
 - 진단 `.qa-web/claude-656/p2-diag.cjs`(검사 사본, 화면 밖·겹침을 기록만): 6개 폭 × 2~6인에서 쇼다운 카드 겹침 0 → **FT-BUG-020 해결 확인**. 화면 밖 카드는 844×390의 내 홀 카드 2장뿐이며 친구 비교 단계도 844×390에서 통과.
 - 320px·10인 베팅 KNOWN 2건: `test-player-panel-preview`의 6-4-1 프리뷰 전용 배치(`betPlace`)에서만 표시된다. 실제 게임 배치(FT-UI-025)는 `test-ingame-card-chip` 126장 0문제(320px 9·10인 포함). 실기기는 FT-TEST-013.
 - 분류: 기존 보류 결함 FT-BUG-024·FT-UI-008, 검사 노후(해결) p2 친구 비교 단계·정원 E2E 진입 경로, 신규 회귀 없음. 새로 보고한 접근성 문제 FT-BUG-025(동일 닉네임 접근성 이름)·FT-BUG-026(비교 슬롯 선택 상태 미노출)는 7단계.
+
+## 6-6 FT-UI-034 A2 제품 적용
+
+2026-12-06 Windows Node24.19.0, db96f54 + 미커밋. TypeScript 통과·모바일186/186·디자인48/48·무광85/85·웹39정적파일·앱24뷰포트+웹초기6뷰포트 통과. Expo native in-memory 설정 및 Android splash 5밀도 안전 원 통과. 실제 설치형 PWA/네이티브 스플래시 미검증→FT-TEST-013. 명령·환경·초기 실패·스크린샷은 [보고서](brand-a2-implementation.md).
+
+### 2026-12-07 최종 승인·마감 확인
+
+A2 및 실제 화면 사용자 최종 승인으로 FT-UI-034 VERIFIED, 6단계 디자인 완료. 위 구현 검증 후 디자인·제품 코드 변경 없음. 승인 원본33개·public8개 일치, 참조/중복·미사용 에셋·git diff --check와 변경 파일을 최종 확인한다. 설치형 PWA 아이콘 갱신 및 네이티브 실기기 검증은 FT-TEST-013에 그대로 남긴다. GitHub 백업은 배포 검증을 의미하지 않는다. [자동 배포 확인 및 범위](brand-a2-implementation.md#최종-승인과-백업-사전-확인).
+
+최종 staged 검사에서 코드 파일 끝 빈 줄2개를 제거했다. 원본 OFL의 행끝 공백2개는 원문 보존을 위해 기존 라이선스 정책처럼 해당 파일만 whitespace 예외로 두었다. .gitattributes로 승인 SVG/OFL 줄바꿈 변환을 막아 다른 OS에서도 해시를 유지한다. 최종 git diff --cached --check 통과.

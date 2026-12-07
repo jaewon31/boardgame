@@ -1,6 +1,6 @@
 import { outsideGame } from '../design/outsideGame';
 import { font } from '../design/tokens';
-import { BRAND_NAME } from '../brand';
+import { BrandLogo } from '../components/BrandLogo';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +18,7 @@ export function AccountScreen({account,onClose,setup=false}:{account:Account;onC
   async function save(){if(await account.saveName(name))onClose();}
   return <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-page" style={styles.screen} behavior={Platform.OS==='ios'?'padding':'height'}>
     <ScrollView contentContainerStyle={[styles.content,{paddingTop:insets.top+16,paddingBottom:insets.bottom+24}]} keyboardShouldPersistTaps="handled">
-      <View style={styles.top}><Text style={styles.brand}>{BRAND_NAME}</Text>{ready&&!setup&&<MetalLabelButton matte="normal" icon="close" title="닫기" height={34} compact disabled={account.busy} onPress={onClose} />}</View>
+      <View style={styles.top}><BrandLogo variant={ready && !setup ? "profile" : "account"} />{ready&&!setup&&<MetalLabelButton matte="normal" icon="close" title="닫기" height={34} compact disabled={account.busy} onPress={onClose} />}</View>
       <View style={[styles.body, ready && !setup && styles.profileBody]}>
         <Text style={styles.title}>{setup?'어떻게 불러드릴까요?':ready?'내 프로필':'친구들과 한 테이블'}</Text>
         {waiting?<><ActivityIndicator color="#DFC98D"/><Text style={styles.note}>계정을 준비하고 있어요.</Text></>:!account.configured?<Text style={styles.note}>인증 서버 설정이 필요해요. 관리자에게 문의해 주세요.</Text>:ready?<>
@@ -33,4 +33,4 @@ export function AccountScreen({account,onClose,setup=false}:{account:Account;onC
     </ScrollView>
   </KeyboardAvoidingView>;
 }
-const styles=StyleSheet.create({screen:{flex:1,backgroundColor: outsideGame.background},content:{flexGrow:1,width:'100%',maxWidth:480,alignSelf:'center',paddingHorizontal:24},top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},brand:{...font('bold'), color:'#F2E8CE',fontSize:13,letterSpacing:2},body:{flex:1,justifyContent:'center',gap:16,paddingVertical:24},profileBody:{flex:0,justifyContent:'flex-start',gap:10,paddingVertical:12},title:{...font('bold'), color:outsideGame.text,fontSize:26},note:{...font('regular'), color:outsideGame.text,fontSize:13,lineHeight:20},input:{...font('regular'), minHeight:52,padding:14,borderRadius:12,backgroundColor: outsideGame.input,borderWidth:1,borderColor: outsideGame.border,color:outsideGame.text,fontSize:16},message:{...font('regular'), color:'#E7D4A8',fontSize:13,lineHeight:20},codeBox:{backgroundColor: outsideGame.panel,padding:14,borderRadius:12,gap:5},friendCode:{...font('bold'), color:'#E7D4A8',fontSize:18,letterSpacing:2}});
+const styles=StyleSheet.create({screen:{flex:1,backgroundColor: outsideGame.background},content:{flexGrow:1,width:'100%',maxWidth:480,alignSelf:'center',paddingHorizontal:24},top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},body:{flex:1,justifyContent:'center',gap:16,paddingVertical:24},profileBody:{flex:0,justifyContent:'flex-start',gap:10,paddingVertical:12},title:{...font('bold'), color:outsideGame.text,fontSize:26},note:{...font('regular'), color:outsideGame.text,fontSize:13,lineHeight:20},input:{...font('regular'), minHeight:52,padding:14,borderRadius:12,backgroundColor: outsideGame.input,borderWidth:1,borderColor: outsideGame.border,color:outsideGame.text,fontSize:16},message:{...font('regular'), color:'#E7D4A8',fontSize:13,lineHeight:20},codeBox:{backgroundColor: outsideGame.panel,padding:14,borderRadius:12,gap:5},friendCode:{...font('bold'), color:'#E7D4A8',fontSize:18,letterSpacing:2}});

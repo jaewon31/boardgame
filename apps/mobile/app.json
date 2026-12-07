@@ -4,7 +4,7 @@
     "slug": "error418",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/brand/icon-1024.png",
     "userInterfaceStyle": "dark",
     "owner": "jaewoni-studio",
     "ios": {
@@ -12,23 +12,36 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#151719",
+        "foregroundImage": "./assets/brand/android-adaptive-foreground.png",
+        "backgroundImage": "./assets/brand/android-adaptive-background.png",
+        "monochromeImage": "./assets/brand/android-adaptive-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/brand/favicon-32.png"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#151719",
+          "image": "./assets/brand/splash-brand.png",
+          "imageWidth": 240,
+          "resizeMode": "contain",
+          "android": {
+            "imageWidth": 172
+          }
+        }
+      ]
     ],
     "extra": {
       "eas": {
         "projectId": "818bdf66-db02-4e80-92e9-bd13c5eaef01"
       }
-    }
+    },
+    "backgroundColor": "#151719"
   }
 }

@@ -736,3 +736,9 @@ Windows Node 24.19.0 · Chrome 157.0.8103.80 · 실제 저장소의 로컬 작�
 - **레이즈 시트 배치:** 변경 없음. 2026-12-06 사용자 결정: 레이즈 패널은 기존 하단 고정 배치를 유지하고, 패널이 열린 동안의 일시적인 게임 화면 가림(작은 화면의 내 카드·패널 포함)을 허용한다. 6-5-6에서 시험한 상단 이동 로직과 이에 딸린 가림 실패 조건은 승인되지 않아 제거했고, 레이즈 배치 코드와 검사(`RaiseControls.tsx`·`test-raise-ingame.cjs`·`test-ingame-ux.cjs`)는 `a3a29aa`와 같다.
 - **래빗 헌팅:** 🐇 대신 금속 SVG `rabbit`(24종째), 터치 상자 44px(그려진 칸은 유지). 채팅 이전 메시지 터치 44px.
 - **동작 줄이기:** 퇴장 확인·방 설정·웹 확인 창도 Reduce Motion에서 fade 없이 연다.
+
+## 6-6 승인 A2 브랜드 (FT-UI-034)
+
+2026-12-06 A2 디자인 사용자 최종 승인. 2026-12-07 실제 제품 적용까지 사용자 최종 승인, VERIFIED(로컬 검증). 6단계 전체 디자인 완료. 카드·테이블·Bold 워드마크·색상·비율은 승인 SVG/PNG를 그대로 사용한다. BrandLogo(header/account/profile/splash), 앱/PWA/Maskable/Apple/Adaptive/favicon, 차콜 웹 셸/시작 화면을 연결했다. 변경·라이선스·검증·중복 점검은 [A2 보고서](brand-a2-implementation.md). 실기기는 FT-TEST-013.
+
+승인 SVG를 정본으로 유지하며 워드마크는 Libre Baskerville Bold(SIL OFL 1.1) 아웃라인이다. 원본·파생본 매핑과 변경 금지·배포용 복사 절차는 [에셋 관리](../apps/mobile/assets/brand/README.md)를 따른다.

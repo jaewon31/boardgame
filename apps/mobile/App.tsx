@@ -1,3 +1,5 @@
+import { BrandLoading } from './src/components/BrandLogo';
+import { useBrandSplash } from './src/services/useBrandSplash';
 import { useWebLayout } from './src/services/useWebLayout';
 import { FriendsScreen } from './src/screens/FriendsScreen';
 import { needsNickname, showAccountEntry } from './src/services/accountFlow';
@@ -91,6 +93,8 @@ function Screens() {
 export default function App() {
   useWebLayout();
   // Table Mate typefaces (local files). Native waits briefly; web swaps in without blocking.
-  if (!useDesignFonts()) return null;
+  const fontsReady = useDesignFonts();
+  useBrandSplash(fontsReady);
+  if (!fontsReady) return <BrandLoading />;
   return <SafeAreaProvider><Screens /></SafeAreaProvider>;
 }

@@ -1,7 +1,5 @@
 # Table Mate graphic assets
 
-brand / backgrounds / tables / cards / chips / avatars / icons / effects are reserved for approved production assets. They are intentionally empty. The two reference images are design evidence, not production sprites.
+Approved A2 brand assets are in [brand](brand/README.md), including SVG originals, PNG derivatives, source hashes and the Libre Baskerville OFL license. Runtime image dimensions and contain modes are registered in src/design/assets.ts. Public PWA copies are synchronized by scripts/generate-web-icons.cjs. Superseded Expo template icons have been removed.
 
-Register static require sources, original aspect ratio and resize mode in src/design/assets.ts. Preserve the approved portrait table with contain, no perspective/rotation/cropping. Controls remain code components. Existing root PWA/native icons and audio are unchanged.
-
-See [design system](../../../docs/table-mate-design-system.md) for usage, references and replacement procedure.
+Existing game artwork is unchanged. See [design system](../../../docs/table-mate-design-system.md).

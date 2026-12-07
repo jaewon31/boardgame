@@ -4,7 +4,7 @@ import { watchWebViewport } from './webViewport';
 // Scoped web overrides: native components still use their original StyleSheets.
 const css = `
 html, body { overflow:hidden; overscroll-behavior:none; }
-html, body, #root { width:100%; height:100%; margin:0; background:#101C18; }
+html, body, #root { width:100%; height:100%; margin:0; background:#151719; }
 #root { container:table-shell / size; position:fixed; left:0; top:var(--visual-top,0px); height:100vh; height:100dvh; height:var(--table-viewport,100dvh); overflow:hidden; padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); box-sizing:border-box; }
 input, textarea { font-size:16px; scroll-margin-block:24px; }
 [role="button"], [role="tab"], [role="radio"] { touch-action:manipulation; flex-shrink:0; }
