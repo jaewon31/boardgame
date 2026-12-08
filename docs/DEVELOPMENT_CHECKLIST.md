@@ -181,7 +181,7 @@
 | [ ] | FT-BUG-007 | 앱 화면 클릭 중 OS 클립보드 쓰기 경고 | P2 | BACKLOG | 미지정 | 재현 |
 | [ ] | FT-TEST-011 | 친구 전적 비교 실제 JWT E2E | P2 | BACKLOG | 미지정 | FT-OPS-002 |
 | [ ] | FT-TEST-012 | 좌석·재접속·리바이(FT-FEAT-001~006, FT-BUG-004) 실기기·Preview 검증 | P1 | BLOCKED | 사용자 | FT-TEST-013으로 이관(2026-11-26 사용자 결정: 최대 인원 확장·UI 개선 후 통합 테스트) |
-| [ ] | FT-TEST-013 | 통합 실기기 플레이테스트(좌석·재접속·리바이 + 최대 인원 확장 + UI 개선) | P1 | BACKLOG | 사용자 | FT-FEAT-007, FT-UI-001~006 |
+| [ ] | FT-TEST-013 | 통합 실기기 플레이테스트(좌석·재접속·리바이 + 최대 인원 확장 + UI 개선) | P1 | BACKLOG(실기기 실행 미착수) · 체크리스트 작성 VERIFIED(2026-12-08 사용자 승인, Codex F71-02 재검증 PASS): [실사용·실기기 체크리스트](seat-playtest-checklist.md) 7-3 중간·7-5 실기기·7-7 종합 단계 구분, 전 항목 미실행 | 사용자 | FT-FEAT-007, FT-UI-001~006 |
 | [ ] | FT-OPS-001 | 테스트 환경 중지·재시작 데이터 보존 검증 | P2 | BACKLOG | 미지정 | — |
 | [ ] | FT-OPS-002 | 007 마이그레이션 정식 등록·draft 경로 정리 | P2 | BLOCKED | 미지정 | 사용자 승인 |
 | [x] | FT-OPS-003 | GitHub 원격 백업 push | P2 | VERIFIED(사용자 승인 push 2026-11-30·12-02, `origin/feature/seat-management` = `bfbb8c6` 확인. 이후 커밋은 새 승인 필요) | 사용자 | 사용자 결정 |
@@ -286,8 +286,8 @@
 | [ ] | FT-BUG-026 | 친구 전적 비교의 대상 슬롯 버튼이 웹에서 선택 상태를 보조 기술에 노출하지 않음(`accessibilityState.selected` → `aria-selected` 없음) | P3 | BACKLOG(2026-12-06 보고. 제품 미변경. 7단계 FT-TEST-013) | 미지정 | FT-UI-033 |
 | [x] | FT-BUG-027 | 보유 칩 1,000,000 초과 시 핸드 생성 거절 → 자동 다음 판 타이머 예외로 서버 프로세스 전체 종료, 수동 시작은 엉뚱한 참가자 수 오류(7-1 독립 검토 R71-01). 7-1-1 P0 긴급 안정화: 칩 한도 A안(핸드 생성 한도 확대) + 방 단위 타이머 예외 격리 | P0 | VERIFIED(2026-12-08 사용자 최종 승인 · Codex 4차 집중 독립 검증 PASS · 로컬 자동 검증 범위. 실기기·운영 미검증, 7-1 후속 정리는 9절. 2026-12-07 구현. 한도 `MAX_TABLE_CHIPS`=100,000,000,000·`MAX_PAID_IN_CHIPS`=10^15, 방 단위 `room_error` 격리. 추가 승인(2026-12-07): 시작 칩 최대 `MAX_STARTING_CHIPS` 100,000 → 1,000,000(서버·클라이언트·공통 검증 통일, 입력 7자리, 기본값 1,000·리바이 미설정 시 시작 칩 정책 유지). Codex 독립 검증 FAIL(R711-01 부분 정산·R711-02 보류 지급 누적 한도·R711-03 누적 전적 정밀도) → 재수정 완료(정산 원자성·방 장애 A/B/C 등급·`paidIn+pendingRebuy` 검사·BigInt 집계와 `netChipsText`), Codex 재현 3건 해소. 2차 Codex 검증 FAIL(R711-R2-01 정산 영속화 원자성·R2-02 정지 방 leave 우회·R2-03 atomic 준비 단계 누수·R2-04 음수 rowid 부분 합) → 재수정 완료(정산 체크포인트 저장을 확정 시점으로 하고 전적·일일 결과는 그 뒤 멱등 기록·재시작 재반영, 같은 handId 다른 결과는 충돌로 방 정지, 정지 방 퇴장·연결 종료·만료·다른 방 입장 차단, atomic 전 구간 try/finally·복원 실패 시 HandIntegrityError로 방 정지, rowid 내림 나눗셈 그룹). 3차 Codex 검증 R711-R3-01(복구 중 이중 예외 시 부분 일일 결과 + 반영 표시 저장) → 보완 완료(일일 결과 복사본 계산 후 반영 표시와 함께 확정, 오류 처리에서 정산 재진입 제거). 타입 검사·서버 503·모바일 190 통과(Claude 실행), 4차 Codex 집중 검증 PASS(Codex 실행). 근거 [검증 자료 보존본](verification/7-1-1/README.md)·[testing.md](testing.md#2026-12-07-ft-bug-027-7-1-1-칩-한도방-단위-장애-격리-claude-code)) | Claude Code | 사용자 A안 승인(2026-12-07) |
 | [ ] | FT-TEST-014 | 구버전 클라이언트의 큰 전적 표시: 안전 정수 범위를 넘는 합계(`netChipsText`만 전송)를 구버전 화면이 ±NaN·중립색·잘못된 순위로 표시(크래시·기록 소실 없음, Codex 2차 검증 관찰). 범위 안 값은 기존과 동일 | P3 | BACKLOG(2026-12-07 등록. 7-5 호환성 검사에서 클라이언트 업데이트 정책과 함께 판단. 제품 미변경) | 미지정 | FT-BUG-027 |
-| [ ] | FT-BUG-028 | `mobile-client.test.ts` 하트비트 재연결 검사 간헐 실패: heartbeat 20ms·timeout 100ms·retry 150ms에서 220ms 뒤 요청 수가 정확히 2라고 단정해 타이밍에 따라 실패(Codex 7-1-1 r1 보고 분석, 제품 결함 아님) | P2 | BACKLOG(2026-12-08 등록. 7-1 후속 정리. 제품·테스트 미변경) | 미지정 | — |
-| [ ] | FT-OPS-013 | CI(`check.yml`·`server-image.yml`) push 대상에 `feature/**`가 없어 현재 작업 브랜치 push에서 CI가 돌지 않음 | P2 | BACKLOG(2026-12-08 등록. 7-1 후속 정리, 워크플로 변경은 별도 승인) | 미지정 | — |
+| [x] | FT-BUG-028 | `mobile-client.test.ts` 하트비트 재연결 검사 간헐 실패: heartbeat 20ms·timeout 100ms·retry 150ms에서 220ms 뒤 요청 수가 정확히 2라고 단정해 타이밍에 따라 실패(Codex 7-1-1 r1 보고 분석, 제품 결함 아님) | P2 | VERIFIED(2026-12-08 사용자 승인, Codex 독립 검증·F71-01 재검증 PASS. 고정 대기 제거, 서버 요청 기록·상태 이력 이벤트로 판정, 정상 pong 무재연결 검사, 소켓 종료 대기 4초 제한) | Claude Code | — |
+| [ ] | FT-OPS-013 | CI(`check.yml`·`server-image.yml`) push 대상에 `feature/**`가 없어 현재 작업 브랜치 push에서 CI가 돌지 않음 | P2 | LOCAL PASS(2026-12-08 사용자 승인, Codex 정적 검증 PASS. 두 워크플로 push 대상에 `feature/**` 추가, PR(main) 유지, 배포·비밀값 단계 없음. GitHub Actions 실제 실행 확인 후 VERIFIED) | Claude Code | — |
 | [ ] | FT-OPS-014 | 체크포인트(`boardgame.sqlite`)와 전적(`stats.sqlite`)의 일관된 백업·복원 절차: 두 파일이 서로 다른 시점으로 복원되면 미반영 결과 재처리·`STATS_CONFLICT`가 생길 수 있음(7-1-1 B안 전제) | P2 | BACKLOG(2026-12-08 등록. 7-1 후속 정리. 운영 변경은 별도 승인) | 미지정 | FT-BUG-027 |
 | [ ] | FT-TEST-015 | 정산·일일 결과의 자정(KST 날짜 경계) 검증: 정산 확정과 결과 반영·재시작 재반영이 날짜를 넘을 때 일일 결과 귀속 | P2 | BACKLOG(2026-12-08 등록. 7-1 후속 정리) | 미지정 | FT-BUG-027 |
 | [ ] | FT-TEST-016 | 7-1-1 이후 상태 복제(`atomic` 스냅샷)와 정산당 추가 체크포인트 저장의 성능 측정(Codex r2 `bench-r2.mjs` 참고) | P2 | BACKLOG(2026-12-08 등록. 7-1 후속 정리, 개선은 7-2 범위에서 별도 판단) | 미지정 | FT-BUG-027 |
@@ -694,7 +694,7 @@
 - 우선순위: P1 · 상태: BACKLOG · 담당: 사용자(실기기) / Claude Code·Codex(배포 준비) · 선행: `FT-FEAT-007`, `FT-UI-001~006`, 실사용 테스트 배포 별도 승인
 - 범위: `FT-TEST-012`의 좌석·재접속·리바이 항목([좌석 실사용 테스트](seat-playtest-checklist.md)) + 확장된 최대 인원 + 개선된 UI를 실기기 여러 대로 한 번에 검증. 환경은 1.7절 고정 실사용 테스트 환경
 - 완료 조건: 체크리스트 항목 실기기 기록, 서버 error 0, 칩 감사 이상 없음, 계정·친구·전적 보존 확인
-- 검증 결과: 미착수
+- 검증 결과: 실기기 실행 미착수. 2026-12-08 체크리스트 작성·정원 정책 정합성 VERIFIED(사용자 승인, Codex F71-02 PASS) — 작성 완료이며 실행 결과가 아니다
 - 추가 이관 2026-11-30 (6-3-2·6-4-1, 사용자 지시): 실기기·설치형 PWA에서 확인할 것.
   - 클래식 카드와 칩 렌더링, 플레이어 패널(동물 SVG 아바타 성능)
   - 턴 네온: 웹 단계형 CSS, 네이티브 native driver 호흡·회전, Android는 그림자 없음
@@ -839,6 +839,9 @@
 
 | 일시 (KST) | 작업자 | 내용 | 커밋 |
 | --- | --- | --- | --- |
+| 2026-12-08 | Claude Code | 7-1 후속 마감: 사용자 승인(Codex F71 최종 재검증 PASS). FT-BUG-017·FT-BUG-028 VERIFIED, FT-TEST-013 체크리스트 작성 VERIFIED(실기기 미실행), FT-OPS-013 LOCAL PASS(Actions 확인 대기). 심층 검사기 편입 완료, 검증 자료 `docs/verification/7-1-followup/`, README 정원 소개 갱신 | 커밋 `test: stabilize regression checks and enable feature branch CI` |
+| 2026-12-08 | Claude Code | Codex 7-1 후속 검증 보완 F71-01~03: 하트비트 close 대기 4초 제한, PWA 체크리스트 정원 정책 일치(미실행 유지), 재시작 검사 제한 타이머 해제·실패 경로 정리 순서(서버 종료 후 폴더 삭제). 제품 코드 변경 없음, VERIFIED 변경 없음 | 미커밋 |
+| 2026-12-08 | Claude Code | 7-1 후속 CI·테스트 환경 정비: FT-BUG-017(구조적 카드 위치 검사)·FT-BUG-028(이벤트 기반 하트비트 검사, 정상 pong 검사 추가)·FT-OPS-013(CI `feature/**`) IMPLEMENTED, FT-TEST-013 체크리스트 단계 구분(미실행). 검증 도구 편입: 엔진 오라클·실제 프로세스 재시작(`test/deep/`, 수동), focused-r4 고유 사례 6개(`settlement-commit`), 저장 형식 고정(`storage-format` 3개). 제품 코드 변경 없음 | 미커밋 |
 | 2026-12-08 | Claude Code | 7-1-1 마감: 사용자 최종 승인으로 FT-BUG-027 VERIFIED. Codex 4차 집중 검증 PASS 기록, 검증 자료 보존본 `docs/verification/7-1-1/`(보고서 4·재현 스크립트·소형 결과, 사용자 이름 마스킹), 7-1 후속 항목 등록(FT-BUG-028·FT-OPS-013·FT-OPS-014·FT-TEST-015·FT-TEST-016) | 커밋 `fix: ensure chip settlement integrity and room fault isolation` |
 | 2026-12-08 | Claude Code | 7-1-1 3차 보완(Codex R711-R3-01): `recordResult`가 일일 결과를 복사본(`dailyWith`)에서 계산하고 전적 기록 후 `room.daily`·`scoredHandId`를 함께 확정, `roomFailed`는 저장·통지만(정산 재진입 제거), 재접속 시 미반영 결과를 `roomOperation('settlement')`로 먼저 반영. 확정 시점·스키마·체크포인트 형식 불변. `settlement-commit`에 R3 회귀 8개 추가(28) | 2026-12-08 마감 커밋에 포함 |
 | 2026-12-07 | Claude Code | 7-1-1 2차 재수정(Codex R711-R2-01~04): 정산 확정 = 정산 핸드 체크포인트 저장, 전적 DB·일일 결과는 확정 후 같은 핸드에서 계산해 기록(체크포인트의 `scoredHandId`로 미반영 판단, 재시작 시 멱등 재반영), `FriendStatsStore.record` 같은 결과 재처리 허용·다른 결과 `STATS_CONFLICT`(방 정지), 정지 방은 마지막 저장 상태 보존·퇴장/연결 종료/만료/다른 방 입장에서 변경 없음, `atomic` 준비·복원 실패 처리, 부분 합 그룹 내림 나눗셈. DB 스키마·체크포인트 버전 불변. 신규 `settlement-commit`(실제 SQLite 파일·자식 프로세스 종료 포함 20)·`quarantine-leave` 4, 기존 테스트 기대값 2건 조정(이유는 testing.md). FT-TEST-014 등록 | 2026-12-08 마감 커밋에 포함 |
@@ -1264,7 +1267,8 @@
 - 2026-12-02 해결(6-4-6, 미커밋): 남은 예외(320px 9·10인 아래 모서리)의 원인은 내 영역 전체(패널 폭 직사각형)를 장애물로 둔 것이었다. 홀카드 두 장(+상승 6px·막대 6px), 족보 줄, 패널 줄로 나눠 홀카드 옆 펠트를 쓰고, 축소 단계 끝에 짧은 금액(1M 등, 칩 모드)을 더했다. 극단 상황 126장 문제 0, 단위 검사에서 2~10인 × 6화면 팟·베팅 겹침 0, 320px 9·10인 모든 좌석 배치.
 
 ### FT-BUG-017 · 리버 비공개 검사 전체 JSON 부분문자열의 간헐 실패
-- P2 · BACKLOG · 담당 미지정 · 2026-11-29 Codex 발견. apps/server/test/runout.test.ts:39. 첫 전체 서버 실행 415/416, 무수정 재실행416/416.
+- P2 · **VERIFIED(2026-12-08 사용자 승인, Codex 독립 검증 PASS: 13d 고정 id 100/100·유출 주입 5종 검출)** · 2026-11-29 Codex 발견. apps/server/test/runout.test.ts:39.
+- 2026-12-08 원인 확정·수정: 핸드 id(UUID)에 `13d`가 들어가면 전체 JSON 부분문자열 검사가 오탐(id를 `0000013d-…`로 고정하면 기존 검사 9개 중 1개 실패로 재현). 전체 응답을 구조적으로 순회해 값이 정확히 `13d`인 카드 위치만 찾는 `cardPaths`로 교체(리더·관전자는 0곳, 패자는 `$.runout.card` 1곳). 새 회귀: `13d` 포함 id는 통과, 보드·runout·다른 플레이어 홀카드·임의 중첩 필드에 넣은 실제 유출은 모두 검출. 30회 반복(일반·13d id 고정) 통과, 고의 결함(전원 공개·추가 필드 유출)에서 실패 확인. 상세 [testing.md 7-1 후속](testing.md). 첫 전체 서버 실행 415/416, 무수정 재실행416/416.
 - 실제 card 필드 검사 통과 후 JSON 전체에 13d 포함 여부 검사에서 실패. 랜덤 UUID id까지 검색하는 검사 오탐 가능성(해당 실행 원인 확정 아님). 제품/테스트 수정 안 함.
 - 완료 조건: 실패 응답의 필드별 원인 재현·검증 후 비공개 카드 유출을 정확히 검출하는 검사로 보완. 별도 서버 테스트 작업으로 수행. 근거: [6-2 보고서](table-mate-design-system.md).
 
@@ -1279,7 +1283,7 @@
 - **6-5-6 FT-UI-028:** 전체 통일·최종 회귀(FT-UI-001~008 대조 포함). 2026-12-06 사용자 최종 승인·Windows 로컬 검증 완료(VERIFIED, testing.md 6-5-6 절). 레이즈 패널 하단 고정 확정.
 - **6-6 FT-UI-034:** 브랜드 로고·앱 아이콘·PWA 아이콘·최종 디자인 검증 완료(VERIFIED). [승인·검증·관리 근거](brand-a2-implementation.md).
 - **7-1-1 FT-BUG-027 완료(2026-12-08 사용자 최종 승인, VERIFIED):** 칩 한도·방 단위 장애 격리·정산 확정과 전적 멱등 재처리. Codex 4회 독립 검증(r1~r3 FAIL → 보완, r4 PASS) 자료는 [보존본](verification/7-1-1/README.md).
-- **7-1 후속 정리(대기):** FT-BUG-017 UUID 문자열 검사 오탐 · FT-BUG-028 하트비트 타이밍 간헐 실패 · FT-OPS-013 CI `feature/**` 누락 · FT-TEST-013 실기기 체크리스트 갱신(7-1-1 정지 방·칩 한도 시나리오 추가) · FT-TEST-014 구버전 큰 전적 표시(7-5 호환성) · FT-OPS-014 두 SQLite 파일 일관 백업·복원 · FT-TEST-015 자정 경계 · FT-TEST-016 상태 복제·추가 저장 성능 측정 · 검증 스크립트 정식 검사기 편입 후보([보존본](verification/7-1-1/README.md#7-1-후속-정리에서-정식-검사기로-편입할-후보)).
+- **7-1 후속 정리(2026-12-08 사용자 승인·마감, FT-BUG-017·028 VERIFIED, FT-TEST-013 체크리스트 작성 VERIFIED·실기기 미실행, FT-OPS-013 Actions 확인 대기, [보존본](verification/7-1-followup/README.md)):** FT-BUG-017 UUID 문자열 검사 오탐 · FT-BUG-028 하트비트 타이밍 간헐 실패 · FT-OPS-013 CI `feature/**` 누락 · FT-TEST-013 실기기 체크리스트 갱신(7-1-1 정지 방·칩 한도 시나리오 추가) · FT-TEST-014 구버전 큰 전적 표시(7-5 호환성) · FT-OPS-014 두 SQLite 파일 일관 백업·복원 · FT-TEST-015 자정 경계 · FT-TEST-016 상태 복제·추가 저장 성능 측정 · 검증 스크립트 정식 검사기 편입 후보([보존본](verification/7-1-1/README.md#7-1-후속-정리에서-정식-검사기로-편입할-후보)).
 - **7단계 FT-TEST-013:** 안정화·실기기(FT-BUG-025 동일 닉네임 접근성 이름·FT-BUG-026 비교 슬롯 선택 상태 포함, iOS Safari·설치형 PWA·Android·저사양·터치 영역·스크린리더·OS 동작 줄이기·카드 공개 효과음 청취·기존 PWA 업데이트·카드 뒷면 렌더링·메모리·오프라인).
 - **8단계:** FT-ANIM-017 공통 버튼 터치음, FT-ANIM-018 전체 효과음 재생 정책(연속·동시·중첩·중단·재시작·우선순위, 카드 뒤집기 효과음 페이드아웃 검토, 웹/PWA·모바일 오디오 호환), FT-ANIM-019 배경 음악·UI 효과음의 ON/OFF 재생 연결 및 내부 gain·미리 듣기 검증. 현재 카드 공개 효과음의 이벤트 단위 재생은 유지.
 - **별도:** FT-UI-024 플레이어별 마지막 액션 표시(READY, 서버·프로토콜 변경은 별도 착수), FT-BUG-024 모바일 가로 최적화(DEFERRED, 출시 이후), FT-OPS-012 운영 방향과 인증 구현 차이(확인 필요), FT-OPS-002 007 SQL(BLOCKED, 미적용).

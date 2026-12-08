@@ -1,0 +1,189 @@
+{
+  "verdict": "PASS",
+  "runs": [
+    {
+      "name": "typecheck-server",
+      "status": 0,
+      "elapsedMs": 2346
+    },
+    {
+      "name": "typecheck-mobile",
+      "status": 0,
+      "elapsedMs": 2926
+    },
+    {
+      "name": "typecheck-shared",
+      "status": 0,
+      "elapsedMs": 641
+    },
+    {
+      "name": "mobile-normal-1",
+      "status": 0,
+      "elapsedMs": 4868
+    },
+    {
+      "name": "mobile-normal-2",
+      "status": 0,
+      "elapsedMs": 4878
+    },
+    {
+      "name": "mobile-normal-3",
+      "status": 0,
+      "elapsedMs": 4874
+    },
+    {
+      "name": "mobile-slow-1",
+      "status": 0,
+      "elapsedMs": 13419
+    },
+    {
+      "name": "mobile-slow-2",
+      "status": 0,
+      "elapsedMs": 13307
+    },
+    {
+      "name": "mobile-slow-3",
+      "status": 0,
+      "elapsedMs": 13386
+    },
+    {
+      "name": "no-close",
+      "status": 1,
+      "elapsedMs": 4402
+    },
+    {
+      "name": "restart-normal",
+      "status": 0,
+      "elapsedMs": 7320
+    },
+    {
+      "name": "restart-omitted",
+      "status": 1,
+      "elapsedMs": 43287
+    },
+    {
+      "name": "settlement",
+      "status": 0,
+      "elapsedMs": 11492
+    }
+  ],
+  "claudeFault": {
+    "status": 1,
+    "elapsedMs": 20786
+  },
+  "resources": [
+    {
+      "file": "audit-claude-focused-36108.json",
+      "dirs": 2,
+      "children": 2,
+      "dispose": 0,
+      "serverClosed": 0,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    },
+    {
+      "file": "audit-mobile-normal-1-42852.json",
+      "dirs": 0,
+      "children": 0,
+      "dispose": 22,
+      "serverClosed": 21,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    },
+    {
+      "file": "audit-mobile-normal-2-33504.json",
+      "dirs": 0,
+      "children": 0,
+      "dispose": 22,
+      "serverClosed": 21,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    },
+    {
+      "file": "audit-mobile-normal-3-13848.json",
+      "dirs": 0,
+      "children": 0,
+      "dispose": 22,
+      "serverClosed": 21,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    },
+    {
+      "file": "audit-mobile-slow-1-35788.json",
+      "dirs": 0,
+      "children": 0,
+      "dispose": 22,
+      "serverClosed": 21,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    },
+    {
+      "file": "audit-mobile-slow-2-32276.json",
+      "dirs": 0,
+      "children": 0,
+      "dispose": 22,
+      "serverClosed": 21,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    },
+    {
+      "file": "audit-mobile-slow-3-14920.json",
+      "dirs": 0,
+      "children": 0,
+      "dispose": 22,
+      "serverClosed": 21,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    },
+    {
+      "file": "audit-no-close-40560.json",
+      "dirs": 0,
+      "children": 0,
+      "dispose": 1,
+      "serverClosed": 1,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    },
+    {
+      "file": "audit-restart-normal-31680.json",
+      "dirs": 8,
+      "children": 34,
+      "dispose": 0,
+      "serverClosed": 0,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    },
+    {
+      "file": "audit-restart-omitted-38660.json",
+      "dirs": 8,
+      "children": 13,
+      "dispose": 0,
+      "serverClosed": 0,
+      "timers": 0,
+      "remaining": 0,
+      "liveChildren": 0
+    }
+  ],
+  "tempRoots": [
+    {
+      "root": "C:\\Users\\<user>\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{ebb39286-f078-456f-a051-60acc1651e57}\\Temp",
+      "exists": false,
+      "remainingMatchingDirs": []
+    },
+    {
+      "root": "C:\\Users\\<user>\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{ce2e1bff-f699-4c2f-bf88-b904e3bddd6a}\\Temp",
+      "exists": false,
+      "remainingMatchingDirs": []
+    }
+  ],
+  "excludedRun": "claude-omitted.json: full 8-case injected run exceeded an incorrectly chosen external 60 s budget; not used as product/test verdict evidence. Exact Claude 2-case reproduction subsequently ended itself in 20.8 s."
+}

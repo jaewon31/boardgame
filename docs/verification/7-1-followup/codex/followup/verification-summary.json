@@ -1,0 +1,31 @@
+{
+  "normalProducts": {
+    "focused": 69,
+    "uuid": {
+      "runs": 10,
+      "tests": 100
+    },
+    "heartbeatNormal": {
+      "runs": 10,
+      "tests": 220
+    },
+    "heartbeatSlow": {
+      "runs": 10,
+      "tests": 220
+    },
+    "processRestart": 8,
+    "cleanupRepeat": 8
+  },
+  "engine": {
+    "primaryHands": 2000,
+    "primarySeed": 710048,
+    "additionalHands": 150,
+    "additionalSeed": 817263
+  },
+  "intentionalMutations": {
+    "cardLeaksDetected": 5,
+    "pongDefectsDetected": 2,
+    "missingClose": "external timeout: bounded-wait requirement FAIL"
+  },
+  "allNormalRunsPassed": true
+}

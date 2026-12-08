@@ -43,7 +43,18 @@
 | r3 `process-independent`+`crash-independent` | `settlement-commit`의 실제 프로세스 1건(`support/crash-server.ts`) | 일부 중복. 7개 종료 지점·연속 종료·34회 재시작은 Codex 자료에만 있음 |
 | r4 `focused-r4` | `settlement-commit` R3 8개 | 일부 중복. 기존 일일 결과가 있는 저장본, 안전 정수 경계의 일일 합계, 최종 체크포인트 저장 실패(onFatal) 후 재시작은 Codex 자료에만 있음 |
 
-## 7-1 후속 정리에서 정식 검사기로 편입할 후보
+## 정식 편입 결과 (2026-12-08, 7-1 후속 정리)
+
+| 보존 자료 | 편입 위치 | 실행 | 비고 |
+| --- | --- | --- | --- |
+| r1 `engine.mjs` | [`apps/server/test/deep/engine-oracle.ts`](../../../apps/server/test/deep/engine-oracle.ts) | 수동 심층 | `--seed`·`--hands`·`--out` 옵션, 절대 경로 제거, 실패 시 seed·핸드 번호·재현 명령·그 판의 시작 스택·덱·딜러·행동 기록 출력. 난수 흐름·검사는 원본과 같아 seed 710048·2,000핸드 결과(행동 20,163·복원 5,120)가 그대로 재현된다. 족보 평가기 공유 한계 유지 |
+| r3 `process-independent`·`crash-independent`·`audit-process-results` | [`apps/server/test/deep/process-restart.test.ts`](../../../apps/server/test/deep/process-restart.test.ts) + 제품 `test/support/crash-server.ts`(`CRASH_NTH`·`CRASH_ARMED` 추가) | 수동 심층 | 7개 종료 지점·재시작 2회 반복·시작 중 연속 종료·지급/반환 감사. 별도 크래시 서버 대신 제품 테스트의 크래시 서버를 확장해 중복 제거. 임시 폴더는 OS 임시 경로(`KEEP_DATA=1`이면 보존) |
+| r4 `focused-r4`의 제품 미포함 사례 | 제품 `test/settlement-commit.test.ts` "R4 …" 6개 | 기본 회귀 | 기존 일일 결과 불변·안전 정수 경계 합산(3지점), 최종 체크포인트 저장 실패 onFatal 후 재시작, 재접속 경로의 전적 충돌·무결성 오류 격리 |
+| r3 `schema-check.mjs` | 제품 `test/storage-format.test.ts` | 기본 회귀 | 두 사본 비교 대신 고정 기준(전적·체크포인트 SQLite 스키마, 체크포인트·핸드 버전 1) |
+
+중복으로 편입하지 않음: r4 "persistent reconnect failure"(제품 R3 반복 실패 회귀와 같은 검증), r1 `independent-boundaries`·`independent-faults`, r2 `independent-r2`·`isolation-r2`·`extra-r2`, r3 `independent-r3`·`quarantine-independent`(제품 `chip-limits`·`settlement-faults`·`settlement-commit`·`quarantine-leave`·`friend-stats`·`stats-precision`이 같은 동작을 검사). 후속 단계로 유지: `bench-r2.mjs` 성능(7-2), 장시간 부하(7-4), `ui-r2.cjs`·`claude/stats-wide-probe.cjs` 큰 전적 화면(7-5, FT-TEST-014).
+
+## 7-1 후속 정리에서 정식 검사기로 편입할 후보 (2026-12-08 이전 기록)
 
 1. r1 `engine.mjs` — 독립 지급 오라클 2,000핸드(seed 고정). 엔진 정산 회귀의 장시간 검사로 편입 후보.
 2. r3 `process-independent.test.mjs` — 실제 프로세스 종료 7지점 + 연속 종료. 현재 제품 테스트의 1건을 확장.

@@ -1,0 +1,10 @@
+import fs from 'node:fs';import cp from 'node:child_process';import {syncBuiltinESMExports,createRequire} from 'node:module';import {RoomClient} from './apps/mobile/src/services/RoomClient.ts';
+const timers=new Map(),dirs=[],children=[],deletions=[];let dispose=0,serverClosed=0;
+const st=globalThis.setTimeout,si=globalThis.setInterval,ct=globalThis.clearTimeout,ci=globalThis.clearInterval;
+globalThis.setTimeout=(fn,ms,...a)=>{let t=st((...b)=>{timers.delete(t);fn(...b)},ms,...a);timers.set(t,{ms,kind:'timeout'});return t;};
+globalThis.setInterval=(fn,ms,...a)=>{const t=si(fn,ms,...a);timers.set(t,{ms,kind:'interval'});return t;};
+globalThis.clearTimeout=t=>{timers.delete(t);ct(t)};globalThis.clearInterval=t=>{timers.delete(t);ci(t)};
+const mk=fs.mkdtempSync,rm=fs.rmSync,spawn=cp.spawn;fs.mkdtempSync=function(...a){const p=mk(...a);dirs.push(p);return p;};fs.rmSync=function(p,...a){if(dirs.includes(p))deletions.push({path:p,liveChildren:children.filter(c=>c.exitCode===null&&c.signalCode===null).length});return rm(p,...a)};cp.spawn=function(...a){const c=spawn(...a);children.push(c);return c};syncBuiltinESMExports();
+const d=RoomClient.prototype.dispose;RoomClient.prototype.dispose=function(...a){dispose++;return d.apply(this,a)};
+const req=createRequire(new URL('./apps/server/package.json',import.meta.url));const {WebSocketServer}=req('ws');const close=WebSocketServer.prototype.close;WebSocketServer.prototype.close=function(cb){return close.call(this,(...a)=>{serverClosed++;cb?.(...a)})};
+process.on('exit',()=>{fs.writeFileSync(`audit-${process.env.AUDIT_NAME}-${process.pid}.json`,JSON.stringify({pid:process.pid,dirs,remaining:dirs.filter(fs.existsSync),children:children.length,liveChildren:children.filter(c=>c.exitCode===null&&c.signalCode===null).map(c=>c.pid),deletions,timers:[...timers.values()],dispose,serverClosed},null,2))});

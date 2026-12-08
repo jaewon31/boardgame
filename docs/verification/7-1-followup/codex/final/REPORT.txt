@@ -1,0 +1,71 @@
+Table Mate 7-1 후속 F71-01~03 최종 집중 재검증
+2026-12-08 KST / Codex
+최종 판정: PASS (요청한 로컬 집중 범위). F71-01~03 마감 가능, 상태 변경은 사용자 승인 이후.
+
+대상 및 보존
+원본 C:\Users\<user>\Desktop\boardgame
+feature/seat-management / 6b1c80ae8cf8afc45b53ab5918cc9ee8a627379b + 최신 미커밋
+격리 사본 C:\Users\<user>\Documents\ChatGPT\앱\verify-71-final
+627파일 최신 복사 SHA-256 일치. 종료 시 원본/사본 대상 파일 변경 0, git status 동일.
+직전 검증 사본과 비교: mobile-client.test.ts, deep/process-restart.test.ts 및 문서5개만 달라짐(changes-since-followup.json). 제품 heartbeat/게임/정산/공유 타입 변경 없음.
+원본 제품·문서·미추적 파일·.agents/·SQL 보존. commit/push/배포/운영 접근 없음. FT-BUG-027 VERIFIED 유지, 신규 VERIFIED 변경 없음.
+
+F71-01 PASS
+mobile-client.test.ts:46/50, closeWatch :112~128.
+close를 먼저 구독해 기록하고 wait 호출 시 이미 기록된 종료라면 즉시 resolve. 이후 close는 once로 리스너 제거, 성공 시 4000ms 제한 타이머 취소. 제한 초과 시 리스너 제거와 Socket close timeout 오류.
+독립 검사 close-watch.test.mjs: 최신 helper 코드를 그대로 추출·TypeScript 변환하여 early-close / wait 이후 close / 정확한 4000ms 제한 실패의 타이머·리스너 정리 3/3 PASS. 여기서 early-close는 watch 설치 이후, wait 호출 이전의 이벤트를 의미한다.
+기존 heartbeat-mutation.mjs 재사용, disconnect의 socket.close 누락 주입: 4.402초 후 exit1, 정확한 'Socket close timeout (4 s): the first transport after the failed heartbeat'. 외부 timeout 아님.
+실패 후 t.after가 dispose 1회·WebSocketServer close 완료1회를 실행했고, 추적 타이머0. no-close.log 및 audit-no-close-*.json.
+일반 환경 mobile-client 전체 22개 ×3회 =66/66(4.868/4.878/4.874초).
+지연 환경 slow-timers factor3+jitter30ms, 22개 ×3회 =66/66(13.419/13.307/13.386초).
+모든 반복 실행 종료 시 추적 타이머0, 테스트용 서버 종료21회. dispose22회는 테스트 내 명시 dispose와 after의 재호출을 포함한다.
+기존 실제 소켓 종료, 동일 secret 토큰 resume, 새 transport, leave 미전송, 정상 pong 동안 재접속 없음 assertions 유지 및 통과. 제품 정책 변경 없음.
+
+F71-02 PASS
+web-device-checklist.md:32 방 생성/입장 및 :36 회전 기대값 수정 확인.
+seat-playtest-checklist.md:29~32 및 testing.md:151과 일치:
+착석 정원 설정2~10, 기본6, 최대착석10, 착석+관전 총20, 21번째 거부, 중복좌석 없음.
+현재 대상 기대값에 과거 '최대6명' 정책 잔존 없음. 과거 이력과 기본6/6인 시나리오는 결함으로 세지 않음.
+실기기 체크박스/결과는 미실행·미검증 유지. 중간/7-5/7-7 구분 유지.
+참고: README.md:34 '최대 6명 참가자 목록'은 사용자 지정 최종 마감 수정 예정 항목으로 남김. 이번 판정 차단 결함으로 재등록하지 않음.
+
+F71-03 PASS
+process-restart.test.ts:35~45는 테스트별 서버 목록을 순서대로 stop한 뒤 해당 임시 폴더 삭제. :54~55에서 자신이 시작한 자식만 등록·정리.
+:71~75 exitCode는 Promise.race 성공/제한 초과 모두 finally에서 10초 타이머 clear.
+정상 실제 프로세스 8/8 PASS, 전체 wall7.320초(테스트 보고7.279초). 직전 약17초의 성공 후 추가10초 지연 해소.
+정상 자식34개 종료, 해당 폴더8개 삭제, 추적 타이머0. 각 rmSync 시점에 살아 있는 추적 자식0 확인.
+기존 function read 이후 agree/8종 시나리오·assertion을 직전 사본과 바이트 비교하여 동일함 확인(expectations-unchanged.txt).
+
+실패 경로 독립 검증(정상 통과 수와 분리)
+1) Claude 실제 never-mut.mjs 재사용: resultOwed를 false로 하여 결과 반영 누락. Claude 로그의 같은 대상 before_stats / after_final 두 테스트로 실행.
+   20.786초에 자체 exit1, 두 건 모두 10초 제한의 'not killed' !==70 assertion 실패. 외부 timeout 없음.
+   자식2개·폴더2개 모두 정리, 타이머0, 폴더 삭제 전에 live child0.
+   근거 claude-omit-result.mjs, claude-focused.log/json, audit-claude-focused-*.json.
+2) 독립 결과 기록 생략 주입(recordResult 진입 직후 true 반환): 전체8종 43.287초에 자체 exit1. 미반영 result copied assertion 및 종료 지점 미도달 10초 제한이 검출. 8건 의도한 실패, cancelled0.
+   자식13개·폴더8개 모두 정리, 타이머0, 폴더 삭제 전에 live child0.
+   근거 omit-result.mjs, restart-omitted.log, audit-restart-omitted-*.json.
+두 주입 모두 격리 실행 로더만 사용했으며 제품 파일을 수정하지 않았다.
+
+검증 실행기 시행착오(판정에서 제외)
+Claude 주입을 처음에는 전체8종에 적용하면서 외부 실행 한도를60초로 잡았다. 여러 10초 제한이 순차 실행되므로 이 한도가 부족했고 마지막 케이스 도중 ETIMEDOUT로 중단됐다(claude-omitted.json/log).
+이는 자체 무한 대기의 증거로 사용하지 않음. Claude 실제 로그의 두 대상 필터를 확인한 뒤 같은 두 건을 재실행해 위 자체 종료와 정리를 확인했다.
+종료 후 해당 격리 경로 관련 Node 프로세스 조회에서 잔존0. 감사에서 얻은 임시 루트의 tablemate-process-* 잔존0 확인(verification-summary.json). 다른 작업의 프로세스·폴더는 종료/삭제하지 않았다.
+
+직접 실행 요약
+- TypeScript server/mobile/shared 각각 tsc --noEmit: PASS.
+- mobile-client 정상3회66/66 + 지연3회66/66.
+- closeWatch 독립 helper3/3.
+- 실제 재시작 정상8/8, wall7.320초.
+- 관련 settlement-commit 전체34/34, wall11.492초(기존 크래시 서버 검사 및 R4 포함).
+- 소켓 close 누락1건, Claude 결과 누락2건, 독립 결과 기록 생략8건: 의도한 자체 실패 및 정리 검출. 정상 제품 통과 수에 합산하지 않음.
+- git diff --check PASS. CRLF 안내는 오류 아님.
+- 원본/격리 사본 해시 및 원본 git status 불변 확인.
+테스트 및 문서 직접 회귀 없음. F71-01~03 기존 지적의 정상 기대값을 직접 확인했으며, 이전 결함 assertion 실패만으로 해소 판단하지 않음.
+
+미실행 / 한계
+이전 PASS한 UUID, 엔진2,000핸드, SQL 정밀도, 전체 서버/모바일, UI/E2E 재실행 안 함. 이전 전체514/190 결과를 이번 직접 실행 수로 표기하지 않음.
+GitHub Actions 실제 실행, Linux, 실기기는 미검증 유지.
+자원 감사는 이번 테스트가 생성한 타이머/서버/자식/임시 폴더를 대상으로 함. OS 전체 자원이나 임의 내부 장애 전수 보장은 아님.
+README의 이전 최대6명 소개 정리는 최종 마감 참고 사항으로 유지.
+
+결론: F71-01 PASS / F71-02 PASS / F71-03 PASS. 사용자 승인 후 이번 세 항목을 최종 마감할 수 있다. 본 검증은 상태 변경이나 배포 승인을 수행하지 않았다.

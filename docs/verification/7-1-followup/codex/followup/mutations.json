@@ -1,0 +1,35 @@
+[
+  {
+    "mode": "board",
+    "status": 1
+  },
+  {
+    "mode": "runout",
+    "status": 1
+  },
+  {
+    "mode": "hole",
+    "status": 1
+  },
+  {
+    "mode": "nested",
+    "status": 1
+  },
+  {
+    "mode": "loser-extra",
+    "status": 1
+  },
+  {
+    "mode": "accept-wrong",
+    "status": 1
+  },
+  {
+    "mode": "reject-correct",
+    "status": 1
+  },
+  {
+    "mode": "no-close",
+    "status": null,
+    "error": "ETIMEDOUT"
+  }
+]

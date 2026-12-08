@@ -37,6 +37,23 @@ node -e "require('./scripts/build-pages.cjs').checkPages('apps/mobile/dist')"
 
 배포용 환경/빌드는 [기존 배포 절차](web-deployment.md)에 둔다. 빌드 성공은 배포 성공이 아니다.
 
+## 테스트 단계 (2026-12-08, 7-1 후속 정리)
+
+새 스크립트·프레임워크 없이 기존 명령을 세 단계로 나눠 쓴다. Windows에서 실행·확인했다. Linux는 CI(ubuntu-latest)가 1단계를 실행하지만 2·3단계의 Linux 실행은 아직 확인하지 않았다.
+
+| 단계 | 언제 | 명령 (저장소 루트 기준) | 시간(Windows, 2026-12-08) |
+| --- | --- | --- | --- |
+| 1. 기본 회귀 | 모든 변경, CI(push·PR) | `npm run typecheck` · `npm test`(서버 `test/*.test.ts`) · `npm run test --workspace=@boardgame/mobile` | 9초 · 44초(514) · 24초(190) |
+| 2. 집중 검사 | 해당 영역 변경 시 | `cd apps/server && node --test test/<파일>.test.ts`, 이름 필터 `--test-name-pattern="^R4 "`. 정산 `settlement-commit`·`settlement-faults`·`chip-limits`, 저장 형식 `storage-format`, 연결 `mobile-client`, 비공개 카드 `runout` | 파일당 수 초 |
+| 2-느린 환경 | 타이밍 민감 검사 변경 시 | `cd apps/server && node --import ./test/support/slow-timers.mjs --test test/mobile-client.test.ts` (`SLOW_TIMERS_FACTOR` 기본 3, `SLOW_TIMERS_JITTER_MS` 기본 30) | 약 10초 |
+| 3. 심층(수동) | 엔진·정산·저장 경로 변경 시, 단계 마감 전 | `node apps/server/test/deep/engine-oracle.ts --seed 710048 --hands 2000 [--out 결과.json]` · `node --test apps/server/test/deep/process-restart.test.ts` | 6.6초 · 6초 |
+
+- `test/deep/`은 `npm test`의 `test/*.test.ts`에 포함되지 않지만 typecheck 대상이다. CI는 심층 검사를 실행하지 않는다.
+- `--import` 선행 모듈은 상대 경로(`./test/support/…`) 또는 `file:///C:/…` URL로 준다. Windows 절대 경로(`C:…`, `/c/…`)는 URL로 해석돼 실패한다.
+- 결과 읽기: 엔진 오라클은 마지막 줄 `ENGINE ORACLE PASS: N hands, seed S` 또는 `ENGINE ORACLE FAIL at hand X step Y (seed S)`. 실패 시 JSON의 `failure.reproduce`가 재현 명령이고 `failure.hand`에 그 판의 시작 스택·딜러·덱·행동 순서가 있다. 같은 seed·핸드 수는 같은 결과를 낸다(seed 710048·2,000핸드: 행동 20,163·복원 5,120·다중 팟 1,800·최대 팟 9). 족보 평가기(`evaluate`)는 제품과 공유하므로 족보 판정 공통 결함은 검출하지 못한다(지급 분배만 독립).
+- 실제 프로세스 재시작 검사는 OS 임시 폴더에 SQLite를 만들고 끝나면(실패·제한 시간 초과 포함) 서버 프로세스를 먼저 종료한 뒤 지운다(`KEEP_DATA=1`이면 보존·경로 출력). 종료 지점은 `test/support/crash-server.ts`의 `CRASH_AT`·`CRASH_NTH`·`CRASH_ARMED`.
+- 성능 측정(7-2)·장시간 부하(7-4)·큰 전적 화면(7-5)은 이 단계에 넣지 않았다([검증 보존본](verification/7-1-1/README.md)).
+
 ## Playwright 입력 fixture
 
 Chrome 설치와 로컬 loopback 허용 필요. npm Playwright script는 없으므로 실제 실행기를 사용한다. 필요 시 ignored .qa-web에만 테스트 도구를 설치한다.
@@ -131,7 +148,7 @@ node scripts/test-seat-e2e.cjs
 - PC Chrome/Edge: 실제 한글 조합·후보·Enter/Backspace·붙여넣기, 프로필 재조회/WS 갱신 중 포커스.
 - iPhone Safari와 홈 화면 PWA 각각: 주소창·safe area·키보드·회전·모달 스크롤·히스토리·백그라운드 복귀.
 - Android Chrome 및 Android/iOS native: 입력·터치·공통 Enter 회귀·키보드·레이아웃, 오디오 fade/피치/시청각 동기 실청취.
-- 복수 테스트 계정: 생성→초대→최대 6인→레이즈/올인/폴드→사이드 팟/동률/칩 합계 정산. 타인의 비공개 카드 비노출.
+- 복수 테스트 계정: 생성(착석 정원 2~10명, 기본 6)→초대→착석 최대 10인·입장 최대 20인(21번째 거절)→레이즈/올인/폴드→사이드 팟/동률/칩 합계 정산. 타인의 비공개 카드 비노출.
 - 단절→기한 내 동일 자리/최신 상태/nextHandAt 복귀. 명시적 퇴장, 만료, 새 로그인, 서버 checkpoint 복원은 별도 시나리오. 재시작은 격리 로컬 데이터로 검증하고 운영 재시작은 승인 후 수행.
 - 전적: 미인증 거부, 수락된 친구만 허용, 친구 해제 후 거부. P2 제3자 비교는 세 accepted 관계를 모두 검사. 테스트는 운영 RLS 적용 증거가 아니다.
 
@@ -1059,3 +1076,54 @@ Windows Node 24.19.0, 48a84f6 + 미커밋. "변경 전"은 Codex 3차 검증 사
 - 칩 상한·SQL 정밀도 전수(91,000핸드 등)·UI/브랜드 검사: r2/r3 시점 결과. 최신 코드로 재설계·재실행하지 않았다.
 
 **미검증(후속 항목):** 운영 서버·DB, 실기기(FT-TEST-013), 두 SQLite 파일의 서로 다른 시점 백업·복원(FT-OPS-014), 자정 경계(FT-TEST-015), 상태 복제·추가 저장 성능(FT-TEST-016), 구버전 큰 전적 표시(FT-TEST-014), 디스크 손상·OOM 전수 장애 주입, 외부에서 오래 잡은 엔진 객체 참조. 기존 간헐 테스트 FT-BUG-017(UUID)·FT-BUG-028(하트비트), CI `feature/**` 누락(FT-OPS-013).
+
+## 2026-12-08 7-1 후속 CI·테스트 환경 정비 (Claude Code)
+
+Windows 11 · Node 24.19.0 · `feature/seat-management` `6b1c80a` + 미커밋. 제품 코드 변경 없음. 사용자 승인·Codex 집중 검증 전(VERIFIED 아님).
+
+| 항목 | 변경 전 | 변경 후 |
+| --- | --- | --- |
+| FT-BUG-017 `runout` | 핸드 id를 `0000013d-…`로 고정(시험용 선행 모듈)하면 9개 중 1개 실패, 30회 0/30 | 구조적 카드 위치 검사. 같은 조건 10/10, 30회 30/30, 일반 30/30 |
+| FT-BUG-028 `mobile-client` 하트비트 | Codex 지연 조건(220→800ms 대기)에서 실패, 30회 0/30 | 서버 요청 기록·상태 이력으로 판정. 일반 30/30(28초), slow-timers×3 30/30(62초), Codex 지연 30/30(28초). 파일 종료 시 남은 소켓·타이머 없음 |
+| 고의 결함(저장소 밖 사본) | — | 리버 전원 공개·추가 필드 유출 → 새 runout 실패, 어긋난 pong 수락·정상 pong 거부 → 새 하트비트 실패(후자는 기존 검사 통과), 홀수 칩 분배 변경 → 엔진 오라클 hand 1 실패, 재시작 반영 비활성 → process-restart 실패, 전적 인덱스 변경 → storage-format 실패. 원본 복구 확인 |
+
+| 최종 실행 | 결과 |
+| --- | --- |
+| `npm run typecheck` | 통과(9초) |
+| 서버 `node --test test/*.test.ts` | 514/514(44초). 503 + runout 1 + 하트비트 1 + settlement-commit R4 6 + storage-format 3 |
+| 모바일 | 190/190(24초) |
+| 엔진 오라클 seed 710048·2,000핸드 | PASS(6.6초), Codex r1 기록과 수치 일치 |
+| `test/deep/process-restart.test.ts` | 8/8(16초): 7개 종료 지점 + 시작 중 4회 연속 종료 |
+| CI YAML 파싱·브랜치 필터 모의 | `feature/seat-management`·`feature/a/b` 포함, `deploy/web-staging`·`features/x` 제외 |
+| `git diff --check` | 통과 |
+
+미검증: GitHub Actions 실제 실행(push 안 함), Linux에서의 2·3단계, 실기기 체크리스트(전 항목 미실행), UI·E2E 재실행(범위 밖).
+
+### 2026-12-08 Codex 독립 검증 발견 사항 보완 (F71-01~03, Claude Code)
+
+Codex 7-1 후속 검증(`FT-BUG-017` PASS, `FT-BUG-028` CONDITIONAL, `FT-TEST-013` 문서 FAIL, 검사기 편입 CONDITIONAL)의 세 발견 사항만 보완했다. 제품 코드 변경 없음. 서버 전체 회귀는 이번에 재실행하지 않았다(직전 514/514 유지, 이번 변경은 테스트 2개 파일·문서).
+
+| ID | 변경 전 | 변경 후 | 확인 |
+| --- | --- | --- | --- |
+| F71-01 하트비트 close 대기 | `once(socket,'close')`를 제한 없이 대기. close 누락 결함 주입 시 테스트가 반환하지 않아 외부 10초 제한으로 종료(Codex `mutation-no-close.log`) | `closeWatch`: 종료를 미리 기록하고 `wait`가 4초(serverLog.until·state.wait와 같은 기준) 안에 안 오면 `Socket close timeout (4 s)` 오류. 타이머·리스너는 성공·실패 모두 해제 | close 누락 주입(Codex `heartbeat-mutation.mjs` 재사용): 4.3초에 테스트 자체 오류로 실패, 종료 시 남은 핸들 0. 일반 10회 220/220(48초), slow-timers×3 10회 220/220(133초), 모두 남은 핸들 0 |
+| F71-02 PWA 체크리스트 정원 | `web-device-checklist.md` "최대 6명", 회전 "6인 좌석" | 착석 정원 2~10(기본 6)·착석 최대 10·입장 최대 20(10+10)·21번째 거절·중복 좌석 없음. `seat-playtest-checklist` 2.3에 중복 좌석 없음 명시, 이 문서 수동 점검 절의 "최대 6인" 갱신 | 전 항목 미실행 유지. 과거 시점 기록(체크리스트 2.1 "2026-11-23 상태", staging 계획)은 그대로 둠 |
+| F71-03 재시작 검사 타이머 | `exitCode`의 10초 제한 타이머가 정상 종료 뒤에도 남아 파일 전체 약 16초. 추가 발견: 제한 시간 초과 경로에서 폴더 삭제 훅이 서버 종료 훅보다 먼저 실행돼(Windows 파일 잠금) 임시 폴더가 남고 살아 있는 자식 때문에 실행이 끝나지 않음 | 제한 타이머를 결과와 무관하게 해제. 테스트별 서버 목록을 두어 정리 시 서버를 모두 종료한 뒤 폴더 삭제(`maxRetries` 5). 제한 시간·검사 기대값 불변 | 정상 8/8 3회 각 5.9초(변경 전 15.9초), 남은 핸들·자식·폴더 0. 제한 시간 초과 경로(결과 미반영 결함 주입): 변경 전 150초 외부 제한까지 매달림·폴더 2개 잔존 → 변경 후 21초에 2건 실패로 종료·폴더 0·자식 0. node 테스트 제한 시간 초과 시에도 `t.after`가 실행됨을 별도 확인. `settlement-commit` 크래시 서버 사용 검사 10/10 |
+
+기타: `npm run typecheck` 통과, `git diff --check` 통과. 이전 실행에서 남은 `tablemate-process-*` 임시 폴더 10개(SQLite만 포함, 결함 주입 실행분)는 삭제했다. 재실행하지 않은 항목: UUID 검사, 엔진 2,000핸드, SQL 정밀도, 모바일 전체, UI·브라우저 E2E, 서버 전체(514/514 기준).
+
+### 2026-12-08 7-1 후속 마감 (사용자 승인)
+
+Codex F71 최종 집중 재검증 PASS 확인 후 사용자 승인. 상태: FT-BUG-017·FT-BUG-028 VERIFIED, FT-TEST-013 체크리스트 작성 VERIFIED(실기기 실행 미검증), FT-OPS-013 LOCAL PASS(GitHub Actions 실제 실행 확인 후 VERIFIED). 심층 검사기(엔진 오라클·실제 프로세스 재시작) 편입 완료, F71-01~03 해결. 자료 [보존본](verification/7-1-followup/README.md).
+
+| 실행 주체 | 검사 | 결과 | 비고 |
+| --- | --- | --- | --- |
+| Claude | 서버 전체 | 514/514 | **F71 보완 이전** 실행(이후 테스트 2개 파일만 변경, 재실행 안 함) |
+| Claude | 모바일 전체 | 190/190 | F71 보완 이전 실행 |
+| Claude | 엔진 오라클 seed 710048·2,000핸드 | PASS | 6.6초 |
+| Claude | 하트비트 `mobile-client` 반복 | 보완 전 30회×3환경 통과, F71-01 후 일반 10회·지연 10회 각 220/220 | close 누락 주입 시 4초 자체 실패 |
+| Claude | 실제 프로세스 재시작(F71-03 후) | 8/8 ×3회, 각 5.9초 | 제한 시간 초과 경로 정리 확인 |
+| Codex | 초기 집중 검사 | 69/69 | runout 10·mobile-client 22·settlement-commit 34·storage-format 3 |
+| Codex | 독립 엔진 | 2,000핸드 + 150핸드(다른 seed) PASS | |
+| Codex | F71 최종 집중 재검증 | PASS | 하트비트 일반·지연 각 66/66, closeWatch 독립 3/3, 재시작 8/8(7.3초), settlement-commit 34/34, TypeScript·`git diff --check` PASS, 의도적 장애에서 자체 실패·자원 정리 |
+
+마감 시 재실행하지 않은 검사: 서버·모바일 전체, UUID, 엔진, SQL 정밀도, UI·브라우저 E2E. 미검증: GitHub Actions 실제 실행(push 후 확인), Linux 집중·심층 실행, 실기기 전 항목.

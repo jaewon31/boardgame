@@ -1,0 +1,2 @@
+import {registerHooks} from 'node:module';
+registerHooks({load(url,context,next){const r=next(url,context);if(url.endsWith('/RoomClient.ts')){let s=String(r.source);const mode=process.env.MUTATION;const from=mode==='no-close'?'socket?.close();':'if (message.id === this.pendingPing) {';const to=mode==='no-close'?'/* injected missing close */':mode==='accept-wrong'?'if (true) {':'if (false) {';if(!s.includes(from))throw Error('mutation target missing');return {...r,source:s.replace(from,to)};}return r;}});

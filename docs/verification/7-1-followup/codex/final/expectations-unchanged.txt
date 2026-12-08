@@ -1,0 +1,1 @@
+PASS: all original read/agree/scenario assertions and 8 test cases are byte-identical from function read onward.

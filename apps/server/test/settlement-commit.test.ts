@@ -14,6 +14,7 @@ import type { LobbyRoom } from '@boardgame/shared';
 import { SqliteStateStore } from '../src/stateStore.ts';
 import { FriendStatsStore } from '../src/FriendStatsStore.ts';
 import type { LobbyCheckpoint } from '../src/lobby.ts';
+import { HandIntegrityError } from '../src/holdem/hand.ts';
 import { Peer, player, reconnect, setup, sleep, table, type App, type ErrorMessage, type Joined } from './support/seat-harness.ts';
 
 type Point = 'hand_settled' | 'review_saved' | 'rebuys_applied' | 'checkpoint_saving' | 'checkpoint_saved' | 'before_stats' | 'stats_recorded' | 'before_send';
@@ -425,3 +426,106 @@ test('R711-R3-01 three players, the copy failing at the first, middle and last r
     await again.close(); files.close();
   }
 });
+
+// ---- Codex 7-1-1 r4 focused checks not covered above (formalised from docs/verification/7-1-1/codex/r4) -------
+
+/** Resolves once `done()` holds (checked every 10 ms, at most 4 s): waits for an event, not a fixed time. */
+async function until(done: () => boolean, what: string) {
+  for (const end = Date.now() + 4000; !done(); await sleep(10)) if (Date.now() > end) throw new Error('timed out waiting for ' + what);
+}
+const exactNet = (row: { netChips?: number; netChipsText?: string }) => BigInt(row.netChipsText ?? row.netChips ?? 0);
+
+for (const [point, nth] of [['daily_row', 2], ['daily_computed', 1], ['before_commit', 1]] as const) {
+  test(`R4 existing today's results stay untouched when the copy fails at ${point}${nth > 1 ? ' #' + nth : ''}; the retry adds the hand once beyond the safe-integer range`, async t => {
+    const dir = tempDir(t);
+    const g = await owedSettlement(t, dir);
+    const files = durable(dir);
+    // Today's results already hold four hands per player, near the safe-integer edge.
+    const MAX = BigInt(Number.MAX_SAFE_INTEGER), base = { [g.ids.a]: -MAX + 5n, [g.ids.b]: MAX - 5n };
+    const delta = { [g.folder]: -10n, [g.folder === g.ids.a ? g.ids.b : g.ids.a]: 10n };
+    const cp = files.store.load()!;
+    cp.rooms[0].daily = { date: cp.rooms[0].daily!.date, players: [g.ids.a, g.ids.b].map((playerId, i) => ({ playerId, nickname: i ? 'B' : 'A', hands: 4, wins: 2, netChips: Number(base[playerId]) })) };
+    files.store.save(cp);
+    const baseline = structuredClone(cp.rooms[0].daily);
+    const bad: string[] = [], save = files.store.save;
+    files.store.save = c => {
+      const r = c.rooms.find(x => x.hand?.id === g.handId);
+      if (r && r.scoredHandId !== g.handId && JSON.stringify(r.daily) !== JSON.stringify(baseline)) bad.push('owed with changed rows');
+      if (r && r.scoredHandId === g.handId && !r.daily!.players.every(p => p.hands === 5 && exactNet(p) === base[p.playerId] + delta[p.playerId])) bad.push('copied with wrong rows');
+      save(c);
+    };
+    const fault = failing(point, nth);
+    fault.arm();
+    const app = await setup(t, { store: files.store, recordHand: files.recordHand, roomError: () => {}, faultHook: p => fault.hook(p) });
+    assert.equal(fault.thrown, 1); fault.disarm();
+    assert.deepEqual(files.store.load()!.rooms[0].daily, baseline, 'existing rows untouched');
+    assert.notEqual(files.store.load()!.rooms[0].scoredHandId, g.handId);
+    // Another room saves the whole checkpoint: this room keeps its last trustworthy rows.
+    const x = await app.connect('x:s1'); x.send({ type: 'create', nickname: 'X', game: 'holdem' }); await x.next('joined');
+    assert.deepEqual(files.store.load()!.rooms.find(r => r.hand?.id === g.handId)!.daily, baseline);
+    const a = await reconnect(app, 'a:s1');
+    assert.deepEqual(a.joined.room.todayResults!.players.map(r => [r.playerId, r.hands, exactNet(r)]),
+      [g.ids.a, g.ids.b].map(id => [id, 5, base[id] + delta[id]]), 'one hand added, exact beyond 2^53');
+    assert.equal(files.stats.compare('a', 'b').hands, 1);
+    const again = await reconnect(app, 'a:s2');
+    assert.deepEqual(again.joined.room.todayResults, a.joined.room.todayResults, 'never counted twice');
+    assert.deepEqual(bad, [], 'every save: the old rows (owed) or all new rows (copied)');
+    await app.close(); files.close();
+  });
+}
+
+test('R4 the final checkpoint save failing after the statistics write stops the server once (onFatal), sends nothing and keeps the result owed; the restart completes it once', async t => {
+  const dir = tempDir(t);
+  const g = await owedSettlement(t, dir);
+  let files = durable(dir), hold = true, broken = false, fatal = 0;
+  const save = files.store.save;
+  files.store.save = c => { if (broken && c.rooms.some(r => r.scoredHandId === g.handId)) throw new Error('final checkpoint disk error'); save(c); };
+  const app = await setup(t, { store: files.store, recordHand: files.recordHand, onFatal: () => fatal++, roomError: () => {},
+    faultHook: p => { if (hold && p === 'before_stats') throw new Error('hold the owed result at startup'); } });
+  hold = false; broken = true;
+  const peer = await app.connect('a:s1');
+  peer.send({ type: 'currentRoom' });
+  await until(() => fatal > 0, 'onFatal');
+  assert.equal(fatal, 1); assert.equal(app.lobby.healthy(), false);
+  assert.ok(!peer.queue.some(m => m.type === 'joined' || m.type === 'room'), 'nothing sent');
+  const saved = files.store.load()!.rooms[0];
+  assert.equal(saved.hand!.street, 'complete'); assert.notEqual(saved.scoredHandId, g.handId); assert.deepEqual(saved.daily!.players, []);
+  assert.equal(files.stats.compare('a', 'b').hands, 1, 'the statistics write itself succeeded');
+  await app.close(); files.close();
+  files = durable(dir);
+  const again = await setup(t, { store: files.store, recordHand: files.recordHand, roomError: () => {} });
+  const { settledBefore, room } = await replayDifferently(again, g.handId, g.folder);
+  assert.ok(settledBefore);
+  assertOneResult(room, g.handId, files.stats, g.ids, { a: 1000, b: 1000 });
+  await again.close(); files.close();
+});
+
+for (const mode of ['conflict', 'integrity'] as const) {
+  test(`R4 a ${mode === 'conflict' ? 'different recorded result' : 'hand integrity failure'} met on the reconnect path stops the room before any room snapshot is sent; other rooms play`, async t => {
+    const dir = tempDir(t);
+    const g = await owedSettlement(t, dir);
+    if (mode === 'conflict') {
+      const foreign = new FriendStatsStore(join(dir, 'stats.sqlite'));
+      foreign.record(g.handId, [{ accountId: 'a', netChips: 777, won: true }, { accountId: 'b', netChips: -777, won: false }]); foreign.close();
+    }
+    const files = durable(dir), before = structuredClone(files.store.load()!.rooms[0]);
+    const errors: Array<Record<string, unknown>> = [];
+    let startup = true;
+    const app = await setup(t, { store: files.store, recordHand: files.recordHand, roomError: e => errors.push(e), faultHook: p => {
+      if (startup && p === 'restore_reconcile') throw new Error('postpone the startup copy');
+      if (!startup && mode === 'integrity' && p === 'daily_computed') throw new HandIntegrityError('integrity failure on reconnect');
+    } });
+    startup = false;
+    const peer = await app.connect('a:s2');
+    peer.send({ type: 'currentRoom' });
+    assert.match((await peer.next('error') as ErrorMessage).message, /진행을 멈췄어요/);
+    assert.equal(errors.at(-1)!.reason, 'integrity');
+    const x = await app.connect('x:s1'); x.send({ type: 'create', nickname: 'X', game: 'holdem' }); await x.next('joined');
+    assert.ok(app.lobby.healthy(), 'other rooms play');
+    assert.ok(!peer.queue.some(m => m.type === 'joined' || m.type === 'room'), 'no snapshot of the stopped room');
+    const saved = files.store.load()!.rooms.find(r => r.hand?.id === g.handId)!;
+    assert.deepEqual(saved.daily, before.daily); assert.notEqual(saved.scoredHandId, g.handId);
+    assert.equal(files.stats.compare('a', 'b').mine.netChips, mode === 'conflict' ? 777 : 0, 'the recorded result is never overwritten');
+    await app.close(); files.close();
+  });
+}

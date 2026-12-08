@@ -31,18 +31,46 @@ test('unresponsive OPEN socket is replaced and the same seat resumes', async t =
   assert.equal(resumes,1); assert.equal(app.state.current()?.status,'connected');
 });
 
+// FT-BUG-028: waits for the events themselves (server-side requests, the old transport closing, client
+// states), never for a fixed time, so a slow machine only makes the test slower, never wrong.
 test('wrong heartbeat IDs do not conceal a dead session; offline leave preserves membership', async t => {
-  let requests=0;
+  const requests=serverLog<{type:string;token?:unknown;socket:WebSocket}>(); let leaves=0;
   const app=await setup(t,(socket,message)=>{
     if(message.type==='ping'){socket.send(JSON.stringify({type:'pong',id:-1}));return;}
-    if(message.type==='leave')return;
-    requests++; socket.send(JSON.stringify({type:'joined',room,playerId:'me',token:'secret'}));
+    if(message.type==='leave'){leaves++;return;}
+    requests.add({type:String(message.type),token:message.token,socket}); socket.send(JSON.stringify({type:'joined',room,playerId:'me',token:'secret'}));
   },{heartbeatMs:20,heartbeatTimeoutMs:100,retryMs:150});
   app.client.enter({type:'create',nickname:'나',game:'holdem'});
+  const [first]=await requests.until(1);
+  assert.equal(first.type,'create');
+  const firstClosed=closeWatch(first.socket);
+  await app.state.wait(s=>s.status==='connected');
+  // Only mismatched pongs arrive: the probe times out, the client gives up this transport and closes it.
   await app.state.wait(s=>s.status==='reconnecting');
+  await firstClosed.wait('the first transport after the failed heartbeat');
+  // Leaving while offline sends nothing and keeps the membership.
   app.client.leave();
-  await new Promise(resolve=>setTimeout(resolve,220));
-  assert.equal(requests,2); assert.ok(app.state.current()?.room);
+  assert.ok(app.state.current()?.room); assert.match(app.state.current()!.error ?? '',/참여 상태는 유지/);
+  // The reconnection is a resume of the same seat on a new transport (not a new room, not a leave).
+  const second=(await requests.until(2))[1];
+  assert.equal(second.type,'resume'); assert.equal(second.token,'secret'); assert.notEqual(second.socket,first.socket);
+  assert.equal(leaves,0,'an offline leave is never sent'); assert.ok(app.state.current()?.room);
+});
+
+test('FT-BUG-028 matching heartbeat replies keep one connection: no reconnect while pongs answer', async t => {
+  const pings=serverLog<number>(); let requests=0;
+  const app=await setup(t,(socket,message)=>{
+    if(message.type==='ping'){socket.send(JSON.stringify({type:'pong',id:message.id}));pings.add(Number(message.id));return;}
+    requests++; socket.send(JSON.stringify({type:'joined',room,playerId:'me',token:'secret'}));
+  },{heartbeatMs:20,heartbeatTimeoutMs:100,retryMs:10});
+  app.client.enter({type:'create',nickname:'나',game:'holdem'});
+  await app.state.wait(s=>s.status==='connected');
+  // Ten answered probes (each probe is sent only after the previous one was answered).
+  const ids=await pings.until(10);
+  assert.deepEqual(ids.slice(0,10),[...ids.slice(0,10)].sort((a,b)=>a-b),'probes in order, one at a time');
+  assert.equal(requests,1,'no second entry or resume');
+  assert.ok(!app.state.history().includes('reconnecting'),'never reconnecting');
+  assert.equal(app.state.current()?.status,'connected');
 });
 
 test('game commands carry hand version and recoverable errors keep membership', async t => {
@@ -64,12 +92,49 @@ test('game commands carry hand version and recoverable errors keep membership', 
   assert.deepEqual(received,{type:'revealRiver',handId:hand.id});
 });
 
+/** Server-side events in arrival order; until(n) resolves once n have arrived (no fixed waiting). */
+function serverLog<T>() {
+  const items: T[] = [];
+  let waiting: (() => void) | undefined;
+  return {
+    add(item: T) { items.push(item); waiting?.(); },
+    until(count: number) {
+      return new Promise<T[]>((resolve, reject) => {
+        const timeout = setTimeout(() => { waiting = undefined; reject(new Error(`Server event timeout: ${items.length}/${count}`)); }, 4000);
+        const check = () => { if (items.length >= count) { clearTimeout(timeout); waiting = undefined; resolve(items); } };
+        waiting = check;
+        check();
+      });
+    },
+  };
+}
+
+/** Records a socket's close from now on; wait() resolves once it has closed and fails after 4 s (as serverLog.until
+ *  and state.wait). The timer and the close listener are removed on every outcome. */
+function closeWatch(socket: WebSocket) {
+  let closed = false;
+  let waiting: (() => void) | undefined;
+  const onClose = () => { closed = true; waiting?.(); };
+  socket.once('close', onClose);
+  return {
+    wait(what: string) {
+      return new Promise<void>((resolve, reject) => {
+        if (closed) { resolve(); return; }
+        const timeout = setTimeout(() => { waiting = undefined; socket.off('close', onClose); reject(new Error(`Socket close timeout (4 s): ${what}`)); }, 4000);
+        waiting = () => { clearTimeout(timeout); waiting = undefined; resolve(); };
+      });
+    },
+  };
+}
+
 function stateObserver() {
   let latest: RoomState | undefined;
   let listener: (() => void) | undefined;
+  const statuses: RoomState['status'][] = [];
   return {
-    notify(state: RoomState) { latest = state; listener?.(); },
+    notify(state: RoomState) { latest = state; statuses.push(state.status); listener?.(); },
     current() { return latest; },
+    history() { return statuses; },
     wait(predicate: (state: RoomState) => boolean) {
       return new Promise<RoomState>((resolve, reject) => {
         const timeout = setTimeout(() => { listener = undefined; reject(new Error('Client state timeout')); }, 4000);

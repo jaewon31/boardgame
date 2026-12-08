@@ -1,0 +1,87 @@
+Table Mate 7-1 후속 — CI 및 테스트 환경 독립 검증
+2026-12-08 KST / Codex / 최종 판정: FAIL (테스트 대기 상한 및 체크리스트 정합성 보완 필요)
+
+대상
+C:\Users\<user>\Desktop\boardgame
+feature/seat-management / 6b1c80ae8cf8afc45b53ab5918cc9ee8a627379b + 최신 미커밋
+격리 사본: C:\Users\<user>\Documents\ChatGPT\앱\verify-71-followup
+제품 기능 결함 또는 FT-BUG-027 회귀를 발견한 판정은 아니다. 기존 제품 VERIFIED 상태는 변경하지 않았다.
+
+1. 개별 판정
+- FT-BUG-017: PASS. UUID 부분문자열 오탐 해소, 구조적 유출 탐지 유지.
+- FT-BUG-028: CONDITIONAL PASS. 기존 고정 시점 오탐 해소 및 pong 양방향 결함 탐지 통과. 다만 새 close 대기는 무제한이므로 요청한 bounded-wait 조건 미충족(아래 F71-01).
+- FT-OPS-013: PASS(로컬 정적 범위). feature/** 포함, 기존 필터 유지, 배포 없음. 실제 Actions 실행 미검증.
+- FT-TEST-013: FAIL(문서 정합성). 새 좌석 체크리스트는 갱신됐지만 연계 PWA 체크리스트의 최대 6명 기대값 잔존(F71-02). 실기기 실행 판정이 아님.
+- 정식 검사기 편입: CONDITIONAL PASS. 지급 오라클·실제 재시작·R4·형식 검증 의도 유지. 재시작 검사 성공 경로의 제한 타이머 정리 개선 필요(F71-03, 경미).
+
+2. 발견 사항
+F71-01 [P2] 소켓 close 대기 무제한
+위치: apps/server/test/mobile-client.test.ts:46, :50 (test 선언 :36)
+firstClosed=once(first.socket,'close'); await firstClosed;
+state.wait와 serverLog.until은 4초 제한이 있으나 firstClosed에는 제한·AbortSignal이 없다. 해당 test에도 timeout이 없다.
+독립 재현: 격리 사본에서 로더로 RoomClient.disconnect의 socket?.close()만 제거하고 wrong heartbeat IDs 테스트를 실행했다. 연결 실패/재연결은 진행되지만 이전 소켓 close가 오지 않으므로 테스트가 반환하지 않았다. 외부 spawnSync 10초 제한으로 종료(status null, ETIMEDOUT).
+정상 기대: 종료 이벤트가 오지 않으면 테스트 자체가 정해진 시간에 실패하고 t.after로 dispose/terminate 정리.
+실제 영향: 향후 transport 종료 회귀 시 기본 CI가 즉시 실패하지 않고 job 외부 제한까지 매달릴 수 있음. 현재 제품이 소켓을 닫지 않는다는 뜻은 아님.
+근거: heartbeat-mutation.mjs, run-mutations.mjs, mutations.json, mutation-no-close.log.
+권장 보완: close 기다림 자체를 제한하고 실패 시 정리 보장(테스트 상한도 가능). 제품 코드 수정 필요 없음.
+
+F71-02 [P2] 연계 PWA 체크리스트 정원 기대값 불일치
+위치: docs/web-device-checklist.md:32
+'방 생성/입장 | A 방 생성, B 코드 입장. 최대 6명, 중복 좌석 없음'
+현재 최대 착석 10명/총 입장 20명과 불일치. 기본 착석 설정 6명을 최대 인원으로 표현하고 있어 7번째 입장을 잘못된 동작으로 판정할 수 있다.
+이번 diff는 :11의 링크 설명만 갱신하고 이 행은 유지했다. 기존 잔존 문제지만 이번 명시 검증 범위의 미완료 사항.
+정상 기대: 선택 착석 정원 2~10(기본 6), 총 입장 20, 21번째 거부를 구분. 해당 행을 단지 6인 시나리오로 쓰려면 '최대'를 제거하고 범위를 명시해야 함.
+seat-playtest-checklist 자체는 10착석+10관전/21거절, 2초 유예/3분 좌석 유지, 승인 리바이, iOS/Android/PC/PWA, 중간/7-5/7-7, 오류·정산 로그를 명시한다. 실제 미실행 항목은 모두 미실행으로 남겨 두었다.
+
+F71-03 [P3] 재시작 검사 성공 후 timeout이 살아 있음
+위치: apps/server/test/deep/process-restart.test.ts:61-62
+exitCode의 Promise.race에서 자식 종료가 먼저 와도 10초 setTimeout을 취소하지 않는다.
+8종 실제 검사 약 7초 후 완료되지만 전체 프로세스는 약 17초 걸림. 마지막 종료 확인의 타이머까지 살아 있는 구조와 일치한다. 무한 대기는 아니고 파일/자식 누수도 아니다.
+추가 정리 감사: temp 폴더 8개 모두 삭제, 실제 spawn 34개 모두 종료, live child 0. cleanup-audit.json 참조.
+권장 보완: race 승패와 관계없이 제한 타이머 clearTimeout. 이번에는 수정하지 않음.
+
+3. 직접 실행 결과
+- git diff --check: PASS (CRLF 정규화 안내는 오류 아님).
+- 집중 테스트 69/69: runout 10, mobile-client 22, settlement-commit 34(기존 28+R4 6), storage-format 3.
+- 강제 UUID13d: 기존 force-id.mjs 재사용, runout 전체 10회 × 10개 = 100/100.
+- heartbeat 일반 환경: mobile-client 전체 10회 × 22개 = 220/220 PASS.
+- heartbeat 지연 환경: slow-timers 기본 factor3+jitter30ms, mobile-client 전체 10회 × 22개 = 220/220 PASS.
+  최종 반복 결과는 execution.json 및 verification-summary.json에 기록.
+- 독립 엔진 seed710048 2,000핸드 PASS: 20,163액션, 5,120복원, 다중 팟1,800, 최대 팟9, 분할659, 홀수141, 반환1,391, 최대스택99,188,218,369. 기존 Codex 수치와 일치.
+- 추가 seed817263 150핸드 PASS.
+- 실제 프로세스 재시작 8/8 PASS. 7경계 및 startup 반복 장애, 확정 전 다른 액션 허용/확정 후 거부, 잔액·지급·반환·복기·전적·일일 정확히 1회.
+- 자원 정리 감사용 8종 추가 실행 8/8 PASS, 폴더8/자식34 정리 확인.
+
+결함 검출 실행(정상 제품 통과 수에 합산하지 않음)
+- viewFor 반환값에 숨긴13d를 board, runout, 상대 cards, 중첩 객체/배열, 패자 추가 필드로 각각 주입: 5/5 의도한 assertion 실패. helper 단독 검사가 아니라 실제 원래 공개 정책 테스트를 실행했다.
+- 잘못된 pong 수락: Client state timeout으로 실패(예상대로 검출).
+- 정상 pong 거부: no second entry or resume 기대1/실제10으로 실패(예상대로 검출).
+- 소켓 close 누락: 자체 assertion 실패가 아니라 외부 timeout. 성공한 결함 검출로 세지 않는다.
+모든 주입은 격리 사본의 실행 시 로더/메서드 교체이며 제품 파일은 바꾸지 않았다.
+
+4. 정적 검토
+제품 src/공유 타입/패키지 및 lockfile/게임 정책 변경 없음. diff는 workflow2, test/support4 및 docs7, 신규 deep2/storage-format/slow-timers. 기존 미추적 SQL은 기존 상태로 유지.
+627파일 최신 복사 SHA-256 전부 일치. manifest.json 및 audit.json: 원본·사본 변경0. 원본 git status도 줄바꿈 정규화 비교로 동일. .agents는 읽기/복사 대상에서 제외하고 손대지 않음.
+기존 테스트 삭제 없음. runout 문자열 부분검색을 정확한 문자열 leaf 경로 검색으로 교체, 상대/관전 숨김과 패자 $.runout.card 단일 허용을 검사. 임의 인코딩 문자열 안의 카드 조합까지 검출하는 일반 DLP 검사는 아니며 현재 카드 프로토콜 기준이다.
+heartbeat는 서버 요청·소켓 종료·상태 이력에 기반한다. 같은 secret 토큰, 다른 socket, leave 미전송, 10회 정상 pong 동안 requests1과 reconnect 이력없음을 확인. dispose/서버 terminate 정리는 t.after에 있다. F71-01 제외한 새 event/state 대기는 4초 제한. 파일의 기존 일부 while 대기는 이번 변경 범위 밖이며 전수 비정상 대기 검증은 아님.
+엔진 기대 지급은 기여 금액 수준·fold 상태·딜러 순서로 별도 계산하며 제품 finish/팟 분배 함수를 호출하지 않는다. evaluate 공유 한계 명시. seed/hands 유효성 검사 및 실패 seed/덱/스택/액션 재현 출력 있음.
+crash-server는 실제 별도 프로세스에서 exit70, 임시 SQLite 두 파일 사용. nth/armed 추가는 기존 기본 nth1/armed false를 유지하며 settlement-commit 내 기존 실제 종료 검사도 통과.
+R4 6개는 기존 일일 합 보존/BigInt 안전 범위 초과/저장 실패 onFatal/재접속 충돌·무결성 방격리를 유지. storage-format3은 스키마2+checkpoint/hand version1. 파일 머리말에 승인된 변경 시 migration 및 호환성 테스트와 baseline 동시 갱신을 명시하므로 스키마 영구 동결 정책이 아님.
+
+5. CI 검토
+두 workflow 모두 push에 feature/**만 추가, main/codex/claude/fix/feat/refactor 유지. main 대상 pull_request 유지.
+YAML 파싱+패턴 확인: feature/seat-management·feature/a/b 포함, deploy/web-staging·features/x 제외(audit.json).
+contents:read만 사용. 실제 secret 참조 없음, 인증값은 fixture. registry login/push 및 배포 명령 없음.
+check: npm ci→typecheck→server test→mobile test→mobile export→Pages fixture build.
+server-image: compose 검증→로컬 docker build→설정 누락 실패 검사→로컬 컨테이너 health/restart→Caddy 검증. 외부 레지스트리 push 없음.
+기본 명령 node --test test/*.test.ts는 deep 하위 디렉터리를 포함하지 않음. 심층2종은 수동 유지, R4/storage-format은 의도된 기본 회귀 편입.
+동일 feature push에 main PR이 열려 있으면 push와 pull_request 각각 두 workflow가 실행될 수 있음. 기존 정책을 feature에 확장한 예상 중복이며 새 중복 job/명령을 추가한 것은 아님. concurrency/중복 억제는 이번 변경에 없음.
+
+6. 재사용 결과 / 생략 / 한계
+Claude scratchpad t71-server.log 514/514, t71-mobile.log 190/190 직접 확인하여 reused-claude-*.log로 보존. t71-tc.log 및 docs/testing.md의 최신 typecheck 성공 보고 재사용. Codex가 전체 회귀/TypeScript를 다시 실행한 결과로 표기하지 않음.
+이번 소스 무변경에 따라 전체 서버·모바일, 7-1-1 전수 장애 주입, UI/디자인/브랜드/브라우저 E2E 및 실기기 반복 생략. 기존 FT-BUG-027 VERIFIED와 이전 제품 검증 범위를 뒤집는 근거 없음.
+Linux, 실제 GitHub Actions(push 안 함), Docker 이미지 실제 실행, 실제 기기/PWA 설치 미검증. 족보 평가기 공통 결함은 독립 지급 오라클의 한계.
+원본 제품/문서 수정, git commit/push/배포, 운영 서버/DB 접근, 7-2 착수, 신규 항목 VERIFIED 변경 없음.
+
+판정 근거
+핵심 오탐 수정과 정상 회귀는 통과했지만 사용자가 지정한 '무한 대기 가능성 없음' 및 '문서와 현재 정원 정책 일치' 조건이 충족되지 않았다. F71-01/02 보완 후 해당 부분만 집중 재검증하면 된다. F71-03은 경미한 테스트 종료 비용이며 제품 정산 결함이 아니다.
