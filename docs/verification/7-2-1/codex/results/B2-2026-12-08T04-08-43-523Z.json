@@ -1,0 +1,279 @@
+{
+  "label": "B2",
+  "started": "2026-12-08T04:08:43.523Z",
+  "browser": "158.0.8127.108",
+  "node": "v24.19.0",
+  "platform": "win32 x64",
+  "build": "production React (esbuild, not minified)",
+  "viewport": "390x844",
+  "seconds": 20,
+  "reps": 1,
+  "missingCounters": [],
+  "runs": [
+    {
+      "scenario": "home",
+      "screen": "home",
+      "throttle": 1,
+      "seconds": 20.02,
+      "renders": {},
+      "commits": 0,
+      "commitMs": 0,
+      "cpuPercent": 0.17,
+      "scriptMs": 11,
+      "heapBeforeMB": 12.86,
+      "heapAfterMB": 12.95,
+      "listeners": [
+        331,
+        331
+      ],
+      "nodes": [
+        145,
+        145
+      ],
+      "intervalTicks": {
+        "16": 1251,
+        "10000": 2
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "processedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "lobby",
+      "screen": "waiting room (host, seated)",
+      "throttle": 1,
+      "navigationLatencyMs": 29.9,
+      "seconds": 20.03,
+      "renders": {},
+      "commits": 0,
+      "commitMs": 0,
+      "cpuPercent": 0.2,
+      "scriptMs": 14,
+      "heapBeforeMB": 14.14,
+      "heapAfterMB": 14.19,
+      "listeners": [
+        662,
+        662
+      ],
+      "nodes": [
+        293,
+        293
+      ],
+      "intervalTicks": {
+        "16": 1251,
+        "5000": 4,
+        "10000": 2
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "processedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game6-static",
+      "screen": "6-player game (waiting: A's turn, nobody acts)",
+      "throttle": 1,
+      "seconds": 20.02,
+      "renders": {
+        "GameScreen": 20,
+        "TurnActions": 20,
+        "ActionBar": 20,
+        "PokerTable": 20,
+        "PhysicalTable": 20,
+        "Seat": 100,
+        "Community": 20,
+        "Hero": 20
+      },
+      "commits": 20,
+      "commitMs": 0,
+      "cpuPercent": 1.23,
+      "scriptMs": 159,
+      "heapBeforeMB": 18.43,
+      "heapAfterMB": 18.98,
+      "listeners": [
+        915,
+        915
+      ],
+      "nodes": [
+        822,
+        822
+      ],
+      "intervalTicks": {
+        "16": 1251,
+        "250": 160,
+        "5000": 4,
+        "10000": 2
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "processedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game10-active",
+      "screen": "10-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 1,
+      "seconds": 20.04,
+      "renders": {
+        "Screens": 80,
+        "GameScreen": 87,
+        "TurnActions": 79,
+        "ActionBar": 79,
+        "PokerTable": 81,
+        "PhysicalTable": 81,
+        "Seat": 729,
+        "Community": 81,
+        "Hero": 81
+      },
+      "commits": 536,
+      "commitMs": 0,
+      "cpuPercent": 9.4,
+      "scriptMs": 1177,
+      "heapBeforeMB": 17.8,
+      "heapAfterMB": 18.74,
+      "listeners": [
+        935,
+        948
+      ],
+      "nodes": [
+        1185,
+        945
+      ],
+      "intervalTicks": {
+        "16": 1234,
+        "250": 160,
+        "5000": 4,
+        "10000": 2
+      },
+      "rafCalls": 2680,
+      "timeoutsSet": 63,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 1
+      },
+      "actionLatencyMs": [
+        61,
+        22.8,
+        20.7,
+        23,
+        44.9,
+        21.1,
+        20.4
+      ],
+      "handsSeen": 2,
+      "processedActions": 64,
+      "completedHands": 1,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game6-active",
+      "screen": "6-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 4,
+      "seconds": 20.69,
+      "renders": {
+        "Screens": 83,
+        "GameScreen": 95,
+        "TurnActions": 82,
+        "ActionBar": 82,
+        "PokerTable": 87,
+        "PhysicalTable": 87,
+        "Seat": 435,
+        "Community": 87,
+        "Hero": 87
+      },
+      "commits": 483,
+      "commitMs": 0,
+      "cpuPercent": 40.58,
+      "scriptMs": 5945,
+      "heapBeforeMB": 16.71,
+      "heapAfterMB": 18.06,
+      "listeners": [
+        887,
+        914
+      ],
+      "nodes": [
+        804,
+        712
+      ],
+      "intervalTicks": {
+        "16": 619,
+        "250": 166,
+        "5000": 4,
+        "10000": 2
+      },
+      "rafCalls": 1659,
+      "timeoutsSet": 93,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "actionLatencyMs": [
+        238.7,
+        120.2,
+        105.2,
+        103.3,
+        183.9,
+        102.3,
+        100.4,
+        101.6,
+        167,
+        100.7
+      ],
+      "handsSeen": 3,
+      "processedActions": 60,
+      "completedHands": 2,
+      "pageErrors": [],
+      "rep": 1
+    }
+  ]
+}

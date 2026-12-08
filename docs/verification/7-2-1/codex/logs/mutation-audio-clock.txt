@@ -1,0 +1,47 @@
+{"event":"game_audio","phase":"play_requested","sound":"deal"}
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"finished","sound":"deal"}
+{"event":"game_audio","phase":"finished","sound":"myTurn"}
+{"event":"game_audio","phase":"play_requested","sound":"deal"}
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"cancelled","sound":"deal"}
+{"event":"game_audio","phase":"cancelled","sound":"myTurn"}
+(node:48376) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/verify-721/current/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\verify-721\current\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FT-BUG-029 audio hook without a hand: no re-render over 10 s and no clock timer (only the 16 ms playback tick) (99.1923ms)
+✖ FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, and the clock causes no re-render (20.5756ms)
+✔ FT-BUG-029 background pauses the audio clock; the foreground restarts it without catch-up sounds (14.1449ms)
+✔ FT-BUG-029 disconnected with a hand shown: repeated restores do not re-render (12.8776ms)
+✔ FT-BUG-029 CardPresentation.restore of the state already shown emits nothing; a real change still emits (0.2552ms)
+✔ FT-BUG-029 display clock: a countdown re-renders once per displayed second, exactly when it changes (4.5379ms)
+✔ FT-BUG-029 display clock: background redraws nothing; the foreground shows the current value at once (2.9888ms)
+✔ FT-BUG-029 display clock: values that do not depend on the time never re-render (2.7479ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 350.1424
+
+✖ failing tests:
+
+test at apps\mobile\test\render-clock.test.cjs:124:1
+✖ FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, and the clock causes no re-render (20.5756ms)
+  AssertionError [ERR_ASSERTION]: warning at <= 5 s left, driven by the clock alone
+
+  0 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\verify-721\current\apps\mobile\test\render-clock.test.cjs:137:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

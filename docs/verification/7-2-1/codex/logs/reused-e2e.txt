@@ -1,0 +1,31 @@
+=== game-e2e
+exit=0 58s
+  }
+ }
+}
+E2E PASSED
+=== seat-e2e
+exit=0 22s
+  "19-host-rebuy-form.png"
+ ]
+}
+SEAT E2E PASSED
+=== betting-e2e
+exit=0 11s
+  "02-raise-panel-bb.png"
+ ]
+}
+BETTING E2E PASSED 34
+=== capacity-e2e
+exit=0 13s
+CAPACITY E2E PASS 27
+=== social-e2e
+exit=0 13s
+{"ok":true,"checks":65}
+=== ingame-ux
+exit=0 364s
+INFO landscape 844×390 6p: action bar on screen true, table scrolls true, my cards top 409px before scrolling, after scrolling in view true / tappable true
+INFO landscape 844×390 10p: action bar on screen true, table scrolls true, my cards top 409px before scrolling, after scrolling in view true / tappable true
+INFO landscape 932×430 6p: action bar on screen true, table scrolls true, my cards top 409px before scrolling, after scrolling in view true / tappable true
+INGAME UX [run] 128/128 passed → .qa-web\ingame-ux\run
+DONE

@@ -1,0 +1,109 @@
+{
+ "hands": 7,
+ "browser": {
+  "name": "chromium",
+  "version": "158.0.8127.108"
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "summary": {
+  "sound": {
+   "on": {
+    "stateToReveal": {
+     "n": 40,
+     "p50": 8,
+     "p90": 10.8,
+     "max": 11.8
+    },
+    "stateToFrame": {
+     "n": 40,
+     "p50": 18.7,
+     "p90": 25,
+     "max": 28.1
+    },
+    "revealToRevealSound": {
+     "n": 40,
+     "p50": 10.4,
+     "p90": 16.6,
+     "max": 18.9
+    },
+    "stateToDomCommit": {
+     "n": 40,
+     "p50": 17.9,
+     "p90": 23.9,
+     "max": 26.3
+    },
+    "stateToDomFrame": {
+     "n": 40,
+     "p50": 18.6,
+     "p90": 24.9,
+     "max": 28.2
+    },
+    "stateToActionSound": {
+     "n": 171,
+     "p50": 10.5,
+     "p90": 22.6,
+     "max": 27.8
+    }
+   },
+   "off": {
+    "stateToReveal": {
+     "n": 36,
+     "p50": 7.7,
+     "p90": 8.4,
+     "max": 9.9
+    },
+    "stateToFrame": {
+     "n": 36,
+     "p50": 16,
+     "p90": 23.7,
+     "max": 24.8
+    },
+    "stateToDomCommit": {
+     "n": 36,
+     "p50": 15.6,
+     "p90": 23,
+     "max": 24.1
+    },
+    "stateToDomFrame": {
+     "n": 36,
+     "p50": 16.1,
+     "p90": 23.7,
+     "max": 25
+    }
+   }
+  },
+  "actionSounds": {
+   "started": 171,
+   "startedAfterNewerState": 0
+  },
+  "resultOrder": "16/16",
+  "audioOutcomes": {
+   "on:check:superseded": 119,
+   "on:turnReveal:superseded": 12,
+   "on:myTurn:finished": 48,
+   "on:riverReveal:finished": 16,
+   "on:check:interrupted": 12,
+   "on:potCollect:finished": 16,
+   "on:shuffle:window_end": 6,
+   "on:call:superseded": 24,
+   "on:deal:superseded": 4,
+   "on:flopReveal:superseded": 8,
+   "on:raise:superseded": 4,
+   "on:deal:finished": 8,
+   "on:shuffle:cancelled": 6,
+   "on:allIn:superseded": 12,
+   "on:allIn:finished": 4,
+   "on:flopReveal:finished": 4,
+   "on:turnReveal:finished": 4,
+   "on:victory:finished": 4
+  },
+  "serverActionToBroadcast": {
+   "n": 88,
+   "p50": 0.8,
+   "p90": 1.1,
+   "max": 2.7
+  }
+ }
+}
+E2E PASSED

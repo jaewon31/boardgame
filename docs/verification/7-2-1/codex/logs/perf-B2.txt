@@ -1,0 +1,6 @@
+home               x1 20.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.17% script=11ms heap=12.95MB timers=[16,10000]/0/0
+lobby              x1 20.03s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.2% script=14ms heap=14.19MB timers=[16,5000,10000]/0/0 nav=29.9ms
+game6-static       x1 20.02s Screens=0 Game=20 Table=20 Seat=100 commits=20 cpu=1.23% script=159ms heap=18.98MB timers=[16,250,250,5000,10000]/0/0
+game10-active      x1 20.04s Screens=80 Game=87 Table=81 Seat=729 commits=536 cpu=9.4% script=1177ms heap=18.74MB timers=[16,250,250,5000,10000]/0/1 act=[61,22.8,20.7,23,44.9,21.1]
+game6-active       x4 20.69s Screens=83 Game=95 Table=87 Seat=435 commits=483 cpu=40.58% script=5945ms heap=18.06MB timers=[16,250,250,5000,10000]/0/0 act=[238.7,120.2,105.2,103.3,183.9,102.3]
+saved .qa-web\perf-7-2\B2-2026-12-08T04-08-43-523Z.json

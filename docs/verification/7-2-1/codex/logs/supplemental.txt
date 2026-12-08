@@ -1,0 +1,44 @@
+(node:47160) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/verify-721/current/apps/mobile/src/services/showdownEquity.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\verify-721\current\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ current hand: no pocket-pair label preflop; flop/turn/river update and new hand clears (11.0659ms)
+✔ equity input rejects ongoing betting / incomplete public hands / old server (0.1644ms)
+✔ equity whitelist excludes private folded cards, deck order, future board and privately squeezed river (171.086ms)
+✔ heads-up exact turn probability: two king outs, no ties; flop-turn-river key changes (76.4685ms)
+✔ multiway sidepots: eligibility, outright versus joint win, expected total share (0.651ms)
+✔ invalid duplicate cards / missing eligible hand fail closed (0.4443ms)
+✔ late previous street and previous hand results cannot publish; cancellation releases work (8.3707ms)
+✔ ten-player preflop Monte Carlo and exact flop/turn/river performance, event-loop yields and total share (1132.8724ms)
+ℹ {"measured":[{"board":0,"mode":"sampled","samples":2000,"ms":926,"maxSliceMs":8},{"board":3,"mode":"exact","samples":406,"ms":201,"maxSliceMs":8},{"board":4,"mode":"exact","samples":28,"ms":5,"maxSliceMs":5},{"board":5,"mode":"exact","samples":1,"ms":0,"maxSliceMs":0}],"heartbeat":71}
+✔ sampling statistically agrees with known AA versus KK heads-up preflop equity (155.8815ms)
+✔ winning-five: all public sidepot winners, board play, private loser excluded (0.5229ms)
+✔ turn uses current server deadline, switches immediately through reservations and clears on runout/end (0.1592ms)
+✔ server clock projection ignores device skew and wall-clock jumps; older servers use existing clock (0.0755ms)
+✔ timer UI uses legacy room duration and only the latest actor; preflop label absent (208.8911ms)
+✔ public deterministic seed normalizes players, cards, board and eligibility order (411.6865ms)
+✔ folded viewer and spectator share public equity, completed hand hides equity and cancels prior work (189.6663ms)
+✔ display mainpot mapping is also used for jointly winning best-five panels (0.3267ms)
+✔ bounded public sampler uses rejection and every position is reachable (2.4468ms)
+✔ web scheduler periodically lets timer tasks run and closes both message ports (2.953ms)
+✔ portable scheduler works without DOM or MessageChannel (2.1647ms)
+✔ social helpers: visible cards, card showing, rabbit availability and board placement (1.3304ms)
+✔ table: rabbit icon, rabbit cards only in the viewer board, touchable own cards, throw menu on another seat (82.3308ms)
+✔ reveal motions: cards visible when first seen do not animate; a newly shown card and rabbit cards flip once (3.4235ms)
+✔ chat panel: unread dot for others only, send clears the input only when sent, 200 limit, older page control (6.5011ms)
+✔ review model: positions, starting stacks (saved or exact), structured streets, legacy text, final hands, pots (1.0188ms)
+✔ review panel: previous/next hand, BB units, hidden cards face down, no usage notes (11.5333ms)
+✔ review panel (index mode): fetches only the shown hand, re-fetches on a new revision, marks voluntary shows (12.4053ms)
+✔ review source: voluntary, game (showdown), own, hidden, unknown for older reviews (0.1179ms)
+✔ chat panel fits a short visible area (landscape keyboard, FT-BUG-014): no fixed 280 px on web, list shrinks (14.1022ms)
+✔ review panel recovery (FT-BUG-016): closing releases the request; a failed fetch shows a retry control (10.0106ms)
+✔ review panel (FT-BUG-016): a failed update keeps the cached review and offers a retry; success shows the new cards (10.4846ms)
+✔ [6-4-2 metal] chat and hand review keep names, testIDs, unread badge and previous/next limits in the in-game look (17.7207ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2495.5148

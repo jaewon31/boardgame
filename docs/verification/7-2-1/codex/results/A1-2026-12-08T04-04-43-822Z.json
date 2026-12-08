@@ -1,0 +1,290 @@
+{
+  "label": "A1",
+  "started": "2026-12-08T04:04:43.822Z",
+  "browser": "158.0.8127.108",
+  "node": "v24.19.0",
+  "platform": "win32 x64",
+  "build": "production React (esbuild, not minified)",
+  "viewport": "390x844",
+  "seconds": 20,
+  "reps": 1,
+  "missingCounters": [],
+  "runs": [
+    {
+      "scenario": "home",
+      "screen": "home",
+      "throttle": 1,
+      "seconds": 20.03,
+      "renders": {
+        "Screens": 162,
+        "HomeScreen": 160
+      },
+      "commits": 162,
+      "commitMs": 0,
+      "cpuPercent": 2.81,
+      "scriptMs": 506,
+      "heapBeforeMB": 15.16,
+      "heapAfterMB": 15.46,
+      "listeners": [
+        331,
+        331
+      ],
+      "nodes": [
+        145,
+        145
+      ],
+      "intervalTicks": {
+        "16": 1251,
+        "250": 80,
+        "10000": 2
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "processedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "lobby",
+      "screen": "waiting room (host, seated)",
+      "throttle": 1,
+      "navigationLatencyMs": 30.1,
+      "seconds": 20.02,
+      "renders": {
+        "Screens": 82,
+        "LobbyScreen": 80
+      },
+      "commits": 82,
+      "commitMs": 0,
+      "cpuPercent": 2.49,
+      "scriptMs": 435,
+      "heapBeforeMB": 16.55,
+      "heapAfterMB": 16.92,
+      "listeners": [
+        662,
+        662
+      ],
+      "nodes": [
+        295,
+        295
+      ],
+      "intervalTicks": {
+        "16": 1251,
+        "250": 80,
+        "5000": 4,
+        "10000": 2
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "processedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game6-static",
+      "screen": "6-player game (waiting: A's turn, nobody acts)",
+      "throttle": 1,
+      "seconds": 20.03,
+      "renders": {
+        "Screens": 82,
+        "GameScreen": 100,
+        "TurnActions": 100,
+        "ActionBar": 100,
+        "PokerTable": 100,
+        "PhysicalTable": 100,
+        "Seat": 500,
+        "Community": 100,
+        "Hero": 100
+      },
+      "commits": 102,
+      "commitMs": 0,
+      "cpuPercent": 4.16,
+      "scriptMs": 712,
+      "heapBeforeMB": 18.81,
+      "heapAfterMB": 19.34,
+      "listeners": [
+        915,
+        915
+      ],
+      "nodes": [
+        814,
+        814
+      ],
+      "intervalTicks": {
+        "16": 1252,
+        "250": 160,
+        "5000": 4,
+        "10000": 2
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "processedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game10-active",
+      "screen": "10-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 1,
+      "seconds": 20.19,
+      "renders": {
+        "Screens": 161,
+        "GameScreen": 187,
+        "TurnActions": 173,
+        "ActionBar": 173,
+        "PokerTable": 181,
+        "PhysicalTable": 181,
+        "Seat": 1629,
+        "Community": 181,
+        "Hero": 181
+      },
+      "commits": 842,
+      "commitMs": 0,
+      "cpuPercent": 13.05,
+      "scriptMs": 1872,
+      "heapBeforeMB": 20.24,
+      "heapAfterMB": 18.85,
+      "listeners": [
+        975,
+        984
+      ],
+      "nodes": [
+        1176,
+        920
+      ],
+      "intervalTicks": {
+        "16": 1248,
+        "250": 161,
+        "5000": 4,
+        "10000": 2
+      },
+      "rafCalls": 3161,
+      "timeoutsSet": 63,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 1
+      },
+      "actionLatencyMs": [
+        53,
+        20.8,
+        20.5,
+        20.5,
+        49,
+        23.1,
+        21.8
+      ],
+      "handsSeen": 2,
+      "processedActions": 65,
+      "completedHands": 1,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game6-active",
+      "screen": "6-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 4,
+      "seconds": 20.32,
+      "renders": {
+        "Screens": 157,
+        "GameScreen": 181,
+        "TurnActions": 158,
+        "ActionBar": 158,
+        "PokerTable": 174,
+        "PhysicalTable": 174,
+        "Seat": 870,
+        "Community": 174,
+        "Hero": 174
+      },
+      "commits": 738,
+      "commitMs": 0,
+      "cpuPercent": 55.57,
+      "scriptMs": 8779,
+      "heapBeforeMB": 18.84,
+      "heapAfterMB": 18.38,
+      "listeners": [
+        915,
+        950
+      ],
+      "nodes": [
+        816,
+        713
+      ],
+      "intervalTicks": {
+        "16": 578,
+        "250": 162,
+        "5000": 4,
+        "10000": 2
+      },
+      "rafCalls": 2849,
+      "timeoutsSet": 90,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "actionLatencyMs": [
+        218.3,
+        97.2,
+        100.5,
+        95.1,
+        166.6,
+        100.8,
+        99.9,
+        102.8,
+        149.7,
+        93.8
+      ],
+      "handsSeen": 3,
+      "processedActions": 59,
+      "completedHands": 2,
+      "pageErrors": [],
+      "rep": 1
+    }
+  ]
+}

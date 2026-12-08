@@ -1,0 +1,41 @@
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"finished","sound":"myTurn"}
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"finished","sound":"myTurn"}
+{"event":"game_audio","phase":"play_requested","sound":"warning"}
+{"event":"game_audio","phase":"finished","sound":"warning"}
+{"event":"game_audio","phase":"play_requested","sound":"potCollect"}
+{"event":"game_audio","phase":"finished","sound":"potCollect"}
+{"event":"game_audio","phase":"play_requested","sound":"shuffle"}
+{"event":"game_audio","phase":"finished","sound":"shuffle"}
+{"event":"game_audio","phase":"play_requested","sound":"cardShow"}
+{"event":"game_audio","phase":"finished","sound":"cardShow"}
+{"event":"game_audio","phase":"play_requested","sound":"cardShow"}
+{"event":"game_audio","phase":"finished","sound":"cardShow"}
+{"event":"game_audio","phase":"play_requested","sound":"cardShow"}
+{"event":"game_audio","phase":"finished","sound":"cardShow"}
+{"event":"game_audio","phase":"play_requested","sound":"cardShow"}
+{"event":"game_audio","phase":"finished","sound":"cardShow"}
+{"event":"game_audio","phase":"cancelled","sound":"myTurn"}
+{"event":"game_audio","phase":"play_requested","sound":"cardShow"}
+{"event":"game_audio","phase":"finished","sound":"cardShow"}
+(node:44356) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/verify-721/current/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\verify-721\current\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ INDEPENDENT latest audio snapshot cancels old warning; new deadline warns exactly once (93.3716ms)
+✔ INDEPENDENT shuffle starts from time only, with changed nextHandAt and no root redraw (20.2635ms)
+✔ INDEPENDENT show hide reshow and both cards keep one cue per changed revision (10.3216ms)
+✔ INDEPENDENT mute then leave clears time cues and subscriptions (12.2641ms)
+✔ INDEPENDENT display all fields update at boundaries and revised deadlines cancel immediately (4.1944ms)
+✔ INDEPENDENT display ref uses replacement view, not an old render closure (3.6278ms)
+✔ INDEPENDENT restore identity excludes only animation state; new streets and hand reset still emit (0.1915ms)
+✔ INDEPENDENT both cards revealed together produce one sound and same revision never repeats (13.8353ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 335.3546

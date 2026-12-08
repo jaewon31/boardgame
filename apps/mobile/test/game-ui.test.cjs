@@ -55,6 +55,8 @@ function harness({ legal = {}, connected = true, error = null, inBB = false, big
     './RaiseGaugeMetal': { RaiseGaugeDock: 'RaiseGaugeDock' }, '../design/actionFinish': actionFinish });
   const { GameScreen } = compile('apps/mobile/src/screens/GameScreen.tsx', { ...designModules,
     '../hooks/useBettingUnit': { useBettingUnit: () => react.useState(inBB) },
+    // FT-BUG-029: the real display clock (its effects are inert in this harness; time behaviour is in render-clock.test.cjs).
+    '../hooks/useDisplayClock': compile('apps/mobile/src/hooks/useDisplayClock.ts', { react, 'react-native': native }),
     '../hooks/useShowReservations': { useShowReservations: () => ({ cards: [false, false], reserving: false, toggle() {}, tap() {}, canTap: () => false }) },
     react,
     'react-native': native, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },

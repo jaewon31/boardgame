@@ -1,0 +1,312 @@
+== before
+{
+ "navigation": {
+  "homeAtStart": {
+   "intervals": [
+    16,
+    250,
+    10000
+   ],
+   "timeouts": 0,
+   "framesPending": 0
+  },
+  "friends x10": {
+   "intervals": [
+    16,
+    250,
+    10000
+   ],
+   "timeouts": 0,
+   "framesPending": 0
+  },
+  "room create/leave x5": {
+   "inRoom": [
+    [
+     16,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     5000,
+     10000
+    ]
+   ],
+   "after": {
+    "intervals": [
+     16,
+     250,
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0
+   }
+  },
+  "game join/leave x5 (6 players)": {
+   "inGame": [
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ]
+   ],
+   "after": {
+    "intervals": [
+     16,
+     250,
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0
+   }
+  },
+  "heapMB": [
+   15.13,
+   17.88
+  ],
+  "pageErrors": []
+ },
+ "background": {
+  "hiddenSeconds": 10.05,
+  "rendersWhileHidden": {
+   "Screens": 82,
+   "GameScreen": 92,
+   "TurnActions": 92,
+   "ActionBar": 92,
+   "PokerTable": 92,
+   "PhysicalTable": 92,
+   "Seat": 460,
+   "Community": 92,
+   "Hero": 92
+  },
+  "commitsWhileHidden": 93,
+  "intervalTicksWhileHidden": {
+   "16": 628,
+   "250": 80,
+   "5000": 2,
+   "10000": 1
+  },
+  "scriptMsWhileHidden": 639,
+  "shownBefore": 119,
+  "expectedAfter": 109,
+  "shownOnReturn": {
+   "immediately": 109,
+   "settled": 108,
+   "settledAfterMs": 20.8
+  },
+  "timersAfterReturn": {
+   "intervals": [
+    16,
+    250,
+    250,
+    10000
+   ],
+   "timeouts": 1,
+   "framesPending": 40
+  },
+  "pageErrors": []
+ }
+}
+saved .qa-web\perf-7-2\life-before-2026-12-08T02-44-05-787Z.json
+== after
+{
+ "navigation": {
+  "homeAtStart": {
+   "intervals": [
+    16,
+    10000
+   ],
+   "timeouts": 0,
+   "framesPending": 0
+  },
+  "friends x10": {
+   "intervals": [
+    16,
+    10000
+   ],
+   "timeouts": 0,
+   "framesPending": 0
+  },
+  "room create/leave x5": {
+   "inRoom": [
+    [
+     16,
+     5000,
+     10000
+    ],
+    [
+     16,
+     5000,
+     10000
+    ],
+    [
+     16,
+     5000,
+     10000
+    ],
+    [
+     16,
+     5000,
+     10000
+    ],
+    [
+     16,
+     5000,
+     10000
+    ]
+   ],
+   "after": {
+    "intervals": [
+     16,
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0
+   }
+  },
+  "game join/leave x5 (6 players)": {
+   "inGame": [
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ],
+    [
+     16,
+     250,
+     250,
+     5000,
+     10000
+    ]
+   ],
+   "after": {
+    "intervals": [
+     16,
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0
+   }
+  },
+  "heapMB": [
+   13.01,
+   16.14
+  ],
+  "pageErrors": []
+ },
+ "background": {
+  "hiddenSeconds": 10.05,
+  "rendersWhileHidden": {
+   "Screens": 2,
+   "GameScreen": 2,
+   "TurnActions": 2,
+   "ActionBar": 2,
+   "PokerTable": 2,
+   "PhysicalTable": 2,
+   "Seat": 10,
+   "Community": 2,
+   "Hero": 2
+  },
+  "commitsWhileHidden": 3,
+  "intervalTicksWhileHidden": {
+   "16": 628,
+   "250": 40,
+   "5000": 2,
+   "10000": 1
+  },
+  "scriptMsWhileHidden": 29,
+  "shownBefore": 119,
+  "expectedAfter": 109,
+  "shownOnReturn": {
+   "immediately": 118,
+   "settled": 108,
+   "settledAfterMs": 13.9
+  },
+  "timersAfterReturn": {
+   "intervals": [
+    16,
+    250,
+    250,
+    10000
+   ],
+   "timeouts": 1,
+   "framesPending": 40
+  },
+  "pageErrors": []
+ }
+}
+saved .qa-web\perf-7-2\life-after-2026-12-08T02-44-34-996Z.json
+DONE

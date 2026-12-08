@@ -1,0 +1,21 @@
+{
+  appStateBefore: 4,
+  timerBefore: '120초 남음',
+  timerAfter: '117초 남음',
+  rings: [ { stroke: '#FFE08A', dash: null } ],
+  actualTabVisibility: { hidden: false, state: 'visible' },
+  muted: '소리 꺼짐',
+  muteTimers: {
+    intervals: [ 16, 250, 250, 5000, 10000 ],
+    timeouts: 0,
+    framesPending: 0
+  },
+  appStateSignout: 2,
+  signoutTimers: { intervals: [ 16 ], timeouts: 0, framesPending: 0 },
+  unmountTimers: { intervals: [], timeouts: 0, framesPending: 0 },
+  appStateUnmount: 0,
+  visibilityListeners: 2,
+  visibilityDescriptions: [ undefined, undefined ],
+  errors: [],
+  pass: true
+}

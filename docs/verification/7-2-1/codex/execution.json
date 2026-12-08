@@ -1,0 +1,72 @@
+[
+  {
+    "name": "type-server",
+    "status": 0,
+    "ms": 2307
+  },
+  {
+    "name": "type-mobile",
+    "status": 0,
+    "ms": 2823
+  },
+  {
+    "name": "type-shared",
+    "status": 0,
+    "ms": 645
+  },
+  {
+    "name": "focused",
+    "status": 0,
+    "ms": 1189
+  },
+  {
+    "name": "mutation-audio-clock",
+    "status": 1,
+    "ms": 400
+  },
+  {
+    "name": "mutation-display-missing",
+    "status": 1,
+    "ms": 416
+  },
+  {
+    "name": "mutation-display-always",
+    "status": 1,
+    "ms": 422
+  },
+  {
+    "name": "web-export",
+    "status": 0,
+    "ms": 7964
+  },
+  {
+    "name": "perf-A1",
+    "status": 0,
+    "ms": 120104
+  },
+  {
+    "name": "perf-B1",
+    "status": 0,
+    "ms": 119750
+  },
+  {
+    "name": "perf-B2",
+    "status": 0,
+    "ms": 120447
+  },
+  {
+    "name": "perf-A2",
+    "status": 0,
+    "ms": 120518
+  },
+  {
+    "name": "life-head",
+    "status": 0,
+    "ms": 29381
+  },
+  {
+    "name": "life-current",
+    "status": 0,
+    "ms": 29685
+  }
+]

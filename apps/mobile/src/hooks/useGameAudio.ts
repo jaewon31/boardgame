@@ -38,7 +38,6 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   const [active, setActive] = useState(AppState.currentState === 'active');
   const [previewOpen, setPreviewOpen] = useState(false);
   const previewMode = useRef(false);
-  const [now, setNow] = useState(Date.now());
   const [error, setError] = useState<string | null>(null);
   const events = useRef(new SoundEvents());
   const [presentation, setPresentation] = useState<CardPresentation['state']>({ handId: null, boardCount: 0, board: {} });
@@ -104,8 +103,7 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
       setActive(state === 'active');
     });
     const playbackTimer = setInterval(() => scheduler.tick(), 16);
-    const clockTimer = setInterval(() => setNow(Date.now()), 250);
-    return () => { sub.remove(); clearInterval(playbackTimer); clearInterval(clockTimer); scheduler.setEnabled(false); };
+    return () => { sub.remove(); clearInterval(playbackTimer); scheduler.setEnabled(false); };
   }, [scheduler]);
   useEffect(() => {
     if (!loaded) return;
@@ -122,7 +120,12 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   useLayoutEffect(() => {
     if (!previewMode.current) scheduler.cancel();
   }, [scheduler, hand?.id, playerId]);
-  useLayoutEffect(() => {
+  // FT-BUG-029: the time-based cues (turn warning, between-hands shuffle) are checked every 250 ms by calling this
+  // directly, not through React state: a clock state here re-rendered the whole app root 4 times a second, even at
+  // home. A new snapshot or prop runs it at once (layout effect below); the clock runs only while a hand is shown and
+  // the app is in the foreground (returning to the foreground runs it at once with the current time).
+  const present = useRef<(now: number) => void>(() => {});
+  const presentNow = (now: number) => {
     const cues = events.current.update(hand, playerId, connected && active, now, nextHandAt);
     // Log once per received revision, not on every 250 ms clock tick.
     if (gameTiming.enabled && hand && lastTimed.current !== `${hand.id}:${hand.revision}`) {
@@ -138,7 +141,15 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
       scheduler.enqueue(visuals.prepare(hand, cues).map(cue => cue.sound === 'shuffle' && nextHandAt
         ? { ...cue, endAt: performance.now() + nextHandAt - Date.now() } : cue));
     }
-  }, [scheduler, hand, playerId, connected, active, now, nextHandAt]);
+  };
+  useLayoutEffect(() => { present.current = presentNow; });
+  useLayoutEffect(() => { present.current(Date.now()); }, [scheduler, hand, playerId, connected, active, nextHandAt]);
+  const showing = !!hand;
+  useEffect(() => {
+    if (!showing || !active) return;
+    const clockTimer = setInterval(() => present.current(Date.now()), 250);
+    return () => clearInterval(clockTimer);
+  }, [showing, active]);
   function setMuted(value: boolean) {
     gate.current.muted = value;
     if (value) scheduler.setEnabled(false);

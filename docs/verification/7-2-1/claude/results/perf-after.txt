@@ -1,0 +1,35 @@
+login              x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.24% script=26ms heap=12.35MB timers=[16,10000]/0/0
+home               x1 30.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.21% script=22ms heap=12.95MB timers=[16,10000]/0/0
+friends            x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.21% script=23ms heap=13.44MB timers=[16,10000,10000]/0/0 nav=18.5ms
+stats              x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.24% script=27ms heap=13.29MB timers=[16,10000,10000]/0/0 nav=6.8ms
+profile            x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.21% script=23ms heap=13.08MB timers=[16,10000]/0/0 nav=11.6ms
+room-settings      x1 30.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.23% script=25ms heap=13.69MB timers=[16,10000]/0/0 nav=13.9ms
+lobby              x1 30.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.22% script=25ms heap=14.2MB timers=[16,5000,10000]/0/0 nav=33.4ms
+game2-static       x1 30.02s Screens=0 Game=30 Table=30 Seat=30 commits=30 cpu=0.93% script=171ms heap=16.51MB timers=[16,250,250,5000,10000]/0/0
+game2-active       x1 30.12s Screens=167 Game=225 Table=186 Seat=186 commits=3541 cpu=11.03% script=1804ms heap=17.64MB timers=[16,250,250,5000,10000]/0/0 act=[34.1,21.9,20.3,17.9,19.4,26.4]
+game6-static       x1 30.02s Screens=0 Game=30 Table=30 Seat=150 commits=30 cpu=1.16% script=223ms heap=19.04MB timers=[16,250,250,5000,10000]/0/0
+game6-active       x1 30.09s Screens=129 Game=149 Table=134 Seat=670 commits=1648 cpu=9.28% script=1644ms heap=18.17MB timers=[16,250,250,5000,10000]/0/0 act=[45.2,17.7,20.9,22.3,34.7,19.3]
+game10-static      x1 30.03s Screens=0 Game=30 Table=30 Seat=270 commits=30 cpu=1.3% script=240ms heap=20.03MB timers=[16,250,250,5000,10000]/0/0
+game10-active      x1 30.12s Screens=118 Game=129 Table=120 Seat=1080 commits=1010 cpu=9.3% script=1740ms heap=18.94MB timers=[16,250,250,5000,10000]/0/1 act=[56.8,24.3,22.1,20,47.3,21.8]
+spectator6-static  x1 30.01s Screens=0 Game=30 Table=30 Seat=180 commits=30 cpu=1.02% script=193ms heap=17.06MB timers=[16,250,250,5000,10000]/0/0
+spectator6-active  x1 30.05s Screens=100 Game=104 Table=104 Seat=624 commits=1410 cpu=6.99% script=1266ms heap=17.66MB timers=[16,250,250,5000,10000]/0/0
+home               x4 30.03s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.39% script=43ms heap=12.95MB timers=[16,10000]/0/0
+lobby              x4 30.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.45% script=58ms heap=14.19MB timers=[16,5000,10000]/0/0 nav=29.9ms
+game6-static       x4 30.05s Screens=0 Game=30 Table=30 Seat=150 commits=30 cpu=5.14% script=1156ms heap=19.06MB timers=[16,250,250,5000,10000]/0/0
+game6-active       x4 30.23s Screens=119 Game=139 Table=125 Seat=625 commits=1160 cpu=39.26% script=7902ms heap=20.01MB timers=[16,250,250,5000,10000]/0/0 act=[225.6,104.9,100.8,102.9,192.3,94.4]
+login              x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.22% script=24ms heap=12.31MB timers=[16,10000]/0/0
+home               x1 30.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.22% script=24ms heap=12.95MB timers=[16,10000]/0/0
+friends            x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.22% script=24ms heap=13.44MB timers=[16,10000,10000]/0/0 nav=18.2ms
+stats              x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.23% script=26ms heap=13.29MB timers=[16,10000,10000]/0/0 nav=6.4ms
+profile            x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.24% script=27ms heap=13.08MB timers=[16,10000]/0/0 nav=12.9ms
+room-settings      x1 30.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.24% script=25ms heap=13.69MB timers=[16,10000]/0/0 nav=15.7ms
+lobby              x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.19% script=20ms heap=14.2MB timers=[16,5000,10000]/0/0 nav=30.2ms
+game2-static       x1 30.02s Screens=0 Game=30 Table=30 Seat=30 commits=30 cpu=1.01% script=189ms heap=16.5MB timers=[16,250,250,5000,10000]/0/0
+game2-active       x1 30.08s Screens=167 Game=226 Table=187 Seat=187 commits=2666 cpu=11.1% script=1827ms heap=17.71MB timers=[16,250,250,5000,10000]/0/0 act=[31.9,20.4,16.9,18.9,22.9,26.5]
+game6-static       x1 30.03s Screens=0 Game=30 Table=30 Seat=150 commits=30 cpu=1.22% script=228ms heap=19.03MB timers=[16,250,250,5000,10000]/0/0
+game6-active       x1 30.14s Screens=129 Game=149 Table=134 Seat=670 commits=1213 cpu=9.34% script=1700ms heap=18.31MB timers=[16,250,250,5000,10000]/0/16 act=[51.3,18.2,20.2,19.3,36.8,19.3]
+game10-static      x1 30.02s Screens=0 Game=30 Table=30 Seat=270 commits=30 cpu=1.34% script=242ms heap=20MB timers=[16,250,250,5000,10000]/0/0
+game10-active      x1 30.03s Screens=118 Game=129 Table=120 Seat=1080 commits=969 cpu=9.57% script=1807ms heap=18.91MB timers=[16,250,250,5000,10000]/0/1 act=[59.6,25.6,21.5,21.3,49.1,22.4]
+spectator6-static  x1 30.03s Screens=0 Game=30 Table=30 Seat=180 commits=30 cpu=1.07% script=201ms heap=17.06MB timers=[16,250,250,5000,10000]/0/0
+spectator6-active  x1 30.04s Screens=100 Game=105 Table=105 Seat=630 commits=1409 cpu=7.22% script=1306ms heap=17.67MB timers=[16,250,250,5000,10000]/0/0
+saved .qa-web\perf-7-2\after-2026-12-08T02-17-26-118Z.json

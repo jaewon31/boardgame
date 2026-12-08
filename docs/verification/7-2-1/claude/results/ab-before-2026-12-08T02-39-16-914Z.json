@@ -1,0 +1,155 @@
+{
+  "label": "ab-before",
+  "started": "2026-12-08T02:39:16.914Z",
+  "browser": "158.0.8127.108",
+  "node": "v24.19.0",
+  "platform": "win32 x64",
+  "build": "production React (esbuild, not minified)",
+  "viewport": "390x844",
+  "seconds": 30,
+  "reps": 1,
+  "missingCounters": [],
+  "runs": [
+    {
+      "scenario": "game6-active",
+      "screen": "6-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 1,
+      "seconds": 30.12,
+      "renders": {
+        "Screens": 251,
+        "GameScreen": 294,
+        "TurnActions": 256,
+        "ActionBar": 256,
+        "PokerTable": 282,
+        "PhysicalTable": 282,
+        "Seat": 1410,
+        "Community": 282,
+        "Hero": 282
+      },
+      "commits": 1682,
+      "commitMs": 0,
+      "cpuPercent": 12.58,
+      "scriptMs": 2633,
+      "heapBeforeMB": 18.75,
+      "heapAfterMB": 20.15,
+      "listeners": [
+        887,
+        929
+      ],
+      "nodes": [
+        802,
+        718
+      ],
+      "intervalTicks": {
+        "16": 1866,
+        "250": 241,
+        "5000": 6,
+        "10000": 3
+      },
+      "rafCalls": 7492,
+      "timeoutsSet": 147,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "actionLatencyMs": [
+        46.8,
+        20.6,
+        17.8,
+        25.8,
+        45.4,
+        26.5,
+        20.2,
+        25.4,
+        40.7,
+        19.8,
+        18.7,
+        19.6,
+        29.7,
+        25,
+        20.3,
+        21.4
+      ],
+      "handsSeen": 4,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game6-active",
+      "screen": "6-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 4,
+      "seconds": 30.15,
+      "renders": {
+        "Screens": 235,
+        "GameScreen": 272,
+        "TurnActions": 238,
+        "ActionBar": 238,
+        "PokerTable": 263,
+        "PhysicalTable": 263,
+        "Seat": 1315,
+        "Community": 263,
+        "Hero": 263
+      },
+      "commits": 858,
+      "commitMs": 0,
+      "cpuPercent": 57.94,
+      "scriptMs": 13983,
+      "heapBeforeMB": 18.76,
+      "heapAfterMB": 20.15,
+      "listeners": [
+        887,
+        942
+      ],
+      "nodes": [
+        809,
+        698
+      ],
+      "intervalTicks": {
+        "16": 833,
+        "250": 242,
+        "5000": 6,
+        "10000": 3
+      },
+      "rafCalls": 3493,
+      "timeoutsSet": 138,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "actionLatencyMs": [
+        241,
+        106.8,
+        94.7,
+        100.6,
+        198.9,
+        113.5,
+        111.1,
+        128.1,
+        150.2,
+        161.8,
+        200.9,
+        106.1,
+        194.5,
+        101.8,
+        106.1
+      ],
+      "handsSeen": 4,
+      "pageErrors": [],
+      "rep": 1
+    }
+  ]
+}

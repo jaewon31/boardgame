@@ -1,0 +1,95 @@
+Table Mate 7-2-1 App 렌더링 최적화 독립 검증
+2026-12-08 KST / Codex / 최종 판정: PASS (Windows·headless Chrome 로컬 검증 범위)
+FT-BUG-029 IMPLEMENTED 유지. 최종 VERIFIED 변경은 사용자 승인 이후. FT-BUG-027 VERIFIED 유지.
+
+1. 대상·격리·변경 범위
+원본: C:\Users\<user>\Desktop\boardgame
+branch feature/seat-management / HEAD 1ea38314d6b446319a3be9423e9f26fe30a5c0cb + 최신 미커밋.
+검증: C:\Users\<user>\Documents\ChatGPT\앱\verify-721
+current는 최신 추적/미추적 파일647개 복사, head는 git archive HEAD. .agents/는 손대지 않음. manifest.json/audit.json: 647개 초기 해시 일치, 종료 시 원본/사본 대상 파일 변경0, git status 동일.
+HEAD 사본에는 새 측정 스크립트/fixture만 동일하게 추가했다. 양쪽 의존성은 같은 기존 격리 설치본을 재사용. 측정 관찰용 measure-audit.cjs도 양쪽에 같은 내용 적용, 제품 파일 변경 없음.
+제품 변경은 useGameAudio, cardPresentation, GameScreen 및 신규 useDisplayClock. 서버·shared·게임 규칙·칩/자동 액션·디자인 스타일·사운드 자산/이벤트/스케줄러 정책 변경 없음. 기존 game-ui assertion 삭제/약화 없음(새 hook의 실제 소스 연결 2줄 추가).
+
+2. 기능 판정
+오디오: PASS.
+- useGameAudio의 setNow 상태 갱신 제거. 시간 검사는 hand 표시·foreground일 때 250ms callback으로 계속 실행.
+- present.current를 매 commit의 layout effect에서 최신 함수로 갱신하고, hand/playerId/connected/active/nextHandAt 변경 시 즉시 실행. 타이머의 오래된 props 참조 경로 발견하지 못함.
+- 기존 SoundEvents, AudioScheduler, 플레이어·자산 순서/게인/뮤트 정책은 그대로.
+- 기존41개 집중 테스트 및 독립8개: 내 차례 시작/종료, 이전 턴 경고 취소, 새 deadline 경고1회, snapshot 없이 시간만 지나 경고/셔플, nextHandAt 변경, show/hide/reshow, 두 카드 동시 공개1음, 같은 snapshot 무반복, 음소거, background 복귀 silent-restore, 방 나가기·unmount 정리 확인.
+- 기존 audio-hook 테스트가 동일 플레이어 재시작/STATE_ENDED 재생 및 mute 중 deferred play 취소를 검증. 동일 카드 공개 이벤트도 독립 hook 검사로 확인.
+- 사운드 실제 청취/모바일 오디오 장치 검증은 아님. 16ms scheduler interval과 플레이어 초기화는 유지(7-2-2 범위 미착수).
+
+카드 표시: PASS.
+- restore 동일성은 카드 원본이 아니라 animation metadata(handId, boardCount, hole/board motion) 기준이다. card 값·shownCards·rabbit은 authoritative hand/social props로 전달되므로 같은 개수라도 실제 카드 내용 갱신을 가로막지 않는다.
+- previous=hand 대입은 equality return보다 먼저 실행. prepare의 새 street 증가 및 motion 적용은 변경 없음.
+- flop/turn/river 증가, hand 변경·null/새 핸드 board0, reconnect restore, 남은 motion 제거를 독립 검증. 기존 카드/사회 UI 검사는 올인·쇼다운·표시/숨김·래빗 경로를 포함.
+- 같은 hand/count인데 카드 값만 달라지는 경우 animation state 객체를 유지하는 것은 정상이며 카드 데이터는 state에 저장되지 않는다.
+
+시간 표시: PASS.
+- GameScreen은 실제 화면값 seconds/nextSeconds/runoutSeconds/reactionReady를 비교한다. plain JSON 값의 비교여서 현재 입력에서 누락된 시간 필드는 발견하지 못함.
+- turnRemaining/serverClockNow 계산과 turnVisual 게이지·색상 정책 변경 없음. 모든 render는 최신 시간으로 계산, check는250ms마다. 경계 반영 오차는 최대 한 주기(250ms)이며 즉시라는 표현은 동기 DOM 쓰기를 의미하지 않는다.
+- deadline/턴 변경, countdown 취소, 반응 cooldown 종료, active 복귀, 동일값 무렌더, 최신 view closure, unmount 검증.
+- 실제 브라우저: 남은 초120→117, 음소거 상태, 계정 종료 후 게임 화면 제거 확인. 대표 게임 흐름은 성능 실행의 실제 server/bot 액션·정산으로 추가 확인.
+- RiverSqueeze 모달 자체의 독립 250ms 시계는 원래대로 유지. 이번 hook은 GameScreen의 runout 안내를 갱신한다.
+
+3. 성능 재현
+환경: Node24.19.0, Chrome158.0.8127.108 headless, Windows x64,390×844, production React esbuild(비축소).
+순서 HEAD A1→최신 B1→최신 B2→HEAD A2. 각 장면3초 안정 후20초 nominal 구간. active는 마지막 액션 관찰 때문에20.04~20.69초, 실제 seconds로 비용 계산. CPU 측정 중 다른 검사/빌드 작업 병렬 실행 없음.
+요청한5장면만 실행. CPU×4는 CDP CPU throttling. 아래는 각 버전2표본 평균, 렌더/JS 값은 약20초 구간 원수치(분당 아님).
+
+장면 | Screens(root subtree) | GameScreen | Seat | CPU proxy% | JS script ms | GC후 heap MB
+홈 | 162→0 | 0→0 | 0→0 | 2.99→0.21 | 521.5→14.5 | 15.46→12.95
+대기실 | 82→0 | 0→0 | 0→0 | 2.58→0.22 | 442→16 | 16.91→14.19
+6인 정적 | 82→0 | 100→20 | 500→100 | 4.18→1.25 | 719→161 | 19.33→18.98
+10인 진행 | 161→80 | 186.5→87 | 1629→729 | 13.21→9.35 | 1894→1174.5 | 18.88→18.71
+6인 진행 CPU×4 | 159→81.5 | 179.5→93.5 | 872.5→427.5 | 55.49→40.64 | 8827.5→5825.5 | 18.39→18.07
+
+'App 루트' 명칭 주의: useGameAudio는 App.tsx의 Screens에 있다. 이름이 App인 바깥 컴포넌트 자체는 측정 구간 전후 모두0회. 개선 수치는 Screens와 그 전체 하위 트리의 불필요한 갱신이다.
+
+처리량 정규화
+기존 측정기는 클릭 시도/화면에 보인 hand 번호만 기록한다. 격리 harness에 server game_action_applied(command=act)와 hand_settled 관찰 카운터를 양쪽 동일하게 추가하여 실제 수락 액션/완료 hand를 기록했다(제품 정산을 변경하지 않음).
+10인 진행: 평균 액션65→64, 완료hand1→1. GameScreen/액션2.87→1.36, 메인스레드 busy ms/액션41.00→29.28. 액션 화면반영 median22.1→23.0ms.
+6인 CPU×4: 평균 액션58.5→59.5, 완료hand2→2. GameScreen/액션3.07→1.57, busy ms/액션192.57→139.81. 액션 화면반영 median102.8→105.2ms.
+지연은 작은 상승(0.9/2.4ms)이 있어 '모든 지연이 개선'이라고 하지 않는다. 표본2회로 유의한 악화/개선을 통계적으로 확정할 수 없음. 렌더·CPU 방향은 처리량 정규화 후에도 일관됨.
+
+commit/heap 증가 검토
+10인 진행 commit840→538, CPU×4 commit682.5→516. CPU×4 heap18.39→18.07MB. 이번에는 Claude의 CPU×4 commit/heap 증가가 재현되지 않았다.
+다른 실행의 증가 원인을 애니메이션 처리량 또는 메모리 누수로 확정하지 않는다. 계측하지 않은 컴포넌트·스케줄링·샘플 구간 차이 가능성은 추정이며 추가 무제한 분석은 하지 않음.
+원본/상세: head/.qa-web/perf-7-2/A1*,A2* / current/.../B1*,B2*, performance-summary.json 및 performance-table.txt.
+
+4. 생명주기·자원
+원래 --lifecycle를 HEAD/최신 각각 재사용: 친구 왕복10, 방 생성/나가기5, 6인 게임 입장/나가기5, 모의 background10초 모두 오류0.
+홈 interval: HEAD16/250/10000 → 최신16/10000. 게임 interval16/250/250/5000/10000, 게임 퇴장 후 홈 baseline으로 복귀. 각 반복 종료 대기timeout0/rAF0, 반복 횟수에 따른 증가 없음.
+반복 전후 GC heap: HEAD15.12→17.89(+2.77)MB, 최신12.92→16.11(+3.19)MB. 최신 증가량이0.42MB 더 크지만 종료 절대heap은 낮음. 양쪽 모두 증가, 짧은1회 생명주기로 누수 유무/원인 확정 불가. 후속 장시간 측정 참고사항이며 이번 렌더 최적화 회귀로 단정하지 않음.
+모의숨김10초: Screens82→2, GameScreen92→2, Seat460→10, script647→31ms. 최신 250ms tick40회는 display clock이 active 검사 후 반환하며 오디오 시계는 중지.
+복귀: 같은 JS task 안 즉시 DOM 읽기는118초(숨기기 직전 값), 다음 관찰프레임 약17.9ms에108초로 반영. 경계/계측시간 때문에 coarse expected109와1초 차이; 이전도settled108. 즉시 복귀 렌더가 정상 commit되는 것으로 확인.
+복귀 직후 transient rAF40/timeout1은 HEAD/최신 공통으로 관찰됨. 해당 snapshot을 무자원이라고 표시하지 않음. 별도 안정 상태 브라우저 probe에서는timeout/rAF0이고 앱unmount후도0.
+추가 실제 App 브라우저 검사(local auth adapter): 음소거 후timer 수 증가 없음; SIGNED_OUT 이벤트 후 게임 관련250/5000 및 계정10000 시계 제거, 기존 앱 레벨16만 유지. root unmount 후 interval/timeout/rAF 모두0. AppState 구독4→계정종료2→unmount0.
+문서 visibilitychange 리스너는 root unmount 후2개 남음. RN Web에는 document 수명 singleton(AppState emitter/modality) 등록이 있고 component AppState 구독과 구별해야 한다. 개별2개의 원인까지 CDP로 확정하지 않았으므로 'visibilitychange 리스너 전부0'이라고 주장하지 않음. 제품 roomLifecycle 웹 등록/해제 코드 변경 없음.
+실제 다른 탭을 만들고 bringToFront했으나 headless가 hidden:false/visible을 유지. 실제 탭 background throttling 검증으로 세지 않음. 이번 background 근거는 visibilitychange 모의 및 hook AppState 모의 검사. 네이티브 background·실기기 미검증.
+
+5. 직접 실행
+- TypeScript server/mobile/shared PASS.
+- render-clock/game-ui/audio-hook/card-animation/card-chip/check-audio/fold-reveal/sound-settings:41/41.
+- 시간·사회 UI(game-information/social-ui):31/31.
+- 독립 시간/오디오/카드 경계:8/8 (independent.log).
+- 대표 실제 App 브라우저 검사 PASS, pageErrors0(browser-focus.json).
+- ABBA 대표성능5장면×4회, 각pageErrors0. lifecycle HEAD/최신 PASS.
+- Expo web export PASS: web-export.log, current/.qa-web/export-721. 로컬 export가 운영 인증 연결/배포 또는 실기기 성공을 의미하지 않음.
+- git diff --check PASS, 최종해시/status 보존 PASS.
+
+결함 검출 검사(정상 제품 통과 수와 분리)
+격리 실행에서 시간 오디오 callback 차단→5초 경고 assertion 실패, display redraw 차단→기대5/실제6 실패, 매 tick redraw→불필요 렌더 검사실패, restore equality 제거→8개중2개 실패. 모두 의도한 결함을 실제 검출. mutation-*.log. 원본 수정 없음.
+
+6. 재사용 및 미실행
+Claude E2E6종 원본 로그 확인·reused-e2e*.log 보존: game(4인7핸드/결과순서), seat29, betting34, capacity27, social65, ingame128/128. Codex 전수 재실행 아님.
+서버514/514·모바일198/198은 최신 docs/testing.md의 Claude 실행 보고와 사용자 제공 결과를 재사용. 해당7-2-1 전체단위 원본 로그는 지정 scratchpad/.qa-web 검색에서 찾지 못했으므로 '최신 raw log를 독립 확인했다'고 표시하지 않음. 이전시점 mobile.log(190 등)를 최신198의 근거로 혼용하지 않음.
+전체 서버·모바일/E2E 전수, 엔진2,000핸드, 저장/재시작 심층 검사는 범위상 생략. 이번72개 관련기존+독립8개 직접 결과는 위와 구분.
+
+7. 측정 신뢰성·한계 및 결론
+실제 App·실제 로컬 lobby·WS 봇 사용. Supabase/network는 local adapter, 자동착석과 빠른 다음hand는 측정용. 이 조건은 HEAD/최신 동일하지만 운영 네트워크/승인 대기/실제 사용자의 분포를 대표하지 않는다. seeded deck이 아니며봇은 check/call 위주, 올인전수 성능 비교가 아님.
+CPU%는 Chrome TaskDuration/경과시간(메인 스레드 busy) proxy, OS 전체CPU/전력 아님. ScriptDuration과 별개. heap은강제GC후 JSheap, 전체프로세스 RSS 아님. profiling build가 아니므로 commitMs=0은 처리시간0이라는 뜻이 아님.
+액션 지연은pointerup→DOM 변화 관찰로 네트워크/서버/React/프레임을 포함, 재시도/관찰실패를 걸러내는 기존하네스 특성 있음. 독립 accepted action 카운터로처리량을 보완했으나 각 클릭과 서버ack를일대일 매칭한 수치는 아님.
+계측 카운터/타이머wrapper 비용은양쪽동일. 추가server timing sink는로컬서버쪽 비용을늘리지만 제품정책은바꾸지않음. UI빌드는Expo export와별개 esbuildfixture이며export성공은별도로확인.
+신규 제품 결함/직접 기능 회귀 발견 없음. 렌더·메인스레드 비용 개선은 재현됨. 사운드·카드·시간갱신 정책 유지. 실제 모바일 발열/배터리 개선은 확정하지 않음.
+최종 PASS는 명시된 로컬 집중 범위의 판정. FT-BUG-029 최종 승인/VERIFIED,7-2-2착수,commit/push/배포는 수행하지 않았다.

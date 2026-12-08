@@ -2,7 +2,11 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-08) · 7-1 후속 CI·테스트 환경 정비 마감(사용자 승인 · Codex F71 최종 재검증 PASS · FT-BUG-017·028 VERIFIED · FT-TEST-013 체크리스트 작성 VERIFIED/실기기 미실행 · FT-OPS-013 VERIFIED(Actions 025a047 두 워크플로 success) · 커밋 `test: stabilize regression checks and enable feature branch CI`(025a047, feature/seat-management push, 배포 없음) · 자료 [보존본](../verification/7-1-followup/README.md))** 제품 코드 변경 없음. FT-BUG-017 runout 검사를 구조적 카드 위치 검사로 교체, FT-BUG-028 하트비트 검사를 이벤트 기반으로 재작성(정상 pong 무재연결 검사 추가), FT-OPS-013 CI push 대상에 `feature/**` 추가 — 셋 다 IMPLEMENTED. FT-TEST-013 [실사용·실기기 체크리스트](../seat-playtest-checklist.md)를 7-3 중간·7-5 실기기·7-7 종합으로 재구성(전 항목 미실행). 검증 도구 편입: `apps/server/test/deep/engine-oracle.ts`·`deep/process-restart.test.ts`(수동 심층), `settlement-commit` R4 6개·`storage-format` 3개(기본 회귀), `test/support/slow-timers.mjs`, `crash-server.ts` `CRASH_NTH`·`CRASH_ARMED`. 서버 514/514·모바일 190/190·오라클 2,000핸드 PASS·재시작 8/8. 테스트 단계·명령은 [testing.md 테스트 단계](../testing.md#테스트-단계-2026-12-08-7-1-후속-정리), 결과는 같은 문서 끝 절. Codex 집중 검증 대상: 위 테스트 변경 파일과 두 워크플로. **이후 Codex 검증 발견 F71-01~03 보완 완료**(하트비트 close 대기 4초 제한, PWA 체크리스트 정원, 재시작 검사 타이머·정리 순서) — [testing.md](../testing.md#2026-12-08-codex-독립-검증-발견-사항-보완-f71-0103-claude-code), 해당 부분 집중 재검증 대기.
+**최신 인계 (2026-12-08) · 7-2-1 마감: FT-BUG-029 VERIFIED(사용자 최종 승인 · Codex 독립 검증 PASS · 로컬 검증 범위 · 커밋 `perf: reduce unnecessary client rendering and clock updates` · feature/seat-management push(배포 없음) · 실기기 미측정)** R656-03·R71-04 렌더링 부분 완료. 다음은 7-2-2 오디오 초기화 최적화(사용자 지시 후 착수), 7-2-3 진단 로그 미착수. 커밋·push·배포는 별도 승인. 9절 첫 기록과 [최종 요약](../testing.md#7-2-1-최종-검증-요약마감-2026-12-08-ft-bug-029-verified)·[검증 자료 보존본](../verification/7-2-1/README.md)을 먼저 본다.
+
+**이전 인계 (2026-12-08) · 7-2-1 FT-BUG-029 App 루트 렌더링 최적화 구현(IMPLEMENTED 단계)** 아래 9절 해당 기록과 [testing.md 7-2-1](../testing.md#2026-12-08-7-2-1-ft-bug-029-app-루트-렌더링-최적화-claude-code)을 먼저 본다.
+
+**이전 인계 (2026-12-08) · 7-1 후속 CI·테스트 환경 정비 마감(사용자 승인 · Codex F71 최종 재검증 PASS · FT-BUG-017·028 VERIFIED · FT-TEST-013 체크리스트 작성 VERIFIED/실기기 미실행 · FT-OPS-013 VERIFIED(Actions 025a047 두 워크플로 success) · 커밋 `test: stabilize regression checks and enable feature branch CI`(025a047, feature/seat-management push, 배포 없음) · 자료 [보존본](../verification/7-1-followup/README.md))** 제품 코드 변경 없음. FT-BUG-017 runout 검사를 구조적 카드 위치 검사로 교체, FT-BUG-028 하트비트 검사를 이벤트 기반으로 재작성(정상 pong 무재연결 검사 추가), FT-OPS-013 CI push 대상에 `feature/**` 추가 — 셋 다 IMPLEMENTED. FT-TEST-013 [실사용·실기기 체크리스트](../seat-playtest-checklist.md)를 7-3 중간·7-5 실기기·7-7 종합으로 재구성(전 항목 미실행). 검증 도구 편입: `apps/server/test/deep/engine-oracle.ts`·`deep/process-restart.test.ts`(수동 심층), `settlement-commit` R4 6개·`storage-format` 3개(기본 회귀), `test/support/slow-timers.mjs`, `crash-server.ts` `CRASH_NTH`·`CRASH_ARMED`. 서버 514/514·모바일 190/190·오라클 2,000핸드 PASS·재시작 8/8. 테스트 단계·명령은 [testing.md 테스트 단계](../testing.md#테스트-단계-2026-12-08-7-1-후속-정리), 결과는 같은 문서 끝 절. Codex 집중 검증 대상: 위 테스트 변경 파일과 두 워크플로. **이후 Codex 검증 발견 F71-01~03 보완 완료**(하트비트 close 대기 4초 제한, PWA 체크리스트 정원, 재시작 검사 타이머·정리 순서) — [testing.md](../testing.md#2026-12-08-codex-독립-검증-발견-사항-보완-f71-0103-claude-code), 해당 부분 집중 재검증 대기.
 
 **이전 인계 (2026-12-08) · 7-1-1 FT-BUG-027 VERIFIED** 2026-12-08 사용자 최종 승인(Codex 4차 집중 독립 검증 PASS). 칩 한도·방 단위 장애 격리·정산 확정과 전적 멱등 재처리를 로컬 커밋 `fix: ensure chip settlement integrity and room fault isolation`으로 기록하고 `feature/seat-management`에 백업(배포 없음). 다음은 7-1 후속 정리([체크리스트 9절](../DEVELOPMENT_CHECKLIST.md#9-남은-작업-순서-2026-12-03-사용자-결정-codex-인계-기준)). 검증 근거는 [최종 요약](../testing.md#7-1-1-최종-검증-요약마감-2026-12-08-ft-bug-027-verified)·[검증 자료 보존본](../verification/7-1-1/README.md).
 
@@ -27,12 +31,12 @@
 | 프로젝트 | **Table Mate / 테이블 메이트** (PLAY · LEARN · IMPROVE). 저장소·패키지·저장 키·초대 URL·PWA 정체성 등 시스템 식별자는 옛 이름(`boardgame`, `friends-table`) 유지 |
 | 저장소 | `https://github.com/jaewon31/boardgame` · 작업본 `C:\Users\jwseo\Desktop\boardgame` |
 | 작업 브랜치 | `feature/seat-management` (신규 브랜치 생성·전환은 사용자 승인) |
-| 마지막 GitHub 백업 | 2026-12-08 7-1 후속 마감 025a047과 후속 문서 커밋을 feature/seat-management에 push(Railway 트리거 0·PR 배포 꺼짐, Cloudflare Preview Idle 확인 후). 이전: 7-1-1 마감 6b1c80a(백업 전 원격 48a84f6); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
-| 최신 로컬 커밋 | `docs: record feature branch CI verification` (부모 025a047 `test: stabilize regression checks and enable feature branch CI`, 그 부모 6b1c80a). 해시는 git log -1 |
+| 마지막 GitHub 백업 | 2026-12-08 7-2-1 마감 커밋 `perf: reduce unnecessary client rendering and clock updates`(부모 1ea3831)을 feature/seat-management에 push(배포 없음). 이전: 7-1 후속 마감 025a047과 후속 문서 커밋을 feature/seat-management에 push(Railway 트리거 0·PR 배포 꺼짐, Cloudflare Preview Idle 확인 후). 이전: 7-1-1 마감 6b1c80a(백업 전 원격 48a84f6); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
+| 최신 로컬 커밋 | `perf: reduce unnecessary client rendering and clock updates` (부모 1ea3831 `docs: record feature branch CI verification`, 그 부모 025a047 `test: stabilize regression checks and enable feature branch CI`, 그 부모 6b1c80a). 해시는 git log -1 |
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | 7-1 후속 정리 마감(2026-12-08 승인). 7-2 성능 최적화는 별도 지시 전 미착수. 남은 후속: FT-TEST-014, FT-OPS-014 두 SQLite 백업·복원, FT-TEST-015 자정 경계, FT-TEST-016 성능 측정, 검증 스크립트 편입) → 7단계 이후 순서(7-2 렌더·오디오, 7-3 인증, FT-TEST-013 실기기) |
+| 다음 단계 | 7-2-2 오디오 초기화 최적화(사용자 지시 대기). 7-2-1 FT-BUG-029 VERIFIED(2026-12-08 사용자 최종 승인, 커밋은 별도 승인). 7-2-3 진단 로그는 별도 지시 전 미착수. 이전: 7-1 후속 정리 마감(2026-12-08 승인). 7-2 성능 최적화는 별도 지시 전 미착수. 남은 후속: FT-TEST-014, FT-OPS-014 두 SQLite 백업·복원, FT-TEST-015 자정 경계, FT-TEST-016 성능 측정, 검증 스크립트 편입) → 7단계 이후 순서(7-2 렌더·오디오, 7-3 인증, FT-TEST-013 실기기) |
 
 ## 2. 기술 스택·구조·실행
 
@@ -113,6 +117,21 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-08 KST · Claude Code · 마감(7-2-1 FT-BUG-029 최종 승인)
+- 브랜치/HEAD: `feature/seat-management` / 부모 `1ea3831` → 커밋 `perf: reduce unnecessary client rendering and clock updates`(해시는 git log -1, 구현·문서·검증 자료 보존본 `docs/verification/7-2-1/` 포함). `.agents/`·007 보존
+- 한 일: Codex 독립 검증 PASS와 사용자 최종 승인에 따라 FT-BUG-029 VERIFIED, R656-03·R71-04 렌더링 부분 완료 기록. Claude·Codex 측정·검증 결과를 주체별로 구분해 [testing.md 최종 요약](../testing.md#7-2-1-최종-검증-요약마감-2026-12-08-ft-bug-029-verified)에 기록(측정 조건·한계 포함). 제품 코드 추가 수정 없음
+- 실행한 테스트: 이번 마감에서 새로 실행한 제품 테스트 없음(Claude: TypeScript·서버 514·모바일 198·E2E 6종, Codex: 관련 72/72·독립 8/8·TypeScript·Expo web export 결과 유지)
+- 미실행·미검증: 실기기·네이티브·실제 탭 숨김, 실제 모바일 전력·발열·배터리, 엔진 2,000핸드·재시작 심층
+- 커밋·push 사용자 승인(2026-12-08), 배포·main 병합 없음. 다음 7-2-2 오디오 초기화 최적화는 사용자 지시 후 착수
+
+### 2026-12-08 KST · Claude Code · 구현(7-2-1 FT-BUG-029 App 루트 렌더링 최적화)
+- 브랜치/HEAD/dirty: `feature/seat-management` / `1ea3831` / 미커밋: 수정 `apps/mobile/src/hooks/useGameAudio.ts`·`src/services/cardPresentation.ts`·`src/screens/GameScreen.tsx`·`test/game-ui.test.cjs`(새 모듈 연결), 신규 `src/hooks/useDisplayClock.ts`·`test/render-clock.test.cjs`·`test/browser/perf-app-fixture.jsx`·`scripts/measure-client-render.cjs`, 문서(체크리스트·testing·PROJECT_STATUS·이 문서). `.agents/`·007 보존
+- 한 일: App 루트 250ms 시계 상태 제거(시간 기반 효과음은 손이 보이고 전경일 때만 250ms 직접 검사), 같은 카드 표시 상태 복원 시 갱신 없음, 게임 화면 시간 표시는 `useDisplayClock`으로 표시 값이 바뀔 때만 렌더·백그라운드 정지·복귀 즉시 갱신. 16ms 재생 tick 유지(병목 근거 없음)
+- 실행한 테스트: typecheck · 모바일 198/198 · 서버 514/514 · 신규 회귀 고의 결함 5종 검출 · E2E game·seat·betting·capacity·social·ingame-ux · 변경 전후 측정(15장면×2회 + CPU×4 4장면, 6인 진행 교차 3회, 수명 주기) · diff --check ([testing.md 7-2-1](../testing.md#2026-12-08-7-2-1-ft-bug-029-app-루트-렌더링-최적화-claude-code))
+- 미실행·실패·미검증: 실기기·네이티브 앱·Expo export 빌드 측정, 실제 탭 숨김 타이머 제한, React 개발 모드·profiling commit 시간, 엔진 2,000핸드·재시작 심층(엔진·정산 무변경). 반복 탐색 후 힙 약 3MB 증가는 전후 동일(원인 미분석)
+- 검수 요청 사항: 표시 초 갱신 시점(값 변경 후 250ms 이내)과 턴 게이지, 차례 5초 경고·다음 판 셔플 재생 시점, 미리 듣기·연결 끊김·백그라운드 복귀 경로의 오래된 클로저 여부, 진행 게임 CPU×4 commit 증가(881→973) 해석, `restore` 조기 반환 조건이 진행 중 모션을 지우는 경우를 막지 않는지
+- 승인 대기: Codex 독립 검증 → 사용자 승인(VERIFIED) → 커밋(별도 승인). push·배포 없음
 
 ### 2026-12-08 KST · Claude Code · 마감(7-1-1 FT-BUG-027 최종 승인)
 - 브랜치/HEAD: `feature/seat-management` / 부모 48a84f6 → 마감 커밋(해시는 git log -1). `.agents/`·`supabase/migrations/007_friend_stats_permission.sql`은 미추적으로 보존(스테이징 제외)

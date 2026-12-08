@@ -27,7 +27,11 @@ export class CardPresentation {
   restore(hand: HoldemView | null) {
     this.previous = hand;
     this.report('client_board_restore', { handId: hand?.id ?? null, revision: hand?.revision, kind: 'board', boardCount: hand?.board.length ?? 0, animated: false });
-    this.state = { handId: hand?.id ?? null, boardCount: hand?.board.length ?? 0, board: {} };
+    const handId = hand?.id ?? null, boardCount = hand?.board.length ?? 0, now = this.state;
+    // FT-BUG-029: restoring the state already shown (no motion running) changes nothing, so no new object and no
+    // re-render (the 250 ms clock restores repeatedly while disconnected or in the background).
+    if (now.handId === handId && now.boardCount === boardCount && !now.hole && now.holePending === undefined && Object.keys(now.board).length === 0) return;
+    this.state = { handId, boardCount, board: {} };
     this.changed(this.state);
   }
   /** Applies the visual change for `hand` immediately and returns its sound cues (audio only). */

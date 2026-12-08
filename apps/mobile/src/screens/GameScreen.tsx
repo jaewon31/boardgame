@@ -2,6 +2,7 @@ import { serverClockNow, turnRemaining } from '../services/gameInformation';
 import { outsideGame } from '../design/outsideGame';
 import { font } from '../design/tokens';
 import { useBettingUnit } from '../hooks/useBettingUnit';
+import { useDisplayClock } from '../hooks/useDisplayClock';
 import { SoundSettings } from '../components/SoundSettings';
 import type { GameAudio } from '../hooks/useGameAudio';
 import { HandReviewButton } from '../components/HandReview';
@@ -9,7 +10,7 @@ import { DEFAULT_SETTINGS } from '@boardgame/shared';
 import { RoomRecords } from '../components/RoomRecords';
 import { RiverSqueeze } from '../components/RiverSqueeze';
 import { useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
 import { Alert } from '../services/platformUI';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -73,7 +74,6 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   // Measured: with text labels the room line is cut at 360 px; 400 px keeps it whole up to 390 px (430 px+ shows labels).
   const narrowHeader = useWindowDimensions().width < NARROW_HEADER;
   const [size, setSize] = useState({ width: 0, height: 0, y: 0 });
-  const [now, setNow] = useState(Date.now());
   // 6-4-6 (FT-UI-019): only the raise sheet; the old per-hand result modal had no way to open and is removed
   // (results stay in the table, the pot details and the hand history).
   const [panel, setPanel] = useState<'raise' | null>(null);
@@ -82,25 +82,29 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   const reveals = useRevealMotions(hand, social?.rabbit, playerId);
   // FT-UI-026: local "show after the hand" choices, sent as one event once the hand settled; then a touch shows / hides a card.
   const shows = useShowReservations(room, playerId, connected, !!social && socialSupported(room), { showCard: index => social?.showCard(index), setShownCards: social?.setShownCards });
-  const tableSocial = social && socialSupported(room) ? { reactions: social.reactions ?? [], rabbit: social.rabbit ?? null, reveals, picker, reactionReady: social.reactionReady(),
+  const legal = hand.legal;
+  const runout = hand.runout;
+  const clockAnchor = useMemo(() => ({ server: hand.serverNow, local: performance.now() }), [hand.id, hand.serverNow]);
+  // FT-BUG-029: everything on this screen that depends on the time, as displayed (whole seconds, reaction cooldown).
+  // The screen re-renders only when one of these values changes (about once a second while a countdown runs, never
+  // while nothing counts down), instead of on every 250 ms tick; see useDisplayClock.
+  const shown = useDisplayClock((at: number) => {
+    const serverNow = serverClockNow(clockAnchor.server, clockAnchor.local, performance.now(), at);
+    return { seconds: turnRemaining(hand, serverNow), nextSeconds: room.nextHandAt ? Math.max(0, Math.ceil((room.nextHandAt - at) / 1000)) : 0,
+      runoutSeconds: runout ? Math.max(0, Math.ceil((runout.deadline - at) / 1000)) : 0, reactionReady: !!social?.reactionReady() };
+  });
+  const tableSocial = social && socialSupported(room) ? { reactions: social.reactions ?? [], rabbit: social.rabbit ?? null, reveals, picker, reactionReady: shown.reactionReady,
     onPicker: setPicker, onReact: (kind: ReactionId, targetId?: string) => { social.react(kind, targetId); }, onRabbit: social.rabbitHunt, onShowCard: shows.tap, canTapCard: shows.canTap, reserved: shows.cards, onReserve: shows.toggle } : undefined;
-  useEffect(() => { const timer = setInterval(() => { const value=Date.now(); setNow(old=>Platform.OS==='web' && Math.floor(old/1000)===Math.floor(value/1000)?old:value); }, 250); return () => clearInterval(timer); }, []);
   // Close the amount panel only when this turn ends or a new hand starts — not on other server updates
   // (a timer or presence change must not wipe what is being typed).
   useEffect(() => { setPanel(null); }, [hand.id, !!hand.legal]);
-  const legal = hand.legal;
-  const runout = hand.runout;
-  const runoutSeconds = runout ? Math.max(0, Math.ceil((runout.deadline - now) / 1000)) : 0;
+  const { seconds, nextSeconds, runoutSeconds } = shown;
   const squeezeName = hand.players.find(p => p.id === runout?.playerId)?.nickname;
   const nextLabel = runout?.nextStreet === 'showdown' ? '결과 확인' : runout ? streets[runout.nextStreet] + ' 공개' : '';
   const done = hand.street === 'complete';
   const ended = done && (room.fundedPlayers ?? 2) < 2;
   const actor = hand.players.find(p => p.id === hand.actorId);
   const me = hand.players.find(p => p.id === playerId);
-  const clockAnchor = useMemo(() => ({ server: hand.serverNow, local: performance.now() }), [hand.id, hand.serverNow]);
-  const serverNow = serverClockNow(clockAnchor.server, clockAnchor.local, performance.now(), now);
-  const seconds = turnRemaining(hand, serverNow);
-  const nextSeconds = room.nextHandAt ? Math.max(0, Math.ceil((room.nextHandAt - now) / 1000)) : 0;
   // 6-4-6: whose turn it is shows on the table (neon panel + timer) and the action bar; the ribbon keeps only other
   // game states. The turn is still announced to screen readers (turnNote, without the ticking seconds).
   const turnNote = !connected || done || runout ? '' : legal ? '내 차례' : actor ? `${actor.nickname}님 차례` : '';

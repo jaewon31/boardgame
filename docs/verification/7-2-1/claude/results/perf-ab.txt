@@ -1,0 +1,25 @@
+== round 1 before
+game6-active       x1 30.06s Screens=250 Game=292 Table=281 Seat=1405 commits=1754 cpu=12.98% script=2705ms heap=18.6MB timers=[16,250,250,5000,10000]/0/16 act=[47.6,21.3,21,20.2,37.8,19.4]
+game6-active       x4 30.35s Screens=230 Game=264 Table=255 Seat=1275 commits=948 cpu=55.34% script=13035ms heap=20.16MB timers=[16,250,250,5000,10000]/0/0 act=[233.1,105.4,107.2,104.6,175.1,96.9]
+saved .qa-web\perf-7-2\ab-before-2026-12-08T02-36-59-593Z.json
+== round 1 after
+game6-active       x1 30.03s Screens=129 Game=149 Table=134 Seat=670 commits=1581 cpu=9.36% script=1676ms heap=18.3MB timers=[16,250,250,5000,10000]/0/16 act=[47.5,20,19.7,23.4,36,19.3]
+game6-active       x4 30.19s Screens=119 Game=139 Table=125 Seat=625 commits=1094 cpu=40.57% script=8296ms heap=20.04MB timers=[16,250,250,5000,10000]/0/0 act=[245.4,102.1,110.9,106.4,187.9,99.5]
+saved .qa-web\perf-7-2\ab-after-2026-12-08T02-38-08-359Z.json
+== round 2 before
+game6-active       x1 30.12s Screens=251 Game=294 Table=282 Seat=1410 commits=1682 cpu=12.58% script=2633ms heap=20.15MB timers=[16,250,250,5000,10000]/0/0 act=[46.8,20.6,17.8,25.8,45.4,26.5]
+game6-active       x4 30.15s Screens=235 Game=272 Table=263 Seat=1315 commits=858 cpu=57.94% script=13983ms heap=20.15MB timers=[16,250,250,5000,10000]/0/0 act=[241,106.8,94.7,100.6,198.9,113.5]
+saved .qa-web\perf-7-2\ab-before-2026-12-08T02-39-16-914Z.json
+== round 2 after
+game6-active       x1 30.18s Screens=129 Game=149 Table=134 Seat=670 commits=1591 cpu=9.45% script=1687ms heap=18.09MB timers=[16,250,250,5000,10000]/0/0 act=[46.3,19.4,19.8,19.4,37.6,19.8]
+game6-active       x4 30.22s Screens=117 Game=137 Table=123 Seat=615 commits=1009 cpu=41.23% script=8476ms heap=19.96MB timers=[16,250,250,5000,10000]/0/0 act=[226.2,104.8,104.4,100.1,198.1,99]
+saved .qa-web\perf-7-2\ab-after-2026-12-08T02-40-25-498Z.json
+== round 3 before
+game6-active       x1 30.19s Screens=250 Game=293 Table=282 Seat=1410 commits=1356 cpu=11.96% script=2599ms heap=18.59MB timers=[16,250,250,5000,10000]/0/0 act=[51.7,27.2,23,18.2,33.6,25.1]
+game6-active       x4 30.27s Screens=234 Game=266 Table=260 Seat=1300 commits=837 cpu=53.01% script=12714ms heap=20.21MB timers=[16,250,250,5000,10000]/0/0 act=[222.1,100.5,97.7,98.7,165.3,93.3]
+saved .qa-web\perf-7-2\ab-before-2026-12-08T02-41-34-298Z.json
+== round 3 after
+game6-active       x1 30.14s Screens=129 Game=149 Table=134 Seat=670 commits=1263 cpu=8.51% script=1591ms heap=18.18MB timers=[16,250,250,5000,10000]/0/0 act=[47.4,18.2,18.6,19,36,18.4]
+game6-active       x4 30.22s Screens=122 Game=142 Table=128 Seat=640 commits=817 cpu=36.55% script=7662ms heap=18.32MB timers=[16,250,250,5000,10000]/0/1 act=[221.7,104.3,103.1,106.4,166.6,87.7]
+saved .qa-web\perf-7-2\ab-after-2026-12-08T02-42-43-059Z.json
+DONE

@@ -1,0 +1,1 @@
+import {registerHooks} from 'node:module';registerHooks({load(url,ctx,next){const r=next(url,ctx);if(url.endsWith('/cardPresentation.ts'))return {...r,source:String(r.source).replace('if (now.handId === handId','if (false && now.handId === handId')};return r}});

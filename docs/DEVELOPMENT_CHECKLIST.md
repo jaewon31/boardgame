@@ -291,6 +291,7 @@
 | [ ] | FT-OPS-014 | 체크포인트(`boardgame.sqlite`)와 전적(`stats.sqlite`)의 일관된 백업·복원 절차: 두 파일이 서로 다른 시점으로 복원되면 미반영 결과 재처리·`STATS_CONFLICT`가 생길 수 있음(7-1-1 B안 전제) | P2 | BACKLOG(2026-12-08 등록. 7-1 후속 정리. 운영 변경은 별도 승인) | 미지정 | FT-BUG-027 |
 | [ ] | FT-TEST-015 | 정산·일일 결과의 자정(KST 날짜 경계) 검증: 정산 확정과 결과 반영·재시작 재반영이 날짜를 넘을 때 일일 결과 귀속 | P2 | BACKLOG(2026-12-08 등록. 7-1 후속 정리) | 미지정 | FT-BUG-027 |
 | [ ] | FT-TEST-016 | 7-1-1 이후 상태 복제(`atomic` 스냅샷)와 정산당 추가 체크포인트 저장의 성능 측정(Codex r2 `bench-r2.mjs` 참고) | P2 | BACKLOG(2026-12-08 등록. 7-1 후속 정리, 개선은 7-2 범위에서 별도 판단) | 미지정 | FT-BUG-027 |
+| [x] | FT-BUG-029 | 시간 갱신이 App 루트·게임 화면 전체를 불필요하게 다시 그림(7-2-1, R656-03 전체 리렌더링·R71-04): `useGameAudio`의 250ms 시계 상태가 홈·친구·대기실 등 모든 화면에서 App 루트를 초당 4회(연결 없는 상태 복원 포함 약 8회), `GameScreen` 자체 250ms 시계가 게임 화면 전체를 다시 그림 | P2 | VERIFIED(2026-12-08 사용자 최종 승인 · Codex 독립 검증 PASS · Windows·headless Chrome 로컬 검증 범위. 실기기·네이티브·실제 탭 숨김 미검증, 실제 모바일 전력·발열·배터리 개선은 미확정. R656-03·R71-04 렌더링 부분 완료. 근거 [testing.md 7-2-1 최종 요약](testing.md#7-2-1-최종-검증-요약마감-2026-12-08-ft-bug-029-verified)) | Claude Code | 사용자 최종 승인(2026-12-08) |
 
 ---
 
@@ -839,6 +840,8 @@
 
 | 일시 (KST) | 작업자 | 내용 | 커밋 |
 | --- | --- | --- | --- |
+| 2026-12-08 | Claude Code | 7-2-1 마감: 사용자 최종 승인으로 FT-BUG-029 VERIFIED(Codex 독립 검증 PASS: 관련 72/72·독립 8/8·TypeScript·Expo web export·ABBA 5장면 재측정). R656-03·R71-04 렌더링 부분 완료. Claude·Codex 측정 구분 기록(testing.md 7-2-1 최종 요약). 제품 코드 추가 수정 없음. 다음 7-2-2 오디오 초기화는 지시 대기 | 커밋 `perf: reduce unnecessary client rendering and clock updates`(feature/seat-management push, 배포 없음) |
+| 2026-12-08 | Claude Code | 7-2-1 FT-BUG-029 IMPLEMENTED: App 루트·게임 화면 시간 갱신 리렌더링 축소(`useGameAudio`·`cardPresentation`·`GameScreen`, 신규 `useDisplayClock`·`render-clock.test.cjs`·측정 스크립트). 로컬 측정: 홈 등 정적 화면 루트 렌더 분당 486→0·CPU 약 -92%, 정적 게임 GameScreen 분당 300→60, 진행 게임 루트 렌더 약 -45~55%. typecheck·모바일 198·서버 514·E2E(testing.md). Codex 검증·사용자 승인 전, 실기기 미측정 | 2026-12-08 마감 커밋에 포함 |
 | 2026-12-08 | Claude Code | FT-OPS-013 VERIFIED: GitHub Actions `feature/seat-management` 025a047 push: Check project 47963449971 · Verify server image 47963449957 모두 success. Cloudflare Preview 기록은 Idle(404, 실제 배포 아님), Railway 운영·테스트 마지막 배포 11-23·11-25 그대로 | 후속 문서 커밋 |
 | 2026-12-08 | Claude Code | 7-1 후속 마감: 사용자 승인(Codex F71 최종 재검증 PASS). FT-BUG-017·FT-BUG-028 VERIFIED, FT-TEST-013 체크리스트 작성 VERIFIED(실기기 미실행), FT-OPS-013 LOCAL PASS(Actions 확인 대기). 심층 검사기 편입 완료, 검증 자료 `docs/verification/7-1-followup/`, README 정원 소개 갱신 | 커밋 `test: stabilize regression checks and enable feature branch CI` |
 | 2026-12-08 | Claude Code | Codex 7-1 후속 검증 보완 F71-01~03: 하트비트 close 대기 4초 제한, PWA 체크리스트 정원 정책 일치(미실행 유지), 재시작 검사 제한 타이머 해제·실패 경로 정리 순서(서버 종료 후 폴더 삭제). 제품 코드 변경 없음, VERIFIED 변경 없음 | 미커밋 |
@@ -1273,6 +1276,16 @@
 - 실제 card 필드 검사 통과 후 JSON 전체에 13d 포함 여부 검사에서 실패. 랜덤 UUID id까지 검색하는 검사 오탐 가능성(해당 실행 원인 확정 아님). 제품/테스트 수정 안 함.
 - 완료 조건: 실패 응답의 필드별 원인 재현·검증 후 비공개 카드 유출을 정확히 검출하는 검사로 보완. 별도 서버 테스트 작업으로 수행. 근거: [6-2 보고서](table-mate-design-system.md).
 
+### FT-BUG-029 · 시간 갱신으로 인한 App 루트·게임 화면 리렌더링 (7-2-1)
+- P2 · **VERIFIED(2026-12-08 사용자 최종 승인 · Codex 독립 검증 PASS · 로컬 검증 범위 · 실기기 미측정)** · 2026-12-08 Claude Code 구현 · 기준 `1ea3831`. R656-03(전체 리렌더링)·R71-04의 렌더링 관련 개선은 이 항목으로 완료 처리(오디오 초기화는 7-2-2, 진단 로그는 7-2-3 범위로 미착수). 원 발견: R656-03(전체 리렌더링, decisions.md 6-5-6 후속 이월 목록에서 7단계로 이월), R71-04(7-2-1 지시서 기준, 저장소 문서에 원문 없음).
+- 원인(HEAD 코드·측정 확인): ① `useGameAudio`의 `now` 상태를 250ms마다 갱신 → 훅을 부르는 App `Screens`가 손이 없는 화면(로그인·홈·친구·전적·프로필·방 설정·대기실)까지 초당 4회 렌더. ② 같은 tick마다 연결이 없으면 `CardPresentation.restore`가 같은 내용의 새 상태를 내보내 추가 렌더(홈 30초 243회). ③ `GameScreen` 자체 250ms 시계(웹은 벽시계 초 경계, 네이티브는 매 tick)가 테이블·좌석 전체를 렌더(정적 게임 GameScreen 초당 5회).
+- 수정: `useGameAudio` 시간 상태 제거 — 시간 기반 효과음(차례 5초 경고·다음 판 셔플) 검사는 250ms마다 최신 클로저를 직접 호출하고, 손이 보이고 앱이 전경일 때만 돈다(복귀·새 스냅샷은 즉시 검사). `CardPresentation.restore`는 이미 보이는 상태와 같으면 아무것도 내보내지 않음. 신규 `hooks/useDisplayClock.ts`: 표시 값(남은 차례 초·다음 판 초·리버 째기 초·반응 쿨다운)을 렌더 시점 현재 시각으로 계산하고, 250ms 검사에서 표시 값이 바뀔 때만 다시 그림, 백그라운드에서는 그리지 않고 복귀 즉시 갱신. `GameScreen`이 이 훅 사용. 16ms 재생 tick·서버·UI·문구·애니메이션 속도·사운드 정책·memo 추가 없음.
+- 정확도: 표시 초는 값이 바뀐 뒤 250ms 안에 반영(웹은 기존 최대 약 1초 늦음 → 250ms, 네이티브는 기존과 같음). 턴 게이지·색은 정수 초 기준이라 같은 프레임을 그림.
+- 검증·측정: [testing.md 7-2-1](testing.md#2026-12-08-7-2-1-ft-bug-029-app-루트-렌더링-최적화-claude-code). 측정 스크립트 `scripts/measure-client-render.cjs`(7-2-6 재사용), 회귀 `apps/mobile/test/render-clock.test.cjs`.
+- 미검증: 실기기(iOS Safari·Android·설치형 PWA)·네이티브 앱·저사양 기기, Expo export 빌드 자체, 실제 탭 숨김 타이머 제한, React 개발 모드 측정.
+- 검증 자료 보존본: [verification/7-2-1](verification/7-2-1/README.md).
+- 완료(2026-12-08): Codex 독립 검증 PASS(관련 테스트 72/72·독립 검사 8/8·TypeScript·Expo web export·ABBA 5장면 재측정) + 사용자 최종 승인 → VERIFIED. 실제 모바일 개선은 FT-TEST-013 실기기 측정 전까지 확정하지 않음. 최종 수치·한계는 [testing.md 최종 요약](testing.md#7-2-1-최종-검증-요약마감-2026-12-08-ft-bug-029-verified).
+
 ## 9. 남은 작업 순서 (2026-12-03 사용자 결정, Codex 인계 기준)
 
 2026-12-07 사용자 최종 승인: A2 디자인과 실제 화면 적용을 확정하고 6단계 전체 디자인 작업을 완료 처리했다. FT-UI-034 VERIFIED(승인·로컬 검증 범위). 설치형 PWA 아이콘 갱신 및 네이티브 실기기 검증은 FT-TEST-013에 미실행 상태로 유지한다. 다음은 7단계 안정화·실기기이며 사용자 지시 후 시작한다. 기존 보류 결함·접근성·운영 정책 항목의 상태는 유지한다. 아래 6단계 목록은 완료된 작업 이력이다.
@@ -1285,6 +1298,8 @@
 - **6-6 FT-UI-034:** 브랜드 로고·앱 아이콘·PWA 아이콘·최종 디자인 검증 완료(VERIFIED). [승인·검증·관리 근거](brand-a2-implementation.md).
 - **7-1-1 FT-BUG-027 완료(2026-12-08 사용자 최종 승인, VERIFIED):** 칩 한도·방 단위 장애 격리·정산 확정과 전적 멱등 재처리. Codex 4회 독립 검증(r1~r3 FAIL → 보완, r4 PASS) 자료는 [보존본](verification/7-1-1/README.md).
 - **7-1 후속 정리(2026-12-08 사용자 승인·마감, FT-BUG-017·028 VERIFIED, FT-TEST-013 체크리스트 작성 VERIFIED·실기기 미실행, FT-OPS-013 VERIFIED(Actions 통과), [보존본](verification/7-1-followup/README.md)):** FT-BUG-017 UUID 문자열 검사 오탐 · FT-BUG-028 하트비트 타이밍 간헐 실패 · FT-OPS-013 CI `feature/**` 누락 · FT-TEST-013 실기기 체크리스트 갱신(7-1-1 정지 방·칩 한도 시나리오 추가) · FT-TEST-014 구버전 큰 전적 표시(7-5 호환성) · FT-OPS-014 두 SQLite 파일 일관 백업·복원 · FT-TEST-015 자정 경계 · FT-TEST-016 상태 복제·추가 저장 성능 측정 · 검증 스크립트 정식 검사기 편입 후보([보존본](verification/7-1-1/README.md#7-1-후속-정리에서-정식-검사기로-편입할-후보)).
+- **7-2-1 FT-BUG-029 완료(2026-12-08 사용자 최종 승인, VERIFIED · Codex 독립 검증 PASS):** App 루트(Screens) 시간 갱신 리렌더링 축소, R656-03·R71-04 렌더링 부분 완료. 실기기 미측정.
+- **7-2-2 오디오 초기화 최적화(대기):** 사용자 지시 후 착수. 7-2-3 진단 로그도 미착수.
 - **7단계 FT-TEST-013:** 안정화·실기기(FT-BUG-025 동일 닉네임 접근성 이름·FT-BUG-026 비교 슬롯 선택 상태 포함, iOS Safari·설치형 PWA·Android·저사양·터치 영역·스크린리더·OS 동작 줄이기·카드 공개 효과음 청취·기존 PWA 업데이트·카드 뒷면 렌더링·메모리·오프라인).
 - **8단계:** FT-ANIM-017 공통 버튼 터치음, FT-ANIM-018 전체 효과음 재생 정책(연속·동시·중첩·중단·재시작·우선순위, 카드 뒤집기 효과음 페이드아웃 검토, 웹/PWA·모바일 오디오 호환), FT-ANIM-019 배경 음악·UI 효과음의 ON/OFF 재생 연결 및 내부 gain·미리 듣기 검증. 현재 카드 공개 효과음의 이벤트 단위 재생은 유지.
 - **별도:** FT-UI-024 플레이어별 마지막 액션 표시(READY, 서버·프로토콜 변경은 별도 착수), FT-BUG-024 모바일 가로 최적화(DEFERRED, 출시 이후), FT-OPS-012 운영 방향과 인증 구현 차이(확인 필요), FT-OPS-002 007 SQL(BLOCKED, 미적용).
