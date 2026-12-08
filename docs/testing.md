@@ -1127,3 +1127,5 @@ Codex F71 최종 집중 재검증 PASS 확인 후 사용자 승인. 상태: FT-B
 | Codex | F71 최종 집중 재검증 | PASS | 하트비트 일반·지연 각 66/66, closeWatch 독립 3/3, 재시작 8/8(7.3초), settlement-commit 34/34, TypeScript·`git diff --check` PASS, 의도적 장애에서 자체 실패·자원 정리 |
 
 마감 시 재실행하지 않은 검사: 서버·모바일 전체, UUID, 엔진, SQL 정밀도, UI·브라우저 E2E. 미검증: GitHub Actions 실제 실행(push 후 확인), Linux 집중·심층 실행, 실기기 전 항목.
+
+GitHub Actions(마감 커밋 `025a047` push, 2026-12-08): Check project(47963449971) success — typecheck, 서버 514/514(심층 검사 미포함), 모바일 190/190, mobile export, Pages fixture build. Verify server image(47963449957) success — Compose 인증 환경 검사, 로컬 이미지 빌드, 설정 누락 거부, 동적 포트·health·재시작, 프록시 설정. 배포·레지스트리 push 단계 없음. FT-OPS-013 VERIFIED. 이 문서 갱신 커밋의 CI는 별도 실행(보고 참조).
