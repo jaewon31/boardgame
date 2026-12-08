@@ -1,0 +1,102 @@
+Table Mate 7-1-1 독립 검증 결과
+검증일: 2026-12-07 KST
+최종 판정: FAIL — 일반 게임·회귀 검사는 통과했지만 예외 후 부분 정산 저장과 지급 한도 우회가 재현됨.
+
+대상 및 보존
+- 원본: C:\Users\<user>\Desktop\boardgame
+- feature/seat-management / 48a84f6f4c78050ddb1972a6acb9ffc50ef92ae0 + 최신 미커밋 작업 트리.
+- 시작 칩 확정 정책: 최소 100, 기본 1,000, 최대 1,000,000, 10BB 이상.
+- 검증 사본: C:\Users\<user>\Documents\ChatGPT\앱\verify-711
+- AGENTS.md 및 HANDOFF, decisions, testing.md 관련 최신 기록 확인. FT-BUG-027 IMPLEMENTED.
+- 추적 파일 및 신규 chips.ts, chip-limits.test.ts, 기존 미추적 SQL을 포함한 575개 파일을 복사·비교: SHA-256 차이 0. .agents는 원본 읽기만 하고 복사/편집하지 않음. 원본 HEAD/status 불변.
+- 제품 코드/문서 편집, commit, push, 배포, 운영 서버/DB 접근 없음. 추가 재현 검사와 결과는 검증 사본에만 작성.
+
+발견 사항
+R711-01 / P1 높음 / 부분 정산 예외를 복구 가능한 방 오류로 저장
+- 원본 위치: apps/server/src/holdem/hand.ts:351,355,369; apps/server/src/lobby.ts:576,598,602,669.
+- finish()가 평가·지급 완료 전에 street='complete', actorIndex=-1, deadline=null로 바꾼다. 이후 평가나 지급 중 예외가 나면 guarded -> roomFailed -> broadcast -> persist가 그 상태를 저장한다. 롤백, 정산 완료 검증, 치명 오류 승격이 없다.
+- 독립 장애 주입: 2명 각 1,000칩 올인. 실제 finish()의 평가 단계에서 hole 읽기에 예외를 한 번 주입했다. 제품 소스는 수정하지 않고 검사 프로세스의 prototype만 일시 교체했다.
+- 관찰: turn_timeout 오류 1건, hand.street=complete, handStack=0, payouts=[], 저장된 멤버 총량=0, lobby.healthy()=true. 이후 정상 standUp 동기화에도 총량 0. 지급되지 않은 팟이 완료 핸드에 남아 정상 복구/중복 정산 방지 경로로는 지급되지 않는다.
+- 이 결과는 정상 덱 플레이에서 자연발생한 오류가 아니라, 사용자가 요구한 '상태 일부 변경 후 예외' 장애 주입 결과다. 2,000 정상 핸드에서는 발생하지 않았다. 그러나 모든 예외를 recoverable로 분류하는 현재 안전성 주장을 반증한다.
+- 필요 수정: 정산의 원자성 확보 또는 검증된 체크포인트 롤백. 불변식이 깨진 방은 오염 상태를 저장하거나 정상 행동으로 재개하지 않도록 구분. 단순 catch/로그 강화만으로 해결되지 않는다.
+- 근거: independent-faults.test.mjs, faults.log의 partial-settlement / after-normal-sync.
+
+R711-02 / P2 중간 / 보류 리바이를 누적 paidIn 한도에서 제외
+- 위치: apps/server/src/chips.ts:42; apps/server/src/rebuy.ts:50,96,102,139,147,157.
+- chipGrantRefusal은 paidIn + amount만 검사한다. 승인 후 진행 중 핸드에는 pendingRebuy만 증가하고 paidIn은 applyPendingRebuys 때 증가한다.
+- 재현: paidIn=999,999,999,999,900인 플레이어에게 같은 핸드 중 100칩씩 두 번 승인. 두 호출 모두 ok=true; 핸드 후 paidIn=1,000,000,000,000,100으로 승인된 상한을 100 초과한다. 방장 직접 지급 경로로 재현했으며 일반 멤버 승인도 같은 검사와 보류 적립 경로를 쓴다.
+- 단일 스레드 실행으로 승인 자체는 순차 처리되지만, 순차 처리만으로 이 누락을 막지 못한다. 개인별 승인된 미적용 지급까지 포함하여 검사할 필요가 있다.
+- 테이블 총량 검사는 pendingRebuy를 포함하여 동일 문제가 없었다. 별도 승인 경쟁 검사에서 남은 여유 10칩을 겨냥한 두 10칩 요청 중 첫 승인만 성공했다.
+- 근거: repro.mjs / repro.log, independent-boundaries.test.mjs / boundaries.log.
+
+R711-03 / P2 중간 / 누적 전적 합계의 안전 정수 범위 미보장
+- 위치: apps/server/src/FriendStatsStore.ts:18,30,32; apps/server/src/friendStatsApi.ts:64,72; apps/server/src/lobby.ts:656; packages/shared/src/settings.ts:32.
+- SQLite account_results.net_chips는 INTEGER이고 개별 기록은 Number.isSafeInteger로 검사한다. 하지만 compare의 SUM 결과는 JavaScript 안전 정수 범위를 넘을 수 있다. 개인의 한 칩 세션 paidIn 상한은 여러 세션·평생 비교 전적을 제한하지 않는다. 여러 참가자의 paidIn 10개만 합해도 10^16 수준으로 안전 범위를 넘는다. 현재 UI가 이 합산을 직접 수행한다고 주장하는 것은 아니다.
+- 실제 로컬 메모리 SQLite 재현: 91,000개의 핸드에 각각 +99,999,999,999 / -99,999,999,999 기록. 각 값은 테이블 한도 미만이고 기록은 모두 성공. compare는 합계 9,099,999,999,909,000을 읽다가 ERR_OUT_OF_RANGE로 실패. API는 이를 STATS_UNAVAILABLE 503으로 응답하는 구조다. 정상 서비스 데이터나 운영 DB를 사용하지 않았다.
+- 일일 row.netChips += delta도 별도 한도가 없다. 칩 초기화가 daily를 초기화하지 않아 '일일 합계도 ±(10^15+10^11) 안'이라는 공통 설정 주석은 보장되지 않는다. 일일 한계 도달을 실제 91,000핸드 로비로 재생한 것은 아니며 코드상 범위 분석이다.
+- 필요 수정: 평생/일일 집계에 대한 별도 정밀도 정책(BigInt/정확한 문자열 전송 등)과 경계 검증. 단순 개인 paidIn 상한만으로 충분하지 않다. 기존 집계 구조의 한계이며 이번 범위 확대로 함께 다뤄야 할 검증 항목이다.
+- 근거: repro.mjs / repro.log.
+
+추가 관찰 — 재시작 시 실패 재시도
+- lobby.ts:145의 fault는 메모리 전용이고 체크포인트에 저장되지 않는다.
+- 같은 deck 실패를 유지한 채 종료·복원·두 사람 재접속: 재시작 전 1회, 후 1회, 총 2회 next_hand 실패. 프로세스 내 무한 반복은 없었다. 재시작까지 동일 실패 억제가 요구된다면 추가 설계가 필요하다. 현재 구현의 명시적 메모리 전용 동작이므로 별도 P1으로 분류하지 않았다.
+
+독립 엔진 검사
+- 7-1의 tablemate-7-1-audit-210a9409/engine.mjs를 재사용. 독립 contribution-level 지급액 계산을 보존했고 제품 potStructure/finish를 정답 계산에 호출하지 않았다. 족보 평가기는 기존 검사와 동일하게 제품 evaluate를 공유한다(족보 판정 자체의 완전 독립 오라클은 아님).
+- seed=710048, 2,000핸드, 20,163액션, 체크포인트 복원 5,120회.
+- 100만 초과 및 10억 이상 스택, 불균등 스택, 10인, 테이블 총량 정확히 100,000,000,000인 500핸드 포함.
+- 다중 팟 1,800핸드, 최대 9팟, 분할 팟 659개, 홀수 칩 팟 141개, 초과 베팅 반환 1,391건. 최대 시작 스택 99,188,218,369.
+- 단계별 stack+pot 보존, stack/roundBet/totalBet/pot 안전 정수, 종료 시 지급액 독립 계산 일치, 팟/환불/지급액 안전 정수, 종료 후 timeout 재호출 상태 불변 통과.
+- 전체 숫자 필드(시간·족보 점수 포함)를 재귀 검사한 것은 아니며 칩 관련 필드를 검사했다.
+- 근거: engine.mjs / engine.json / engine.log.
+
+서버 장애 격리
+- 기존 새 테스트: A 다음 핸드 deck 실패 시 B 정상 액션·자동 다음 핸드, A 상태/칩 보존, 무한 재시도 없음, 칩 변화 후 A 복구 통과.
+- 독립 주입 5종: turn_timeout, offline_grace, seat_hold, membership_expiry, restart_recovery 각각 해당 where 오류 기록과 healthy=true 확인.
+- 주입 지점은 각 타이머가 호출하는 실제 syncGame 내 skipDisconnectedSqueeze이며 전체 타이머 본문/모든 변이 지점을 전수 주입한 것은 아니다. 회원 만료는 관전자 제거 후 동기화 경로를 검사했다.
+- 2초 연결 종료 유예 경로는 동일 로직을 짧은 테스트 옵션 100ms로 검사했다. 실시간 2초와 실네트워크 손실 조합은 미검증.
+- 저장 실패는 기존 chip-limits.test의 onFatal 1회, healthy=false, recoverable room_error 미발행 검사 통과. 일반 정산 예외 안전성은 R711-01로 실패.
+- startNextHand는 새 HoldemHand 생성 후 주요 메타데이터를 교체하지만 앞의 applyRebuys는 선행 상태 변경이다. 주어진 정상 경로에서는 이미 syncGame에서 지급되는 구조이며, 이를 포함한 모든 예외의 완전 트랜잭션성을 입증한 것은 아니다.
+
+기존 저장본 및 칩 유입 정책
+- 신규 테스트의 10억 초과 체크포인트/재시작 및 기존 상한 초과 잔액 유지 통과.
+- 독립 검사: 200,000,000,000칩 기존 잔액으로 복원, 시작 및 신규 지급·신규 입장 거절, 멤버십 만료 후 ledger 이동, 동일 계정 재입장 시 동일 ID/잔액 복구 및 ledger 소비, 재착석·퇴석 보존, 다른 두 멤버 정상 진행, resetChips 후 모든 멤버 1,000칩 및 정상 시작 통과.
+- 테이블 합산은 멤버 스택 + 승인 보류 지급 + 현재 chipRevision의 보관 잔액 + 미완료 핸드 totalBet. 완료 핸드 totalBet을 다시 합하지 않는다. 아직 승인되지 않은 요청은 칩으로 계산하지 않고 승인 때 재검사한다.
+- 새 칩 거절과 기존 잔액 보존 정책은 유지되며 임의 절삭은 발견하지 않았다. 안전 정수 자체를 넘는 손상 저장값 전체의 복구는 검증하지 않았다.
+
+시작 칩 및 화면
+- 서버·클라이언트·공통 상수 최대 1,000,000 일치. 최소 100은 10BB 조건도 동시에 충족해야 함(기본 BB20이면 실질 최소 200). 기본 시작 1,000 유지.
+- 999,999 / 1,000,000 허용, 1,000,001 거절. 생성·설정 변경 및 기존 기본/저장본 테스트 통과.
+- maxRebuy 미설정이면 startingChips 연동. 1회 최대 리바이 1,000,000,000 및 방장 승인 정책 유지.
+- 10인 각각 1,000,000 지급 -> 일반 핸드 -> 자동 다음 핸드 전원 올인 총 10,000,000 보존 통과.
+- RoomSettingsEditor 7자리 입력, 8번째 자리 제한, 1,000,001 오류, 1,000,000/999,999 저장 검증 통과.
+- Chrome 158에서 320x740 / 360x740 직접 렌더 측정 및 스크린샷 확인. 안내/입력/오류 좌우 잘림·겹침 없음. 오류는 320에서 34px 두 줄, 360에서 17px 한 줄. 전체 디자인·브랜드 검사는 반복하지 않았다.
+- 테이블 상한 10^11은 Number 안전 정수의 약 1/90,000이며 정상 핸드 내 합산에 충분한 여유가 있다. 시작 칩 10^6과도 충돌하지 않는다. 개인 paidIn=10^15 자체와 정상 stack-paidIn은 안전하지만 전적 합계 보장은 별도다.
+- SQLite 단일 핸드 INTEGER와 JSON 체크포인트의 이번 정상 칩값은 정확히 왕복 가능. Supabase 저장소 SQL/전적 API에서 실제 칩 전적은 로컬 SQLite, Supabase는 친구 비교 권한 RPC인 구조를 확인. 운영 스키마와의 일치 확인은 금지 범위라 하지 않았다.
+
+테스트 신뢰성 및 기존 간헐 결함
+- chip-limits.test.ts는 최초 12개 + 시작 칩 확장 3개로 현재 15개이며 전부 통과.
+- WS 관측, 실제 타이머, 메모리 저장본 복원으로 주요 결함을 재현하는 유효한 검사다. 예외가 프로세스 밖으로 탈출하면 Node test runner가 실패하는 구조이다.
+- 단, deck 생성 전 실패만으로 부분 정산 안전성을 대표할 수 없다. paidIn 경계 검사에는 같은 멤버의 보류 지급 합산 사례가 빠졌고, 테이블 한도 테스트의 'approval-time' 부분은 이미 가득 찬 상태의 요청 거절이어서 대기 중 두 요청 경합 자체는 검증하지 않는다. 독립 검사로 보완했다.
+- 400핸드 fuzz는 보존/합계 검사로 유효하지만 지급 대상·금액의 독립 오라클은 아니다. 이번 2,000핸드 검사에서 기존 독립 오라클을 유지했다.
+- invite.test.ts:16의 100001=false를 true로 바꾸고 1000001=false를 추가한 것은 승인 정책 변경에 맞는다. 기존 거절 조건을 임의 약화한 것이 아니다. 기존 검사 삭제/무력화는 발견하지 않았다.
+- runout.test.ts:39,40: JSON 전체 문자열에 '13d'가 없는지 검사하여 hand.id가 이를 포함해도 실패한다. crypto.randomUUID를 0000013d-0000-4000-8000-000000000000으로 고정한 독립 preload로 해당 검사 실패 재현. card=null 검사는 통과한 뒤 문자열 검사에서 실패하므로 카드 유출 증거가 아니다. 원본 미수정. 근거 force-id.mjs / runout-forced.log.
+- mobile-client.test.ts:40,44,45: heartbeat 20ms/timeout100ms/retry150ms 환경에서 220ms 뒤 requests===2를 단정한다. 잘못된 pong에 의해 재연결이 계속되므로 정확히 두 요청인 시간 구간만 통과한다. 일반 전체 실행에서는 통과했으나 독립 preload로 검사 대기 콜백 220ms를 800ms에 실행시키면 requests=4로 실패 재현. 실제 CPU 지연을 그대로 재현한 것이 아니라 관측 시점 의존성을 제어해 재현한 것이다. 원본 미수정. 근거 delay-test-wait.mjs / heartbeat-forced.log. 단순 재실행 통과로 해결 처리하지 않음.
+
+실행 결과
+- TypeScript mobile/server/shared: PASS (typecheck-final.log)
+- 서버 전체: 443/443 PASS (server-clean.log)
+- 모바일 전체: 187/187 PASS (mobile-verified.log)
+- 신규 칩/시작 칩: 15/15 PASS (chips-final.log)
+- 독립 엔진: 2,000 PASS (engine.json)
+- 독립 타이머 5종: 예외 포착 PASS. 부분 정산 재현 1종: 결함 확인 (faults.log의 test pass는 결함 재현 assertion 성공을 뜻함)
+- 독립 승인 경쟁/기존 저장본/재시작 재시도: 3/3 관찰 확인 (boundaries.log)
+- 좌석 E2E PASS, 정원 27 PASS, 메뉴/승인 53/53 PASS, 게임 E2E PASS, 베팅 34 PASS, 입력 브라우저 PASS.
+- 결과 파일: seat-final.log, capacity-final.log, approval-final.log, game-final.log, betting-final.log, input-final.log, settings-layout.log.
+- 초기 검증 사본에는 Node workspace 연결과 apps/server의 ws 의존성이 누락되어 import 단계에서 실패했다. 원본과 동일한 로컬 설치 의존성과 검증 사본 내 shared junction으로 바로잡은 뒤 위 최종 실행을 수행했다. 초기 환경 실패는 제품 결함으로 세지 않았다. 최종 서버/TypeScript/E2E는 제품 소스 변경 없이 실행했다.
+
+미검증/한계 및 후속
+- Android/iOS 실기기, 실제 모바일 키보드/IME·PWA, 운영 DB·실서버, 스테이징·배포, 장기 네트워크 부하, 모든 내부 변이 지점의 fault injection은 미검증.
+- 320/360은 Chrome 에뮬레이션이며 네이티브 검증으로 승격하지 않음. 새 큰 칩 값의 모든 UI 표면을 시각 전수 검사하지 않았음.
+- 전체 UI 디자인/브랜드 에셋 검사 제외. 제품 게임 정책을 수정하지 않았음.
+- 추가 수정 필요: R711-01과 R711-02 우선, R711-03 집계 정밀도 정책 보완. 기존 간헐 검사 두 건은 별도 테스트 결함으로 정밀화 필요. 수정 후 해당 재현 검사와 정상 회귀 재검증 전 PASS로 승인하기 어려움.

@@ -1,0 +1,1 @@
+const fs=require('node:fs');let s=fs.readFileSync('independent-boundaries.test.mjs','utf8').replaceAll('true,100,()=>true','true,()=>true,100').replace("a.peer.send({type:'resetChips'","a.peer.clear();a.peer.send({type:'resetChips'");fs.writeFileSync('independent-boundaries.test.mjs',s);

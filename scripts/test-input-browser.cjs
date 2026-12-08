@@ -38,6 +38,11 @@ const {chromium}=require(path.join(root,'.qa-web/node_modules/playwright'));
  await page.getByRole('textbox',{name:'리바이 1회 최대',exact:true}).press('Enter');
  await page.waitForFunction(()=>actions.length===1);
  assert.deepEqual(await page.evaluate(()=>actions[0]),{startingChips:1200,smallBlind:10,bigBlind:20,turnSeconds:35,maxRebuy:1100});
+ // 7-1-1 (FT-BUG-027): starting chips up to 1,000,000 — 7 digits fit, the 8th is not taken, 1,000,001 is refused on the client.
+ await page.goto(url+'?screen=settings');{const start=page.getByRole('textbox',{name:'시작 칩',exact:true});await start.fill('');await start.pressSequentially('10000001');assert.equal(await start.inputValue(),'1000000');
+ await start.press('Enter');await page.waitForFunction(()=>actions.length===1);assert.equal(await page.evaluate(()=>actions[0].startingChips),1000000);}
+ await page.goto(url+'?screen=settings');{const start=page.getByRole('textbox',{name:'시작 칩',exact:true});await start.fill('1000001');await start.press('Enter');await page.getByText('100~1,000,000칩, 빅 블라인드의 10배 이상이어야 해요.').waitFor();assert.equal(await page.evaluate(()=>actions.length),0);
+ await start.fill('999999');await start.press('Enter');await page.waitForFunction(()=>actions.length===1);assert.equal(await page.evaluate(()=>actions[0].startingChips),999999);}
  await page.goto(url);await page.getByRole('button',{name:'레이즈 금액 선택'}).click();const amount=page.getByRole('textbox',{name:'레이즈 총 금액'});await amount.fill('120');await page.waitForTimeout(1250);assert.equal(await amount.inputValue(),'120');assert.equal(await amount.evaluate(el=>el===document.activeElement),true);await amount.press('Backspace');assert.equal(await amount.inputValue(),'12');await amount.press('Enter');assert.equal(await amount.isVisible(),true);assert.equal(await page.evaluate(()=>actions.length),0);await amount.fill('140');await amount.press('Enter');assert.equal(await page.evaluate(()=>actions.length),0,'6-4-3 A: Enter only closes the keyboard');assert.equal(await amount.inputValue(),'140');await page.getByRole('button',{name:'레이즈 140 확정'}).click();assert.deepEqual(await page.evaluate(()=>actions),[['raise',140]]);
  await page.screenshot({path:path.join(out,'desktop.png')});
  for(const viewport of [{width:390,height:844},{width:844,height:390}]){

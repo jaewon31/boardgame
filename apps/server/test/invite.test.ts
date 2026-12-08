@@ -11,7 +11,9 @@ test('room setting boundaries and custom blind minimum raises survive restoratio
   assert.equal(validRoomSettings(DEFAULT_SETTINGS),true);
   assert.equal(validRoomSettings({startingChips:100000,smallBlind:5000,bigBlind:10000,turnSeconds:120}),true);
   assert.equal(validRoomSettings({...DEFAULT_SETTINGS,turnSeconds:9}),false);
-  assert.equal(validRoomSettings({...DEFAULT_SETTINGS,startingChips:100001}),false);
+  // 7-1-1 (FT-BUG-027): starting chips 100~1,000,000.
+  assert.equal(validRoomSettings({...DEFAULT_SETTINGS,startingChips:100001}),true);
+  assert.equal(validRoomSettings({...DEFAULT_SETTINGS,startingChips:1000001}),false);
   let hand=new HoldemHand([{id:'a',nickname:'A',stack:5000},{id:'b',nickname:'B',stack:5000}],{smallBlind:50,bigBlind:100,turnMs:45000});
   assert.equal(hand.legalFor('a')?.minRaiseTo,200);
   hand.act('a','call'); hand.act('b','check');

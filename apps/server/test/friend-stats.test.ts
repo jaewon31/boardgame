@@ -9,11 +9,14 @@ import {FriendStatsStore} from '../src/FriendStatsStore.ts';
 import {friendStatsApi} from '../src/friendStatsApi.ts';
 import {createAppServer} from '../src/http.ts';
 const a='00000000-0000-0000-0000-000000000001',b='00000000-0000-0000-0000-000000000002',c='00000000-0000-0000-0000-000000000003';
-test('shared-hand statistics survive restart and ignore replay; split and multiway pots count explicitly',()=>{
+test('shared-hand statistics survive restart, accept an identical replay and refuse a different one; split and multiway pots count explicitly',()=>{
  const dir=mkdtempSync(join(tmpdir(),'boardgame-stats-')),path=join(dir,'stats.sqlite');let db=new FriendStatsStore(path);
  try{
    db.record('one',[{accountId:a,netChips:100,won:true},{accountId:b,netChips:-60,won:false},{accountId:c,netChips:-40,won:false}]);
-   db.record('one',[{accountId:a,netChips:9999,won:true},{accountId:b,netChips:9999,won:true}]);
+   // R711-R2-01: the identical result again (any order) changes nothing; a different result is a conflict, never ignored.
+   db.record('one',[{accountId:c,netChips:-40,won:false},{accountId:a,netChips:100,won:true},{accountId:b,netChips:-60,won:false}]);
+   assert.throws(()=>db.record('one',[{accountId:a,netChips:9999,won:true},{accountId:b,netChips:9999,won:true}]),(e:Error&{code?:string})=>e.code==='STATS_CONFLICT');
+   assert.throws(()=>db.record('one',[{accountId:a,netChips:100,won:true},{accountId:b,netChips:-60,won:false}]),(e:Error&{code?:string})=>e.code==='STATS_CONFLICT','a missing player is a different result');
    db.record('split',[{accountId:a,netChips:0,won:true},{accountId:b,netChips:0,won:true}]);
    db.record('other',[{accountId:a,netChips:-50,won:false},{accountId:c,netChips:50,won:true}]);
    assert.deepEqual(db.compare(a,b),{hands:2,mine:{wins:2,netChips:100},friend:{wins:1,netChips:-60}});

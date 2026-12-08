@@ -4,12 +4,12 @@ import { font } from '../design/tokens';
 import { useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MAX_REBUY_CHIPS, rebuyLimit, validRoomSettings, type RoomSettings } from '@boardgame/shared';
+import { MAX_REBUY_CHIPS, MAX_STARTING_CHIPS, MIN_STARTING_CHIPS, rebuyLimit, validRoomSettings, type RoomSettings } from '@boardgame/shared';
 import { ActionButton } from './ActionButton';
 import { GemSurface } from '../design/GemSurface';
 import { MetalLabelButton } from '../design/MetalIcon';
 const fields = [
-  { key: 'startingChips', title: '시작 칩', note: '100~100,000 · 빅 블라인드의 10배 이상', presets: [1000, 5000, 10000] },
+  { key: 'startingChips', title: '시작 칩', note: `${MIN_STARTING_CHIPS}~${MAX_STARTING_CHIPS.toLocaleString('en-US')} · 빅 블라인드의 10배 이상`, presets: [1000, 5000, 10000] },
   { key: 'smallBlind', title: '스몰 블라인드', note: '1 이상 · 빅 블라인드보다 작게', presets: [10, 25, 50] },
   { key: 'bigBlind', title: '빅 블라인드', note: '스몰 블라인드보다 크게 · 최대 10,000', presets: [20, 50, 100] },
   { key: 'turnSeconds', title: '차례당 제한 시간', note: '10~120초 · 리버 째기 시간은 별도', presets: [15, 30, 60] },
@@ -19,6 +19,21 @@ export function settingsLabel(s: RoomSettings) { return s.startingChips.toLocale
 /** Same rule as the server: any change other than the rebuy limit resets everyone's chips (and the chip ranking). */
 export const resetsChips = (initial: RoomSettings, values: Record<string, string>) =>
   (['startingChips', 'smallBlind', 'bigBlind', 'turnSeconds'] as const).some(k => String(initial[k]) !== values[k]);
+type SettingsKey = typeof fields[number]['key'];
+/** Client-side field check; same ranges as the shared validRoomSettings (the server decides). */
+export function settingsFieldError(key: SettingsKey, values: Record<string, string>) {
+  const value = Number(values[key]);
+  if (!/^\d+$/.test(values[key] ?? '') || !Number.isSafeInteger(value)) return '정수를 입력해 주세요.';
+  switch (key) {
+    case 'startingChips': return value < MIN_STARTING_CHIPS || value > MAX_STARTING_CHIPS || value < 10 * Number(values.bigBlind) ? `${MIN_STARTING_CHIPS}~${MAX_STARTING_CHIPS.toLocaleString('en-US')}칩, 빅 블라인드의 10배 이상이어야 해요.` : '';
+    case 'smallBlind': return value < 1 || value >= Number(values.bigBlind) ? '1 이상이고 빅 블라인드보다 작아야 해요.' : '';
+    case 'bigBlind': return value <= Number(values.smallBlind) || value > 10000 ? '스몰 블라인드보다 크고 10,000 이하여야 해요.' : '';
+    case 'turnSeconds': return value < 10 || value > 120 ? '10~120초를 입력해 주세요.' : '';
+    case 'maxRebuy': return value < 1 || value > MAX_REBUY_CHIPS ? '리바이 한도 범위를 확인해 주세요.' : '';
+  }
+}
+/** Input length: enough digits for the largest legal value of the field. */
+const fieldMaxLength = (key: SettingsKey) => key === 'maxRebuy' ? String(MAX_REBUY_CHIPS).length : key === 'startingChips' ? String(MAX_STARTING_CHIPS).length : 6;
 export function RoomSettingsEditor({ initial, onSave, onClose, existingRoom, capacity }: { initial: RoomSettings; onSave: (settings: RoomSettings) => void | Promise<void>; onClose: () => void;
   /** Editing a running room (not creating one): warn before a save that resets chips. */ existingRoom?: boolean; capacity?: { value: number; onChange?: (value: number) => void } }) {
   const insets = useSafeAreaInsets();
@@ -29,17 +44,7 @@ export function RoomSettingsEditor({ initial, onSave, onClose, existingRoom, cap
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [attempted, setAttempted] = useState(false);
-  function fieldError(key: typeof fields[number]['key']) {
-    const value = Number(values[key]);
-    if (!/^\d+$/.test(values[key]) || !Number.isSafeInteger(value)) return '정수를 입력해 주세요.';
-    switch (key) {
-      case 'startingChips': return value < 100 || value > 100000 || value < 10 * Number(values.bigBlind) ? '100~100,000칩, 빅 블라인드의 10배 이상이어야 해요.' : '';
-      case 'smallBlind': return value < 1 || value >= Number(values.bigBlind) ? '1 이상이고 빅 블라인드보다 작아야 해요.' : '';
-      case 'bigBlind': return value <= Number(values.smallBlind) || value > 10000 ? '스몰 블라인드보다 크고 10,000 이하여야 해요.' : '';
-      case 'turnSeconds': return value < 10 || value > 120 ? '10~120초를 입력해 주세요.' : '';
-      case 'maxRebuy': return value < 1 || value > MAX_REBUY_CHIPS ? '리바이 한도 범위를 확인해 주세요.' : '';
-    }
-  }
+  const fieldError = (key: SettingsKey) => settingsFieldError(key, values);
   async function save() {
     if (savingRef.current) return;
     const settings = Object.fromEntries(fields.map(f => [f.key, Number(values[f.key])])) as unknown as RoomSettings;
@@ -68,7 +73,7 @@ export function RoomSettingsEditor({ initial, onSave, onClose, existingRoom, cap
               <Text style={styles.note}>{field.note}</Text>
               <TextInput accessibilityLabel={field.title} editable={!saving} value={values[field.key]}
                 onChangeText={v => { setValues(old => ({ ...old, [field.key]: Platform.OS === 'web' ? v : v.replace(/[^0-9]/g, '') })); setError(''); }}
-                keyboardType="number-pad" returnKeyType="done" onSubmitEditing={save} maxLength={field.key === 'maxRebuy' ? 10 : 6} style={styles.input} />
+                keyboardType="number-pad" returnKeyType="done" onSubmitEditing={save} maxLength={fieldMaxLength(field.key)} style={styles.input} />
               {!!problem && <Text accessibilityRole="alert" style={styles.error}>{problem}</Text>}
               <View style={styles.row}>{field.presets.map(v => <GemSurface matte="normal" tone="neutral" key={v} disabled={saving}
                 selected={values[field.key] === String(v)} accessibilityState={{ selected: values[field.key] === String(v) }}

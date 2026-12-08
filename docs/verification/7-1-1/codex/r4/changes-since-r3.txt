@@ -1,0 +1,7 @@
+apps/server/src/lobby.ts
+apps/server/test/settlement-commit.test.ts
+docs/ai/HANDOFF.md
+docs/decisions.md
+docs/DEVELOPMENT_CHECKLIST.md
+docs/PROJECT_STATUS.md
+docs/testing.md

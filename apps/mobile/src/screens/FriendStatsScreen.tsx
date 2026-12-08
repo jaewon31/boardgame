@@ -8,8 +8,11 @@ import { getServerUrl } from '../services/serverUrl';
 import { ActionButton } from '../components/ActionButton';
 import { AnimalAvatar } from '../components/AnimalAvatar';
 import { animalFor } from '../services/playerPanel';
+import { chipSign, signedChips } from '../services/chipText';
+import { exactNetChips } from '@boardgame/shared';
 
-type RecordLine = { wins: number; netChips: number };
+/** R711-03: netChips within the safe integer range, else the exact netChipsText (older servers: netChips only). */
+type RecordLine = { wins: number; netChips?: number; netChipsText?: string };
 interface Stats { hands: number; mine: RecordLine; friend: RecordLine }
 interface Props {
   friendId: string;
@@ -22,7 +25,6 @@ interface Props {
   onClose: () => void;
   onChangeTarget?: (index: 0 | 1) => void;
 }
-const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString();
 
 function Metric({ title, values, ratios, amounts }: {
   title: string; values: [string, string]; ratios?: [number, number]; amounts?: [number, number];
@@ -117,7 +119,7 @@ export function FriendStatsScreen({ friendId, name, firstId, firstName = '나', 
         {!hands || !first || !second ? <Text style={styles.note}>아직 함께한 기록이 없어요. 같은 방에서 한 판을 끝내면 여기에 쌓여요.</Text> : <>
           <Metric title="팟 획득 횟수" values={[`${first.wins.toLocaleString()}회`, `${second.wins.toLocaleString()}회`]} ratios={ratios} />
           <Metric title="팟 획득률" values={ratios.map(r => `${(r * 100).toFixed(1)}%`) as [string, string]} ratios={ratios} />
-          <Metric title="칩 순손익" values={[signed(first.netChips), signed(second.netChips)]} amounts={[first.netChips, second.netChips]} />
+          <Metric title="칩 순손익" values={[signedChips(exactNetChips(first), ''), signedChips(exactNetChips(second), '')]} amounts={[chipSign(exactNetChips(first)), chipSign(exactNetChips(second))]} />
         </>}
         <Text style={styles.note}>함께한 판만 집계해요. 나눈 팟은 둘 다 획득으로 세요(일대일 승률과 다름). 칩 순손익은 각자의 전체 손익이에요.</Text>
       </>}

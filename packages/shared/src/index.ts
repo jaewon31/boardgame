@@ -1,7 +1,8 @@
 export { evaluate } from './handEvaluation.ts';
 export { TABLE_SEAT_COUNT, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from './capacity.ts';
 import type { RoomSettings } from './settings.ts';
-export { DEFAULT_SETTINGS, validRoomSettings, SETTINGS_HELP, MAX_REBUY_CHIPS, rebuyLimit } from './settings.ts';
+export { exactNetChips, netChipsWire } from './chipTotals.ts';
+export { DEFAULT_SETTINGS, validRoomSettings, SETTINGS_HELP, MAX_REBUY_CHIPS, MIN_STARTING_CHIPS, MAX_STARTING_CHIPS, MAX_TABLE_CHIPS, MAX_PAID_IN_CHIPS, rebuyLimit } from './settings.ts';
 export type { RoomSettings } from './settings.ts';
 import type { Card, HandReview, HoldemView, PokerAction } from './holdem.js';
 export type { HandReview, HandReviewEvent, HandReviewAction, Card, HoldemView, LegalActions, PokerAction, HandPlayer } from './holdem.js';
@@ -76,7 +77,13 @@ export interface SeatRequestView {
 export interface SeatNotice { requestId: string; seat: number; approved: boolean; at: number }
 
 export interface DailyResult {
-  playerId: string; nickname: string; hands: number; wins: number; netChips: number;
+  playerId: string; nickname: string; hands: number; wins: number;
+  /**
+   * Today's exact net chips (FT-BUG-027, R711-03). Within the safe integer range it is `netChips`, as before;
+   * beyond it a JSON number cannot hold it exactly, so `netChipsText` carries the exact decimal instead
+   * (`netChips` absent). Never rounded.
+   */
+  netChips?: number; netChipsText?: string;
 }
 export interface LobbyRoom {
   handReviews?: HandReview[];

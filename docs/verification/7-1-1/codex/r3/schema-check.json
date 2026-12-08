@@ -1,0 +1,20 @@
+{
+  "same": true,
+  "schema": [
+    {
+      "type": "table",
+      "name": "account_results",
+      "sql": "CREATE TABLE account_results(hand_id TEXT NOT NULL REFERENCES recorded_hands(id),account_id TEXT NOT NULL,net_chips INTEGER NOT NULL,won INTEGER NOT NULL CHECK(won IN(0,1)),PRIMARY KEY(hand_id,account_id))"
+    },
+    {
+      "type": "table",
+      "name": "recorded_hands",
+      "sql": "CREATE TABLE recorded_hands(id TEXT PRIMARY KEY)"
+    },
+    {
+      "type": "index",
+      "name": "result_account",
+      "sql": "CREATE INDEX result_account ON account_results(account_id,hand_id)"
+    }
+  ]
+}

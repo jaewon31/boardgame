@@ -1,0 +1,14 @@
+apps/server/src/FriendStatsStore.ts
+apps/server/src/holdem/hand.ts
+apps/server/src/lobby.ts
+apps/server/test/friend-stats.test.ts
+apps/server/test/quarantine-leave.test.ts
+apps/server/test/settlement-commit.test.ts
+apps/server/test/settlement-faults.test.ts
+apps/server/test/stats-precision.test.ts
+apps/server/test/support/crash-server.ts
+docs/ai/HANDOFF.md
+docs/decisions.md
+docs/DEVELOPMENT_CHECKLIST.md
+docs/PROJECT_STATUS.md
+docs/testing.md

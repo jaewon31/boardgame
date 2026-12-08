@@ -1,8 +1,32 @@
 import { DatabaseSync } from 'node:sqlite';
+import { netChipsWire } from '@boardgame/shared';
 import { mkdirSync, chmodSync } from 'node:fs';
 import { dirname } from 'node:path';
 export interface AccountResult {accountId:string;netChips:number;won:boolean}
-export interface FriendStats {hands:number;mine:{wins:number;netChips:number};friend:{wins:number;netChips:number}}
+/**
+ * FT-BUG-027 (R711-03): a lifetime net total is summed exactly (BigInt). Within the safe integer range it is
+ * sent as `netChips` exactly as before; beyond it a JSON number cannot hold it, so `netChipsText` carries the
+ * exact decimal and `netChips` is left out (never rounded).
+ */
+export interface StatsLine {wins:number;netChips?:number;netChipsText?:string}
+export interface FriendStats {hands:number;mine:StatsLine;friend:StatsLine}
+/** Exact chip total as the wire form described on FriendStats. */
+export function chipLine(wins:number,net:bigint):StatsLine{
+  return {wins,...netChipsWire(net)};
+}
+/** Rows per partial SQL sum: each stored result is a safe integer, so 1,000 of them stay inside SQLite's 64-bit SUM. */
+const SUM_CHUNK=1000;
+/**
+ * R711-R2-04: the partial-sum group of a rowid, floor(rowid / SUM_CHUNK). SQLite's integer division truncates
+ * toward zero, so rowid/1000 alone would put -999..999 (1,999 rowids) into group 0; flooring keeps every group
+ * at exactly SUM_CHUNK consecutive rowids whatever their sign (no overflow: rowid+1 only for negative rowids).
+ */
+export const SUM_GROUP=`CASE WHEN a.rowid>=0 THEN a.rowid/${SUM_CHUNK} ELSE (a.rowid+1)/${SUM_CHUNK}-1 END`;
+/** R711-R2-01: a hand already recorded with a different result. Never ignored: the caller stops the room. */
+export class StatsConflictError extends Error {
+  readonly code='STATS_CONFLICT';
+  constructor(){super('A different result is already recorded for this hand');this.name='StatsConflictError';}
+}
 export class FriendStatsStore {
   private db:DatabaseSync;
   constructor(path:string){
@@ -22,14 +46,25 @@ export class FriendStatsStore {
       if(inserted.changes){
         const insert=this.db.prepare('INSERT INTO account_results(hand_id,account_id,net_chips,won) VALUES(?,?,?,?)');
         for(const p of players)insert.run(handId,p.accountId,p.netChips,p.won?1:0);
+      }else{
+        // R711-R2-01: one hand has one result. The same result again (a retry after a crash) changes nothing;
+        // a different one is a conflict, never silently dropped.
+        const stored=this.db.prepare('SELECT account_id,net_chips,won FROM account_results WHERE hand_id=? ORDER BY account_id').all(handId)
+          .map(r=>`${String(r.account_id)}|${String(r.net_chips)}|${Number(r.won)}`);
+        const given=[...players].sort((x,y)=>x.accountId<y.accountId?-1:x.accountId>y.accountId?1:0).map(p=>`${p.accountId}|${p.netChips}|${p.won?1:0}`);
+        if(stored.length!==given.length||stored.some((row,i)=>row!==given[i]))throw new StatsConflictError();
       }
       this.db.exec('COMMIT');
     }catch(error){this.db.exec('ROLLBACK');throw error;}
   }
   compare(me:string,friend:string):FriendStats{
-    const r=this.db.prepare(`SELECT count(*) hands,coalesce(sum(a.won),0) my_wins,coalesce(sum(a.net_chips),0) my_chips,coalesce(sum(b.won),0) friend_wins,coalesce(sum(b.net_chips),0) friend_chips
-      FROM account_results a JOIN account_results b ON a.hand_id=b.hand_id WHERE a.account_id=? AND b.account_id=?`).get(me,friend)!;
-    return {hands:Number(r.hands),mine:{wins:Number(r.my_wins),netChips:Number(r.my_chips)},friend:{wins:Number(r.friend_wins),netChips:Number(r.friend_chips)}};
+    // Partial sums of at most SUM_CHUNK rows each (SQLite SUM raises on 64-bit overflow), read as BigInt and added exactly.
+    const query=this.db.prepare(`SELECT count(*) hands,sum(a.won) my_wins,sum(a.net_chips) my_chips,sum(b.won) friend_wins,sum(b.net_chips) friend_chips
+      FROM account_results a JOIN account_results b ON a.hand_id=b.hand_id WHERE a.account_id=? AND b.account_id=? GROUP BY ${SUM_GROUP}`);
+    query.setReadBigInts(true);
+    let hands=0n,myWins=0n,myChips=0n,friendWins=0n,friendChips=0n;
+    for(const r of query.iterate(me,friend) as Iterable<Record<string,bigint>>){hands+=r.hands;myWins+=r.my_wins;myChips+=r.my_chips;friendWins+=r.friend_wins;friendChips+=r.friend_chips;}
+    return {hands:Number(hands),mine:chipLine(Number(myWins),myChips),friend:chipLine(Number(friendWins),friendChips)};
   }
   close(){this.db.close();}
 }

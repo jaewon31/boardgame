@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { MAX_REBUY_CHIPS } from '@boardgame/shared';
 import type { ErrorCode, RebuyNotice, RebuyRequestView } from '@boardgame/shared';
+import { chipGrantRefusal, type ChipRoomView } from './chips.ts';
 
 /**
  * Rebuy (policy C): a member asks for a number of extra chips, the host approves or rejects.
@@ -35,7 +36,8 @@ export interface RebuyRequest { id: string; playerId: string; amount: number; re
   seatRequestId?: string }
 /** Audit trail of approved grants (server-side; bounded). */
 export interface RebuyGrant { requestId: string; playerId: string; amount: number; approvedAt: number; appliedAt?: number }
-export interface RebuyRoom {
+/** Optional chip context (ledger, chip revision, running hand) lets grants count every chip of the room (FT-BUG-027). */
+export interface RebuyRoom extends Omit<ChipRoomView, 'players'> {
   hostId: string;
   players: RebuyMember[];
   rebuyRequests: RebuyRequest[];
@@ -61,7 +63,8 @@ export function checkRebuy(room: RebuyRoom, member: RebuyMember, amount: number,
   if (!validRebuyAmount(amount)) return refuse('REBUY_REQUEST_INVALID', `추가 칩은 1 이상 ${MAX_REBUY.toLocaleString()} 이하의 정수로 입력해 주세요.`);
   if (amount > limit) return refuse('REBUY_REQUEST_INVALID', overLimit(amount, limit));
   if (room.hostId !== member.id && room.rebuyRequests.some(r => r.playerId === member.id)) return refuse('REBUY_REQUEST_INVALID', '이미 칩 추가 승인을 기다리고 있어요. 요청을 취소한 뒤 다시 보내 주세요.');
-  if (member.stack + (member.pendingRebuy ?? 0) + amount > Number.MAX_SAFE_INTEGER) return refuse('REBUY_REQUEST_INVALID', '칩 수량이 너무 커서 추가할 수 없어요.');
+  const tableRefusal = chipGrantRefusal(room, member, amount);
+  if (tableRefusal) return refuse('REBUY_REQUEST_INVALID', tableRefusal);
   return { ok: true };
 }
 /** Queue a request for the host. `limit` is the room's per-request maximum (settings.maxRebuy). */
@@ -71,6 +74,9 @@ export function requestRebuy(room: RebuyRoom, member: RebuyMember, amount: numbe
   if (room.rebuySeen.includes(id)) return { ok: true }; // resend of a request already received: nothing more
   if (amount > limit) return refuse('REBUY_REQUEST_INVALID', overLimit(amount, limit));
   if (room.rebuyRequests.some(r => r.playerId === member.id)) return refuse('REBUY_REQUEST_INVALID', '이미 칩 추가 승인을 기다리고 있어요. 요청을 취소한 뒤 다시 보내 주세요.');
+  // FT-BUG-027: a request that could never be granted is refused now (checked again on approval).
+  const tableRefusal = chipGrantRefusal(room, member, amount);
+  if (tableRefusal) return refuse('REBUY_REQUEST_INVALID', tableRefusal);
   member.rebuyNotice = undefined;
   remember(room, id);
   room.rebuyRequests.push({ id, playerId: member.id, amount, requestedAt: now });
@@ -87,7 +93,8 @@ export function grantHostRebuy(room: RebuyRoom, host: RebuyMember, amount: numbe
   const id = requestKey(clientRequestId);
   if (room.rebuySeen.includes(id)) return { ok: true };
   if (amount > limit) return refuse('REBUY_REQUEST_INVALID', overLimit(amount, limit));
-  if (host.stack + (host.pendingRebuy ?? 0) + amount > Number.MAX_SAFE_INTEGER) return refuse('REBUY_REQUEST_INVALID', '칩 수량이 너무 커서 추가할 수 없어요.');
+  const tableRefusal = chipGrantRefusal(room, host, amount);
+  if (tableRefusal) return refuse('REBUY_REQUEST_INVALID', tableRefusal);
   remember(room, id);
   room.rebuyRequests = room.rebuyRequests.filter(r => r.playerId !== host.id); // a queued request from before becoming host is superseded
   const grant: RebuyGrant = { requestId: id, playerId: host.id, amount, approvedAt: now };
@@ -129,9 +136,10 @@ export function resolveRebuyRequest(room: RebuyRoom, decider: RebuyMember, reque
     requester.rebuyNotice = { requestId: request.id, amount: request.amount, approved: false, applied: false, at: now, reason: 'limit', limit };
     return refuse('REBUY_REQUEST_INVALID', overLimit(request.amount, limit), true);
   }
-  if (approve && requester.stack + (requester.pendingRebuy ?? 0) + request.amount > Number.MAX_SAFE_INTEGER) {
+  const tableRefusal = approve ? chipGrantRefusal(room, requester, request.amount) : undefined;
+  if (tableRefusal) {
     requester.rebuyNotice = { requestId: request.id, amount: request.amount, approved: false, applied: false, at: now };
-    return refuse('REBUY_REQUEST_INVALID', '칩 수량이 너무 커서 승인할 수 없어요.', true);
+    return refuse('REBUY_REQUEST_INVALID', tableRefusal, true);
   }
   if (approve) {
     const grant: RebuyGrant = { requestId: request.id, playerId: requester.id, amount: request.amount, approvedAt: now };

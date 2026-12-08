@@ -1,0 +1,233 @@
+Table Mate 7-1-1 — 3차 독립 재검증
+검증일: 2026-12-08 KST
+최종 판정: FAIL
+
+1. 개별 판정
+
+R711-R2-01 정산 영속화: FAIL
+  이전 “전적 저장 후 재시작에서 다른 액션으로 결과가 바뀜”은 해결됐다.
+  정상 확정·프로세스 종료·연속 재시작 검사는 통과했다.
+  그러나 복구 오류 처리 중 추가 예외가 발생하면 일일 결과 일부만 scoredHandId와 함께 저장되고 재시작 후에도 복구되지 않는다(R711-R3-01).
+R711-R2-02 정지 방 격리: PASS (검사한 구현 범위)
+  leave/마지막 leave/연결 종료/만료/동일 계정의 다른 방 입장 차단 및 다른 방 진행 중 보존 통과.
+  정지 방 계정의 다른 방 생성·입장 차단 정책 자체는 사용자 최종 승인 대상이다.
+R711-R2-03 atomic 보호: PASS (현재 제품 경로 및 지정 장애 경계)
+  복제 및 chipTotal 준비 실패 후 보호 유지, 복원 실패 후 HandIntegrityError·후속 게임 변경 거절, 로비 격리 통과.
+R711-R2-04 SQL 정밀도: PASS
+  signed 64비트 rowid 양 끝, 지정 경계, 음수·양수 1,100행, 91,000핸드 합계 및 부분 합 안전성 통과.
+
+정산 영속화 및 재시작 전체: FAIL — 일반 크래시 복구는 통과하지만 복구 중 연속 예외에서 일일 집계 일관성 실패.
+정지 방 격리: PASS — R2-02의 이전 leave 우회는 재현되지 않고 정상 보존 기대값을 만족.
+FT-BUG-027: IMPLEMENTED 유지. 완료/VERIFIED 처리 및 승인하지 않음.
+
+2. 대상·격리·보존
+
+원본: C:\Users\<user>\Desktop\boardgame
+브랜치: feature/seat-management
+HEAD: 48a84f6f4c78050ddb1972a6acb9ffc50ef92ae0
+새 사본: C:\Users\<user>\Documents\ChatGPT\앱\verify-711-r3
+이전 보고서: ..\verify-711-r2\REPORT.txt (변경 없음)
+
+- 최신 git 추적 및 미추적 파일 583개를 새 폴더로 복사하고 각각 SHA-256 대조. 불일치 0.
+- .agents는 복사·편집하지 않았고 기존 미추적 SQL도 원본 그대로 보존. 제품 파일을 이전 사본에서 가져오지 않았다.
+- 의존성만 기존 로컬 설치본에서 재사용. shared workspace는 r3 사본 내부 packages/shared에 연결. 원본 제품 코드로 향하는 의존성 링크 없음.
+- 완료 시 원본/사본 583개 재해시: 원본 변경 0, 사본 제품 파일 변경 0, git status/브랜치/HEAD 불변. manifest.json 및 preservation-final.json 참조.
+- 제품 코드·문서 수정, commit/push/배포, 운영 서버·DB 접근 없음. 추가 검사기·로그·임시 SQLite는 r3 검증 폴더에만 생성.
+- AGENTS/HANDOFF/FT-BUG-027/검증 문서의 새 확정 정책과 테스트 변경 이유를 검토했다. 사용자의 읽기 전용 지시를 우선하여 원본 인계 문서는 갱신하지 않았다.
+- Node 24.19.0, Windows, 로컬 loopback WebSocket, 대역 인증. 운영 서비스 호출 없음.
+
+3. 새 결함 R711-R3-01 / P1 / 복구 중 이중 예외가 부분 일일 결과를 처리 완료로 저장
+
+관련 코드 위치(원본 저장소 기준):
+  apps/server/src/lobby.ts:596 — roomFailed
+  apps/server/src/lobby.ts:615-616 — 오류 처리 중 broadcast 호출, 그 호출의 예외를 포착 후 무시
+  apps/server/src/lobby.ts:718,729 — scoredHandId가 같으면 미반영 결과가 아니라고 판단/처리 생략
+  apps/server/src/lobby.ts:740 — 일일 결과 처리 이전에 room.scoredHandId = hand.id
+  apps/server/src/lobby.ts:743-756 — 참가자별 일일 결과를 순차 변경
+  apps/server/src/lobby.ts:755 — 독립 두 번째 예외 주입 지점(Object.assign 직후)
+  apps/server/src/lobby.ts:1672 — startup restart_reconcile의 roomOperation
+  apps/server/src/lobby.ts:1678 — 복구 루프 이후 전체 persist
+
+실행 재현:
+  1) 2명 각 1,000칩, A가 SB 10을 내고 폴드. 확정 결과 A=-10, B=+10.
+  2) 완료 체크포인트 저장 직후 예외를 넣어 complete이지만 scoredHandId가 없는 신뢰 저장본을 확보.
+  3) 이 저장본을 실제 로컬 state.sqlite에 저장하고 별도 stats.sqlite와 함께 서버 복구.
+  4) 첫 before_stats에서 한 번 예외. 게임 상태가 그대로이므로 A등급 오류로 roomFailed에 진입.
+  5) roomFailed는 broadcast → confirmSettlement → recordResult로 다시 반영을 시도.
+  6) 전적 DB는 정상 커밋. scoredHandId 설정 후 첫 번째 일일 row의 netChips를 반영한 직후 한 번 예외.
+     검사 프로세스에서 Object.assign을 잠깐 감싸 일일 row 반영 직후만 throw했다. 제품 소스 수정 없음.
+  7) 이 재시도는 새 roomOperation/원자적 일일 갱신의 보호를 받지 않는다. roomFailed의 catch가 두 번째 예외를 삼킨다.
+  8) startup의 마지막 persist가 부분 daily + scoredHandId를 실제 SQLite에 저장한다. 서버 healthy=true.
+  9) 서버 종료·파일 재오픈·다시 시작·A 재접속 후에도 B의 일일 기록이 없다.
+
+독립 정상 기대값:
+  확정 핸드의 전적/일일 결과/복기/잔액은 동일 결과여야 한다.
+  일일 반영이 실패하면 미반영 표시를 유지하거나 마지막 신뢰 상태로 격리되어 재처리가 가능해야 한다.
+  재시작 후 daily는 A=-10, B=+10 두 행이며 각각 hands=1이어야 한다.
+
+실제 저장·응답:
+  hand.street=complete, scoredHandId=hand.id
+  stats: hands=1, A wins=0/netChips=-10, B wins=1/netChips=+10
+  daily.players: A 한 행만 있음(hands=1, wins=0, netChips=-10)
+  healthy=true, 재시작 후 joined.todayResults도 한 행.
+  정상 기대 assertion: expected 2, actual 1 → FAIL.
+
+영향:
+  이번 재현에서 칩 소실/중복 지급이나 전적 DB 덮어쓰기는 없었다. 일일 결과만 영속적으로 누락된다.
+  scoredHandId가 이미 설정되어 있어 다음 재시작과 방송이 누락분을 보완하지 않는다. 부분 집계를 정상 결과로 사용자에게 보낼 수 있다.
+  오류 처리 중 추가 예외라는 요청된 복구 경계의 결함이다. 정상 무장애 플레이에서 자연 발생했다고 주장하지 않는다.
+  첫 예외는 제품 faultHook, 두 번째는 지정된 일일 반영 경계의 프로세스 내부 장애 주입이다. 임의 게임 데이터/프로퍼티 descriptor를 손상시켜 만든 재현은 아니다.
+
+근거:
+  independent-r3.test.mjs:23의 NORMAL recovery second exception must not persist partial daily results
+  independent-complete.log, recovery-exception.log
+  recovery-exception-data\run-*\state.sqlite 및 stats.sqlite (로컬 합성 계정만 포함)
+
+검사 의미:
+  과거 결함을 단정하던 assertion 실패를 해결로 간주하지 않았다.
+  이 신규 검사는 정상 기대값으로 작성했고 실제로 실패했다. 실패를 숨기거나 기대값을 결함 상태로 바꾸지 않았다.
+
+4. 정산 확정 정책 및 실제 프로세스 검증
+
+정적 검토:
+- confirmSettlement(lobby.ts:767)는 먼저 persist, resultOwed이면 recordResult, 다시 persist 순서.
+- broadcast는 confirmSettlement 성공 후 room 메시지를 보낸다.
+- quarantine은 연산 전 메모리보다 store.load의 마지막 영속 상태를 우선 보존한다. 전적 DB가 참조하는 확정 결과를 과거 액션 상태로 되돌리지 않는다.
+- startup은 complete && scoredHandId != hand.id인 결과를 재반영한 뒤 최종 저장.
+- FriendStatsStore.record는 같은 handId에서 계정별 금액·승리 값까지 대조한다. 동일 결과는 계정 순서가 달라도 허용, 다른 유효 결과는 STATS_CONFLICT로 거절하고 기존 데이터 보존.
+
+기존 검사 검토 및 재사용:
+- settlement-commit.test.ts는 20개. 이 중 16개는 8지점 x exception/가상 crash.
+- 해당 가상 crash는 store wrapper가 이후 저장을 버리는 방식이다. 모두를 실제 프로세스 강제 종료로 계산하지 않았다.
+- test/support/crash-server.ts는 실제 SQLite 두 파일과 프로세스 종료를 사용하지만, 기본적으로 arm 이후 faultHook에 process.exit(70)를 넣는다. 저장 직후 stats_recorded 실제 프로세스 검사는 한 사례다.
+- 이 검사를 전체 재실행하고, 누락된 최종 저장 및 일일 반영 경계를 독립 프로세스 검사로 보강했다.
+
+독립 실제 프로세스 경계 7개:
+  before_confirm: 완료 체크포인트 save 직전
+  after_confirm: 완료 체크포인트 save 성공 직후
+  before_stats: 전적 DB 쓰기 직전
+  after_stats: 전적 DB 쓰기 성공 직후
+  daily_mid: 첫 일일 row 반영 직후
+  before_final: scoredHandId 포함 최종 체크포인트 쓰기 직전
+  after_final: 최종 체크포인트 쓰기 성공 직후
+
+crash-independent.mjs / process-independent.test.mjs:
+- 기존 crash-server 구조와 Peer/table/reconnect를 재사용하되, 저장 wrapper로 확정 저장과 최종 저장을 구분했다.
+- stdin arm 수신 확인 후 액션을 전송하여 준비 타이밍 경합을 줄였다.
+- 실제 별도 자식 프로세스에서 process.exit(70). lobby.close/정상 정리 없이 종료하며, 실제 state.sqlite와 stats.sqlite를 재오픈했다.
+- 각 시나리오: A/B 1,000칩, A 보류 지급 100칩, A fold. 총 2,100칩.
+- 확정 전 종료: 미완료 상태 복구, A call/B fold로 다른 합법 결과 허용. A 순손익 +20/B -20으로 단 한 번 기록.
+- 확정 후 종료: complete 유지, A의 다른 call 거절. A 순손익 -10/B +10 유지.
+- 재시작 후 잔액(A 기준 buy-in 1,100/B 1,000), payouts, 일일 hands/wins/netChips, 친구 전적, 복기의 netChips 및 scoredHandId를 독립 수치로 비교.
+- 각 경계마다 추가 두 번 재시작. 칩·전적·일일 결과·복기의 중복 없음.
+- 7개 모두 결과 room 메시지가 확정 절차 완료 전에 전송되지 않았음을 확인.
+- 별도 1개 시나리오에서 복구 중 before_stats → after_stats → daily_mid → before_final에 연속 프로세스 종료 후 정상 재시작. 정확히 한 번 반영 통과.
+- 합계 8개 테스트 / 자식 프로세스 34회 시작. 실제 프로세스 검사 8/8 PASS.
+- process-data의 각 경계 디렉터리에 SQLite 및 자식 로그 보존. 이 파일들은 운영 DB가 아니다.
+
+주의: 프로세스 중단은 검증했지만 OS 전원 장애, 디스크의 부분 쓰기/파일 손상까지 재현한 것은 아니다. SQLite FULL 동기화 설정 자체의 하드웨어 보장을 시험한 것으로 확대하지 않는다.
+
+5. 미반영 결과가 제거되기 전 처리
+
+- scoredHandId 없는 확정 상태를 독립적으로 만든 후 복구 검사.
+- 복구 첫 예외가 있어도 정상 재시도가 성공하면 resetChips 전에 전적 hands=1/-10을 확인.
+- 같은 조건에서 다음 핸드 진입 전 기존 결과 반영 확인. 복구 A등급 오류의 기존 fault 정책은 실제 상태 변경 전 자동 진행을 멈추므로 1칩 지급으로 명시적 상태 변경을 준 뒤 다음 핸드를 검사했다. 멈춘 상태를 자동 진행 실패 결함으로 세지 않았다.
+- 정상 leave 두 번으로 마지막 멤버가 나가 방이 삭제돼도 전적이 1건 남는다.
+- 짧은 좌석/멤버십 만료 이후 방이 삭제돼도 전적이 1건 남는다.
+- players=[]이지만 확정 미반영 핸드가 남은 저장본도 startup에서 반영 후 방을 정리한다.
+- 이미 scoredHandId가 같은 완료 핸드는 반복 재시작에서 중복 반영되지 않음(실제 프로세스 반복 검사).
+- 다른 금액/승리/계정으로 같은 handId 기록은 STATS_CONFLICT. 동일 결과의 계정 순서만 바뀐 재시도는 멱등 허용.
+- conflict 상태를 startup에 넣은 독립 검사: 전적 쓰기 시도 1회, stats_conflict integrity 로그 1개, 이후 재접속/새 방 요청 거절, 다른 계정의 새 방 정상, 대기 및 추가 전체 저장에도 재시도 루프 없음, 기존 777 결과 유지.
+- 충돌 격리 표시는 메모리 상태다. 서버를 명시적으로 다시 시작하면 한 번 더 충돌 검사를 하는 구조이며, 재시작 사이에도 시도 자체가 영구 차단되는 정책은 아니다. 프로세스 내 자동 반복 없음과 구분한다.
+- 예외의 예외에서 이 보장이 깨지는 범위는 3절 R711-R3-01.
+
+6. 정지 방 격리
+
+제품 quarantine-leave 4개 및 독립 검사 통과.
+- hand_settled 예외로 정지한 방에서 host leave, 다른 참가자 socket.terminate, 좌석/멤버십 만료 시간을 초과해 대기.
+- 저장 핸드/멤버/잔액/대기 상태가 마지막 신뢰 저장본과 동일. 정지 핸드의 recordHand 호출 0.
+- a:s1/a:s2/b:s1/b:s2 각 계정·세션으로 currentRoom/create/다른 방 join/정지 방 join 총 16조합을 시도해 모두 정지 사유로 거절.
+- 다른 계정은 방 생성·입장·승인·3핸드 정상 진행. 이후 21회 전체 체크포인트 저장에서 정지 방 내용 deepEqual.
+- 정상 방의 모두 leave는 기존대로 방 삭제. 정지 방은 여전히 보존되고 서버 healthy=true.
+- 재시작하면 보존된 정지 전 미완료 핸드로 계정이 복귀 가능.
+- 기존 연결 종료 및 인증 거절 분기의 remove 차단은 제품 테스트에서도 검증. 해당 원본 분기 검토: leave는 소켓만 분리, remove 첫 부분은 quarantine이면 반환, close는 quarantine이면 소켓 분리 후 반환.
+- 계정별 다른 방 입장 금지는 이 구현의 일관성을 확인한 결과다. 정책 자체의 최종 승인은 사용자에게 남긴다.
+
+7. atomic 보호
+
+- structuredClone 실패: 비복제 함수 프로퍼티를 검사 중에만 넣어 준비 실패, 제거 후 pay 다음 예외를 주입. 후속 act의 checkpoint가 실패 전 상태와 정확히 동일함을 확인. 이후 정상 act 성공.
+- chipTotal 계산 실패: prototype을 검사 중 한 번 교체해 준비 실패, 복원 후 pay 다음 예외에서도 동일한 정상 롤백 assertion 통과.
+- try/finally가 inAtomic.add 이후 준비/실행/복원을 모두 감싸 WeakSet 누수 해결.
+- 복원 실패: 검사 중 players를 writable:false로 만들어 Object.assign 복원을 실패시킴. HandIntegrityError, untrusted=true, 후속 act/timeout/depart 변경 거절 확인.
+- 이는 임의 descriptor 변조를 이용한 방어 로직 검사다. 현재 제품 경로가 실제로 descriptor를 바꾼다는 의미가 아니다.
+- 제품 quarantine-leave의 로비 검사에서 HandIntegrityError는 상태 비교가 같더라도 integrity 격리, 이전 저장본 보존, 다른 방 진행을 확인.
+- 엔진 checkpoint/viewFor는 진단용 값 읽기 자체를 차단하지 않는다. “읽기 호출이 반드시 throw해야 한다”는 요구로 확대하지 않았다. 미신뢰 상태를 저장·전송하지 않는 보장은 해당 오류를 받은 로비의 quarantine 경계에서 성립한다.
+- 기존 외부 player 객체 참조를 in-place로 되돌리지 않는 한계는 유지. 현 로비의 장기 참조 손상이라는 새 증거는 발견하지 않았다.
+
+8. SQL 정밀도
+
+SUM_GROUP:
+  rowid >= 0: rowid/1000
+  rowid < 0: (rowid+1)/1000 - 1
+
+- 지정 값 -1001,-1000,-999,-1,0,1,999,1000 및 signed 64비트 최소 -9223372036854775808 / 최대 9223372036854775807을 검사.
+- 독립 BigInt 내림 나눗셈 기대값과 SQL 결과 일치. 음수만 +1을 하므로 최소값에서 뺄셈 오버플로, 최대 양수 +1 오버플로를 만들지 않는다.
+- 이전 재현 rowid -550..549에 1,100개 MAX_SAFE_INTEGER 기록: 두 그룹 -1/0 각각 550행, SQL overflow 없음. 최종 ±(1100 * MAX_SAFE_INTEGER) 문자열 정확.
+- 제품 stats-precision은 -2000..2000 전체 경계에서 그룹 최대 1,000행도 확인. 이번 전체 및 집중 실행 통과.
+- 독립 이전 91,000핸드 검사기를 그대로 재사용. 91,000 * 99,999,999,999 = 9,099,999,999,909,000, 양·음수 BigInt 기대값과 일치.
+- 부분 합 상한: 1000 * 9,007,199,254,740,991 = 9,007,199,254,740,991,000 < 2^63-1. 중간 부호 혼합 합도 같은 절댓값 상한 내.
+- 계정/핸드 PK로 JOIN의 행 증식 없음. SQL partial sum은 setReadBigInts(true), 최종 합도 BigInt. 마지막에 Number 오차를 BigInt로 감추는 구조 아님.
+- 직접 DB 쓰기로 개별 safe integer 입력 보장을 깨는 경우는 record() 지원 범위 밖. 운영 DB 행 데이터는 조회하지 않았다.
+
+9. 형식·정책 변경 여부
+
+- R2 사본 대비 제품 변경은 FriendStatsStore.ts / holdem/hand.ts / lobby.ts 3개. 테스트·문서 포함 변경 목록은 changes-since-r2.txt.
+- 실제 이전/현재 FriendStatsStore를 별도 메모리 SQLite에 열고 sqlite_master의 table/index DDL을 대조: 동일. schema-check.json.
+- stateStore.ts는 이전 사본과 SHA-256 동일. checkpoint 단일 payload 저장 테이블 및 SQLite 설정 변경 없음.
+- LobbyCheckpoint version=1 유지, 기존 hand/scoredHandId/daily/reviews/startingStacks/handAccounts 필드를 활용. 새 durable 필드나 형식 버전, 마이그레이션 추가 없음.
+- 변경점은 저장 순서/확정 의미, 같은 handId 다른 전적의 충돌 거절, 방 격리 처리, atomic 보호, SQL 그룹 계산.
+- 기존 칩 상수·상한·chips.ts/rebuy.ts·공유 전적 전송 형식 및 모바일 UI는 R2 대비 변경 없음. 이번 범위에서 정책을 바꾸지 않음.
+- 과거 테스트 중 “같은 handId의 다른 결과를 조용히 무시” 기대값을 STATS_CONFLICT로 바꾼 것은 명시된 새 정책에 맞는다. 기존 정상 동일 결과 멱등 검사는 유지/보강됐다.
+- R2의 “stats_recorded 실패 시 연산 전 미완료 상태” 기대값은 새 확정 정책에 맞지 않아 그대로 재사용하지 않았다. 확정된 결과 보존을 직접 검사했다.
+
+10. 최신 실행 결과
+
+TypeScript server/mobile/shared: 모두 exit 0, types.log(진단 없음) 및 실행 기록.
+서버 전체: 495/495 PASS, server.log, 46.08초.
+모바일 전체: 190/190 PASS, mobile.log, 30.61초.
+집중 테스트: 49/49 PASS, targeted.log.
+  settlement-commit 20 / quarantine-leave 4 / settlement-faults 19 / stats-precision 6.
+  전체 서버 495에 포함되므로 별도로 더하지 않는다.
+
+독립 검사 총 22개: 21 PASS / 1 FAIL.
+  실제 프로세스/SQLite 8/8: processes.log.
+  atomic/rowid/멱등/미반영 제거/연속 복구 예외/격리 13개: 12 PASS / 1 FAIL, independent-complete.log.
+  기존 독립 91,000핸드 1/1: precision-91000.log.
+  실패는 R711-R3-01의 정상 기대 assertion이며 결함 상태를 기대한 “재현 PASS”로 치환하지 않았다.
+
+기존 독립 엔진 재사용: 2,000핸드 PASS.
+  seed=710048, 20,163액션, checkpoint restore 5,120회.
+  다중 팟 1,800핸드, 최대 9팟, 분할 659, 홀수 칩 팟 141, 반환 1,391.
+  큰 스택/10인/총량 10^11 정확한 핸드 포함. engine.json, engine.log, 12.83초.
+  새 엔진 검사기를 작성하지 않았다. 기존 독립 지급 오라클 유지, 족보 evaluate 공유 한계 유지.
+
+좌석/리바이/게임 회귀는 서버 전체, 실제 프로세스의 보류 지급, 정지 방과 정상 방 동시 진행, 기존 엔진 검사 범위로 실행.
+전체 디자인/브랜드/시작 칩 입력 E2E 및 이미 PASS한 리바이 검사 재설계는 하지 않았다.
+기존 간헐 테스트 2건은 전체 실행이 통과했어도 해결 처리하지 않고 7-1 후속 정리 유지.
+git diff --check 오류 없음(기존 줄바꿈 안내만 있음).
+
+검사기 정제 내역:
+- 초기 독립 초안에서 engine checkpoint/viewFor도 반드시 throw한다고 가정했으나 현재 책임 경계는 로비 격리이므로 그 부정확한 assertion을 제거하고 게임 변경 차단 및 로비 저장 보존으로 검증했다.
+- 복구 A등급 fault의 기존 진행 정지 정책을 반영해 다음 핸드 검사는 명시적 상태 변화 후 실행했다.
+- 별도 반복 before_stats 예외를 기다리며 error 메시지를 기대한 초안은 실제 socket 1011 종료 동작과 달랐다. 그 타임아웃을 제품 결함으로 보고하지 않았다.
+- 최종 정상 기대 FAIL은 위 초안 문제가 아닌 실제 SQLite의 부분 일일 집계 저장과 재시작 후 누락을 직접 비교한 결과다.
+
+11. 남은 위험·미검증
+
+- R711-R3-01 해결 전 정산 영속화 전체 PASS 불가. 오류 처리 중 재시도도 동일한 상태 보호를 받아야 하며, scoredHandId와 모든 일일 행이 함께 확정되어야 한다.
+- 두 SQLite 파일을 서로 다른 시점의 백업으로 복원하는 운영 절차는 미검증. 별도 파일 간 모든 임의 백업 조합을 원자적으로 복구한다는 보장 없음.
+- 운영 서버/DB, 배포, 스테이징, 실기기 Android/iOS, 전원 차단/디스크 손상/OOM 전수 주입은 하지 않았다.
+- 일일 기준일이 바뀌는 자정 경계, 장시간 미복구 방의 24시간 만료 정책 조합은 이번 집중 검사에서 실행하지 않았다.
+- 임의 런타임 변조 전반을 지원 범위로 확대하지 않았다. WeakSet·복원 실패 검사는 명시된 방어 경계 확인에 한정했다.
+- 구버전 큰 값 NaN 표시 및 외부 엔진 객체 참조 한계는 R2 보고서 그대로 유지. 해당 UI 코드는 이번 변경이 없으므로 재검사하지 않았다.
+- 정지 방 계정의 다른 방 생성·입장 거절 정책, 최종 FT-BUG-027 완료 처리는 사용자 승인에 남긴다.

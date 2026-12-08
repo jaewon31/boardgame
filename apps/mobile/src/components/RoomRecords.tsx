@@ -1,12 +1,12 @@
 import { outsideGame } from '../design/outsideGame';
 import { font } from '../design/tokens';
 import { BRAND_NAME } from '../brand';
-import { signed } from '../services/handReview';
+import { byChipsDescending, chipSign, signedChips } from '../services/chipText';
 import { useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Share } from '../services/platformUI';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { LobbyRoom } from '@boardgame/shared';
+import { exactNetChips, type LobbyRoom } from '@boardgame/shared';
 import { ActionButton } from './ActionButton';
 import { MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
 export function RoomRecords({ room, iconOnly = false, onReview }: { room: LobbyRoom; iconOnly?: boolean; onReview?: () => void }) {
@@ -14,11 +14,11 @@ export function RoomRecords({ room, iconOnly = false, onReview }: { room: LobbyR
   const [page, setPage] = useState(0);
   const [error, setError] = useState('');
   const insets = useSafeAreaInsets();
-  const rows = [...(room.todayResults?.players ?? [])]
-    .sort((a, b) => b.netChips - a.netChips || b.wins - a.wins || a.nickname.localeCompare(b.nickname));
+  // R711-03: exact totals (a value beyond the safe integer range arrives as netChipsText).
+  const rows = (room.todayResults?.players ?? []).map(p => ({ ...p, exact: exactNetChips(p) }))
+    .sort((a, b) => byChipsDescending(a.exact, b.exact) || b.wins - a.wins || a.nickname.localeCompare(b.nickname));
   const pages = Math.max(1, Math.ceil(rows.length / 3));
   const current = Math.min(page, pages - 1);
-  const net = (n: number) => signed(n, value => value.toLocaleString());
   const hasHands = !!(room.handReviewIndex ?? room.handReviews)?.length;
   function openResults() {
     setPage(0);
@@ -27,7 +27,7 @@ export function RoomRecords({ room, iconOnly = false, onReview }: { room: LobbyR
   async function shareResults() {
     setError('');
     const title = `${BRAND_NAME} · 오늘의 게임 결과 (${room.todayResults?.date ?? ''}, 한국 시간)`;
-    const lines = rows.map((p, i) => `${i + 1}. ${p.nickname} · ${net(p.netChips)}칩 · ${p.wins}/${p.hands}판 승리`);
+    const lines = rows.map((p, i) => `${i + 1}. ${p.nickname} · ${signedChips(p.exact)}칩 · ${p.wins}/${p.hands}판 승리`);
     try {
       await Share.share({ message: [title, ...lines].join('\n') });
     } catch {
@@ -51,7 +51,7 @@ export function RoomRecords({ room, iconOnly = false, onReview }: { room: LobbyR
               <View key={p.playerId} style={styles.entry}>
                 <Text numberOfLines={1} style={styles.name}>{current * 3 + i + 1}. {p.nickname}</Text>
                 <View style={styles.row}>
-                  <Text style={[styles.net, p.netChips > 0 && styles.gain, p.netChips < 0 && styles.loss]}>{net(p.netChips)}칩</Text>
+                  <Text style={[styles.net, chipSign(p.exact) > 0 && styles.gain, chipSign(p.exact) < 0 && styles.loss]}>{signedChips(p.exact)}칩</Text>
                   <Text style={styles.note}>{p.hands}판 · {p.wins}승</Text>
                 </View>
               </View>

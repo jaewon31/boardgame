@@ -1,9 +1,21 @@
 import { displayPotStructure } from './potDisplay.ts';
 import { potStructure } from './pots.ts';
-import { TABLE_SEAT_COUNT } from '@boardgame/shared';
+import { MAX_TABLE_CHIPS, TABLE_SEAT_COUNT } from '@boardgame/shared';
 import { randomUUID } from 'node:crypto';
 import type { Card, HoldemView, LegalActions, PokerAction } from '@boardgame/shared';
 import { evaluate, newDeck, shuffledDeck } from './cards.ts';
+
+/** Hands inside an atomic operation (nested operations join the outermost one). */
+const inAtomic = new WeakSet<object>();
+/** R711-R2-03: hands whose rollback itself failed. Kept outside the hand, whose own fields can no longer be trusted. */
+const broken = new WeakSet<object>();
+/**
+ * The hand could not be restored after a failed operation (or was already in that state): its state is not
+ * trustworthy, so it must not be saved, shown or played on. The lobby stops the room (never a recoverable error).
+ */
+export class HandIntegrityError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) { super(message, options); this.name = 'HandIntegrityError'; }
+}
 
 interface Seat {
   id: string;
@@ -71,7 +83,10 @@ export class HoldemHand {
 
   constructor(seeds: PlayerSeed[], options: Options = {}) {
     if (seeds.length < 2 || seeds.length > TABLE_SEAT_COUNT || new Set(seeds.map(p => p.id)).size !== seeds.length
-      || seeds.some(p => !Number.isSafeInteger(p.stack) || p.stack <= 0 || p.stack > 1_000_000)) throw new Error('칩이 있는 참가자 2~10명이 필요합니다.');
+      || seeds.some(p => !Number.isSafeInteger(p.stack) || p.stack <= 0)) throw new Error('칩이 있는 참가자 2~10명이 필요합니다.');
+    // FT-BUG-027: one stack may hold up to the room's whole chip total (MAX_TABLE_CHIPS), and so may all the
+    // stacks together, which keeps every bet, pot and payout sum exact. The old 1,000,000 cap rejected legal stacks.
+    if (seeds.some(p => p.stack > MAX_TABLE_CHIPS) || seeds.reduce((sum, p) => sum + p.stack, 0) > MAX_TABLE_CHIPS) throw new Error('보유 칩이 테이블 칩 한도를 넘어 핸드를 시작할 수 없어요.');
     this.smallBlind = options.smallBlind ?? 10;
     this.bigBlind = options.bigBlind ?? 20;
     if (!Number.isSafeInteger(this.smallBlind) || !Number.isSafeInteger(this.bigBlind) || this.smallBlind < 1 || this.bigBlind <= this.smallBlind || this.bigBlind > 10000) throw new Error('Invalid blinds');
@@ -175,7 +190,8 @@ export class HoldemHand {
     };
   }
 
-  act(id: string, action: PokerAction, amount?: number) {
+  act(id: string, action: PokerAction, amount?: number) { return this.atomic(() => this.actNow(id, action, amount)); }
+  private actNow(id: string, action: PokerAction, amount?: number) {
     const legal = this.legalFor(id);
     if (!legal) throw new Error('지금은 내 차례가 아닙니다.');
     const p = this.players[this.actorIndex];
@@ -223,7 +239,8 @@ export class HoldemHand {
     this.advance(index);
   }
 
-  timeout() {
+  timeout() { this.atomic(() => this.timeoutNow()); }
+  private timeoutNow() {
     if (this.runout) { this.advanceRunout(); return; }
     if (!this.actorId) return;
     const id = this.actorId;
@@ -233,7 +250,8 @@ export class HoldemHand {
     this.lastEvent = `시간 초과 · ${this.lastEvent}`;
   }
 
-  depart(id: string) {
+  depart(id: string) { this.atomic(() => this.departNow(id)); }
+  private departNow(id: string) {
     // Once betting is locked, every live hand keeps showdown eligibility.
     if (this.runout) {
       if (this.runout.phase === 'squeezing' && this.runout.playerId === id) this.publishRiver();
@@ -330,7 +348,7 @@ export class HoldemHand {
   }
   revealRiver(id: string) {
     if (this.runout?.phase !== 'squeezing' || this.runout.playerId !== id) throw new Error('지정된 플레이어만 이번 리버를 공개할 수 있어요.');
-    this.publishRiver();
+    this.atomic(() => this.publishRiver());
   }
   private publishRiver() {
     if (this.runout?.phase !== 'squeezing' || !this.runout.card) return;
@@ -342,45 +360,100 @@ export class HoldemHand {
     this.queueRunout();
   }
   skipDisconnectedSqueeze(connectedIds: string[]) {
-    if (this.runout?.phase === 'squeezing' && !connectedIds.includes(this.runout.playerId!)) this.publishRiver();
+    if (this.runout?.phase === 'squeezing' && !connectedIds.includes(this.runout.playerId!)) this.atomic(() => this.publishRiver());
   }
 
+  /**
+   * FT-BUG-027 (R711-01): settlement is computed completely (refunds, hand evaluation, pots, payouts,
+   * final stacks) and checked before anything changes; only then is it committed with plain assignments.
+   * A failure anywhere in the computation leaves the hand exactly as it was (never "complete but unpaid").
+   */
   private finish(showdown: boolean) {
-    if (showdown) this.exposeAllInHands();
-    this.runout = null;
-    this.showdown = showdown;
-    this.street = 'complete';
-    this.actorIndex = -1;
-    this.deadline = null;
     // Return an unmatched overbet before building main/side pots, including fold wins.
     const structure = potStructure(this.players);
-    if (structure.excess > 0) {
-      const p = this.players.find(p => p.id === structure.excessPlayerId)!;
-      p.totalBet -= structure.excess;
-      p.roundBet = Math.max(0, p.roundBet - structure.excess);
-    }
-    for (const refund of structure.refunds) {
-      this.players.find(p => p.id === refund.playerId)!.stack += refund.amount;
-      this.refunds.push(refund);
-    }
+    const stacks = new Map(this.players.map(p => [p.id, p.stack]));
+    for (const refund of structure.refunds) stacks.set(refund.playerId, stacks.get(refund.playerId)! + refund.amount);
     const scores = new Map(this.live().map(p => [p.id, showdown ? evaluate([...p.hole, ...this.board]) : { score: 0, name: '상대 폴드' }]));
+    const pots: HoldemView['pots'] = [], payouts: HoldemView['payouts'] = [];
     for (const { amount, eligibleIds } of structure.pots) {
       const eligible = this.players.filter(p => eligibleIds.includes(p.id));
       const best = Math.max(...eligible.map(p => scores.get(p.id)!.score));
       const winners = eligible.filter(p => scores.get(p.id)!.score === best);
       // Odd chips go clockwise from the button; suits never break ties.
       winners.sort((a, b) => this.distance(a) - this.distance(b));
-      this.pots.push({ amount, winnerIds: winners.map(p => p.id) });
+      pots.push({ amount, winnerIds: winners.map(p => p.id) });
       winners.forEach((p, index) => {
         const award = Math.floor(amount / winners.length) + (index < amount % winners.length ? 1 : 0);
-        p.stack += award;
-        const existing = this.payouts.find(result => result.playerId === p.id);
+        stacks.set(p.id, stacks.get(p.id)! + award);
+        const existing = payouts.find(result => result.playerId === p.id);
         if (existing) existing.amount += award;
-        else this.payouts.push({ playerId: p.id, amount: award, handName: scores.get(p.id)!.name });
+        else payouts.push({ playerId: p.id, amount: award, handName: scores.get(p.id)!.name });
       });
     }
+    // Invariants of the result: every chip committed to the pot is refunded or paid out exactly once.
+    const committed = this.players.reduce((sum, p) => sum + p.totalBet, 0);
+    const refunded = structure.refunds.reduce((sum, r) => sum + r.amount, 0);
+    const potTotal = pots.reduce((sum, p) => sum + p.amount, 0), paid = payouts.reduce((sum, p) => sum + p.amount, 0);
+    const before = this.players.reduce((sum, p) => sum + p.stack + p.totalBet, 0);
+    const after = [...stacks.values()].reduce((sum, v) => sum + v, 0);
+    if (!pots.every(p => p.winnerIds.length > 0) || paid !== potTotal || refunded + potTotal !== committed || after !== before
+      || ![...stacks.values(), ...pots.map(p => p.amount), ...payouts.map(p => p.amount), ...structure.refunds.map(r => r.amount)].every(v => Number.isSafeInteger(v) && v >= 0))
+      throw new Error('Settlement invariant violated');
+    // Commit: assignments only.
+    if (showdown) this.exposeAllInHands();
+    this.runout = null;
+    this.showdown = showdown;
+    this.street = 'complete';
+    this.actorIndex = -1;
+    this.deadline = null;
+    if (structure.excess > 0) {
+      const p = this.players.find(p => p.id === structure.excessPlayerId)!;
+      p.totalBet -= structure.excess;
+      p.roundBet = Math.max(0, p.roundBet - structure.excess);
+    }
+    for (const p of this.players) p.stack = stacks.get(p.id)!;
+    this.refunds.push(...structure.refunds);
+    this.pots.push(...pots);
+    this.payouts.push(...payouts);
     this.recordReview('핸드 종료 · 결과 확정');
   }
+  /** Chips this hand holds: stacks plus what is still committed to an unsettled pot. Never changes. */
+  private chipTotal() { return this.players.reduce((sum, p) => sum + p.stack + (this.complete ? 0 : p.totalBet), 0); }
+  /**
+   * FT-BUG-027 (R711-01): every public operation that changes the hand runs here. If it throws, or leaves
+   * the chip total changed or a chip amount that is not a safe non-negative integer, the hand is restored
+   * exactly to its state before the call and the error is passed on. Callers therefore see either the whole
+   * change or none of it.
+   */
+  private atomic<T>(run: () => T): T {
+    if (broken.has(this)) throw new HandIntegrityError('Hand state is not trustworthy after a failed rollback');
+    if (inAtomic.has(this)) return run(); // nested call: the outermost operation owns the rollback
+    inAtomic.add(this);
+    // R711-R2-03: everything after add() is inside try/finally, so no failure (snapshot, chip total, the
+    // operation, its check or the rollback) can leave the hand marked as inside an operation.
+    try {
+      // Preparation changes nothing: if the snapshot or the chip total fails, the error is passed on as is.
+      const saved = structuredClone({ ...this }), total = this.chipTotal();
+      try {
+        const result = run();
+        const amounts = this.players.flatMap(p => [p.stack, p.roundBet, p.totalBet]);
+        if (this.chipTotal() !== total || !amounts.every(v => Number.isSafeInteger(v) && v >= 0)) throw new Error('Hand chip invariant violated');
+        return result;
+      } catch (error) {
+        try {
+          for (const key of Object.keys(this)) if (!(key in saved)) delete (this as unknown as Record<string, unknown>)[key];
+          Object.assign(this, saved);
+        } catch (restoreError) {
+          // Neither the change nor the previous state can be guaranteed: never treat this as a normal recovery.
+          broken.add(this);
+          throw new HandIntegrityError('Hand rollback failed', { cause: { operation: error, rollback: restoreError } });
+        }
+        throw error;
+      }
+    } finally { inAtomic.delete(this); }
+  }
+  /** True once a rollback failed (R711-R2-03): the hand refuses every further change. */
+  get untrusted() { return broken.has(this); }
   private distance(p: Seat) { return (this.players.indexOf(p) - this.dealerIndex - 1 + this.players.length) % this.players.length; }
 
   canReveal(id: string) {
@@ -395,7 +468,8 @@ export class HoldemHand {
   private isRevealed(id: string, history = false) {
     return this.forced(id) || ((history ? this.shown : this.visible).get(id)?.length ?? 0) >= 2;
   }
-  revealCards(id: string) {
+  revealCards(id: string) { this.atomic(() => this.revealCardsNow(id)); }
+  private revealCardsNow(id: string) {
     if (this.isRevealed(id)) return;
     if (!this.canReveal(id)) throw new Error('쇼다운에 참여한 자신의 패만 공개할 수 있어요.');
     // FT-BUG-015: the legacy whole-hand reveal is a voluntary show of both cards (one may already be shown).
@@ -432,7 +506,8 @@ export class HoldemHand {
    * Cards already in the asked state are skipped, so a repeated request changes nothing (returns false).
    * Throws when the cards may not change (hand running, forced public, not dealt, bad index).
    */
-  setShownCards(id: string, indexes: number[], shown: boolean) {
+  setShownCards(id: string, indexes: number[], shown: boolean) { return this.atomic(() => this.setShownCardsNow(id, indexes, shown)); }
+  private setShownCardsNow(id: string, indexes: number[], shown: boolean) {
     const want = [...new Set(indexes)].sort();
     if (!want.length || want.some(i => i !== 0 && i !== 1)) throw new Error('공개할 수 없는 카드예요.');
     if (!this.complete || this.forced(id) || !this.players.some(p => p.id === id && p.hole.length === 2)) throw new Error('공개할 수 없는 카드예요.');

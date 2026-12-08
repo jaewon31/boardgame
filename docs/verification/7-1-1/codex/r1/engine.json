@@ -1,0 +1,56 @@
+{
+  "seed": 710048,
+  "hands": 2000,
+  "actions": 20163,
+  "restores": 5120,
+  "multiPotHands": 1800,
+  "maxPots": 9,
+  "samples": [
+    {
+      "hands": 1,
+      "heap": 10153720
+    },
+    {
+      "hands": 201,
+      "heap": 10583320
+    },
+    {
+      "hands": 401,
+      "heap": 10655808
+    },
+    {
+      "hands": 601,
+      "heap": 10698424
+    },
+    {
+      "hands": 801,
+      "heap": 10580168
+    },
+    {
+      "hands": 1001,
+      "heap": 10589288
+    },
+    {
+      "hands": 1201,
+      "heap": 10595160
+    },
+    {
+      "hands": 1401,
+      "heap": 10588424
+    },
+    {
+      "hands": 1601,
+      "heap": 10595520
+    },
+    {
+      "hands": 1801,
+      "heap": 10626624
+    }
+  ],
+  "nearLimit": 500,
+  "splitPots": 659,
+  "oddPots": 141,
+  "refunds": 1391,
+  "maxStack": 99188218369,
+  "elapsedMs": 8304.6511
+}

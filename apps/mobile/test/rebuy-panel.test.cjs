@@ -149,3 +149,28 @@ test('room settings: all fields share one form and the summary includes the rebu
   assert.ok(shared.validRoomSettings({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }), 'older settings without maxRebuy stay valid');
   for (const bad of [0, -1, 1.5, 1_000_000_001]) assert.equal(shared.validRoomSettings({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: bad }), false, String(bad));
 });
+
+test('starting chips: client accepts 999,999 and 1,000,000, refuses 1,000,001, like the shared server rule (7-1-1)', () => {
+  const { settingsFieldError, RoomSettingsEditor } = compile('apps/mobile/src/components/RoomSettingsEditor.tsx', {
+    react: { useState: v => [typeof v === 'function' ? v() : v, () => {}], useRef: v => ({ current: v }) },
+    '../design/outsideGame': { outsideGame: {} }, 'react-native': { ...native, ScrollView: 'ScrollView', Keyboard: { dismiss() {} }, Pressable: 'Pressable' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
+    '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
+    '../design/GemSurface': designModules['../design/GemSurface'], '../design/MetalIcon': designModules['../design/MetalIcon'],
+  });
+  assert.equal(shared.MAX_STARTING_CHIPS, 1_000_000);
+  const base = { startingChips: '1000', smallBlind: '10', bigBlind: '20', turnSeconds: '30', maxRebuy: '1000' };
+  for (const [value, ok] of [['199', false], ['200', true], ['100001', true], ['999999', true], ['1000000', true], ['1000001', false]]) {
+    const values = { ...base, startingChips: value };
+    assert.equal(settingsFieldError('startingChips', values) === '', ok, `client ${value}`);
+    const settings = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)]));
+    assert.equal(shared.validRoomSettings(settings), ok, `shared ${value}`);
+  }
+  assert.match(settingsFieldError('startingChips', { ...base, startingChips: '1000001' }), /100~1,000,000칩/);
+  // The input can hold every legal value (7 digits) and the note states the range.
+  const editor = walk(RoomSettingsEditor({ initial: { startingChips: 1_000_000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }, onSave() {}, onClose() {} }));
+  const input = editor.nodes.find(n => n.props.accessibilityLabel === '시작 칩' && 'maxLength' in n.props);
+  assert.equal(input.props.maxLength, 7); assert.equal(input.props.value, '1000000');
+  assert.match(editor.all, /100~1,000,000 · 빅 블라인드의 10배 이상/);
+  // Unset rebuy limit still follows the starting chips.
+  assert.equal(editor.nodes.find(n => n.props.accessibilityLabel === '리바이 1회 최대' && 'maxLength' in n.props).props.value, '1000000');
+});

@@ -1,0 +1,151 @@
+{
+  "node": "v24.19.0",
+  "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+  "notes": "single-process microbenchmark; restore/setup excluded; clone timing instrumentation overhead included; room comparison simulates gameState fields, not full WS latency",
+  "rows": [
+    {
+      "name": "2p structuredClone instance",
+      "n": 3000,
+      "meanMs": 0.010208533333333289,
+      "p50Ms": 0.009599999999991837,
+      "p95Ms": 0.011300000000005639
+    },
+    {
+      "name": "2p checkpoint",
+      "n": 3000,
+      "meanMs": 0.00920473333333327,
+      "p50Ms": 0.008700000000004593,
+      "p95Ms": 0.009600000000006048
+    },
+    {
+      "name": "2p fold action including atomic",
+      "n": 1500,
+      "meanMs": 0.01826166666666658,
+      "p50Ms": 0.015600000000006276,
+      "p95Ms": 0.022199999999998,
+      "cloneMeanMs": 0.010379466666666797
+    },
+    {
+      "name": "2p showdown settlement",
+      "n": 1000,
+      "meanMs": 0.06541010000000073,
+      "p50Ms": 0.05379999999999541,
+      "p95Ms": 0.11899999999999977,
+      "cloneMeanMs": 0.017047499999999785
+    },
+    {
+      "name": "2p room with 0 reviews 1601 bytes clone",
+      "n": 1000,
+      "meanMs": 0.010175800000000151,
+      "p50Ms": 0.009900000000016007,
+      "p95Ms": 0.010400000000004184
+    },
+    {
+      "name": "2p room with 0 reviews 1601 bytes state snapshot/compare",
+      "n": 1000,
+      "meanMs": 0.027552899999999624,
+      "p50Ms": 0.02580000000000382,
+      "p95Ms": 0.028999999999996362
+    },
+    {
+      "name": "2p room with 1 reviews 3964 bytes clone",
+      "n": 1000,
+      "meanMs": 0.024178399999999954,
+      "p50Ms": 0.022899999999992815,
+      "p95Ms": 0.02539999999999054
+    },
+    {
+      "name": "2p room with 1 reviews 3964 bytes state snapshot/compare",
+      "n": 1000,
+      "meanMs": 0.035244600000000674,
+      "p50Ms": 0.03370000000001028,
+      "p95Ms": 0.03669999999999618
+    },
+    {
+      "name": "2p room with 10 reviews 25240 bytes clone",
+      "n": 1000,
+      "meanMs": 0.15367159999999985,
+      "p50Ms": 0.1449000000000069,
+      "p95Ms": 0.2033999999999878
+    },
+    {
+      "name": "2p room with 10 reviews 25240 bytes state snapshot/compare",
+      "n": 1000,
+      "meanMs": 0.11196219999999983,
+      "p50Ms": 0.10519999999996799,
+      "p95Ms": 0.16189999999994598
+    },
+    {
+      "name": "10p structuredClone instance",
+      "n": 3000,
+      "meanMs": 0.014632400000000833,
+      "p50Ms": 0.013800000000060209,
+      "p95Ms": 0.015700000000038017
+    },
+    {
+      "name": "10p checkpoint",
+      "n": 3000,
+      "meanMs": 0.013392866666666616,
+      "p50Ms": 0.012899999999945067,
+      "p95Ms": 0.014400000000023283
+    },
+    {
+      "name": "10p fold action including atomic",
+      "n": 1500,
+      "meanMs": 0.02440039999999764,
+      "p50Ms": 0.022400000000061482,
+      "p95Ms": 0.0323999999999387,
+      "cloneMeanMs": 0.016708333333333863
+    },
+    {
+      "name": "10p showdown settlement",
+      "n": 1000,
+      "meanMs": 0.2648857000000006,
+      "p50Ms": 0.25890000000003965,
+      "p95Ms": 0.38580000000001746,
+      "cloneMeanMs": 0.032448400000000675
+    },
+    {
+      "name": "10p room with 0 reviews 3582 bytes clone",
+      "n": 1000,
+      "meanMs": 0.015308199999998351,
+      "p50Ms": 0.01520000000004984,
+      "p95Ms": 0.015599999999949432
+    },
+    {
+      "name": "10p room with 0 reviews 3582 bytes state snapshot/compare",
+      "n": 1000,
+      "meanMs": 0.04460019999999963,
+      "p50Ms": 0.04359999999996944,
+      "p95Ms": 0.04739999999992506
+    },
+    {
+      "name": "10p room with 1 reviews 9210 bytes clone",
+      "n": 1000,
+      "meanMs": 0.0426262999999999,
+      "p50Ms": 0.0419000000001688,
+      "p95Ms": 0.044000000000096406
+    },
+    {
+      "name": "10p room with 1 reviews 9210 bytes state snapshot/compare",
+      "n": 1000,
+      "meanMs": 0.06648580000000175,
+      "p50Ms": 0.0646999999999025,
+      "p95Ms": 0.07079999999996289
+    },
+    {
+      "name": "10p room with 10 reviews 59871 bytes clone",
+      "n": 1000,
+      "meanMs": 0.29295020000000294,
+      "p50Ms": 0.28789999999980864,
+      "p95Ms": 0.3238000000001193
+    },
+    {
+      "name": "10p room with 10 reviews 59871 bytes state snapshot/compare",
+      "n": 1000,
+      "meanMs": 0.24835639999999853,
+      "p50Ms": 0.2440999999998894,
+      "p95Ms": 0.2864999999999327
+    }
+  ]
+}

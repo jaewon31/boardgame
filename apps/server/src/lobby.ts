@@ -2,13 +2,13 @@ import { monitorEventLoopDelay } from 'node:perf_hooks';
 import type { AccountResult } from './FriendStatsStore.ts';
 import { saveReview, reviewFor } from './holdem/review.ts';
 import type { SavedReview } from './holdem/review.ts';
-import { DEFAULT_SETTINGS, validRoomSettings, safeCloseReason, logRecord, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from '@boardgame/shared';
+import { DEFAULT_SETTINGS, exactNetChips, netChipsWire, validRoomSettings, safeCloseReason, logRecord, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from '@boardgame/shared';
 import type { RoomSettings, DailyResult, Card, ChatMessage } from '@boardgame/shared';
 import { CHAT_MAX_LENGTH, CHAT_PAGE_SIZE, EMOTE_IDS, REACTION_COOLDOWN_MS, THROW_IDS } from '@boardgame/shared';
 import { clientIp } from './network.ts';
 import { allowedOrigin } from './origins.ts';
 import type { StateStore } from './stateStore.ts';
-import { HoldemHand } from './holdem/hand.ts';
+import { HandIntegrityError, HoldemHand } from './holdem/hand.ts';
 import { createGameTiming, elapsed, handRef, type GameTimingSink } from './gameTiming.ts';
 import { createHash, createHmac, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { Server, IncomingMessage } from 'node:http';
@@ -16,7 +16,8 @@ import { WebSocket, WebSocketServer } from 'ws';
 import type { ClientMessage, ErrorCode, GameId, LobbyRoom, RebuyNotice, SeatNotice, SeatRestoreNotice, ServerMessage } from '@boardgame/shared';
 import { prunePreActions, reserveRefusal, restorePreActions, runPreActions, type PreAction } from './preActions.ts';
 import { applyPendingRebuys, cancelRebuyRequest, checkRebuy, dropMemberRebuys, dropOrphanRebuys, grantHostRebuy, rebuyRequestView, requestRebuy, resolveRebuyRequest, restoreRebuys, revalidateRebuys, type RebuyGrant, type RebuyRequest } from './rebuy.ts';
-import { rebuyLimit } from '@boardgame/shared';
+import { MAX_TABLE_CHIPS, rebuyLimit } from '@boardgame/shared';
+import { chipGrantRefusal, roomChips } from './chips.ts';
 import { createSeatEvents, type SeatEventSink } from './seatEvents.ts';
 import { SEAT_COUNT, cancelSeatRequest, dropMemberRequests, freeSeat, releaseSeat, requestSeat, resolveSeatRequest, restoreSeats, seatRequestView, seatedMembers, standUp, takeSeat, type SeatRequest } from './seating.ts';
 
@@ -136,6 +137,18 @@ interface Room {
   nextHandDue?: number;
   /** Rabbit hunting state of the settled hand (memory only, reset by the next hand). */
   rabbit?: { handId: string; extended: boolean; requesters: string[] };
+  /**
+   * FT-BUG-027: a room timer failed (memory only). The next hand is not scheduled again while the room's
+   * seats, stacks and hand are exactly as they were when it failed (`signature`), so the same error cannot
+   * repeat in a loop; any real change (stand up, rebuy, leave, chip reset) lets the room try again.
+   */
+  fault?: { where: string; reason: string; signature: string; at: number };
+  /**
+   * FT-BUG-027 (R711-01) class B: an operation failed after changing the room, so its state can no longer be
+   * trusted. The room is stopped: nothing is sent, no action or timer runs, and checkpoints keep `saved`, the
+   * room exactly as it was before that operation. A server restart restores it from there.
+   */
+  quarantine?: { saved: LobbyCheckpoint['rooms'][number] | undefined; where: string; at: number };
 }
 export interface LobbyCheckpoint {
   version: 1;
@@ -207,6 +220,9 @@ interface LobbyOptions {
   recoveryMs?: number;
   /** Seat/reconnect/rebuy/chip-audit diagnostics sink (SEAT_EVENT_LOG). Absent = disabled, no cost. */
   seatEvents?: SeatEventSink;
+  /** Tests only (FT-BUG-027 fault injection): called at points where a room has just changed. Never set in production. */
+  faultHook?: (point: 'hand_settled' | 'review_saved' | 'rebuys_applied' | 'checkpoint_saving' | 'checkpoint_saved' | 'daily_row' | 'daily_computed' | 'before_stats' | 'stats_recorded' | 'before_commit'
+    | 'before_send' | 'restore_reconcile' | 'next_hand_built') => void;
   maxRooms?: number;
   /**
    * Legacy behaviour: seat every joiner automatically in the lowest free seat.
@@ -222,6 +238,8 @@ interface LobbyOptions {
   chatRatePerSecond?: number;
   /** FT-UI-026 show / hide requests a member may send per second (default 12). */
   showRatePerSecond?: number;
+  /** FT-BUG-027 room failure log sink (default: console.error JSON). Fixed fields only: no codes, ids, tokens or cards. */
+  roomError?: (entry: Record<string, string | number | boolean | undefined>) => void;
 }
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -510,9 +528,11 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   }
   const seated = (room: Room) => seatedMembers(room.players);
   function broadcast(room: Room) {
+    if (room.quarantine) return; // class B: an untrusted state is never sent or saved
     const startedAt = timing.enabled ? timing.now() : 0;
     dropOrphanRebuys(room, new Set(room.seatRequests.map(r => r.id)));
-    if (!persist()) return;
+    if (!confirmSettlement(room)) return;
+    options.faultHook?.('before_send');
     const persistedAt = timing.enabled ? timing.now() : 0;
     let recipients = 0;
     for (const member of room.players) if (member.socket) { send(member.socket, { type: 'room', room: snapshot(room, member.id) }); recipients++; }
@@ -524,30 +544,163 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     room.nextHandTimer = undefined;
     room.nextHandAt = undefined;
   }
-  function startNextHand(room: Room): boolean {
-    applyRebuys(room);
+  /**
+   * Deal the next hand. 'players' = fewer than two seated, connected players with chips; 'chip_limit' = a
+   * dealt stack (or the dealt stacks together) exceeds MAX_TABLE_CHIPS, possible only for balances restored
+   * from a server version without the table limit (never cut: the room waits for a stand-up or chip reset).
+   * FT-BUG-027: the hand is built before the room changes, so a refused or failed start leaves the room as it was.
+   */
+  function startNextHand(room: Room): 'started' | 'players' | 'chip_limit' {
+    // Called only without a running hand, so every held grant is added before dealing. R711-01: the room is
+    // checked with those grants counted and changes only once the new hand exists (a refusal changes nothing).
+    const dealt = (p: Member) => p.stack + (p.pendingRebuy ?? 0);
     // Only seated players are dealt in, in clockwise seat order. Seats approved mid-hand join here.
-    const players = seated(room).filter(p => p.socket && p.stack > 0 && !p.standPending).sort((a, b) => a.seat! - b.seat!);
-    if (players.length < 2) return false;
-    cancelNextHand(room);
+    const players = seated(room).filter(p => p.socket && dealt(p) > 0 && !p.standPending).sort((a, b) => a.seat! - b.seat!);
+    if (players.length < 2) return 'players';
+    if (players.some(p => dealt(p) > MAX_TABLE_CHIPS) || players.reduce((sum, p) => sum + dealt(p), 0) > MAX_TABLE_CHIPS) return 'chip_limit';
     let dealerIndex = players.findIndex(p => p.seat! > room.dealerSeat);
     if (dealerIndex < 0) dealerIndex = 0;
+    const hand = new HoldemHand(players.map(p => ({ id: p.id, nickname: p.nickname, stack: dealt(p) })),
+      { dealerIndex, number: room.handNumber + 1, turnMs: options.turnMs ?? room.settings.turnSeconds * 1000, smallBlind: room.settings.smallBlind, bigBlind: room.settings.bigBlind, runoutMs: options.runoutMs, riverSqueezeMs: options.riverSqueezeMs, deck: options.deck?.() });
+    options.faultHook?.('next_hand_built');
+    const seeds = new Map(players.map(p => [p.id, dealt(p)]));
+    applyRebuys(room);
+    if (players.some(p => p.stack !== seeds.get(p.id))) throw new Error('Held grants did not match the dealt stacks');
+    cancelNextHand(room);
+    room.handNumber = hand.number;
+    room.fault = undefined;
     room.startingStacks = Object.fromEntries(players.map(p => [p.id, p.stack]));
     room.handSeats = Object.fromEntries(players.map(p => [p.id, p.seat!]));
     room.preActions = []; // reservations never carry over to a new hand
     room.rabbit = undefined; room.handEndedAt = undefined; room.nextHandDue = undefined; // rabbit/wait state belongs to the settled hand only
     room.preActionSeen = [];
     room.handAccounts=Object.fromEntries(players.filter(p=>p.accountId).map(p=>[p.id,p.accountId!]));
-    room.hand = new HoldemHand(players.map(p => ({ id: p.id, nickname: p.nickname, stack: p.stack })),
-      { dealerIndex, number: ++room.handNumber, turnMs: options.turnMs ?? room.settings.turnSeconds * 1000, smallBlind: room.settings.smallBlind, bigBlind: room.settings.bigBlind, runoutMs: options.runoutMs, riverSqueezeMs: options.riverSqueezeMs, deck: options.deck?.() });
+    room.hand = hand;
     room.dealerSeat = players[dealerIndex].seat!;
     for (const member of room.players) member.seatRestore = undefined;
-    return true;
+    return 'started';
+  }
+  const CHIP_LIMIT_START = '보유 칩이 테이블 칩 한도(' + MAX_TABLE_CHIPS.toLocaleString('en-US') + '칩)를 넘는 참가자가 있어 판을 시작할 수 없어요. 해당 참가자가 자리에서 일어나거나 방장이 칩을 초기화해 주세요.';
+  /** Seats, stacks, held grants and the hand on the table: what a failed next-hand start depended on. */
+  function faultSignature(room: Room) {
+    return JSON.stringify([room.hand?.id ?? null, room.hand?.revision ?? null, room.chipRevision, room.settingsRevision,
+      room.players.map(p => [p.id, p.seat, p.stack, p.pendingRebuy ?? 0, p.standPending ?? null])]);
+  }
+  const errorRefKey = randomBytes(32);
+  /**
+   * FT-BUG-027: a recoverable failure of one room's timer (or disconnect handling). The room's game timers
+   * stop, the failure is logged with where it happened, members are told, and the room waits for a real
+   * change before the next hand is tried again. Other rooms and the process keep running. Fatal storage
+   * failures never reach here: persist()/recordResult() stop the server through onFatal as before.
+   */
+  function roomFailed(room: Room, where: string, error: unknown, reason = 'exception') {
+    if (stopping || rooms.get(room.code) !== room) return;
+    try {
+      const err = error instanceof Error ? error : undefined;
+      const entry = logRecord({ event: 'room_error', where, reason, roomRef: createHmac('sha256', errorRefKey).update(room.code).digest('hex').slice(0, 16),
+        handRef: handRef(room.hand?.id), street: room.hand?.timingSnapshot().street, players: room.players.length,
+        errorName: err?.name ?? typeof error, errorMessage: (err?.message ?? '').slice(0, 200),
+        errorAt: (err?.stack ?? '').split('\n').slice(1, 4).map(line => line.trim()).join(' | ').slice(0, 400) }, 'error');
+      (options.roomError ?? (e => console.error(JSON.stringify(e))))(entry);
+    } catch { /* Logging never changes the room. */ }
+    timerCleared(room, 'turn', 'room_error'); clearTimeout(room.turnTimer); room.turnTimer = undefined;
+    clearTimeout(room.offlineTimer); room.offlineTimer = undefined;
+    cancelNextHand(room, 'room_error');
+    room.fault = { where, reason, signature: faultSignature(room), at: Date.now() };
+    const message = reason === 'chip_limit' ? CHIP_LIMIT_START
+      : where === 'next_hand' ? '서버 오류로 다음 판을 시작하지 못했어요. 자리나 칩이 바뀌면 다시 시도해요.'
+      : '서버 오류로 이 방의 게임 진행이 멈췄어요. 다음 행동이나 자리 변경 때 다시 이어집니다.';
+    // R711-R3-01: telling members is kept apart from settling. This path never copies a result (no
+    // confirmSettlement/recordResult here, so no unprotected retry inside error handling): it saves the room
+    // as it is (class A: unchanged, an owed result stays owed) and only then shows it. A room whose result is
+    // still owed is not shown (its today's results would lag); the error message is enough until the retry.
+    let saved = false;
+    try { saved = persist(); } catch { /* not saved: the store keeps the last trustworthy state */ }
+    if (!saved) return; // storage failure: onFatal already ran (class C)
+    try {
+      relay(room, { type: 'error', code: 'GAME_ERROR', message, recoverable: true });
+      if (!resultOwed(room)) for (const member of room.players) if (member.socket) send(member.socket, { type: 'room', room: snapshot(room, member.id) });
+    } catch { /* A send failure is a connection matter; the room is already saved and marked failed. */ }
+  }
+  /** Everything that defines the room's game: its checkpoint plus which hand result was copied to members. */
+  function gameState(room: Room) { return JSON.stringify([roomCheckpoint(room), room.settledHandId ?? null]); }
+  /**
+   * FT-BUG-027 (R711-01): run one room operation (timer body, disconnect sync, restart rerun, game command).
+   * A throw is classified by comparing the room with its state before the operation:
+   *  A. unchanged (hand operations roll themselves back) → recoverable room error (roomFailed);
+   *  B. changed (or a hand that could not roll back) → integrity not guaranteed → the room is stopped with its
+   *     last saved state (roomQuarantined);
+   *  C. storage failures never throw here: persist()/recordResult() stop the server through onFatal.
+   * Returns the error for the caller (game commands answer the sender), or undefined on success.
+   */
+  function roomOperation(room: Room, where: string, run: () => void, report = true): unknown {
+    if (stopping || room.quarantine) return undefined;
+    let before: string;
+    try { before = gameState(room); }
+    catch (error) { roomQuarantined(room, where, error, undefined); return error; }
+    try { run(); return undefined; }
+    catch (error) {
+      if (stopping || rooms.get(room.code) !== room) return error;
+      let unchanged = false;
+      // R711-R2-03: a hand whose rollback failed is never "unchanged", whatever it serializes to.
+      try { unchanged = !(error instanceof HandIntegrityError) && !room.hand?.untrusted && gameState(room) === before; } catch { /* not even serializable: class B */ }
+      if (!unchanged) roomQuarantined(room, where, error, (JSON.parse(before) as [LobbyCheckpoint['rooms'][number]])[0]);
+      else if (report) roomFailed(room, where, error);
+      return error;
+    }
+  }
+  /** Run a room timer body as one room operation; a throw never reaches the process. */
+  function guarded(room: Room, where: string, run: () => void): () => void {
+    return () => { roomOperation(room, where, run); };
+  }
+  const ROOM_SUSPENDED = '서버 오류로 이 방의 진행을 멈췄어요. 칩과 기록은 오류 직전 상태로 보존되며 서버 점검 후 이어집니다.';
+  /**
+   * Class B (see roomOperation): stop the room and keep its last trustworthy state for checkpoints.
+   * R711-R2-01: that state is the room as last *saved*, not the memory before the failed operation. A saved
+   * settlement may already be referred to by the statistics database (recorded only after the save), so a
+   * stopped room never goes back past it. Without a store nothing was ever durable: the pre-operation state is kept.
+   */
+  function roomQuarantined(room: Room, where: string, error: unknown, saved: LobbyCheckpoint['rooms'][number] | undefined) {
+    if (stopping || room.quarantine) return;
+    const durable = options.store ? (() => { try { return options.store!.load()?.rooms.find(r => r.code === room.code); } catch { return undefined; } })() : undefined;
+    const fallback = durable ?? saved;
+    try {
+      const err = error instanceof Error ? error : undefined;
+      (options.roomError ?? (e => console.error(JSON.stringify(e))))(logRecord({ event: 'room_error', where, reason: 'integrity', roomRef: createHmac('sha256', errorRefKey).update(room.code).digest('hex').slice(0, 16),
+        handRef: handRef(room.hand?.id), players: room.players.length, kept: fallback ? 'previous_state' : 'none',
+        errorName: err?.name ?? typeof error, errorMessage: (err?.message ?? '').slice(0, 200),
+        errorAt: (err?.stack ?? '').split('\n').slice(1, 4).map(line => line.trim()).join(' | ').slice(0, 400) }, 'error'));
+    } catch { /* Logging never changes the room. */ }
+    timerCleared(room, 'turn', 'room_quarantine'); clearTimeout(room.turnTimer); room.turnTimer = undefined;
+    clearTimeout(room.offlineTimer); room.offlineTimer = undefined; clearTimeout(room.recoveryTimer);
+    cancelNextHand(room, 'room_quarantine');
+    for (const member of room.players) { clearTimeout(member.expiry); clearSeatHold(member); }
+    room.quarantine = { saved: fallback, where, at: Date.now() };
+    if (!fallback && options.store) {
+      // No trustworthy state of this room exists anywhere: class C, the existing fatal policy.
+      stop(); console.error(JSON.stringify(logRecord({ event: 'room_state_lost' }, 'error'))); options.onFatal?.(); return;
+    }
+    try { relay(room, { type: 'error', code: 'GAME_ERROR', message: ROOM_SUSPENDED, recoverable: false }); } catch { /* already recorded */ }
+    persist();
   }
   function scheduleNextHand(room: Room) {
+    if (room.quarantine) { cancelNextHand(room, 'room_quarantine'); return; }
+    // R711-01: a recoverable failure stopped a running hand's timers (class A, nothing changed). When the room
+    // changes (seat, chips, connection), the hand's timers are armed again through one guarded sync.
+    if (room.fault && room.hand && !room.hand.complete) {
+      if (room.fault.signature === faultSignature(room)) return;
+      room.fault = undefined;
+      roomOperation(room, 'resume', () => syncGame(room));
+      return;
+    }
     if (!room.hand?.complete || seated(room).filter(p => p.stack > 0).length < 2) {
       cancelNextHand(room);
       return;
+    }
+    // FT-BUG-027: after a failed start, wait for a real change instead of retrying the same failure.
+    if (room.fault) {
+      if (room.fault.signature === faultSignature(room)) { cancelNextHand(room, 'room_fault'); return; }
+      room.fault = undefined;
     }
     // Reveals and duplicate broadcasts must not extend the result/reveal window.
     if (room.nextHandTimer) return;
@@ -560,38 +713,87 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     if (due !== undefined && due > now) room.nextHandAt = due;
     else room.nextHandAt ??= now + (options.nextHandMs ?? 5_000);
     const nextHandDelay = Math.max(1, room.nextHandAt - Date.now());
-    room.nextHandTimer = setTimeout(timed(room, 'next', 'next_hand', nextHandDelay, () => {
+    room.nextHandTimer = setTimeout(timed(room, 'next', 'next_hand', nextHandDelay, guarded(room, 'next_hand', () => {
       room.nextHandTimer = undefined;
       if (stopping || rooms.get(room.code) !== room || room.hand?.id !== handId || !room.hand.complete) return;
-      startNextHand(room);
+      if (startNextHand(room) === 'chip_limit') { roomFailed(room, 'next_hand', undefined, 'chip_limit'); return; }
       syncGame(room);
-    }), nextHandDelay);
+    })), nextHandDelay);
     room.nextHandTimer.unref();
   }
-  function recordResult(room: Room) {
+  /** A settled hand whose result is not yet in the statistics database and today's results (R711-R2-01). */
+  const resultOwed = (room: Room) => !!room.hand?.complete && room.scoredHandId !== room.hand.id;
+  /**
+   * R711-R2-01: copy a settled hand's result to the statistics database and today's results. Called only
+   * once the checkpoint holding that settled hand has been saved (confirmSettlement, restart), so the database
+   * never refers to a settlement a checkpoint can still undo. Everything is derived from the saved hand
+   * (starting stacks, final stacks, payouts), so a repeat after a crash writes the same result: the database
+   * accepts an identical repeat and refuses a different result for the same hand (STATS_CONFLICT → the room
+   * stops, never silently ignored). Returns false when the room or the server stopped.
+   */
+  function recordResult(room: Room): boolean {
     const hand = room.hand;
-    if (!hand?.complete || room.scoredHandId === hand.id) return;
+    if (!hand?.complete || room.scoredHandId === hand.id) return true;
     const results:AccountResult[]=hand.players.flatMap(p=>{
       const accountId=room.handAccounts?.[p.id],starting=room.startingStacks?.[p.id];
       return accountId && starting!==undefined?[{accountId,netChips:p.stack-starting,won:hand.viewFor('').payouts.some(win=>win.playerId===p.id&&win.amount>0)}]:[];
     });
-    try{options.recordHand?.(hand.id,results);}catch{stop();console.error(JSON.stringify(logRecord({event:'stats_persistence_failed'}, 'error')));options.onFatal?.();return;}
+    // R711-R3-01: today's results for this hand are computed on a copy, apart from the room. The room's
+    // results and the "copied" mark (scoredHandId) change together at the very end, in two plain assignments
+    // that cannot throw: a failure anywhere before leaves the room exactly as saved (result still owed), and
+    // the retry computes the same rows again from the saved hand (no row missing, none counted twice).
+    const daily = dailyWith(room, hand);
+    options.faultHook?.('before_stats');
+    try{options.recordHand?.(hand.id,results);}catch(error){
+      if ((error as { code?: unknown })?.code === 'STATS_CONFLICT') { roomQuarantined(room, 'stats_conflict', error, undefined); return false; }
+      stop();console.error(JSON.stringify(logRecord({event:'stats_persistence_failed'}, 'error')));options.onFatal?.();return false;
+    }
+    options.faultHook?.('stats_recorded');
+    options.faultHook?.('before_commit');
+    room.daily = daily;
     room.scoredHandId = hand.id;
-    if (room.daily.date !== today()) room.daily = { date:today(), players:[] };
+    return true;
+  }
+  /** Today's results with one settled hand added, built on copies: the room's own rows are never touched. */
+  function dailyWith(room: Room, hand: HoldemHand): Room['daily'] {
+    const date = today();
+    const players = room.daily.date === date ? room.daily.players.map(row => ({ ...row })) : [];
     const payouts = hand.viewFor('').payouts;
     for (const p of hand.players) {
       const starting = room.startingStacks?.[p.id];
       if (starting === undefined) continue; // Legacy checkpoints have no trustworthy hand baseline.
-      let row = room.daily.players.find(r => r.playerId === p.id);
-      if (!row) {
-        row = { playerId:p.id, nickname:p.nickname, hands:0, wins:0, netChips:0 };
-        room.daily.players.push(row);
-      }
-      row.hands++; row.netChips += p.stack - starting;
+      options.faultHook?.('daily_row');
+      let row = players.find(r => r.playerId === p.id);
+      if (!row) { row = { playerId:p.id, nickname:p.nickname, hands:0, wins:0, netChips:0 }; players.push(row); }
+      row.hands++;
+      // R711-03: added exactly; a total beyond the safe integer range moves to netChipsText (never rounded).
+      const total = exactNetChips(row) + BigInt(p.stack - starting);
+      delete row.netChips; delete row.netChipsText;
+      Object.assign(row, netChipsWire(total));
       if (payouts.some(win => win.playerId === p.id && win.amount > 0)) row.wins++;
     }
+    options.faultHook?.('daily_computed');
+    return { date, players };
+  }
+  /**
+   * R711-R2-01: the settlement commit. The checkpoint holding the settled hand is saved first: that save is
+   * the moment a result becomes final (balances, payouts, review). Only then is the result copied to the
+   * statistics database and today's results, and the room saved again. A crash between the two saves leaves
+   * a saved settled hand with its result owed (scoredHandId ≠ hand id): the restart copies the same result.
+   * False = nothing may be sent (the server or the room stopped).
+   */
+  function confirmSettlement(room: Room): boolean {
+    if (!persist()) return false;
+    if (!resultOwed(room)) return true;
+    // R711-R3-01: a throw here leaves the room exactly as saved (results are committed only at the end of
+    // recordResult, and the database accepts the identical repeat) and reaches the caller's room operation,
+    // which classifies it as always (A/B). Nothing is sent and the result stays owed for the next try.
+    if (!recordResult(room) || stopping || room.quarantine) return false;
+    return persist();
   }
   function syncGame(room: Room) {
+    if (room.quarantine) return;
+    if (room.fault && room.hand && !room.hand.complete) room.fault = undefined; // this sync arms the hand's timers again
     timerCleared(room, 'turn', 'resync');
     clearTimeout(room.turnTimer);
     clearTimeout(room.offlineTimer); room.offlineTimer = undefined;
@@ -611,12 +813,12 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           const accountId = room.handAccounts?.[p.id], entry = accountId ? room.chipLedger[accountId] : undefined;
           if (entry && entry.playerId === p.id) entry.stack = p.stack;
         }
-        if (room.hand.complete) { room.settledHandId = room.hand.id; settledNow = room.hand.id; room.handEndedAt = Date.now(); room.nextHandDue = room.handEndedAt + (options.nextHandMs ?? 5_000); }
+        if (room.hand.complete) { room.settledHandId = room.hand.id; settledNow = room.hand.id; room.handEndedAt = Date.now(); room.nextHandDue = room.handEndedAt + (options.nextHandMs ?? 5_000); options.faultHook?.('hand_settled'); }
       }
       if (!room.hand.complete && room.hand.deadline !== null) {
         const turnDelay = Math.max(1, room.hand.deadline - Date.now());
         const timedHand = room.hand, timedRevision = timedHand.revision;
-        room.turnTimer = setTimeout(timed(room, 'turn', () => timerKind(room), turnDelay, () => timeoutTurn(room, timedHand, timedRevision)), turnDelay);
+        room.turnTimer = setTimeout(timed(room, 'turn', () => timerKind(room), turnDelay, guarded(room, 'turn_timeout', () => timeoutTurn(room, timedHand, timedRevision))), turnDelay);
         room.turnTimer.unref();
       }
     }
@@ -627,8 +829,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       if(existing>=0) room.reviews[existing]=saved;
       else room.reviews.unshift(saved);
       room.reviews = room.reviews.slice(0,10);
+      options.faultHook?.('review_saved');
     }
-    recordResult(room);
+    // R711-R2-01: the result is copied to statistics only after this state is saved (broadcast → confirmSettlement).
     settleStanding(room);
     applyRebuys(room);
     if (settledNow) auditChips(room, settledNow);
@@ -637,13 +840,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     // Memberships whose grace ran out while they were still in a hand leave now that it is over.
     for (const member of room.players.filter(m => !m.socket && m.expiresAt !== undefined && m.expiresAt <= Date.now() && !inCurrentHand(room, m))) remove(room, member);
   }
-  /** Chips that exist in the room outside a running pot: members, their held grants, valid kept balances. */
-  function roomChips(room: Room) {
-    let total = 0;
-    for (const m of room.players) total += m.stack + (m.pendingRebuy ?? 0);
-    for (const e of Object.values(room.chipLedger)) if (e.settingsRevision === room.chipRevision) total += e.stack + (e.extra ?? 0);
-    return total;
-  }
+  // roomChips (chips.ts): members, their held grants and valid kept balances, outside a running pot.
   function expectChips(room: Room, delta: number) { if (room.chipExpected !== undefined) room.chipExpected += delta; }
   /** A legitimate reset of everyone's chips: the expected total starts again from what is there now. */
   function rebaseChips(room: Room, reason: string) {
@@ -663,7 +860,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   function applyRebuys(room: Room) {
     const held = room.players.filter(m => m.pendingRebuy).map(m => [m, m.pendingRebuy!] as const);
     if (!held.length) return;
-    applyPendingRebuys(room, m => inCurrentHand(room, m as Member));
+    if (applyPendingRebuys(room, m => inCurrentHand(room, m as Member))) options.faultHook?.('rebuys_applied');
     for (const [m, amount] of held) if (!m.pendingRebuy) seatLog.emit('rebuy', room.code, { phase: 'applied', accountRef: seatLog.accountRef(m.accountId), amount });
   }
   /** Transport loss confirmed by the server (close/heartbeat), or still offline after restart recovery. */
@@ -679,7 +876,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     if (!member || member.socket || !member.offlineConfirmed) return;
     const remaining = (member.offlineAt ?? 0) + offlineGraceMs - Date.now();
     if (remaining <= 0) return;
-    room.offlineTimer = setTimeout(() => { room.offlineTimer = undefined; if (!stopping && rooms.get(room.code) === room) syncGame(room); }, remaining);
+    room.offlineTimer = setTimeout(guarded(room, 'offline_grace', () => { room.offlineTimer = undefined; if (!stopping && rooms.get(room.code) === room) syncGame(room); }), remaining);
     room.offlineTimer.unref();
   }
   /**
@@ -752,14 +949,14 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   function scheduleSeatHold(room: Room, member: Member) {
     clearSeatHold(member);
     if (member.seatHeldUntil === undefined) return;
-    member.seatHold = setTimeout(() => {
+    member.seatHold = setTimeout(guarded(room, 'seat_hold', () => {
       member.seatHold = undefined;
       if (stopping || member.socket || rooms.get(room.code) !== room || !room.players.includes(member) || member.seatHeldUntil === undefined) return;
       if (member.seatHeldUntil > Date.now()) { scheduleSeatHold(room, member); return; }
       expireSeatHold(member);
       seatLog.emit('seat_hold', room.code, { phase: 'expired', accountRef: seatLog.accountRef(member.accountId), seat: member.seat, inHand: inCurrentHand(room, member) });
       syncGame(room);
-    }, Math.max(1, member.seatHeldUntil - Date.now()));
+    }), Math.max(1, member.seatHeldUntil - Date.now()));
     member.seatHold.unref();
   }
   /** Transport lost: hold the seat for the same account (server clock). */
@@ -793,17 +990,20 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   function scheduleExpiry(room: Room, member: Member) {
     clearTimeout(member.expiry);
     const remaining = (member.expiresAt ?? Infinity) - Date.now();
-    member.expiry = setTimeout(() => {
+    member.expiry = setTimeout(guarded(room, 'membership_expiry', () => {
       if (stopping || member.socket || rooms.get(room.code) !== room || !room.players.includes(member)) return;
       if ((member.expiresAt ?? Infinity) > Date.now()) { scheduleExpiry(room, member); return; }
       // Still in a running hand: leave once it is over (syncGame), never by folding mid-hand.
       if (inCurrentHand(room, member)) return;
       remove(room, member);
-    }, Math.max(1, remaining));
+    }), Math.max(1, remaining));
     member.expiry.unref();
   }
   function remove(room: Room, member: Member) {
     if (rooms.get(room.code) !== room || !room.players.includes(member)) return;
+    // R711-R2-02: a stopped room's memory is not trustworthy: no departure, settlement, ledger or statistics
+    // change and no deletion. Its saved state stays as it is for the restart.
+    if (room.quarantine) return;
     room.hand?.depart(member.id);
     const handPlayer = room.hand?.players.find(p => p.id === member.id);
     if (handPlayer && room.settledHandId !== room.hand!.id) member.stack = handPlayer.stack;
@@ -812,11 +1012,12 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       ...(member.pendingRebuy ? { extra: member.pendingRebuy } : {}), ...(member.paidIn !== undefined ? { paidIn: member.paidIn } : {}) };
     else expectChips(room, -(member.stack + (member.pendingRebuy ?? 0))); // no account, no kept balance: these chips leave the room
     dropMemberRebuys(room, member.id);
-    recordResult(room);
     clearTimeout(member.expiry);
     clearSeatHold(member);
     room.players = room.players.filter(p => p !== member);
     dropMemberRequests(room, member.id);
+    // The last member leaving may have settled the hand: that result is saved and recorded before the room goes.
+    if (room.players.length === 0 && resultOwed(room) && !confirmSettlement(room)) return;
     if (room.players.length === 0) { clearTimeout(room.recoveryTimer); clearTimeout(room.offlineTimer); timerCleared(room, 'turn', 'room_closed'); clearTimeout(room.turnTimer); cancelNextHand(room, 'room_closed'); rooms.delete(room.code); persist(); return; }
     if (room.hostId === member.id) {
       room.hostId = (room.players.find(p => p.socket) ?? room.players[0]).id;
@@ -1030,12 +1231,15 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         requestDone('pong');
         return;
       }
+      if (membership?.room.quarantine && input.type !== 'leave') { requestDone('room_suspended'); fail('GAME_ERROR', ROOM_SUSPENDED); return; }
       if (input.type === 'leave') {
         if (membership) {
           const { room, member } = membership;
           membership = undefined;
           member.socket = undefined;
-          remove(room, member);
+          // R711-R2-02: leaving a stopped room only ends this connection; the membership, chips and saved state
+          // stay exactly as saved for the restart (remove() refuses stopped rooms as well).
+          if (!room.quarantine) remove(room, member);
         }
         if (!persist()) return;
         send(socket, { type: 'left' });
@@ -1184,9 +1388,10 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         return;
       }
       if (input.type === 'startHand' || input.type === 'act' || input.type === 'resetChips' || input.type === 'revealCards' || input.type === 'revealRiver') {
-        try {
-          if (!membership || membership.member.socket !== socket) throw new Error('먼저 방에 입장해 주세요.');
-          const { room, member } = membership;
+        if (!membership || membership.member.socket !== socket) { requestDone('rejected'); fail('GAME_ERROR', '먼저 방에 입장해 주세요.'); return; }
+        const { room, member } = membership;
+        // FT-BUG-027 (R711-01): one room operation; a refusal leaves the room unchanged, a failure after a change stops the room.
+        const error = roomOperation(room, 'command', () => {
           const before = traced ? room.hand?.timingSnapshot() : undefined, applyStarted = traced ? timing.now() : 0;
           if (room.game !== 'holdem') throw new Error('홀덤 방에서만 시작할 수 있어요.');
           if (input.type === 'revealRiver') {
@@ -1206,7 +1411,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
               room.players.forEach(p => { p.stack = room.settings.startingChips; p.paidIn = room.settings.startingChips; });
               room.chipRevision++;
               room.hand = undefined;
-              room.rabbit = undefined; room.handEndedAt = undefined; room.nextHandDue = undefined;
+              room.rabbit = undefined; room.handEndedAt = undefined; room.nextHandDue = undefined; room.fault = undefined;
               // The game session ends here (not at a hand's end): its chat is deleted.
               room.chat = []; room.chatSession = randomUUID();
               rebaseChips(room, 'chip_reset');
@@ -1215,7 +1420,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
               if (input.expectedSettingsRevision !== undefined && input.expectedSettingsRevision !== room.settingsRevision) throw new Error('방 설정이 바뀌었어요. 최신 설정을 확인하고 다시 시작해 주세요.');
               if ((room.hand?.id ?? null) !== input.previousHandId) throw new Error('게임 상태가 바뀌었어요.');
               if (room.hand) throw new Error('다음 판은 자동으로 시작됩니다.');
-              if (!startNextHand(room)) throw new Error('자리에 앉아 접속 중이며 칩이 있는 친구가 2명 이상 필요해요.');
+              const started = startNextHand(room);
+              if (started === 'players') throw new Error('자리에 앉아 접속 중이며 칩이 있는 친구가 2명 이상 필요해요.');
+              if (started === 'chip_limit') throw new Error(CHIP_LIMIT_START);
             }
           }
           if (traced) {
@@ -1225,14 +1432,23 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
               boardBefore: before?.boardCount, boardAfter: after?.boardCount, runoutPhase: after?.runoutPhase, applyMs: elapsed(applyStarted, timing.now()) });
           }
           withTrace(traced ? { trace: traceId, cause: input.type === 'act' ? 'action' : input.type, startedAt: receivedMono } : undefined, () => syncGame(room));
-          requestDone('applied');
-        } catch (error) { requestDone('rejected'); fail('GAME_ERROR', error instanceof Error ? error.message : '게임 요청에 실패했어요.'); }
+        }, false);
+        if (error === undefined) { requestDone('applied'); return; }
+        requestDone('rejected');
+        if (!room.quarantine) fail('GAME_ERROR', error instanceof Error ? error.message : '게임 요청에 실패했어요.');
         return;
       }
       if (membership) { fail('ALREADY_JOINED', '현재 방에서 먼저 나가 주세요.'); return; }
       // A newly verified login of the same account that comes back to its room (another device or
       // browser) takes the membership over: seat and chips stay, the previous login loses control at
       // once. Entering a different room still retires the previous membership immediately.
+      // FT-BUG-027 (R711-01): a stopped room accepts no one until the server restarts it from its saved state.
+      // R711-R2-02: an account that is a member of a stopped room cannot enter another room either: entering
+      // would retire that membership (remove) and split the account across two rooms after the restart.
+      if (((input.type === 'join' || input.type === 'resume') && rooms.get(input.code)?.quarantine)
+        || (accountId && [...rooms.values()].some(r => r.quarantine && r.players.some(p => p.accountId === accountId)))) {
+        requestDone('room_suspended'); fail('GAME_ERROR', ROOM_SUSPENDED); return;
+      }
       let takenOver: { room: Room; member: Member } | undefined;
       if(accountId)for(const previousRoom of [...rooms.values()])for(const previous of [...previousRoom.players]) {
         if(previous.accountId!==accountId || previous.loginId===loginId) continue;
@@ -1254,6 +1470,11 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         reclaimSeat(existing, previous);
         scheduleNextHand(existing);
         if (!persist()) return;
+        // R711-R3-01: an owed result is copied before the room is shown, inside a room operation like every other
+        // settlement path. If that fails the room is marked failed and still owes it; the member sees the settled
+        // hand with today's results as last saved (never a partly counted hand); the next save or restart retries.
+        if (resultOwed(existing)) roomOperation(existing, 'settlement', () => { confirmSettlement(existing); });
+        if (stopping || existing.quarantine) return;
         send(socket, { type: 'joined', room: snapshot(existing, previous.id), playerId: previous.id, token: previous.token });
         send(socket, chatPage(existing)); // latest chat page only (FT-FEAT-011); older pages on request
         broadcast(existing);
@@ -1314,6 +1535,13 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         // Everyone, the host included, joins unseated and picks one of the ten seats. The host's own
         // pick is immediate; other players need the host's approval. Legacy autoSeat seats on join.
         const seat = options.autoSeat ? freeSeat(room) : null;
+        // FT-BUG-027: a new member's starting chips are new chips for the room; a returning account's kept
+        // balance is not (it is already counted). Refused before anything changes.
+        const keptEntry = accountId ? room.chipLedger[accountId] : undefined;
+        const returning = !!keptEntry && keptEntry.settingsRevision === room.chipRevision && !room.players.some(p => p.id === keptEntry.playerId);
+        if (!returning && chipGrantRefusal(room, undefined, room.settings.startingChips)) {
+          fail('GAME_ERROR', '이 방의 칩 총량이 테이블 칩 한도에 도달해 새로 입장할 수 없어요. 방장이 칩을 초기화하면 입장할 수 있어요.'); return;
+        }
         // Same account coming back to this room: its kept balance (and player id) return once, unseated.
         const kept = accountId ? takeLedger(room, accountId) : undefined;
         member = { accountId, loginId, id: kept?.playerId ?? randomUUID(), nickname: input.nickname, token: randomBytes(32).toString('hex'),
@@ -1343,11 +1571,14 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       if (remaining <= 0) connectionsByIp.delete(ip); else connectionsByIp.set(ip, remaining);
       if (!membership || membership.member.socket !== socket || stopping) return;
       const { room, member } = membership;
+      // R711-R2-02: a stopped room schedules nothing (no seat hold, expiry or sync): only the connection ends.
+      if (room.quarantine) { member.socket = undefined; return; }
       markOffline(room, member, true);
       const closedAt = timing.enabled ? timing.now() : 0;
       if (timing.enabled) timing.emit('game_player_disconnected', { trace: `close.${connections.get(socket)?.connectionId.slice(0, 8) ?? 'conn'}`, roomRef: roomRef(room), handRef: handRef(room.hand?.id),
         street: room.hand?.timingSnapshot().street, isActor: !!room.hand && room.hand.actorId === member.id });
-      withTrace(timing.enabled ? { trace: `close.${connections.get(socket)?.connectionId.slice(0, 8) ?? 'conn'}`, cause: 'disconnect', startedAt: closedAt } : undefined, () => syncGame(room));
+      // FT-BUG-027: an exception here would escape the socket's event emitter and end the process.
+      roomOperation(room, 'disconnect', () => withTrace(timing.enabled ? { trace: `close.${connections.get(socket)?.connectionId.slice(0, 8) ?? 'conn'}`, cause: 'disconnect', startedAt: closedAt } : undefined, () => syncGame(room)));
     });
   });
 
@@ -1363,7 +1594,10 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   heartbeat.unref();
 
   function checkpoint(): LobbyCheckpoint {
-    return { version: 1, savedAt: Date.now(), rooms: [...rooms.values()].map(room => ({
+    return { version: 1, savedAt: Date.now(), rooms: [...rooms.values()].flatMap(room => room.quarantine ? (room.quarantine.saved ? [room.quarantine.saved] : []) : [roomCheckpoint(room)]) };
+  }
+  function roomCheckpoint(room: Room): LobbyCheckpoint['rooms'][number] {
+    return ({
       code: room.code, game: room.game, hostId: room.hostId, nextSeat: room.nextSeat,
       dealerSeat: room.dealerSeat, handNumber: room.handNumber,
       reviews: room.reviews, settingsRevision: room.settingsRevision, settings: room.settings, daily: room.daily, scoredHandId: room.scoredHandId, startingStacks: room.startingStacks, handAccounts:room.handAccounts, handSeats: room.handSeats, preActions: room.preActions, preActionSeen: room.preActionSeen,
@@ -1372,12 +1606,13 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         seatedBefore:p.seatedBefore, seatNotice:p.seatNotice, seatHeldUntil:p.seatHeldUntil, standPending:p.standPending,
         pendingRebuy:p.pendingRebuy, rebuyNotice:p.rebuyNotice, seatRestore:p.seatRestore, paidIn:p.paidIn})),
       hand: room.hand?.checkpoint(),
-    })) };
+    });
   }
   function persist() {
     if (stopping) return false;
     if (!options.store) return true;
-    try { options.store.save(checkpoint()); return true; }
+    options.faultHook?.('checkpoint_saving');
+    try { options.store.save(checkpoint()); }
     catch {
       // Never acknowledge state that cannot be made durable.
       stop();
@@ -1385,6 +1620,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       options.onFatal?.();
       return false;
     }
+    options.faultHook?.('checkpoint_saved');
+    return true;
   }
   function stop() {
     if (stopping) return;
@@ -1408,6 +1645,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       if (now - saved.savedAt < 24 * 60 * 60 * 1000) for (const r of saved.rooms) {
         if (!/^[A-Z2-9]{8}$/.test(r.code) || r.game !== 'holdem' || !Array.isArray(r.players)) throw new Error('Invalid room checkpoint');
         if (r.maxPlayers !== undefined && !validMaxPlayers(r.maxPlayers)) throw new Error('Invalid room capacity checkpoint');
+        // Balances are restored exactly as saved (never cut); a non-integer or negative balance is corrupt data.
+        if (r.players.some(p => !Number.isSafeInteger(p.stack) || p.stack < 0)) throw new Error('Invalid room balance checkpoint');
         if (r.players.length > MAX_ROOM_MEMBERS || new Set(r.players.map(p => p.id)).size !== r.players.length
           || new Set(r.players.filter(p => p.accountId).map(p => p.accountId)).size !== r.players.filter(p => p.accountId).length) throw new Error('Invalid room membership checkpoint');
         const room: Room = { maxPlayers: r.maxPlayers ?? DEFAULT_MAX_PLAYERS, code:r.code, game:r.game, hostId:r.hostId, nextSeat:r.nextSeat, dealerSeat:r.dealerSeat, handNumber:r.handNumber,
@@ -1445,17 +1684,23 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         }
         settleStanding(room);
         // After the recovery window, players who did not come back count as disconnected (their turns auto-play).
-        room.recoveryTimer = setTimeout(() => { room.recoveryTimer = undefined; if (!stopping && rooms.get(room.code) === room) syncGame(room); }, options.recoveryMs ?? 30_000);
+        room.recoveryTimer = setTimeout(guarded(room, 'restart_recovery', () => { room.recoveryTimer = undefined; if (!stopping && rooms.get(room.code) === room) syncGame(room); }), options.recoveryMs ?? 30_000);
         room.recoveryTimer.unref();
         if (room.hand && !room.hand.complete) {
           const restoredDelay = Math.max(1, (room.hand.deadline ?? now + 30_000) - now);
           const timedHand = room.hand, timedRevision = timedHand.revision;
-          room.turnTimer = setTimeout(timed(room, 'turn', () => 'restored_' + timerKind(room), restoredDelay, () => timeoutTurn(room, timedHand, timedRevision)), restoredDelay);
+          room.turnTimer = setTimeout(timed(room, 'turn', () => 'restored_' + timerKind(room), restoredDelay, guarded(room, 'turn_timeout', () => timeoutTurn(room, timedHand, timedRevision))), restoredDelay);
           room.turnTimer.unref();
         }
       }
+      // R711-R2-01: a saved settled hand whose result was not yet copied (crash between the two saves of
+      // confirmSettlement) gets exactly that result now; an identical earlier write is accepted as is.
+      for (const room of [...rooms.values()]) if (resultOwed(room)) roomOperation(room, 'restart_reconcile', () => { options.faultHook?.('restore_reconcile'); recordResult(room); });
+      // A room saved with no member (its last member left while its result was recorded) is closed now.
+      for (const room of [...rooms.values()]) if (!room.players.length && !room.quarantine && !resultOwed(room)) { clearTimeout(room.recoveryTimer); clearTimeout(room.turnTimer); rooms.delete(room.code); }
       // A restored reservation whose owner is already on turn runs now (once all rooms are back).
-      for (const room of rerun) syncGame(room);
+      // One room's failure must not keep the others (or the server) from starting.
+      for (const room of rerun) roomOperation(room, 'restart_rerun', () => syncGame(room));
       if (!persist()) throw new Error('Checkpoint could not be persisted');
     }
   } catch (error) { stop(); throw error; }

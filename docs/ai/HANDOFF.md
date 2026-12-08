@@ -2,7 +2,9 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-07) · FT-UI-034 VERIFIED** 2026-12-07 사용자 최종 승인: A2 디자인과 실제 화면 적용을 확정하고 6단계 전체 디자인 작업을 완료 처리했다. FT-UI-034 VERIFIED(승인·로컬 검증 범위). 설치형 PWA 아이콘 갱신 및 네이티브 실기기 검증은 FT-TEST-013에 미실행 상태로 유지한다. 타입·모바일186·디자인48·무광85·웹39파일·30개 화면 통과. 최종 승인 커밋명 `feat: finalize Table Mate A2 branding and phase 6 design`(부모 db96f54), 정확한 로컬·원격 해시는 git log/ls-remote로 확인. 사용자 승인 범위는 이 브랜치 백업까지이며 배포·main 병합·서버·DB 변경은 금지. [상세](../brand-a2-implementation.md).
+**최신 인계 (2026-12-08) · 7-1-1 FT-BUG-027 VERIFIED** 2026-12-08 사용자 최종 승인(Codex 4차 집중 독립 검증 PASS). 칩 한도·방 단위 장애 격리·정산 확정과 전적 멱등 재처리를 로컬 커밋 `fix: ensure chip settlement integrity and room fault isolation`으로 기록하고 `feature/seat-management`에 백업(배포 없음). 다음은 7-1 후속 정리([체크리스트 9절](../DEVELOPMENT_CHECKLIST.md#9-남은-작업-순서-2026-12-03-사용자-결정-codex-인계-기준)). 검증 근거는 [최종 요약](../testing.md#7-1-1-최종-검증-요약마감-2026-12-08-ft-bug-027-verified)·[검증 자료 보존본](../verification/7-1-1/README.md).
+
+**이전 인계 (2026-12-07) · FT-UI-034 VERIFIED** 2026-12-07 사용자 최종 승인: A2 디자인과 실제 화면 적용을 확정하고 6단계 전체 디자인 작업을 완료 처리했다. FT-UI-034 VERIFIED(승인·로컬 검증 범위). 설치형 PWA 아이콘 갱신 및 네이티브 실기기 검증은 FT-TEST-013에 미실행 상태로 유지한다. 타입·모바일186·디자인48·무광85·웹39파일·30개 화면 통과. 최종 승인 커밋명 `feat: finalize Table Mate A2 branding and phase 6 design`(부모 db96f54), 정확한 로컬·원격 해시는 git log/ls-remote로 확인. 사용자 승인 범위는 이 브랜치 백업까지이며 배포·main 병합·서버·DB 변경은 금지. [상세](../brand-a2-implementation.md).
 
 **이전 인계 (2026-12-06)** · 6-5-6 FT-UI-028 사용자 최종 승인·Windows 로컬 검증 완료, 로컬 커밋 후 `feature/seat-management` push(배포 없음). 맨 아래 6-5-6 기록과 [testing.md 6-5-6](../testing.md#6-5-6-ft-ui-028-최종-디자인-통일ui-안정화)을 먼저 본다. 이전 기록(6-5-2~6-5-5)은 아래에 보존한다.
 
@@ -16,19 +18,19 @@
 6. [디자인 시스템](../table-mate-design-system.md) 맨 위와 6-5-1 절, [아키텍처](../architecture.md) 마지막 절(화면 표시 계층).
 7. [테스트](../testing.md) 6-5-1 절, 배포 작업 전에는 [반복 배포 절차](../deployment-workflow.md).
 
-## 1. 기준점 (2026-12-07 갱신)
+## 1. 기준점 (2026-12-08 갱신)
 
 | 항목 | 값 |
 | --- | --- |
 | 프로젝트 | **Table Mate / 테이블 메이트** (PLAY · LEARN · IMPROVE). 저장소·패키지·저장 키·초대 URL·PWA 정체성 등 시스템 식별자는 옛 이름(`boardgame`, `friends-table`) 유지 |
 | 저장소 | `https://github.com/jaewon31/boardgame` · 작업본 `C:\Users\jwseo\Desktop\boardgame` |
 | 작업 브랜치 | `feature/seat-management` (신규 브랜치 생성·전환은 사용자 승인) |
-| 마지막 GitHub 백업 | 백업 전 원격 db96f54. 이번 승인 A2 최종 커밋을 feature/seat-management에 백업; 실제 결과는 git ls-remote origin refs/heads/feature/seat-management로 확인 |
-| 최신 로컬 커밋 | `feat: finalize Table Mate A2 branding and phase 6 design` (부모 db96f54, 해시는 git log -1) |
+| 마지막 GitHub 백업 | 백업 전 원격 48a84f6. 7-1-1 마감 커밋을 feature/seat-management에 백업(Railway 트리거 0·PR 배포 꺼짐 확인 후); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
+| 최신 로컬 커밋 | `fix: ensure chip settlement integrity and room fault isolation` (부모 48a84f6, 해시는 git log -1) |
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | 6-6 FT-UI-034(로고·앱/PWA 아이콘·PWA 테마색 R656-09) → 7단계 FT-TEST-013(실기기, FT-BUG-025·026 접근성 포함) |
+| 다음 단계 | 7-1 후속 정리(FT-BUG-017·FT-BUG-028 간헐 테스트, FT-OPS-013 CI `feature/**`, FT-TEST-013 실기기 체크리스트 갱신, FT-TEST-014, FT-OPS-014 두 SQLite 백업·복원, FT-TEST-015 자정 경계, FT-TEST-016 성능 측정, 검증 스크립트 편입) → 7단계 이후 순서(7-2 렌더·오디오, 7-3 인증, FT-TEST-013 실기기) |
 
 ## 2. 기술 스택·구조·실행
 
@@ -109,6 +111,53 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-08 KST · Claude Code · 마감(7-1-1 FT-BUG-027 최종 승인)
+- 브랜치/HEAD: `feature/seat-management` / 부모 48a84f6 → 마감 커밋(해시는 git log -1). `.agents/`·`supabase/migrations/007_friend_stats_permission.sql`은 미추적으로 보존(스테이징 제외)
+- 한 일: 사용자 최종 승인에 따라 FT-BUG-027 VERIFIED, 확정 정책 기록(decisions), R711 이력·실행 주체별 결과(testing 최종 요약), 검증 자료 보존본 `docs/verification/7-1-1/`(Codex r1~r4 보고서·재현 스크립트, Claude 대조 로그·화면, 사용자 이름 마스킹, 중복·대용량·임시 SQLite 제외), 7-1 후속 항목 등록(FT-BUG-028·FT-OPS-013·FT-OPS-014·FT-TEST-015·FT-TEST-016). 제품 코드 추가 수정 없음
+- 실행한 테스트: 이번 마감에서 새로 실행한 제품 테스트 없음(직전 3차 보완 결과 유지: typecheck·서버 503·모바일 190). `git diff --check` 통과
+- 미실행·미검증: 엔진 2,000핸드·브라우저 E2E는 최신 코드로 재실행하지 않음(2차 재수정 코드 결과). 운영·실기기
+- 배포 차단 확인(읽기 전용): Railway 운영 `Friends Table`/`@boardgame/server` 저장소 트리거 0·PR 배포 꺼짐, 테스트 `friends-table-mp-test` 트리거 0·PR 배포 꺼짐. Cloudflare Pages(`wrangler` 재로그인 후): `friends-table-staging`은 Git 연결 상태지만 Production 배포는 `deploy/web-staging`에서만(최근 `e230511`, 약 2주 전), 이 브랜치 push는 Preview 기록만 남고 상태 Idle·URL 404(빌드 미실행, 최근 12건 동일). GitHub: 직전 push들에 체크·상태 없음, 마지막 GitHub 배포 기록 2026-11-23 Railway main
+
+### 2026-12-08 KST · Claude Code · 구현(7-1-1 3차 보완: Codex R711-R3-01)
+- 브랜치/HEAD/dirty: `feature/seat-management` / 48a84f6 / 미커밋(앞 기록 + `lobby.ts` `recordResult`·`dailyWith`·`confirmSettlement`·`roomFailed`·재접속 경로, `settlement-commit.test.ts` R3 회귀 8개). `.agents/`·007 보존
+- 한 일: 일일 결과 복사본 계산 → 전적 기록 → `daily`+`scoredHandId` 동시 확정, `roomFailed`에서 `broadcast`(정산 재시도) 제거, 재접속 시 미반영 결과를 `roomOperation` 안에서 먼저 반영. 새 장애 주입 지점 `daily_row`·`daily_computed`·`before_commit`(테스트 전용 훅). [결정](../decisions.md#2026-12-07--7-1-1-칩-범위와-방-단위-장애-격리-ft-bug-027-사용자-a안-승인)
+- 실행한 테스트: typecheck · 서버 503/503 · 모바일 190/190 · Codex `independent-r3.test.mjs` 12/12 · 변경 전 코드 대조 · diff --check ([testing.md](../testing.md#7-1-1-3차-보완-codex-3차-독립-검증-r711-r3-01-2026-12-08))
+- 미실행·실패·미검증: 운영·실기기, 엔진 2,000핸드·E2E는 이번 변경(로비 정산 기록 경로) 범위 밖이라 재실행하지 않음. 간헐 테스트 2건 7-1 후속 유지
+- 검수 요청 사항: 오류 처리에서 정산 재진입이 없는지, 일일 결과 확정이 한 지점인지, 재접속 경로의 보호 범위, 미반영 결과 방의 화면 상태 미전송 선택
+- 승인 대기: Codex 재검증 → 사용자 최종 승인 → 커밋. FT-BUG-027 IMPLEMENTED 유지
+
+### 2026-12-07 KST · Claude Code · 구현(7-1-1 2차 재수정: Codex R711-R2-01~04)
+- 브랜치/HEAD/dirty: `feature/seat-management` / 48a84f6 / 미커밋(앞 기록 + `lobby.ts`·`hand.ts`·`FriendStatsStore.ts`, 신규 `settlement-commit`·`quarantine-leave` 테스트·`test/support/crash-server.ts`, `friend-stats`·`settlement-faults`·`stats-precision` 테스트 보강). `.agents/`·007 보존
+- 한 일: 정산 확정 = 정산 체크포인트 저장(`confirmSettlement`), 전적·일일 결과는 그 뒤 기록·재시작 재반영, 같은 handId 다른 결과 `STATS_CONFLICT`로 방 정지, 정지 방은 마지막 저장 상태 보존·`remove` 차단·다른 방 입장 거부, `atomic` try/finally·`HandIntegrityError`, rowid 내림 나눗셈 그룹. FT-TEST-014 등록. [결정](../decisions.md#2026-12-07--7-1-1-칩-범위와-방-단위-장애-격리-ft-bug-027-사용자-a안-승인)
+- 실행한 테스트: typecheck · 서버 495/495 · 모바일 190/190 · 변경 전 코드 대조 · Codex R2 스크립트 · 엔진 2,000핸드 · E2E 5종 · diff --check ([testing.md](../testing.md#7-1-1-2차-재수정-codex-2차-독립-검증-r711-r2-0104-2026-12-07))
+- 미실행·실패·미검증: Codex 정상 assertion 2건은 새 확정 정책과 다른 기대값(testing.md에 이유), 운영·실기기, 두 DB 파일의 서로 다른 시점 백업 복원. 기존 간헐 테스트 2건 7-1 후속 유지
+- 검수 요청 사항: 확정 시점 정의와 정지 방의 "마지막 저장 상태" 보존이 전적과 모순 없는지, 정지 방 계정의 다른 방 입장 거부 정책, 재시작 재반영(`restart_reconcile`)·빈 방 정리, `STATS_CONFLICT` 시 방 정지(서버 유지) 선택, 기존 테스트 기대값 2건 조정
+- 승인 대기: Codex 재검증 → 사용자 최종 승인 → 커밋. FT-BUG-027 IMPLEMENTED 유지
+
+### 2026-12-07 KST · Claude Code · 구현(7-1-1 재수정: Codex 독립 검증 R711-01~03)
+- 브랜치/HEAD/dirty: `feature/seat-management` / 48a84f6 / 미커밋(7-1-1 전체 + 재수정: `hand.ts`·`lobby.ts`·`chips.ts`·`FriendStatsStore.ts`·shared `chipTotals.ts`·`index.ts`·`settings.ts` 주석·모바일 `chipText.ts`·`RoomRecords.tsx`·`FriendStatsScreen.tsx`, 신규 테스트 `settlement-faults`·`stats-precision`·`chip-text`). 재부팅 전 구현, 재부팅 후 전체 재검증·문서 반영. `.agents/`·007 보존
+- 한 일: R711-01 엔진 연산 원자화(`atomic`, 실패·칩 총량 변화 시 복원)·`finish()` 계산·검증 후 반영, 방 연산 A/B/C 분류(`roomOperation`, B는 `quarantine`으로 직전 상태만 저장). R711-02 `chipGrantRefusal`이 `pendingRebuy` 포함. R711-03 일일·평생 합계 BigInt, 범위 밖 `netChipsText`, 모바일 정확 표시·정렬. [결정](../decisions.md#2026-12-07--7-1-1-칩-범위와-방-단위-장애-격리-ft-bug-027-사용자-a안-승인)
+- 실행한 테스트: typecheck · 서버 467/467 · 모바일 190/190 · Codex 재현 3종·독립 엔진 2,000핸드 · E2E 6종 · 큰 전적 320/360 probe · diff --check ([testing.md](../testing.md#7-1-1-재수정-codex-독립-검증-r711-0103-2026-12-07))
+- 미실행·실패·미검증: p2-browser 844×390 기존 FT-BUG-024로 중단, 오늘의 결과 모달 범위 밖 값 브라우저 표시, 실기기·배포. 기존 간헐 테스트 2건(`runout.test.ts` UUID '13d', `mobile-client.test.ts` 하트비트 타이밍)은 7-1 후속 유지
+- 검수 요청 사항: `atomic`의 `structuredClone` 복원 범위(인스턴스 필드 외 상태 없음 가정)와 비용, `gameState` 비교로 A/B를 가르는 기준, quarantine 방의 재시작 복원, `GROUP BY a.rowid/1000` 부분 합의 64비트 안전성, 범위 밖 `netChipsText`의 구 클라이언트 영향
+- 승인 대기: Codex 재검증 → 사용자 최종 승인 → 커밋. FT-BUG-027은 IMPLEMENTED 유지
+
+### 2026-12-07 KST · Claude Code · 구현(7-1-1 추가 정책: 시작 칩 최대 1,000,000)
+- 브랜치/HEAD/dirty: `feature/seat-management` / 48a84f6 / 미커밋(아래 7-1-1 변경 + `RoomSettingsEditor.tsx`·`rebuy-panel.test.cjs`·`invite.test.ts`·`scripts/test-input-browser.cjs`)
+- 한 일: 공통 `MIN_STARTING_CHIPS`(100)·`MAX_STARTING_CHIPS`(1,000,000), `validRoomSettings`·`SETTINGS_HELP`·클라이언트 `settingsFieldError`(컴포넌트 밖으로 추출, 규칙 동일)·입력 길이(상수 자릿수, 시작 칩 7) 통일. 기본값·리바이 미설정 정책·다른 한도 불변
+- 실행한 테스트: typecheck 통과 · 서버 443/443 · 모바일 187/187 · E2E input·seat·game·capacity 27·betting 34·menu-approval 53/53 · diff --check 통과
+- 미실행·실패·미검증: 실기기·배포. `mobile-client.test.ts` 하트비트 타이밍 테스트 1회 간헐 실패(무관, 재실행 통과)
+- 검수 요청 사항: `invite.test.ts` 기대값 변경(100,001 허용·1,000,001 거부)이 정책 변경에 따른 것인지, 시작 칩 안내 문구 길이의 좁은 화면 줄바꿈
+- 승인 대기: 커밋(사용자 최종 승인·Codex 독립 검증 후)
+
+### 2026-12-07 KST · Claude Code · 구현(7-1-1 P0 긴급 안정화, FT-BUG-027)
+- 브랜치/HEAD/dirty: `feature/seat-management` / 48a84f6 / 미커밋(수정 hand.ts·lobby.ts·rebuy.ts·shared settings.ts·index.ts·문서, 신규 `apps/server/src/chips.ts`·`apps/server/test/chip-limits.test.ts`). `.agents/`·007 미추적 보존
+- 한 일: 핸드 생성 한도 1,000,000 → 공통 `MAX_TABLE_CHIPS`(10^11, 방 전체 칩). 새 칩 유입(입장·리바이 요청·승인·방장 지급)만 상태 변경 전 거부(`chipGrantRefusal`), 누적 `MAX_PAID_IN_CHIPS`(10^15). 다음 판 시작 원자화(핸드 생성 후 상태 변경). 방 타이머·연결 종료 동기화·재시작 재실행 예외를 `roomFailed`로 방 단위 격리(타이머 정리·`fault`·`room_error` 로그·사유별 안내·같은 상태 재시도 중단). 저장 실패 onFatal 유지. 복원 시 비정수 스택은 기존 치명 정책
+- 실행한 테스트: typecheck 통과 · 서버 440/440 · 모바일 186/186 · E2E seat·game·capacity 27·betting 34·menu-approval 53/53(저장소 밖 사본) · diff --check 통과 · R71-01 재현 전후 · 6인 80판 대형 스택 반복(감사 실패 0)
+- 미실행·실패·미검증: 실기기·스테이징·배포, 사용자 실플레이. 기존 `runout.test.ts` UUID 문자열 간헐 실패(약 0.46%, 무관) 1회 관찰
+- 검수 요청 사항: `lobby.ts` startNextHand 원자성·`roomFailed` 타이머 정리 범위·`faultSignature` 재시도 조건, 입장 한도 검사의 "복귀 멤버" 판정, rebuy.ts 승인 시 재검사, 한도 근거(settings.ts 주석)
+- 승인 대기: 커밋(사용자 최종 승인·Codex 독립 검증 후), push·배포 없음
 
 ### 2026-12-03 KST · Claude Code · 마무리(6-5-1 승인 반영·미사용 버튼 코드 정리·Codex 인계 준비)
 - 브랜치/HEAD/dirty: feature/seat-management / 로컬 커밋 `refactor: unify button design and prepare Codex handoff`(부모 `bfbb8c6`, push 안 함) / 남은 미추적 `.agents/`·007 SQL(미변경)
