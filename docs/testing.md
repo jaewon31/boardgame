@@ -1617,3 +1617,22 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 - Codex 3라운드 자료: [`verification/7-2-3/codex/`](verification/7-2-3/codex/).
 
 **CI(커밋 후, 2026-12-09):** GitHub Actions(`d518e03`): Check project PASS(run 48296773992 — TypeScript·서버 561/561·모바일 225/225·Expo export(dist·dist-web)·Pages 릴리스 검증) · Verify server image PASS(run 48296774276). 실제 배포 미발생(Railway 운영·테스트 저장소 트리거 0·마지막 배포 변화 없음(운영 2026-11-23 `e230511`), Cloudflare Pages는 `d518e03` Preview 기록 Idle·빌드 미실행, Production `deploy/web-staging` `e230511` 유지).
+
+## 2026-12-09 7-2-4 checkpoint·브로드캐스트 병목 조사 (Claude Code, FT-TEST-017)
+
+측정 전용, 제품 코드 무변경(기준 `d167a7f`, 추적 334파일 sha256 전후 동일). 상세·결과·한계는 [검증 자료](verification/7-2-4/README.md).
+
+| 명령 | 결과 |
+| --- | --- |
+| `node docs/verification/7-2-4/scripts/measure-persist-broadcast.cjs census --label census` | 이벤트 33종 저장·브로드캐스트·스냅샷·stringify 횟수, 장애 A/B·재시작 포함 |
+| `… scenes --only <주요 12장면> --samples 2 --seconds 40 --label main` | 24회, 거절 0·치명 0 |
+| `… scenes --only s1x6mem,s5x6mem,s5x6off,s10x6off,s1x6legacy --samples 1 --label control` | 5회 |
+| `… scenes --only <6장면> --samples 1 --seconds 30 --mode analysis --label analysis` | 6회(중복 분류 전용, 시간 수치 미사용) |
+| `node docs/verification/7-2-4/scripts/summarize-724.cjs …/scenes-*.json` | `results/SUMMARY.md` |
+| `git diff --check` | 통과 |
+
+서버·모바일 단위 테스트, E2E, 엔진 심층 검사는 제품 코드가 바뀌지 않아 재실행하지 않았다(직전 기록: 서버 561/561·모바일 225/225, Actions 두 workflow PASS).
+
+### 7-2-4 마감 (2026-12-09, 사용자 A안 승인 · FT-TEST-017 VERIFIED)
+
+제품 코드 무변경 재확인: 추적 제품 파일 334개(`apps`·`packages`·`scripts`, `apps/mobile/assets` 제외) sha256 전후 동일. `git diff --check`, `node --check docs/verification/7-2-4/scripts/measure-persist-broadcast.cjs`·`summarize-724.cjs` 통과. 지시에 따라 전체 회귀·부하 측정은 다시 실행하지 않았다. 재평가는 FT-TEST-018(7-4). 커밋 후 GitHub Actions 결과는 최종 보고에만 남긴다(기록용 추가 커밋 없음).

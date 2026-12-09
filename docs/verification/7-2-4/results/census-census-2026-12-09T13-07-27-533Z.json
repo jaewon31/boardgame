@@ -1,0 +1,1669 @@
+{
+ "kind": "census",
+ "label": "census",
+ "startedAt": "2026-12-09T13:07:27.534Z",
+ "node": "v24.19.0",
+ "platform": "win32 x64",
+ "steps": [
+  {
+   "step": "room_create",
+   "ms": 427,
+   "saves": 2,
+   "saveBytes": 1590,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 1,
+   "joinedMsgs": 1,
+   "roomOutside": 0,
+   "wsSends": 3,
+   "wsBytes": 1711,
+   "stringify": 7,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 4.095,
+   "sumBroadcastMs": 0.128,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 2
+   },
+   "wsByType": {
+    "joined": 1,
+    "chatPage": 1,
+    "room": 1
+   },
+   "stringifyByCat": {
+    "other": 2,
+    "checkpoint": 2,
+    "joined": 1,
+    "msg:chatPage": 1,
+    "room": 1
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "changed": 1,
+    "roomSlots": 2,
+    "roomsChanged": 1,
+    "msgCompared": 1
+   },
+   "snapshots": 2
+  },
+  {
+   "step": "join (1st member)",
+   "ms": 431,
+   "saves": 2,
+   "saveBytes": 2142,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 2,
+   "joinedMsgs": 1,
+   "roomOutside": 0,
+   "wsSends": 4,
+   "wsBytes": 3003,
+   "stringify": 8,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.531,
+   "sumBroadcastMs": 0.137,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 2
+   },
+   "wsByType": {
+    "joined": 1,
+    "chatPage": 1,
+    "room": 2
+   },
+   "stringifyByCat": {
+    "other": 2,
+    "checkpoint": 2,
+    "joined": 1,
+    "msg:chatPage": 1,
+    "room": 2
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "changed": 1,
+    "roomSlots": 2,
+    "roomsChanged": 1,
+    "msgCompared": 2
+   },
+   "snapshots": 3
+  },
+  {
+   "step": "join x4 (members 3..6, totals)",
+   "ms": 539,
+   "saves": 8,
+   "saveBytes": 14088,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 4,
+   "broadcastRecipients": 18,
+   "joinedMsgs": 4,
+   "roomOutside": 0,
+   "wsSends": 26,
+   "wsBytes": 32252,
+   "stringify": 42,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 13.314,
+   "sumBroadcastMs": 0.811,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 8
+   },
+   "wsByType": {
+    "joined": 4,
+    "chatPage": 4,
+    "room": 18
+   },
+   "stringifyByCat": {
+    "other": 8,
+    "checkpoint": 8,
+    "joined": 4,
+    "msg:chatPage": 4,
+    "room": 18
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 4,
+    "changed": 4,
+    "roomSlots": 8,
+    "roomsChanged": 4,
+    "msgCompared": 18
+   },
+   "snapshots": 22
+  },
+  {
+   "step": "seat_host (immediate)",
+   "ms": 445,
+   "saves": 1,
+   "saveBytes": 2192,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 6,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 6,
+   "wsBytes": 9930,
+   "stringify": 7,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.704,
+   "sumBroadcastMs": 0.363,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 6
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 6
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 6
+   },
+   "snapshots": 6
+  },
+  {
+   "step": "seat_request",
+   "ms": 444,
+   "saves": 1,
+   "saveBytes": 2350,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 6,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 6,
+   "wsBytes": 10974,
+   "stringify": 7,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.341,
+   "sumBroadcastMs": 0.49,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 6
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 6
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 6
+   },
+   "snapshots": 6
+  },
+  {
+   "step": "seat_approve",
+   "ms": 444,
+   "saves": 1,
+   "saveBytes": 2319,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 6,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 6,
+   "wsBytes": 10004,
+   "stringify": 7,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.454,
+   "sumBroadcastMs": 0.281,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 6
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 6
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 6
+   },
+   "snapshots": 6
+  },
+  {
+   "step": "spectator_join",
+   "ms": 431,
+   "saves": 2,
+   "saveBytes": 6210,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 1,
+   "roomOutside": 0,
+   "wsSends": 9,
+   "wsBytes": 15285,
+   "stringify": 13,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.574,
+   "sumBroadcastMs": 0.28,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 2
+   },
+   "wsByType": {
+    "joined": 1,
+    "chatPage": 1,
+    "room": 7
+   },
+   "stringifyByCat": {
+    "other": 2,
+    "checkpoint": 2,
+    "joined": 1,
+    "msg:chatPage": 1,
+    "room": 7
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "changed": 1,
+    "roomSlots": 2,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 8
+  },
+  {
+   "step": "chat",
+   "ms": 404,
+   "saves": 0,
+   "saveBytes": 0,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 0,
+   "broadcastRecipients": 0,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 959,
+   "stringify": 7,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 0,
+   "sumBroadcastMs": 0,
+   "fatal": 0,
+   "saveTags": {},
+   "wsByType": {
+    "chat": 7
+   },
+   "stringifyByCat": {
+    "msg:chat": 7
+   },
+   "hand": {},
+   "an": {},
+   "snapshots": 0
+  },
+  {
+   "step": "reaction (emote)",
+   "ms": 402,
+   "saves": 0,
+   "saveBytes": 0,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 0,
+   "broadcastRecipients": 0,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 1197,
+   "stringify": 7,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 0,
+   "sumBroadcastMs": 0,
+   "fatal": 0,
+   "saveTags": {},
+   "wsByType": {
+    "reaction": 7
+   },
+   "stringifyByCat": {
+    "msg:reaction": 7
+   },
+   "hand": {},
+   "an": {},
+   "snapshots": 0
+  },
+  {
+   "step": "app_ping",
+   "ms": 408,
+   "saves": 0,
+   "saveBytes": 0,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 0,
+   "broadcastRecipients": 0,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 1,
+   "wsBytes": 22,
+   "stringify": 1,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 0,
+   "sumBroadcastMs": 0,
+   "fatal": 0,
+   "saveTags": {},
+   "wsByType": {
+    "pong": 1
+   },
+   "stringifyByCat": {
+    "msg:pong": 1
+   },
+   "hand": {},
+   "an": {},
+   "snapshots": 0
+  },
+  {
+   "step": "idle 7 s (transport heartbeat x2, app pings)",
+   "note": "heartbeatMs=3000 in this session; bots app-ping every 5 s",
+   "ms": 7022,
+   "saves": 0,
+   "saveBytes": 0,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 0,
+   "broadcastRecipients": 0,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 13,
+   "wsBytes": 286,
+   "stringify": 13,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 0,
+   "sumBroadcastMs": 0,
+   "fatal": 0,
+   "saveTags": {},
+   "wsByType": {
+    "pong": 13
+   },
+   "stringifyByCat": {
+    "msg:pong": 13
+   },
+   "hand": {},
+   "an": {},
+   "snapshots": 0
+  },
+  {
+   "step": "start_hand (host)",
+   "ms": 446,
+   "saves": 1,
+   "saveBytes": 6286,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 1,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 30099,
+   "stringify": 9,
+   "ckSave": 1,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.376,
+   "sumBroadcastMs": 1.12,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 7,
+    "gameState": 1
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "act (one action)",
+   "ms": 446,
+   "saves": 1,
+   "saveBytes": 6470,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 1,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 30890,
+   "stringify": 9,
+   "ckSave": 1,
+   "ckGameState": 1,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.549,
+   "sumBroadcastMs": 0.744,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 7,
+    "gameState": 1
+   },
+   "hand": {
+    "act": 1
+   },
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "preaction_set (call)",
+   "ms": 446,
+   "saves": 1,
+   "saveBytes": 6682,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 30951,
+   "stringify": 8,
+   "ckSave": 1,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.596,
+   "sumBroadcastMs": 0.585,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 7
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "preaction_duplicate (same requestId)",
+   "ms": 404,
+   "saves": 1,
+   "saveBytes": 6682,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 8,
+   "wsBytes": 30973,
+   "stringify": 9,
+   "ckSave": 1,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.1,
+   "sumBroadcastMs": 0.583,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7,
+    "pong": 1
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 7,
+    "msg:pong": 1
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "roomSlots": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "preaction_cancel",
+   "ms": 413,
+   "saves": 1,
+   "saveBytes": 6621,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 30890,
+   "stringify": 8,
+   "ckSave": 1,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.691,
+   "sumBroadcastMs": 0.669,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 7
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "stand_up (mid-hand, P5)",
+   "ms": 413,
+   "saves": 1,
+   "saveBytes": 6648,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 30883,
+   "stringify": 8,
+   "ckSave": 1,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.45,
+   "sumBroadcastMs": 0.65,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 7
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "rebuy_request (P4, 500)",
+   "ms": 445,
+   "saves": 1,
+   "saveBytes": 6822,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 32304,
+   "stringify": 9,
+   "ckSave": 1,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.061,
+   "sumBroadcastMs": 0.741,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7
+   },
+   "stringifyByCat": {
+    "other": 1,
+    "checkpoint": 1,
+    "room": 7
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "rebuy_approve (host)",
+   "ms": 434,
+   "saves": 1,
+   "saveBytes": 6978,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 8,
+   "wsBytes": 31031,
+   "stringify": 9,
+   "ckSave": 1,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.418,
+   "sumBroadcastMs": 0.528,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7,
+    "pong": 1
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 7,
+    "msg:pong": 1
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "disconnect (P3 transport closed)",
+   "ms": 416,
+   "saves": 1,
+   "saveBytes": 7034,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 1,
+   "broadcasts": 1,
+   "broadcastRecipients": 6,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 26664,
+   "stringify": 11,
+   "ckSave": 1,
+   "ckGameState": 1,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.973,
+   "sumBroadcastMs": 0.518,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 6,
+    "pong": 1
+   },
+   "stringifyByCat": {
+    "other": 2,
+    "checkpoint": 1,
+    "room": 6,
+    "msg:pong": 1,
+    "gameState": 1
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 6
+   },
+   "snapshots": 6
+  },
+  {
+   "step": "resume (P3 reconnect + snapshot restore)",
+   "ms": 546,
+   "saves": 2,
+   "saveBytes": 14068,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 1,
+   "roomOutside": 0,
+   "wsSends": 13,
+   "wsBytes": 36037,
+   "stringify": 19,
+   "ckSave": 2,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.87,
+   "sumBroadcastMs": 0.455,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 2
+   },
+   "wsByType": {
+    "connection": 1,
+    "joined": 1,
+    "chatPage": 1,
+    "room": 7,
+    "pong": 3
+   },
+   "stringifyByCat": {
+    "other": 4,
+    "msg:connection": 1,
+    "checkpoint": 2,
+    "joined": 1,
+    "msg:chatPage": 1,
+    "room": 7,
+    "msg:pong": 3
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "changed": 1,
+    "roomSlots": 2,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 8
+  },
+  {
+   "step": "current_room (P2 transport closed + new socket currentRoom, totals)",
+   "ms": 821,
+   "saves": 3,
+   "saveBytes": 21270,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 1,
+   "broadcasts": 2,
+   "broadcastRecipients": 13,
+   "joinedMsgs": 1,
+   "roomOutside": 0,
+   "wsSends": 16,
+   "wsBytes": 62687,
+   "stringify": 26,
+   "ckSave": 3,
+   "ckGameState": 1,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 6.258,
+   "sumBroadcastMs": 1.279,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 3
+   },
+   "wsByType": {
+    "connection": 1,
+    "joined": 1,
+    "chatPage": 1,
+    "room": 13
+   },
+   "stringifyByCat": {
+    "other": 6,
+    "msg:connection": 1,
+    "checkpoint": 3,
+    "joined": 1,
+    "msg:chatPage": 1,
+    "room": 13,
+    "gameState": 1
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "changed": 2,
+    "roomSlots": 3,
+    "roomsChanged": 2,
+    "msgCompared": 13
+   },
+   "snapshots": 14
+  },
+  {
+   "step": "acts until the street changes (totals)",
+   "note": "5 acts",
+   "ms": 357,
+   "saves": 5,
+   "saveBytes": 38497,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 5,
+   "broadcasts": 5,
+   "broadcastRecipients": 35,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 35,
+   "wsBytes": 158938,
+   "stringify": 45,
+   "ckSave": 5,
+   "ckGameState": 5,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 10.698,
+   "sumBroadcastMs": 4.397,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 5
+   },
+   "wsByType": {
+    "room": 35
+   },
+   "stringifyByCat": {
+    "checkpoint": 5,
+    "room": 35,
+    "gameState": 5
+   },
+   "hand": {
+    "act": 5
+   },
+   "an": {
+    "changed": 5,
+    "roomSlots": 5,
+    "roomsChanged": 5,
+    "msgCompared": 35
+   },
+   "snapshots": 35
+  },
+  {
+   "step": "folds down to two live players (totals)",
+   "note": "4 folds",
+   "ms": 327,
+   "saves": 4,
+   "saveBytes": 34663,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 4,
+   "broadcasts": 4,
+   "broadcastRecipients": 28,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 28,
+   "wsBytes": 119280,
+   "stringify": 36,
+   "ckSave": 4,
+   "ckGameState": 4,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 6.647,
+   "sumBroadcastMs": 2.276,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 4
+   },
+   "wsByType": {
+    "room": 28
+   },
+   "stringifyByCat": {
+    "checkpoint": 4,
+    "room": 28,
+    "gameState": 4
+   },
+   "hand": {
+    "act": 4
+   },
+   "an": {
+    "changed": 4,
+    "roomSlots": 4,
+    "roomsChanged": 4,
+    "msgCompared": 28
+   },
+   "snapshots": 28
+  },
+  {
+   "step": "hand_end (last fold: uncontested settlement, stats, settlement commit)",
+   "ms": 343,
+   "saves": 2,
+   "saveBytes": 30497,
+   "loads": 0,
+   "statsTx": 1,
+   "gameState": 1,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 7,
+   "wsBytes": 34612,
+   "stringify": 10,
+   "ckSave": 2,
+   "ckGameState": 1,
+   "settles": 1,
+   "actRejected": 0,
+   "sumSaveMs": 4.085,
+   "sumBroadcastMs": 0.703,
+   "fatal": 0,
+   "saveTags": {
+    "settled_hand": 1,
+    "settlement_commit": 1
+   },
+   "wsByType": {
+    "room": 7
+   },
+   "stringifyByCat": {
+    "checkpoint": 2,
+    "room": 7,
+    "gameState": 1
+   },
+   "hand": {
+    "act": 1,
+    "settling_act": 1
+   },
+   "an": {
+    "changed": 2,
+    "roomSlots": 2,
+    "roomsChanged": 2,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "next_hand (timer)",
+   "ms": 1382,
+   "saves": 1,
+   "saveBytes": 12455,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 1,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 8,
+   "wsBytes": 33650,
+   "stringify": 10,
+   "ckSave": 1,
+   "ckGameState": 1,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.805,
+   "sumBroadcastMs": 0.786,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7,
+    "pong": 1
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 7,
+    "msg:pong": 1,
+    "gameState": 1
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "reset_chips (host, settled hand)",
+   "ms": 437,
+   "saves": 1,
+   "saveBytes": 15978,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 1,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 8,
+   "wsBytes": 19129,
+   "stringify": 10,
+   "ckSave": 0,
+   "ckGameState": 1,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.61,
+   "sumBroadcastMs": 0.461,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 7,
+    "pong": 1
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 7,
+    "msg:pong": 1,
+    "gameState": 1
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "update_settings (host, lobby)",
+   "ms": 435,
+   "saves": 2,
+   "saveBytes": 31958,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 7,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 11,
+   "wsBytes": 19318,
+   "stringify": 13,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.82,
+   "sumBroadcastMs": 0.368,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 2
+   },
+   "wsByType": {
+    "room": 7,
+    "pong": 3,
+    "settingsUpdated": 1
+   },
+   "stringifyByCat": {
+    "checkpoint": 2,
+    "room": 7,
+    "msg:pong": 3,
+    "msg:settingsUpdated": 1
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "changed": 1,
+    "roomSlots": 2,
+    "roomsChanged": 1,
+    "msgCompared": 7
+   },
+   "snapshots": 7
+  },
+  {
+   "step": "leave (spectator)",
+   "ms": 510,
+   "saves": 2,
+   "saveBytes": 31726,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 6,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 8,
+   "wsBytes": 15386,
+   "stringify": 13,
+   "ckSave": 0,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.753,
+   "sumBroadcastMs": 0.259,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 2
+   },
+   "wsByType": {
+    "room": 6,
+    "pong": 1,
+    "left": 1
+   },
+   "stringifyByCat": {
+    "other": 3,
+    "checkpoint": 2,
+    "room": 6,
+    "msg:pong": 1,
+    "msg:left": 1
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "changed": 1,
+    "roomSlots": 2,
+    "roomsChanged": 1,
+    "msgCompared": 6
+   },
+   "snapshots": 6
+  },
+  {
+   "step": "start_hand (for all-in)",
+   "ms": 438,
+   "saves": 1,
+   "saveBytes": 17840,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 1,
+   "broadcasts": 1,
+   "broadcastRecipients": 6,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 6,
+   "wsBytes": 28402,
+   "stringify": 8,
+   "ckSave": 1,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.387,
+   "sumBroadcastMs": 0.455,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 6
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 6,
+    "gameState": 1
+   },
+   "hand": {},
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 6
+   },
+   "snapshots": 6
+  },
+  {
+   "step": "all-in acts until betting closes (totals)",
+   "ms": 560,
+   "saves": 5,
+   "saveBytes": 92773,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 5,
+   "broadcasts": 5,
+   "broadcastRecipients": 30,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 30,
+   "wsBytes": 150649,
+   "stringify": 40,
+   "ckSave": 5,
+   "ckGameState": 5,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 12.211,
+   "sumBroadcastMs": 2.522,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 5
+   },
+   "wsByType": {
+    "room": 30
+   },
+   "stringifyByCat": {
+    "checkpoint": 5,
+    "room": 30,
+    "gameState": 5
+   },
+   "hand": {
+    "act": 5
+   },
+   "an": {
+    "changed": 5,
+    "roomSlots": 5,
+    "roomsChanged": 5,
+    "msgCompared": 30
+   },
+   "snapshots": 30
+  },
+  {
+   "step": "runout (timer steps, squeeze reveal by player, showdown, settlement)",
+   "ms": 2365,
+   "saves": 6,
+   "saveBytes": 126321,
+   "loads": 0,
+   "statsTx": 1,
+   "gameState": 5,
+   "broadcasts": 5,
+   "broadcastRecipients": 30,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 30,
+   "wsBytes": 149202,
+   "stringify": 41,
+   "ckSave": 6,
+   "ckGameState": 5,
+   "settles": 1,
+   "actRejected": 0,
+   "sumSaveMs": 13.968,
+   "sumBroadcastMs": 2.517,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 4,
+    "settled_hand": 1,
+    "settlement_commit": 1
+   },
+   "wsByType": {
+    "room": 30
+   },
+   "stringifyByCat": {
+    "checkpoint": 6,
+    "room": 30,
+    "gameState": 5
+   },
+   "hand": {
+    "runout_step": 4,
+    "revealRiver": 1,
+    "settling_runout_step": 1
+   },
+   "an": {
+    "changed": 6,
+    "roomSlots": 6,
+    "roomsChanged": 6,
+    "msgCompared": 30
+   },
+   "snapshots": 30
+  },
+  {
+   "step": "room_delete (all members leave, totals)",
+   "ms": 1057,
+   "saves": 12,
+   "saveBytes": 235870,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 5,
+   "broadcastRecipients": 15,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 22,
+   "wsBytes": 71003,
+   "stringify": 52,
+   "ckSave": 10,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 25.897,
+   "sumBroadcastMs": 1.747,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 12
+   },
+   "wsByType": {
+    "room": 15,
+    "pong": 1,
+    "left": 6
+   },
+   "stringifyByCat": {
+    "other": 18,
+    "checkpoint": 12,
+    "room": 15,
+    "msg:pong": 1,
+    "msg:left": 6
+   },
+   "hand": {
+    "depart": 6
+   },
+   "an": {
+    "onlySavedAt": 6,
+    "changed": 6,
+    "roomSlots": 10,
+    "roomsChanged": 6,
+    "msgCompared": 15
+   },
+   "snapshots": 15
+  },
+  {
+   "step": "turn_timeout (one expiry with check available, turnMs=1000)",
+   "ms": 1080,
+   "saves": 1,
+   "saveBytes": 3481,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 1,
+   "broadcasts": 1,
+   "broadcastRecipients": 2,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 2,
+   "wsBytes": 4862,
+   "stringify": 4,
+   "ckSave": 1,
+   "ckGameState": 1,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.499,
+   "sumBroadcastMs": 0.696,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 2
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "room": 2,
+    "gameState": 1
+   },
+   "hand": {
+    "turn_timeout": 1
+   },
+   "an": {
+    "changed": 1,
+    "roomSlots": 1,
+    "roomsChanged": 1,
+    "msgCompared": 2
+   },
+   "snapshots": 2
+  },
+  {
+   "step": "server_close (graceful shutdown: lobby.close persist)",
+   "saves": 1,
+   "saveBytes": 3481,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 0,
+   "broadcastRecipients": 0,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 0,
+   "wsBytes": 0,
+   "stringify": 3,
+   "ckSave": 1,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 2.332,
+   "sumBroadcastMs": 0,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {},
+   "stringifyByCat": {
+    "other": 2,
+    "checkpoint": 1
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "roomSlots": 1
+   },
+   "snapshots": 0
+  },
+  {
+   "step": "restart_recovery (startup: load + reconcile + persist)",
+   "loads": 1,
+   "saves": 1,
+   "saveBytes": 3606,
+   "statsTx": 0,
+   "broadcasts": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "hand": {},
+   "note": "the restored hand kept turnMs=1000 in its checkpoint, so turn timeouts may already run during startup"
+  },
+  {
+   "step": "reconnect after restart (currentRoom, host)",
+   "ms": 430,
+   "saves": 2,
+   "saveBytes": 7212,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 0,
+   "broadcasts": 1,
+   "broadcastRecipients": 1,
+   "joinedMsgs": 1,
+   "roomOutside": 0,
+   "wsSends": 3,
+   "wsBytes": 4907,
+   "stringify": 7,
+   "ckSave": 2,
+   "ckGameState": 0,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 4.212,
+   "sumBroadcastMs": 0.182,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 2
+   },
+   "wsByType": {
+    "joined": 1,
+    "chatPage": 1,
+    "room": 1
+   },
+   "stringifyByCat": {
+    "checkpoint": 2,
+    "other": 2,
+    "joined": 1,
+    "msg:chatPage": 1,
+    "room": 1
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "changed": 1,
+    "roomSlots": 2,
+    "roomsChanged": 1,
+    "msgCompared": 1
+   },
+   "snapshots": 2
+  },
+  {
+   "step": "fault class A (next-hand timer: build throws before any change -> roomFailed)",
+   "ms": 2718,
+   "saves": 1,
+   "saveBytes": 9902,
+   "loads": 0,
+   "statsTx": 0,
+   "gameState": 2,
+   "broadcasts": 0,
+   "broadcastRecipients": 0,
+   "joinedMsgs": 0,
+   "roomOutside": 2,
+   "wsSends": 4,
+   "wsBytes": 6018,
+   "stringify": 9,
+   "ckSave": 1,
+   "ckGameState": 2,
+   "settles": 0,
+   "actRejected": 0,
+   "sumSaveMs": 3.226,
+   "sumBroadcastMs": 0,
+   "fatal": 0,
+   "saveTags": {
+    "plain": 1
+   },
+   "wsByType": {
+    "room": 2,
+    "error": 2
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "other": 2,
+    "room": 2,
+    "gameState": 2,
+    "msg:error": 2
+   },
+   "hand": {},
+   "an": {
+    "onlySavedAt": 1,
+    "roomSlots": 1
+   },
+   "snapshots": 2
+  },
+  {
+   "step": "fault class B (fold settles, throw after stacks copied -> quarantine)",
+   "ms": 614,
+   "saves": 1,
+   "saveBytes": 7490,
+   "loads": 1,
+   "statsTx": 0,
+   "gameState": 2,
+   "broadcasts": 0,
+   "broadcastRecipients": 0,
+   "joinedMsgs": 0,
+   "roomOutside": 0,
+   "wsSends": 2,
+   "wsBytes": 254,
+   "stringify": 6,
+   "ckSave": 0,
+   "ckGameState": 2,
+   "settles": 1,
+   "actRejected": 0,
+   "sumSaveMs": 1.798,
+   "sumBroadcastMs": 0,
+   "fatal": 0,
+   "saveTags": {
+    "settled_hand": 1
+   },
+   "wsByType": {
+    "error": 2
+   },
+   "stringifyByCat": {
+    "checkpoint": 1,
+    "other": 1,
+    "gameState": 2,
+    "msg:error": 2
+   },
+   "hand": {
+    "act": 1,
+    "settling_act": 1
+   },
+   "an": {
+    "onlySavedAt": 1,
+    "roomSlots": 1
+   },
+   "snapshots": 0
+  }
+ ],
+ "env": {
+  "node": "v24.19.0",
+  "platform": "win32 x64",
+  "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+  "cpus": 24,
+  "memGB": 34
+ }
+}

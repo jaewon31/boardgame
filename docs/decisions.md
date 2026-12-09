@@ -648,3 +648,13 @@ FT-UI-020 사용자 최종 승인. 자동 검증 근거는 testing.md의 6-5-2 �
     - C04: FT-BUG-032 P2 BACKLOG, 7-3에서 검토. 기존 raw exception 위험은 미해결이며, 운영 유출이 확인된 것은 아니다.
     - 미검증: 실기기(iOS·Android·Safari·설치형 PWA)·실제 DNS/TLS 연쇄, 운영 Railway 수집량·비용, 배터리·발열. CPU 개선은 확인되지 않았다.
   - 상세 [검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09).
+
+## 2026-12-09 — 7-2-4 checkpoint·브로드캐스트 구조 유지 (FT-TEST-017, 사용자 A안 승인)
+
+- 근거: [7-2-4 검증 자료](verification/7-2-4/README.md). 1방 요청 처리 4.6 ms(저장 3.3 ms), 5방 다른 방 대기 평균 1.2 ms. 10방·동시 요청·유휴 방에서는 비용 증가가 확인됐다(로컬 NVMe, 운영 볼륨 미측정).
+- 결정: 현재 예상 운영 규모에서는 구조 변경의 비용·위험이 개선 효과보다 크다. 7-2-4-2 제품 구현은 하지 않는다.
+- 유지: 로비 전체 checkpoint 저장, SQLite 동기 저장·`synchronous=FULL`, 영속화 완료 후 전송, 정산 checkpoint 저장 순서, 전적 트랜잭션, 마지막 정상 checkpoint 복구, quarantine·방별 장애 격리.
+- 적용하지 않음: 비동기 저장, debounce, batching, 방별 DB 저장 구조, checkpoint 캐싱, 브로드캐스트 공통부 캐싱, delta snapshot.
+- R71-08: 구조적 위험(방 수 제곱 비용, 동시 요청 직렬 대기, 유휴 방 비용)은 **해결되지 않았고 보류**했다.
+- 재평가 조건(FT-TEST-018, 7-4): 테스트 Railway 볼륨 SQLite 저장 p95 ≥ 10 ms · 동시 진행 방 ≥ 10 · 유휴 방 누적에 따른 checkpoint 크기·지연 증가 · event loop 지연·액션 응답 시간의 지속적 악화. 이 조건은 추가 조사 시작 조건이며 제품 구조 변경을 자동 승인하지 않는다. 실제 원격 측정은 7-4에서 별도 승인.
+- 연결: 구버전 클라이언트 `reviewIndex` 미지원 시 약 90 KB 스냅샷·브로드캐스트 증가 → FT-TEST-014(7-5 호환성). 상태 복제·정산 저장 조사 → FT-TEST-016(7-2-5) 범위 유지.
