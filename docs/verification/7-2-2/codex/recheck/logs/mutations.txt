@@ -1,0 +1,52 @@
+[
+  {
+    "name": "retry guard removed",
+    "exit": 1,
+    "summary": [
+      "ℹ tests 42",
+      "ℹ pass 38",
+      "ℹ fail 4"
+    ],
+    "assertions": 8
+  },
+  {
+    "name": "pool exception isolation removed",
+    "exit": 1,
+    "summary": [
+      "ℹ tests 42",
+      "ℹ pass 37",
+      "ℹ fail 5"
+    ],
+    "assertions": 2
+  },
+  {
+    "name": "scheduler exception isolation removed",
+    "exit": 1,
+    "summary": [
+      "ℹ tests 42",
+      "ℹ pass 41",
+      "ℹ fail 1"
+    ],
+    "assertions": 2
+  },
+  {
+    "name": "account failure reset removed",
+    "exit": 1,
+    "summary": [
+      "ℹ tests 42",
+      "ℹ pass 41",
+      "ℹ fail 1"
+    ],
+    "assertions": 2
+  },
+  {
+    "name": "retry logs flood",
+    "exit": 1,
+    "summary": [
+      "ℹ tests 42",
+      "ℹ pass 39",
+      "ℹ fail 3"
+    ],
+    "assertions": 6
+  }
+]

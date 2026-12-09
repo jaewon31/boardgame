@@ -1,0 +1,1513 @@
+[
+  {
+    "version": "head",
+    "label": "cold-300 (immediate start, no lead)",
+    "loadMs": 300,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 0.4,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "cold-480 (immediate start, no lead)",
+    "loadMs": 480,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 0.5,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "cold-510 (immediate start, no lead)",
+    "loadMs": 510,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 0.5,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "cold-800 (immediate start, no lead)",
+    "loadMs": 800,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 1.1,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "request-lead-150 load-800",
+    "loadMs": 800,
+    "lead": 150,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 0.6,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "request-lead-300 load-800",
+    "loadMs": 800,
+    "lead": 300,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 1,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "request-lead-400 load-800",
+    "loadMs": 800,
+    "lead": 400,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 1.1,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "request-lead-150 load-300",
+    "loadMs": 300,
+    "lead": 150,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 0.5,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "prepared-800 (waiting room 950 ms)",
+    "loadMs": 800,
+    "lead": null,
+    "gap": 950,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 1.2,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "request-lead-150 + waiting room 3000 ms, load-800 (normal start)",
+    "loadMs": 800,
+    "lead": 150,
+    "gap": 3000,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 1.2,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "muted entry, unmute, next action after 50 ms (load-300)",
+    "mutedCreated": 16,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "check-user.wav",
+        "ms": 0.9,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "mid-hand join, next action +100 ms (load-800)",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "check-user.wav",
+        "ms": 0.6,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "mid-hand join, next action +1000 ms (load-800)",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "check-user.wav",
+        "ms": 0.9,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "reconnect into a running hand, next action +100 ms (load-800)",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "check-user.wav",
+        "ms": 0.5,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "17 consecutive failures (Codex repro)",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 16,
+        "created": 16,
+        "plays": 3
+      },
+      {
+        "at": 7500,
+        "attempts": 16,
+        "created": 16,
+        "plays": 16
+      },
+      {
+        "at": 20000,
+        "attempts": 16,
+        "created": 16,
+        "plays": 41
+      }
+    ],
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "playsBySource": {
+      "deal-user.wav": 1,
+      "check-user.wav": 20,
+      "bet-user.wav": 20
+    },
+    "playsAfterLift": 40,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "transient: every creation fails for 300 ms",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 16,
+        "created": 16,
+        "plays": 3
+      },
+      {
+        "at": 7500,
+        "attempts": 16,
+        "created": 16,
+        "plays": 16
+      },
+      {
+        "at": 20000,
+        "attempts": 16,
+        "created": 16,
+        "plays": 41
+      }
+    ],
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "playsBySource": {
+      "deal-user.wav": 1,
+      "check-user.wav": 20,
+      "bet-user.wav": 20
+    },
+    "playsAfterLift": 40,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "one file permanently (deal-user.wav: deal, reveals, card show)",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 16,
+        "created": 16,
+        "plays": 3
+      },
+      {
+        "at": 7500,
+        "attempts": 16,
+        "created": 16,
+        "plays": 16
+      },
+      {
+        "at": 20000,
+        "attempts": 16,
+        "created": 16,
+        "plays": 41
+      }
+    ],
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "playsBySource": {
+      "deal-user.wav": 1,
+      "check-user.wav": 20,
+      "bet-user.wav": 20
+    },
+    "playsAfterLift": 40,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "all permanently, lifted after 8 s",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 16,
+        "created": 16,
+        "plays": 3
+      },
+      {
+        "at": 7500,
+        "attempts": 16,
+        "created": 16,
+        "plays": 16
+      },
+      {
+        "at": 20000,
+        "attempts": 16,
+        "created": 16,
+        "plays": 41
+      }
+    ],
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "playsBySource": {
+      "deal-user.wav": 1,
+      "check-user.wav": 20,
+      "bet-user.wav": 20
+    },
+    "playsAfterLift": 40,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "failing creation, then logout; next account",
+    "attemptsAfterLogout": 0,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 0.5,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "failing creation, then unmount",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 0.8,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "cold-300 (immediate start, no lead)",
+    "loadMs": 300,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 290,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "cold-480 (immediate start, no lead)",
+    "loadMs": 480,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 481.3,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "cold-510 (immediate start, no lead)",
+    "loadMs": 510,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 497.5,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "cold-800 (immediate start, no lead)",
+    "loadMs": 800,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "request-lead-150 load-800",
+    "loadMs": 800,
+    "lead": 150,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "request-lead-300 load-800",
+    "loadMs": 800,
+    "lead": 300,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "request-lead-400 load-800",
+    "loadMs": 800,
+    "lead": 400,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "request-lead-150 load-300",
+    "loadMs": 300,
+    "lead": 150,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 289,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "prepared-800 (waiting room 950 ms)",
+    "loadMs": 800,
+    "lead": null,
+    "gap": 950,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 1.4,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "request-lead-150 + waiting room 3000 ms, load-800 (normal start)",
+    "loadMs": 800,
+    "lead": 150,
+    "gap": 3000,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 1.2,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "muted entry, unmute, next action after 50 ms (load-300)",
+    "mutedCreated": 0,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "check-user.wav",
+        "ms": 241.3,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "mid-hand join, next action +100 ms (load-800)",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "mid-hand join, next action +1000 ms (load-800)",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "check-user.wav",
+        "ms": 0.9,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "reconnect into a running hand, next action +100 ms (load-800)",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "prev",
+    "label": "17 consecutive failures (Codex repro)",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 33,
+        "created": 16,
+        "plays": 1
+      },
+      {
+        "at": 7500,
+        "attempts": 33,
+        "created": 16,
+        "plays": 14
+      },
+      {
+        "at": 20000,
+        "attempts": 33,
+        "created": 16,
+        "plays": 39
+      }
+    ],
+    "created": 16,
+    "attempts": 33,
+    "injected": 17,
+    "live": 16,
+    "playsBySource": {
+      "bet-user.wav": 20,
+      "check-user.wav": 19
+    },
+    "playsAfterLift": 39,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": [
+      "injected create failure"
+    ]
+  },
+  {
+    "version": "prev",
+    "label": "transient: every creation fails for 300 ms",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 33,
+        "created": 16,
+        "plays": 1
+      },
+      {
+        "at": 7500,
+        "attempts": 33,
+        "created": 16,
+        "plays": 14
+      },
+      {
+        "at": 20000,
+        "attempts": 33,
+        "created": 16,
+        "plays": 39
+      }
+    ],
+    "created": 16,
+    "attempts": 33,
+    "injected": 17,
+    "live": 16,
+    "playsBySource": {
+      "bet-user.wav": 20,
+      "check-user.wav": 19
+    },
+    "playsAfterLift": 39,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": [
+      "injected create failure"
+    ]
+  },
+  {
+    "version": "prev",
+    "label": "one file permanently (deal-user.wav: deal, reveals, card show)",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 33,
+        "created": 22,
+        "plays": 1
+      },
+      {
+        "at": 7500,
+        "attempts": 33,
+        "created": 22,
+        "plays": 14
+      },
+      {
+        "at": 20000,
+        "attempts": 33,
+        "created": 22,
+        "plays": 39
+      }
+    ],
+    "created": 22,
+    "attempts": 33,
+    "injected": 11,
+    "live": 11,
+    "playsBySource": {
+      "bet-user.wav": 20,
+      "check-user.wav": 19
+    },
+    "playsAfterLift": 39,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": [
+      "injected create failure"
+    ]
+  },
+  {
+    "version": "prev",
+    "label": "all permanently, lifted after 8 s",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 34,
+        "created": 0,
+        "plays": 0
+      },
+      {
+        "at": 7500,
+        "attempts": 152,
+        "created": 0,
+        "plays": 0
+      },
+      {
+        "at": 20000,
+        "attempts": 154,
+        "created": 2,
+        "plays": 25
+      }
+    ],
+    "created": 2,
+    "attempts": 154,
+    "injected": 152,
+    "live": 2,
+    "playsBySource": {
+      "bet-user.wav": 13,
+      "check-user.wav": 12
+    },
+    "playsAfterLift": 25,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": [
+      "injected create failure",
+      "injected create failure",
+      "injected create failure",
+      "injected create failure",
+      "injected create failure",
+      "injected create failure",
+      "injected create failure",
+      "injected create failure"
+    ]
+  },
+  {
+    "version": "prev",
+    "label": "failing creation, then logout; next account",
+    "attemptsAfterLogout": 0,
+    "created": 16,
+    "attempts": 33,
+    "injected": 17,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": [
+      "injected create failure"
+    ]
+  },
+  {
+    "version": "prev",
+    "label": "failing creation, then unmount",
+    "created": 0,
+    "attempts": 17,
+    "injected": 17,
+    "live": 0,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": [
+      "injected create failure"
+    ]
+  },
+  {
+    "version": "now",
+    "label": "cold-300 (immediate start, no lead)",
+    "loadMs": 300,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 289.4,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "cold-480 (immediate start, no lead)",
+    "loadMs": 480,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 466.3,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "cold-510 (immediate start, no lead)",
+    "loadMs": 510,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 497.3,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "cold-800 (immediate start, no lead)",
+    "loadMs": 800,
+    "lead": null,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "request-lead-150 load-800",
+    "loadMs": 800,
+    "lead": 150,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "request-lead-300 load-800",
+    "loadMs": 800,
+    "lead": 300,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 482.6,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "request-lead-400 load-800",
+    "loadMs": 800,
+    "lead": 400,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 385.2,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "request-lead-150 load-300",
+    "loadMs": 300,
+    "lead": 150,
+    "gap": 10,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 129,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "prepared-800 (waiting room 950 ms)",
+    "loadMs": 800,
+    "lead": null,
+    "gap": 950,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 1.4,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "request-lead-150 + waiting room 3000 ms, load-800 (normal start)",
+    "loadMs": 800,
+    "lead": 150,
+    "gap": 3000,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "ms": 0.8,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "muted entry, unmute, next action after 50 ms (load-300)",
+    "mutedCreated": 0,
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "check-user.wav",
+        "ms": 241.4,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "mid-hand join, next action +100 ms (load-800)",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "mid-hand join, next action +1000 ms (load-800)",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [
+      {
+        "source": "check-user.wav",
+        "ms": 0.5,
+        "afterRelease": false
+      }
+    ],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "reconnect into a running hand, next action +100 ms (load-800)",
+    "created": 16,
+    "attempts": 16,
+    "injected": 0,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "17 consecutive failures (Codex repro)",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 19,
+        "created": 2,
+        "plays": 2
+      },
+      {
+        "at": 7500,
+        "attempts": 19,
+        "created": 2,
+        "plays": 15
+      },
+      {
+        "at": 20000,
+        "attempts": 19,
+        "created": 2,
+        "plays": 40
+      }
+    ],
+    "created": 2,
+    "attempts": 19,
+    "injected": 17,
+    "live": 2,
+    "playsBySource": {
+      "check-user.wav": 20,
+      "bet-user.wav": 20
+    },
+    "playsAfterLift": 40,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "transient: every creation fails for 300 ms",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 19,
+        "created": 2,
+        "plays": 2
+      },
+      {
+        "at": 7500,
+        "attempts": 19,
+        "created": 2,
+        "plays": 15
+      },
+      {
+        "at": 20000,
+        "attempts": 19,
+        "created": 2,
+        "plays": 40
+      }
+    ],
+    "created": 2,
+    "attempts": 19,
+    "injected": 17,
+    "live": 2,
+    "playsBySource": {
+      "check-user.wav": 20,
+      "bet-user.wav": 20
+    },
+    "playsAfterLift": 40,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "one file permanently (deal-user.wav: deal, reveals, card show)",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 17,
+        "created": 11,
+        "plays": 2
+      },
+      {
+        "at": 7500,
+        "attempts": 17,
+        "created": 11,
+        "plays": 15
+      },
+      {
+        "at": 20000,
+        "attempts": 17,
+        "created": 11,
+        "plays": 40
+      }
+    ],
+    "created": 11,
+    "attempts": 17,
+    "injected": 6,
+    "live": 11,
+    "playsBySource": {
+      "check-user.wav": 20,
+      "bet-user.wav": 20
+    },
+    "playsAfterLift": 40,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "all permanently, lifted after 8 s",
+    "marks": [
+      {
+        "at": 1000,
+        "attempts": 19,
+        "created": 0,
+        "plays": 0
+      },
+      {
+        "at": 7500,
+        "attempts": 23,
+        "created": 0,
+        "plays": 0
+      },
+      {
+        "at": 20000,
+        "attempts": 25,
+        "created": 2,
+        "plays": 6
+      }
+    ],
+    "created": 2,
+    "attempts": 25,
+    "injected": 23,
+    "live": 2,
+    "playsBySource": {
+      "check-user.wav": 3,
+      "bet-user.wav": 3
+    },
+    "playsAfterLift": 6,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "failing creation, then logout; next account",
+    "attemptsAfterLogout": 0,
+    "created": 16,
+    "attempts": 33,
+    "injected": 17,
+    "live": 16,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "now",
+    "label": "failing creation, then unmount",
+    "created": 0,
+    "attempts": 16,
+    "injected": 16,
+    "live": 0,
+    "plays": [],
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0,
+      "attemptsAfter": 0
+    },
+    "errors": []
+  }
+]

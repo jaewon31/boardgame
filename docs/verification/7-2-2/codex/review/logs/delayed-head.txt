@@ -1,0 +1,2 @@
+game6-static       x1  5.02s Screens=0 Game=5 Table=5 Seat=25 commits=5 cpu=1.51% script=43ms heap=12.16MB timers=[16,250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=314 plays=4 unloaded=4 first={"src":"deal-user.wav","sinceWsMs":8.2,"playingMs":734.3,"loaded":false}
+saved .qa-web\perf-7-2-2\delayed800-2026-12-08T07-52-34-999Z.json

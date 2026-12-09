@@ -1,0 +1,767 @@
+{
+ "fail": {
+  "fail-all-head": {
+   "plays": 68,
+   "created": 16,
+   "attempts": 16,
+   "injected": 0,
+   "gameShown": true,
+   "acts": 8,
+   "hands": 2,
+   "errors": 0,
+   "unmount": {
+    "intervals": [],
+    "timeouts": 0,
+    "live": 0
+   },
+   "tick16": 943,
+   "sounds": 7
+  },
+  "fail-all-until-8000-head": {
+   "plays": 67,
+   "created": 16,
+   "attempts": 16,
+   "injected": 0,
+   "gameShown": true,
+   "acts": 8,
+   "hands": 2,
+   "errors": 0,
+   "unmount": {
+    "intervals": [],
+    "timeouts": 0,
+    "live": 0
+   },
+   "tick16": 935,
+   "sounds": 6
+  },
+  "fail-joined-17-head": {
+   "plays": 68,
+   "created": 16,
+   "attempts": 16,
+   "injected": 0,
+   "gameShown": true,
+   "acts": 8,
+   "hands": 2,
+   "errors": 0,
+   "unmount": {
+    "intervals": [],
+    "timeouts": 0,
+    "live": 0
+   },
+   "tick16": 943,
+   "sounds": 7
+  },
+  "fail-joined-ms-300-head": {
+   "plays": 67,
+   "created": 16,
+   "attempts": 16,
+   "injected": 0,
+   "gameShown": true,
+   "acts": 8,
+   "hands": 2,
+   "errors": 0,
+   "unmount": {
+    "intervals": [],
+    "timeouts": 0,
+    "live": 0
+   },
+   "tick16": 933,
+   "sounds": 6
+  },
+  "fail-all-now": {
+   "plays": 58,
+   "created": 6,
+   "attempts": 30,
+   "injected": 24,
+   "gameShown": true,
+   "acts": 8,
+   "hands": 2,
+   "errors": 0,
+   "unmount": {
+    "intervals": [],
+    "timeouts": 0,
+    "live": 0
+   },
+   "tick16": 916,
+   "sounds": 4
+  },
+  "fail-all-until-8000-now": {
+   "plays": 65,
+   "created": 12,
+   "attempts": 25,
+   "injected": 13,
+   "gameShown": true,
+   "acts": 8,
+   "hands": 2,
+   "errors": 0,
+   "unmount": {
+    "intervals": [],
+    "timeouts": 0,
+    "live": 0
+   },
+   "tick16": 917,
+   "sounds": 7
+  },
+  "fail-file-deal-user-wav-now": {
+   "plays": 60,
+   "created": 11,
+   "attempts": 24,
+   "injected": 13,
+   "gameShown": true,
+   "acts": 8,
+   "hands": 2,
+   "errors": 0,
+   "unmount": {
+    "intervals": [],
+    "timeouts": 0,
+    "live": 0
+   },
+   "tick16": 919,
+   "sounds": 6
+  },
+  "fail-joined-17-now": {
+   "plays": 62,
+   "created": 10,
+   "attempts": 27,
+   "injected": 17,
+   "gameShown": true,
+   "acts": 8,
+   "hands": 2,
+   "errors": 0,
+   "unmount": {
+    "intervals": [],
+    "timeouts": 0,
+    "live": 0
+   },
+   "tick16": 907,
+   "sounds": 5
+  },
+  "fail-joined-ms-300-now": {
+   "plays": 67,
+   "created": 13,
+   "attempts": 21,
+   "injected": 8,
+   "gameShown": true,
+   "acts": 8,
+   "hands": 2,
+   "errors": 0,
+   "unmount": {
+    "intervals": [],
+    "timeouts": 0,
+    "live": 0
+   },
+   "tick16": 909,
+   "sounds": 6
+  }
+ },
+ "delay": {
+  "head game6-static": {
+   "first": {
+    "src": "deal-user.wav",
+    "sinceWsMs": 8.8,
+    "playingMs": 696.9,
+    "loaded": false
+   },
+   "plays": 4,
+   "errors": 0
+  },
+  "head midjoin6": {
+   "first": {
+    "src": "bet-user.wav",
+    "sinceWsMs": 26.3,
+    "playingMs": 433.3,
+    "loaded": false
+   },
+   "plays": 53,
+   "errors": 0
+  },
+  "prev game6-static": {
+   "first": {
+    "src": "deal-user.wav",
+    "sinceWsMs": 8.8,
+    "playingMs": 837.3,
+    "loaded": false
+   },
+   "plays": 4,
+   "errors": 0
+  },
+  "prev midjoin6": {
+   "first": {
+    "src": "bet-user.wav",
+    "sinceWsMs": 41.7,
+    "playingMs": 745.4,
+    "loaded": false
+   },
+   "plays": 53,
+   "errors": 0
+  },
+  "now game6-static": {
+   "first": {
+    "src": "deal-user.wav",
+    "sinceWsMs": 8.1,
+    "playingMs": 816.8,
+    "loaded": false
+   },
+   "plays": 4,
+   "errors": 0
+  },
+  "now midjoin6": {
+   "first": {
+    "src": "bet-user.wav",
+    "sinceWsMs": 24.5,
+    "playingMs": 488.5,
+    "loaded": false
+   },
+   "plays": 54,
+   "errors": 0
+  }
+ },
+ "abba": {
+  "home": {
+   "head": {
+    "n": 2,
+    "nav": [],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 3749.001,
+    "cpu": 0.2,
+    "heap": 8.01,
+    "plays": [
+     0,
+     0
+    ],
+    "first": [
+     null,
+     null
+    ],
+    "wsPlay": null,
+    "playPlaying": null,
+    "act": null,
+    "renders": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "errors": 0
+   },
+   "prev": {
+    "n": 2,
+    "nav": [],
+    "created": [
+     0,
+     0
+    ],
+    "req": [
+     0,
+     0
+    ],
+    "kb": [
+     0,
+     0
+    ],
+    "tickPerMin": 0,
+    "cpu": 0.065,
+    "heap": 7.865,
+    "plays": [
+     0,
+     0
+    ],
+    "first": [
+     null,
+     null
+    ],
+    "wsPlay": null,
+    "playPlaying": null,
+    "act": null,
+    "renders": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "errors": 0
+   },
+   "now": {
+    "n": 2,
+    "nav": [],
+    "created": [
+     0,
+     0
+    ],
+    "req": [
+     0,
+     0
+    ],
+    "kb": [
+     0,
+     0
+    ],
+    "tickPerMin": 0,
+    "cpu": 0.055,
+    "heap": 7.91,
+    "plays": [
+     0,
+     0
+    ],
+    "first": [
+     null,
+     null
+    ],
+    "wsPlay": null,
+    "playPlaying": null,
+    "act": null,
+    "renders": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "errors": 0
+   }
+  },
+  "lobby": {
+   "head": {
+    "n": 2,
+    "nav": [
+     24.4,
+     23
+    ],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 3749.5,
+    "cpu": 0.21,
+    "heap": 9.21,
+    "plays": [
+     0,
+     0
+    ],
+    "first": [
+     null,
+     null
+    ],
+    "wsPlay": null,
+    "playPlaying": null,
+    "act": null,
+    "renders": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "errors": 0
+   },
+   "prev": {
+    "n": 2,
+    "nav": [
+     109.7,
+     126.7
+    ],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 0,
+    "cpu": 0.075,
+    "heap": 9.18,
+    "plays": [
+     0,
+     0
+    ],
+    "first": [
+     null,
+     null
+    ],
+    "wsPlay": null,
+    "playPlaying": null,
+    "act": null,
+    "renders": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "errors": 0
+   },
+   "now": {
+    "n": 2,
+    "nav": [
+     26,
+     26
+    ],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 0,
+    "cpu": 0.07,
+    "heap": 9.16,
+    "plays": [
+     0,
+     0
+    ],
+    "first": [
+     null,
+     null
+    ],
+    "wsPlay": null,
+    "playPlaying": null,
+    "act": null,
+    "renders": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "errors": 0
+   }
+  },
+  "game6-static": {
+   "head": {
+    "n": 2,
+    "nav": [],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 3750.999,
+    "cpu": 1.21,
+    "heap": 12.27,
+    "plays": [
+     4,
+     4
+    ],
+    "first": [
+     [
+      8.4,
+      75.6
+     ],
+     [
+      26.1,
+      57.4
+     ]
+    ],
+    "wsPlay": 22.6,
+    "playPlaying": 9.5,
+    "act": null,
+    "renders": [
+     [
+      0,
+      75
+     ],
+     [
+      0,
+      75
+     ]
+    ],
+    "errors": 0
+   },
+   "prev": {
+    "n": 2,
+    "nav": [],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 0,
+    "cpu": 1.185,
+    "heap": 12.225,
+    "plays": [
+     4,
+     4
+    ],
+    "first": [
+     [
+      28.1,
+      62.1
+     ],
+     [
+      30.4,
+      64.1
+     ]
+    ],
+    "wsPlay": 20.3,
+    "playPlaying": 9.1,
+    "act": null,
+    "renders": [
+     [
+      0,
+      75
+     ],
+     [
+      0,
+      75
+     ]
+    ],
+    "errors": 0
+   },
+   "now": {
+    "n": 2,
+    "nav": [],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 0,
+    "cpu": 1.22,
+    "heap": 12.235,
+    "plays": [
+     4,
+     4
+    ],
+    "first": [
+     [
+      9,
+      7.2
+     ],
+     [
+      9.3,
+      6.3
+     ]
+    ],
+    "wsPlay": 19.7,
+    "playPlaying": 7.9,
+    "act": null,
+    "renders": [
+     [
+      0,
+      75
+     ],
+     [
+      0,
+      75
+     ]
+    ],
+    "errors": 0
+   }
+  },
+  "game6-active": {
+   "head": {
+    "n": 2,
+    "nav": [],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 3727.897,
+    "cpu": 7.535,
+    "heap": 12.98,
+    "plays": [
+     67,
+     68
+    ],
+    "first": [
+     [
+      25.9,
+      61.6
+     ],
+     [
+      26.1,
+      64.1
+     ]
+    ],
+    "wsPlay": 7.4,
+    "playPlaying": 1.7,
+    "act": 14,
+    "renders": [
+     [
+      62,
+      325
+     ],
+     [
+      62,
+      325
+     ]
+    ],
+    "errors": 0
+   },
+   "prev": {
+    "n": 2,
+    "nav": [],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 3611.543,
+    "cpu": 7.865,
+    "heap": 12.905,
+    "plays": [
+     67,
+     68
+    ],
+    "first": [
+     [
+      27.7,
+      67.6
+     ],
+     [
+      27.7,
+      64.1
+     ]
+    ],
+    "wsPlay": 7.3,
+    "playPlaying": 1.7,
+    "act": 13.8,
+    "renders": [
+     [
+      62,
+      325
+     ],
+     [
+      62,
+      325
+     ]
+    ],
+    "errors": 0
+   },
+   "now": {
+    "n": 2,
+    "nav": [],
+    "created": [
+     16,
+     16
+    ],
+    "req": [
+     16,
+     16
+    ],
+    "kb": [
+     1221,
+     1221
+    ],
+    "tickPerMin": 3618.741,
+    "cpu": 7.915,
+    "heap": 13.005,
+    "plays": [
+     67,
+     71
+    ],
+    "first": [
+     [
+      8.2,
+      29.2
+     ],
+     [
+      8.5,
+      11.4
+     ]
+    ],
+    "wsPlay": 7.2,
+    "playPlaying": 1.8,
+    "act": 13.8,
+    "renders": [
+     [
+      62,
+      325
+     ],
+     [
+      66,
+      350
+     ]
+    ],
+    "errors": 0
+   }
+  }
+ },
+ "life": ""
+}

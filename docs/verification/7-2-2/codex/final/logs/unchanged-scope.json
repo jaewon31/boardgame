@@ -1,0 +1,26 @@
+[
+  {
+    "file": "AGENTS.md",
+    "sameAsPrevious": true
+  },
+  {
+    "file": "apps/mobile/src/services/audioPlayers.ts",
+    "sameAsPrevious": true
+  },
+  {
+    "file": "apps/mobile/src/services/audioScheduler.ts",
+    "sameAsPrevious": true
+  },
+  {
+    "file": "scripts/measure-client-render.cjs",
+    "sameAsPrevious": true
+  },
+  {
+    "file": "apps/mobile/test/audio-hook.test.cjs",
+    "sameAsPrevious": true
+  },
+  {
+    "file": "apps/mobile/test/render-clock.test.cjs",
+    "sameAsPrevious": true
+  }
+]

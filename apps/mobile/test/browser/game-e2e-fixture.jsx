@@ -19,7 +19,7 @@ const identity = window.__friendsTableE2E;
 function E2EApp() {
   useWebLayout();
   const room = useRoom(identity?.accountId ?? null);
-  const audio = useGameAudio(room.room?.holdem ?? null, room.playerId, room.status === 'connected', room.room?.nextHandAt);
+  const audio = useGameAudio(room.room?.holdem ?? null, room.playerId, room.status === 'connected', room.room?.nextHandAt, !!room.room);
   // Read-only view for the test driver plus the same commands the app's buttons call.
   useEffect(() => {
     window.e2e = { room, audio, enter: request => room.enter(request), revealRiver: id => room.revealRiver(id), resetChips: () => room.resetChips(),

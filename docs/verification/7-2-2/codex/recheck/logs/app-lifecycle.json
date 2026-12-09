@@ -1,0 +1,873 @@
+[
+  {
+    "kind": "invalid-code",
+    "audio": {
+      "created": 16,
+      "live": 16,
+      "loads": 16,
+      "errors": 0,
+      "firstCreatedAtMs": 378.3,
+      "readyMs": {
+        "n": 16,
+        "max": 196.1
+      },
+      "plays": 0,
+      "playing": 0,
+      "playedUnloaded": 0,
+      "playToPlayingMs": [],
+      "wsToPlayMs": [],
+      "sounds": [],
+      "firstPlay": null
+    },
+    "attempts": [
+      {
+        "src": "deal-user.wav",
+        "at": 390.70000000298023
+      },
+      {
+        "src": "turn.wav",
+        "at": 392.79999999701977
+      },
+      {
+        "src": "check-user.wav",
+        "at": 394.20000000298023
+      },
+      {
+        "src": "bet-user.wav",
+        "at": 394.79999999701977
+      },
+      {
+        "src": "bet-user.wav",
+        "at": 395.29999999701977
+      },
+      {
+        "src": "raise-user.wav",
+        "at": 395.59999999403954
+      },
+      {
+        "src": "cards-fold.wav",
+        "at": 403.40000000596046
+      },
+      {
+        "src": "allin-user.wav",
+        "at": 407.70000000298023
+      },
+      {
+        "src": "warning.wav",
+        "at": 412.09999999403954
+      },
+      {
+        "src": "deal-user.wav",
+        "at": 416.40000000596046
+      },
+      {
+        "src": "deal-user.wav",
+        "at": 420.59999999403954
+      },
+      {
+        "src": "deal-user.wav",
+        "at": 425.29999999701977
+      },
+      {
+        "src": "deal-user.wav",
+        "at": 429.5
+      },
+      {
+        "src": "pot-collect.wav",
+        "at": 434.40000000596046
+      },
+      {
+        "src": "win.wav",
+        "at": 439
+      },
+      {
+        "src": "shuffle-user.wav",
+        "at": 443.90000000596046
+      }
+    ],
+    "timers": {
+      "intervals": [
+        10000
+      ],
+      "timeouts": 0,
+      "framesPending": 0
+    },
+    "prep": [
+      {
+        "kind": "request",
+        "before": 0,
+        "at": 386
+      },
+      {
+        "kind": "request-return",
+        "after": 0,
+        "at": 386.09999999403954
+      }
+    ],
+    "cancel": null,
+    "errorMark": {
+      "at": 400,
+      "created": 6
+    },
+    "errors": []
+  },
+  {
+    "kind": "cancel-request",
+    "audio": {
+      "created": 16,
+      "live": 16,
+      "loads": 16,
+      "errors": 0,
+      "firstCreatedAtMs": 337,
+      "readyMs": {
+        "n": 16,
+        "max": 122.1
+      },
+      "plays": 0,
+      "playing": 0,
+      "playedUnloaded": 0,
+      "playToPlayingMs": [],
+      "wsToPlayMs": [],
+      "sounds": [],
+      "firstPlay": null
+    },
+    "attempts": [
+      {
+        "src": "deal-user.wav",
+        "at": 346.70000000298023
+      },
+      {
+        "src": "turn.wav",
+        "at": 348.6000000089407
+      },
+      {
+        "src": "check-user.wav",
+        "at": 349.70000000298023
+      },
+      {
+        "src": "bet-user.wav",
+        "at": 350.30000001192093
+      },
+      {
+        "src": "bet-user.wav",
+        "at": 350.5
+      },
+      {
+        "src": "raise-user.wav",
+        "at": 350.80000001192093
+      },
+      {
+        "src": "cards-fold.wav",
+        "at": 355.5
+      },
+      {
+        "src": "allin-user.wav",
+        "at": 360.40000000596046
+      },
+      {
+        "src": "warning.wav",
+        "at": 365.30000001192093
+      },
+      {
+        "src": "deal-user.wav",
+        "at": 370.20000000298023
+      },
+      {
+        "src": "deal-user.wav",
+        "at": 374.40000000596046
+      },
+      {
+        "src": "deal-user.wav",
+        "at": 378.90000000596046
+      },
+      {
+        "src": "deal-user.wav",
+        "at": 383.40000000596046
+      },
+      {
+        "src": "pot-collect.wav",
+        "at": 388.30000001192093
+      },
+      {
+        "src": "win.wav",
+        "at": 393.20000000298023
+      },
+      {
+        "src": "shuffle-user.wav",
+        "at": 398.20000000298023
+      }
+    ],
+    "timers": {
+      "intervals": [
+        10000
+      ],
+      "timeouts": 0,
+      "framesPending": 0
+    },
+    "prep": [
+      {
+        "kind": "request",
+        "before": 0,
+        "at": 338.1000000089407
+      },
+      {
+        "kind": "request-return",
+        "after": 0,
+        "at": 338.20000000298023
+      }
+    ],
+    "cancel": {
+      "at": 341.70000000298023,
+      "created": 0
+    },
+    "errorMark": null,
+    "errors": []
+  },
+  {
+    "kind": "before-request-fault",
+    "mode": "pre:joined:17",
+    "scenario": "game6-active",
+    "screen": "6-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+    "throttle": 1,
+    "seconds": 8.04,
+    "renders": {
+      "Screens": 35,
+      "GameScreen": 41,
+      "TurnActions": 35,
+      "ActionBar": 35,
+      "PokerTable": 37,
+      "PhysicalTable": 37,
+      "Seat": 185,
+      "Community": 37,
+      "Hero": 37
+    },
+    "commits": 443,
+    "commitMs": 0,
+    "cpuPercent": 10.61,
+    "scriptMs": 491,
+    "heapBeforeMB": 11.73,
+    "heapAfterMB": 12.98,
+    "listeners": [
+      822,
+      909
+    ],
+    "nodes": [
+      779,
+      864
+    ],
+    "intervalTicks": {
+      "16": 480,
+      "250": 64,
+      "5000": 2,
+      "10000": 1
+    },
+    "rafCalls": 2805,
+    "timeoutsSet": 45,
+    "timersAtEnd": {
+      "intervals": [
+        16,
+        250,
+        250,
+        5000,
+        10000
+      ],
+      "timeouts": 0,
+      "framesPending": 0
+    },
+    "actionLatencyMs": [
+      43.2,
+      18.2,
+      18,
+      16.7,
+      36.4
+    ],
+    "handsSeen": 2,
+    "audio": {
+      "created": 9,
+      "fail": "joined:17",
+      "attempts": 26,
+      "injectedFailures": 17,
+      "live": 9,
+      "loads": 9,
+      "errors": 0,
+      "firstCreatedAtMs": 611.4,
+      "readyMs": {
+        "n": 9,
+        "max": 31.9
+      },
+      "plays": 38,
+      "playing": 38,
+      "playedUnloaded": 8,
+      "playToPlayingMs": [
+        15.7,
+        3,
+        14.7,
+        2.5,
+        0.4,
+        2.3,
+        17.3,
+        24,
+        2.4,
+        0.5,
+        0.7,
+        1.2,
+        1.1,
+        2.1,
+        3.3,
+        14.9,
+        2.6,
+        1.4,
+        0.3,
+        3.1,
+        3,
+        2,
+        3.9,
+        20.8,
+        2.5,
+        0.3,
+        0.2,
+        2.3,
+        2.1,
+        2,
+        4.3,
+        0.2,
+        15.7,
+        25.7,
+        1.5,
+        1.4,
+        2.7,
+        22.1
+      ],
+      "wsToPlayMs": [
+        23.3,
+        20.1,
+        20.1,
+        29.4,
+        23.3,
+        23,
+        14.3,
+        14.4,
+        7.9,
+        6.8,
+        7.1,
+        7.5,
+        7.6,
+        7.2,
+        13.6,
+        13.8,
+        6.3,
+        6.8,
+        6.1,
+        9.3,
+        9.4,
+        7.2,
+        14.9,
+        15.1,
+        7.9,
+        6.5,
+        6.5,
+        6.8,
+        7,
+        6.6,
+        9.9,
+        418.8,
+        175.9,
+        24.8,
+        19.9,
+        20,
+        23.2,
+        30.5
+      ],
+      "sounds": [
+        "bet-user.wav",
+        "bet-user.wav",
+        "turn.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "check-user.wav",
+        "deal-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "deal-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "deal-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "pot-collect.wav",
+        "shuffle-user.wav",
+        "deal-user.wav",
+        "bet-user.wav",
+        "turn.wav",
+        "bet-user.wav",
+        "bet-user.wav"
+      ],
+      "firstPlay": {
+        "src": "bet-user.wav",
+        "sinceWsMs": 23.3,
+        "playingMs": 15.7,
+        "loaded": false
+      }
+    },
+    "audioServed": {
+      "requests": 9,
+      "notModified": 0,
+      "bytes": 844684,
+      "files": {
+        "bet-user.wav": 1,
+        "turn.wav": 1,
+        "check-user.wav": 1,
+        "deal-user.wav": 4,
+        "pot-collect.wav": 1,
+        "shuffle-user.wav": 1
+      }
+    },
+    "gameShown": true,
+    "unmount": {
+      "intervals": [],
+      "timeouts": 0,
+      "framesPending": 0,
+      "audioLive": 0
+    },
+    "pageErrors": []
+  },
+  {
+    "kind": "before-request-fault",
+    "mode": "pre:all",
+    "scenario": "game6-active",
+    "screen": "6-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+    "throttle": 1,
+    "seconds": 8.17,
+    "renders": {
+      "Screens": 35,
+      "GameScreen": 41,
+      "TurnActions": 35,
+      "ActionBar": 35,
+      "PokerTable": 37,
+      "PhysicalTable": 37,
+      "Seat": 185,
+      "Community": 37,
+      "Hero": 37
+    },
+    "commits": 390,
+    "commitMs": 0,
+    "cpuPercent": 9.84,
+    "scriptMs": 462,
+    "heapBeforeMB": 11.8,
+    "heapAfterMB": 12.93,
+    "listeners": [
+      804,
+      819
+    ],
+    "nodes": [
+      779,
+      824
+    ],
+    "intervalTicks": {
+      "16": 503,
+      "250": 64,
+      "5000": 2,
+      "10000": 1
+    },
+    "rafCalls": 1542,
+    "timeoutsSet": 45,
+    "timersAtEnd": {
+      "intervals": [
+        16,
+        250,
+        250,
+        5000,
+        10000
+      ],
+      "timeouts": 0,
+      "framesPending": 0
+    },
+    "actionLatencyMs": [
+      41.5,
+      15.7,
+      17.3,
+      17.3,
+      35.2
+    ],
+    "handsSeen": 2,
+    "audio": {
+      "created": 0,
+      "fail": "all",
+      "attempts": 36,
+      "injectedFailures": 36,
+      "live": 0,
+      "loads": 0,
+      "errors": 0,
+      "firstCreatedAtMs": null,
+      "readyMs": {
+        "n": 0,
+        "max": null
+      },
+      "plays": 0,
+      "playing": 0,
+      "playedUnloaded": 0,
+      "playToPlayingMs": [],
+      "wsToPlayMs": [],
+      "sounds": [],
+      "firstPlay": null
+    },
+    "audioServed": {
+      "requests": 0,
+      "notModified": 0,
+      "bytes": 0,
+      "files": {}
+    },
+    "gameShown": true,
+    "unmount": {
+      "intervals": [],
+      "timeouts": 0,
+      "framesPending": 0,
+      "audioLive": 0
+    },
+    "pageErrors": []
+  },
+  {
+    "kind": "before-request-fault",
+    "mode": "pre:all-until:8000",
+    "scenario": "game6-active",
+    "screen": "6-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+    "throttle": 1,
+    "seconds": 22.1,
+    "renders": {
+      "Screens": 95,
+      "GameScreen": 109,
+      "TurnActions": 94,
+      "ActionBar": 94,
+      "PokerTable": 99,
+      "PhysicalTable": 99,
+      "Seat": 495,
+      "Community": 99,
+      "Hero": 99
+    },
+    "commits": 1191,
+    "commitMs": 0,
+    "cpuPercent": 8.98,
+    "scriptMs": 1102,
+    "heapBeforeMB": 11.78,
+    "heapAfterMB": 13.1,
+    "listeners": [
+      804,
+      920
+    ],
+    "nodes": [
+      777,
+      713
+    ],
+    "intervalTicks": {
+      "16": 1352,
+      "250": 176,
+      "5000": 5,
+      "10000": 2
+    },
+    "rafCalls": 5391,
+    "timeoutsSet": 108,
+    "timersAtEnd": {
+      "intervals": [
+        16,
+        250,
+        250,
+        5000,
+        10000
+      ],
+      "timeouts": 0,
+      "framesPending": 0
+    },
+    "actionLatencyMs": [
+      38,
+      16.1,
+      16.6,
+      13.8,
+      32.4,
+      18,
+      16.4,
+      13.9,
+      29.5,
+      16.1,
+      17,
+      14.3
+    ],
+    "handsSeen": 3,
+    "audio": {
+      "created": 10,
+      "fail": "all-until:8000",
+      "attempts": 37,
+      "injectedFailures": 27,
+      "live": 10,
+      "loads": 10,
+      "errors": 0,
+      "firstCreatedAtMs": 8370.9,
+      "readyMs": {
+        "n": 10,
+        "max": 31.1
+      },
+      "plays": 70,
+      "playing": 70,
+      "playedUnloaded": 9,
+      "playToPlayingMs": [
+        16.2,
+        1.7,
+        1.1,
+        0.7,
+        4.6,
+        0.2,
+        15,
+        25.2,
+        14.5,
+        0.8,
+        0.3,
+        2.6,
+        0.4,
+        3,
+        14.2,
+        2,
+        1.4,
+        1.2,
+        2.3,
+        1.7,
+        3.5,
+        15.9,
+        2.9,
+        0.2,
+        1,
+        2.1,
+        1.7,
+        2.9,
+        14.7,
+        2.4,
+        0.4,
+        0.9,
+        0.6,
+        0.3,
+        3.7,
+        0.3,
+        12.7,
+        10.5,
+        22.9,
+        2.7,
+        0.5,
+        2,
+        0.5,
+        0.3,
+        2.8,
+        2.7,
+        1.9,
+        1,
+        1,
+        1.9,
+        1.6,
+        0.3,
+        3.1,
+        2.9,
+        2.6,
+        1.8,
+        1.8,
+        0.8,
+        1.7,
+        0.4,
+        2.7,
+        2.5,
+        2.1,
+        1.1,
+        1,
+        0.7,
+        0.4,
+        0.3,
+        2.1,
+        0.2
+      ],
+      "wsToPlayMs": [
+        204.6,
+        6.6,
+        6.5,
+        6,
+        10.4,
+        414,
+        191.5,
+        23.9,
+        19,
+        22.1,
+        29.1,
+        27.4,
+        7.2,
+        12.5,
+        12.6,
+        6.4,
+        5.8,
+        7.1,
+        7.2,
+        6,
+        11,
+        11.1,
+        6.2,
+        6.5,
+        6.2,
+        6.5,
+        6.5,
+        12.8,
+        12.9,
+        6.1,
+        6.2,
+        6.3,
+        5.8,
+        6.7,
+        8.1,
+        407.9,
+        1303,
+        20.5,
+        20.8,
+        17.5,
+        20.5,
+        22.7,
+        25.3,
+        25.9,
+        12.8,
+        12.9,
+        7,
+        6.6,
+        6.6,
+        6.3,
+        6.5,
+        6.5,
+        11.1,
+        11.3,
+        5.8,
+        6.6,
+        6.6,
+        6.4,
+        5.9,
+        6,
+        12.3,
+        12.5,
+        6.6,
+        6.5,
+        6.6,
+        5.7,
+        6.1,
+        6.4,
+        7.1,
+        142.6
+      ],
+      "sounds": [
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "pot-collect.wav",
+        "shuffle-user.wav",
+        "deal-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "check-user.wav",
+        "deal-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "deal-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "deal-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "pot-collect.wav",
+        "win.wav",
+        "deal-user.wav",
+        "turn.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "check-user.wav",
+        "deal-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "deal-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "deal-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "check-user.wav",
+        "pot-collect.wav"
+      ],
+      "firstPlay": {
+        "src": "check-user.wav",
+        "sinceWsMs": 204.6,
+        "playingMs": 16.2,
+        "loaded": false
+      }
+    },
+    "audioServed": {
+      "requests": 10,
+      "notModified": 0,
+      "bytes": 928518,
+      "files": {
+        "check-user.wav": 1,
+        "pot-collect.wav": 1,
+        "shuffle-user.wav": 1,
+        "deal-user.wav": 4,
+        "bet-user.wav": 1,
+        "win.wav": 1,
+        "turn.wav": 1
+      }
+    },
+    "gameShown": true,
+    "unmount": {
+      "intervals": [],
+      "timeouts": 0,
+      "framesPending": 0,
+      "audioLive": 0
+    },
+    "pageErrors": []
+  }
+]

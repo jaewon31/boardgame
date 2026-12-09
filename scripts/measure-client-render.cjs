@@ -5,6 +5,11 @@
 //        [--throttle 4] [--no-throttle] [--dev] [--profiling]
 //   node scripts/measure-client-render.cjs --label before --lifecycle   (timer cleanup over repeated navigation; background/foreground)
 //   node scripts/measure-client-render.cjs --compare .qa-web/perf-7-2/before-*.json .qa-web/perf-7-2/after-*.json
+//   node scripts/measure-client-render.cjs --audio --label before [--reps 2] [--seconds 20] [--only ...]   (7-2-2 audio cost)
+//   node scripts/measure-client-render.cjs --audio --lifecycle --label before    (audio elements/timers over repeated use)
+//   node scripts/measure-client-render.cjs --audio-compare <before.json> <after.json>
+//   node scripts/measure-client-render.cjs --audio --audio-fail joined:17 --only game6-active --reps 1   (R722-01 fault injection)
+//   node scripts/measure-client-render.cjs --audio --audio-delay-ms 800 --only game6-static --reps 1      (slow asset responses)
 //
 // Isolation (as scripts/test-seat-e2e.cjs): 127.0.0.1 server with the production lobby (autoSeat for the bots),
 // per-run test tokens, `authClient` replaced by a local stand-in (no Supabase traffic) and `serverUrl` by the local
@@ -21,12 +26,32 @@
 // action latency (pointerup on a button → the expected DOM change, observed per animation frame).
 // Instrumentation cost: one property increment per counted render and a wrapper per timer callback, identical
 // before and after a change. Results go to .qa-web/perf-7-2/<label>-<time>.json (local, not committed).
+//
+// --audio (7-2-2 FT-BUG-030): the WAV assets are served as real files (/audio/<name>.wav, ETag + 304 revalidation
+// like the static hosting) instead of data: URLs. The page also records every HTMLAudioElement the app creates
+// (live = still has a src; expo-audio's release() removes it), its first 'loadeddata' (ready) time, every play()
+// call with the element's 'playing' event after it, and the delay from the last WebSocket message to play()
+// (event received -> play requested); the server counts audio requests and bytes. Chrome runs with
+// --autoplay-policy=no-user-gesture-required so play() is observable without a click. 'playing' is the element's
+// event, not the moment sound reaches the speaker (output latency is not observable here). Extra scenarios:
+// *-muted (saved setting: master muted) and midjoin6 (joins a hand already in progress). Without --audio nothing
+// changes. Results go to .qa-web/perf-7-2-2/<label>-<time>.json (local, not committed).
+//
+// R722 (local fault injection, --audio only; nothing changes without these options):
+//   --audio-fail joined:N        the next N HTMLAudioElement creations after the 'joined' message throw
+//   --audio-fail joined-ms:MS    every creation throws for MS ms after 'joined' (transient failure), then succeeds
+//   --audio-fail file:NAME       every creation of NAME (e.g. deal-user.wav) throws, permanently
+//   --audio-fail all             every creation after 'joined' throws, permanently
+//   --audio-fail all-until:MS    every creation after 'joined' throws until MS ms after it, then succeeds
+//   --audio-delay-ms MS          each WAV response is sent MS ms late (slow network / cold cache)
+// With --audio-fail or --audio-delay-ms the page root is unmounted after the sample and the leftover timers and live
+// audio elements are recorded (result.unmount). Creation attempts and injected failures are in result.audio.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { parseArgs } = require('node:util');
 if (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT || process.env.CF_PAGES) throw new Error('Local measurement refuses to run in a deployed environment');
 const HOST = '127.0.0.1';
-const root = path.resolve(__dirname, '..'), out = path.join(root, '.qa-web/perf-7-2');
+const root = path.resolve(__dirname, '..');
 const load = (env, fallback) => require(process.env[env] ?? path.join(root, '.qa-web/node_modules', fallback));
 const WebSocket = require(path.join(root, 'apps/server/node_modules/ws'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -35,7 +60,11 @@ const { values: args } = parseArgs({ options: {
   label: { type: 'string', default: 'run' }, reps: { type: 'string', default: '2' }, seconds: { type: 'string', default: '30' },
   only: { type: 'string' }, throttle: { type: 'string', default: '4' }, 'no-throttle': { type: 'boolean', default: false },
   dev: { type: 'boolean', default: false }, profiling: { type: 'boolean', default: false }, compare: { type: 'boolean', default: false }, lifecycle: { type: 'boolean', default: false },
+  audio: { type: 'boolean', default: false }, 'audio-compare': { type: 'boolean', default: false },
+  'audio-fail': { type: 'string' }, 'audio-delay-ms': { type: 'string' },
 }, allowPositionals: true });
+const out = path.join(root, args.audio || args['audio-compare'] ? '.qa-web/perf-7-2-2' : '.qa-web/perf-7-2');
+const AUDIO_DIR = path.join(root, 'apps/mobile/assets/audio');
 
 /** Function components whose renders are counted (missing names are reported, not fatal). */
 const COUNTED = ['App', 'Screens', 'AccountScreen', 'HomeScreen', 'FriendsScreen', 'FriendStatsScreen', 'LobbyScreen', 'RoomSettingsEditor',
@@ -66,7 +95,7 @@ export const prepareAccountStorage = async () => {};`,
     plugins: [{ name: 'local-perf-fixtures', setup(b) {
       b.onResolve({ filter: /\/(authClient|serverUrl)$/ }, a => ({ path: a.path.split('/').pop(), namespace: 'perf-fixture' }));
       b.onLoad({ filter: /.*/, namespace: 'perf-fixture' }, ({ path: p }) => ({ contents: fixtures[p], loader: 'js' }));
-      b.onLoad({ filter: /\.wav$/ }, a => ({ contents: `module.exports=${JSON.stringify('data:audio/wav;base64,' + fs.readFileSync(a.path).toString('base64'))};`, loader: 'js' }));
+      b.onLoad({ filter: /\.wav$/ }, a => ({ contents: `module.exports=${JSON.stringify(args.audio ? '/audio/' + path.basename(a.path) : 'data:audio/wav;base64,' + fs.readFileSync(a.path).toString('base64'))};`, loader: 'js' }));
       b.onLoad({ filter: /expo-modules-core[\\/]build[\\/]ts-declarations[\\/]global\.js$/ }, () => ({ contents: '', loader: 'js' }));
     } }],
     platform: 'browser', format: 'iife', jsx: 'automatic', banner: { js: `var process={env:{NODE_ENV:"${mode}"}};` },
@@ -88,14 +117,29 @@ export const prepareAccountStorage = async () => {};`,
 
 // ---- server and bots -------------------------------------------------------------------------------------------
 const NAMES = 'A B C D E F G H I J K L'.split(' ');
+let LAST_SERVED = null; // --audio: audio requests served by the most recent local server (lifecycle steps report it)
 async function startServer(js, timing) {
   const { createAppServer } = await import(pathToFileURL(path.join(root, 'apps/server/src/http.ts')).href);
   const { attachLobby } = await import(pathToFileURL(path.join(root, 'apps/server/src/lobby.ts')).href);
   const identities = new Map(NAMES.map((u, i) => [u, { token: 'perf-' + crypto.randomBytes(24).toString('hex'), accountId: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, sessionId: `00000000-0000-4000-9000-${String(i + 1).padStart(12, '0')}` }]));
   const byToken = new Map([...identities.values()].map(v => [v.token, v]));
   const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Table Mate render measurement</title><style>html,body,#root{height:100%;margin:0;display:flex;flex-direction:column;background:#101C18}</style><div id="root"></div><script src="/e2e.js"></script>`;
+  const audioServed = LAST_SERVED = { requests: 0, notModified: 0, bytes: 0, files: {} };
   const server = createAppServer(() => true, async (request, response) => {
     const url = new URL(request.url, 'http://local');
+    if (args.audio && /^\/audio\/[\w-]+\.wav$/.test(url.pathname)) {
+      const file = path.join(AUDIO_DIR, path.basename(url.pathname));
+      if (!fs.existsSync(file)) { response.statusCode = 404; response.end(); return true; }
+      const body = fs.readFileSync(file), etag = '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"', name = path.basename(file);
+      audioServed.requests++; audioServed.files[name] = (audioServed.files[name] || 0) + 1;
+      response.setHeader('ETag', etag); response.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      if (request.headers['if-none-match'] === etag) { audioServed.notModified++; response.statusCode = 304; response.end(); return true; }
+      response.setHeader('Content-Type', 'audio/wav'); response.setHeader('Content-Length', body.length);
+      audioServed.bytes += body.length;
+      const delay = Number(args['audio-delay-ms'] ?? 0);
+      if (delay > 0) setTimeout(() => response.end(body), delay); else response.end(body);
+      return true;
+    }
     if (url.pathname === '/e2e.js') { response.setHeader('Content-Type', 'text/javascript'); response.end(js); return true; }
     if (/^\/friends\/[^/]+\/stats$/.test(url.pathname)) {
       response.setHeader('Content-Type', 'application/json');
@@ -108,7 +152,7 @@ async function startServer(js, timing) {
   const origin = `http://${HOST}:${server.address().port}`;
   const lobby = attachLobby(server, { allowedOrigins: [origin], diagnostic: () => {}, autoSeat: true, ...timing,
     authorize: async token => { const id = byToken.get(token); return id ? { accountId: id.accountId, sessionId: id.sessionId } : null; } });
-  return { origin, identities, close: () => { lobby.close(); server.close(); } };
+  return { origin, identities, audioServed, close: () => { lobby.close(); server.close(); } };
 }
 
 class Bot {
@@ -158,6 +202,58 @@ function instrument() {
   // Resolves with ms from the last pointerup until `check()` holds (checked every animation frame).
   window.__latency = check => new Promise(resolve => { const end = performance.now() + 8000; const tick = () => { const now = performance.now(); if (check()) resolve(now - (window.__lastPointer ?? now)); else if (now > end) resolve(-1); else requestAnimationFrame(tick); }; tick(); });
 }
+// 7-2-2 (--audio only): HTMLAudioElement lifecycle as the app (expo-audio web: one `new Audio(uri)` per player) uses it.
+function instrumentAudio(fail) {
+  const a = window.__audio = { created: 0, elements: [], plays: [], loads: 0, readies: [], errors: 0, lastWs: null, t0: performance.now(),
+    attempts: 0, injected: 0, joinedAt: null, failLeft: 0 };
+  const Native = window.Audio;
+  // R722 fault injection (local measurement only): decides whether this creation throws.
+  const failing = name => {
+    if (!fail) return false;
+    const [kind, value] = fail.split(':');
+    if (kind === 'file') return name === value;
+    if (a.joinedAt === null) return false;
+    const since = performance.now() - a.joinedAt;
+    if (kind === 'joined') return a.failLeft > 0 && a.failLeft-- > 0;
+    if (kind === 'joined-ms' || kind === 'all-until') return since < Number(value);
+    return kind === 'all';
+  };
+  window.Audio = function Audio(src) {
+    a.attempts++;
+    if (failing(String(src ?? '').split('/').pop())) { a.injected++; throw Error('LOCAL_INJECTED_CREATE_FAILURE'); }
+    const el = new Native(src), born = performance.now(), entry = { el, src: String(src ?? '').split('/').pop(), born, ready: null };
+    a.created++; a.elements.push(entry);
+    el.addEventListener('loadeddata', () => { a.loads++; if (entry.ready === null) { entry.ready = performance.now() - born; a.readies.push(entry.ready); } });
+    el.addEventListener('error', () => { if (el.getAttribute('src')) a.errors++; });
+    return el;
+  };
+  window.Audio.prototype = Native.prototype;
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    const at = performance.now(), entry = a.elements.find(e => e.el === this);
+    const rec = { src: entry?.src ?? '?', at, sinceWsMs: a.lastWs === null ? null : at - a.lastWs, loaded: !!entry && entry.ready !== null, playingMs: null };
+    a.plays.push(rec);
+    this.addEventListener('playing', () => { if (rec.playingMs === null) rec.playingMs = performance.now() - at; }, { once: true });
+    return play.call(this);
+  };
+  const WS = window.WebSocket;
+  window.WebSocket = class extends WS { constructor(...x) { super(...x); this.addEventListener('message', e => {
+    a.lastWs = performance.now();
+    let joined = false; try { joined = fail && a.joinedAt === null && JSON.parse(e.data).type === 'joined'; } catch { /* Not JSON. */ }
+    if (joined) {
+      a.joinedAt = a.lastWs; if (fail.startsWith('joined:')) a.failLeft = Number(fail.split(':')[1]);
+    }
+  }); } };
+  const r1 = x => +x.toFixed(1);
+  window.__audioSummary = () => ({ created: a.created, ...(fail ? { fail, attempts: a.attempts, injectedFailures: a.injected } : {}), live: a.elements.filter(e => e.el.getAttribute('src')).length, loads: a.loads, errors: a.errors,
+    firstCreatedAtMs: a.elements[0] ? r1(a.elements[0].born - a.t0) : null,
+    readyMs: { n: a.readies.length, max: a.readies.length ? r1(Math.max(...a.readies)) : null },
+    plays: a.plays.length, playing: a.plays.filter(p => p.playingMs !== null).length, playedUnloaded: a.plays.filter(p => !p.loaded).length,
+    playToPlayingMs: a.plays.filter(p => p.playingMs !== null).map(p => r1(p.playingMs)),
+    wsToPlayMs: a.plays.filter(p => p.sinceWsMs !== null).map(p => r1(p.sinceWsMs)),
+    sounds: a.plays.map(p => p.src),
+    firstPlay: a.plays[0] ? { src: a.plays[0].src, sinceWsMs: a.plays[0].sinceWsMs === null ? null : r1(a.plays[0].sinceWsMs), playingMs: a.plays[0].playingMs === null ? null : r1(a.plays[0].playingMs), loaded: a.plays[0].loaded } : null });
+}
 const hasText = text => `() => document.body.innerText.includes(${JSON.stringify(text)})`;
 
 async function openPage(browser, srv, name, extra = {}, urlPath = '/') {
@@ -167,6 +263,8 @@ async function openPage(browser, srv, name, extra = {}, urlPath = '/') {
   const friends = ['B', 'C', 'D'].map((n, i) => ({ id: 'f' + i, other_id: srv.identities.get(n).accountId, display_name: '친구' + n, status: 'accepted', incoming: false, created_at: '2026-12-01T00:00:00Z' }));
   await ctx.addInitScript(identity => { window.__friendsTableE2E = identity; }, { accountId: id.accountId, token: id.token, name: '플레이어' + name, friends, ...extra });
   await ctx.addInitScript(instrument);
+  if (args.audio) await ctx.addInitScript(instrumentAudio, args['audio-fail'] ?? null);
+  if (extra.muted) await ctx.addInitScript(() => localStorage.setItem('friends-table.settings.v1.table-audio', JSON.stringify({ level: 0.75, muted: true, gameEnabled: true, gains: {} })));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -195,10 +293,10 @@ async function sample(p, seconds, during) {
 }
 
 // ---- scenarios -------------------------------------------------------------------------------------------------
-async function homePage(c) { const p = await openPage(c.browser, c.srv, 'A'); await p.page.getByText('우리 방 만들기').waitFor(); return p; }
+async function homePage(c) { const p = await openPage(c.browser, c.srv, 'A', c.extra); await p.page.getByText('우리 방 만들기').waitFor(); return p; }
 async function friendsPage(c) { const p = await homePage(c); await p.page.getByRole('button', { name: '친구', exact: true }).click(); p.latencyMs = await p.page.evaluate(`window.__latency(${hasText('친구C')})`); return p; }
 const SCENARIOS = {
-  login: { screen: 'account entry (nickname setup)', async run(c) { const p = await openPage(c.browser, c.srv, 'A', { setup: true }); await p.page.getByLabel('닉네임').first().waitFor(); return p; } },
+  login: { screen: 'account entry (nickname setup)', async run(c) { const p = await openPage(c.browser, c.srv, 'A', { ...c.extra, setup: true }); await p.page.getByLabel('닉네임').first().waitFor(); return p; } },
   home: { screen: 'home', run: homePage },
   friends: { screen: 'friends list', run: friendsPage },
   stats: { screen: 'friend records', async run(c) { const p = await friendsPage(c); await p.page.getByRole('button', { name: '전적', exact: true }).first().click(); p.latencyMs = await p.page.evaluate(`window.__latency(${hasText('함께한 기록')})`); await p.page.getByText('42').first().waitFor().catch(() => {}); return p; } },
@@ -207,9 +305,9 @@ const SCENARIOS = {
   lobby: { screen: 'waiting room (host, seated)', async run(c) { const p = await homePage(c); await p.page.getByText('우리 방 만들기').click(); p.latencyMs = await p.page.evaluate(`window.__latency(${hasText('홀덤 시작')})`); return p; } },
 };
 // Game scenarios: a bot host creates the room, bots fill the seats, A joins through the invite link.
-for (const [n, spectator] of [[2, false], [6, false], [10, false], [6, true]]) for (const mode of ['static', 'active']) {
-  const name = `${spectator ? 'spectator' : 'game'}${n}-${mode}`;
-  SCENARIOS[name] = { screen: `${spectator ? `spectator, ${n} seated bots` : `${n}-player game`} (${mode === 'static' ? 'waiting: A\'s turn, nobody acts' : 'bots act after 300 ms, A checks/calls; reveals and settlements included'})`, game: { n, spectator, mode },
+for (const [n, spectator, midJoin] of [[2, false], [6, false], [10, false], [6, true], [6, false, true]]) for (const mode of midJoin ? ['active'] : ['static', 'active']) {
+  const name = midJoin ? `midjoin${n}` : `${spectator ? 'spectator' : 'game'}${n}-${mode}`;
+  SCENARIOS[name] = { screen: midJoin ? `${n}-player game joined while a hand is in progress (bots act after 300 ms)` : `${spectator ? `spectator, ${n} seated bots` : `${n}-player game`} (${mode === 'static' ? 'waiting: A\'s turn, nobody acts' : 'bots act after 300 ms, A checks/calls; reveals and settlements included'})`, game: { n, spectator, mode, midJoin },
     async run(c) {
       const seatedBots = spectator ? n : n - 1;
       const host = new Bot(c.srv, 'B'); c.bots.push(host); await host.opened;
@@ -217,20 +315,23 @@ for (const [n, spectator] of [[2, false], [6, false], [10, false], [6, true]]) f
       const code = (await host.until(r => r?.code, 'create')).code;
       for (let i = 1; i < seatedBots; i++) { const bot = new Bot(c.srv, NAMES[i + 1]); c.bots.push(bot); await bot.opened; bot.send({ type: 'join', code, nickname: '봇' + NAMES[i + 1] }); }
       await host.until(r => r.players.length === seatedBots, 'bots joined');
-      const p = await openPage(c.browser, c.srv, 'A', {}, '/join/' + code);
+      if (midJoin) { host.send({ type: 'startHand', previousHandId: null }); await host.until(r => r.holdem?.revision > 0, 'hand in progress'); }
+      const p = await openPage(c.browser, c.srv, 'A', c.extra, '/join/' + code);
       await host.until(r => r.players.length === seatedBots + 1, 'A joined');
-      host.send({ type: 'startHand', previousHandId: null });
+      if (!midJoin) host.send({ type: 'startHand', previousHandId: null });
       await host.until(r => !!r.holdem, 'hand');
-      const aId = host.room.players.find(x => x.nickname === '플레이어A').id;
+      const aId = host.room.players.find(x => x.nickname === '플레이어A')?.id;
       if (mode === 'static') {
         if (spectator) for (const b of c.bots) b.acting = false;
         else { await host.until(r => r.holdem?.actorId === aId, 'A to act', 20000); for (const b of c.bots) b.acting = false; }
       }
-      await p.page.getByTestId('web-game').waitFor();
+      await p.page.getByTestId('web-game').waitFor({ timeout: 20000 });
       p.aId = aId;
       return p;
     } };
 }
+// 7-2-2: the same screens with the saved master sound setting muted.
+for (const base of ['home', 'lobby', 'game6-active']) SCENARIOS[base + '-muted'] = { ...SCENARIOS[base], screen: SCENARIOS[base].screen + ' — master sound muted (saved setting)', muted: true };
 // During an active game sample: A checks/calls on every turn; latency = pointerup → the action buttons disappear or the street changes.
 async function playA(p, stop) {
   const latencies = []; let hands = new Set();
@@ -252,7 +353,7 @@ async function playA(p, stop) {
 async function runScenario(browser, name, seconds, throttle) {
   const def = SCENARIOS[name], game = def.game;
   const timing = !game ? { turnMs: 120000, nextHandMs: 600000 } : game.mode === 'static' ? { turnMs: 120000, nextHandMs: 600000 } : { turnMs: 20000, nextHandMs: 1500, runoutMs: 1500 };
-  const c = { browser, srv: null, bots: [] };
+  const c = { browser, srv: null, bots: [], extra: def.muted ? { muted: true } : {} };
   const { js } = BUNDLE;
   c.srv = await startServer(js, timing);
   let p;
@@ -261,7 +362,17 @@ async function runScenario(browser, name, seconds, throttle) {
     if (throttle > 1) await p.cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
     await sleep(3000);
     const result = await sample(p, seconds, game?.mode === 'active' && !game.spectator ? stop => playA(p, stop) : undefined);
-    return { scenario: name, screen: def.screen, throttle, ...(p.latencyMs !== undefined ? { navigationLatencyMs: +p.latencyMs.toFixed(1) } : {}), ...result, pageErrors: p.errors };
+    const audio = args.audio ? { audio: await p.page.evaluate(() => window.__audioSummary()), audioServed: structuredClone(c.srv.audioServed) } : {};
+    let unmount;
+    if (args.audio && (args['audio-fail'] || args['audio-delay-ms'])) {
+      // R722: the game was still on screen and playable at the end of the sample; then the root unmount.
+      audio.gameShown = await p.page.getByTestId('web-game').isVisible().catch(() => false);
+      await p.page.evaluate(() => window.__perfUnmount?.());
+      await sleep(500);
+      unmount = await p.page.evaluate(() => ({ ...window.__perfTimers(), audioLive: window.__audioSummary().live }));
+    }
+    return { scenario: name, screen: def.screen, throttle, ...(p.latencyMs !== undefined ? { navigationLatencyMs: +p.latencyMs.toFixed(1) } : {}), ...result, ...audio,
+      ...(unmount ? { unmount } : {}), pageErrors: p.errors };
   } finally {
     await p?.ctx.close().catch(() => {});
     for (const b of c.bots) b.close();
@@ -274,7 +385,7 @@ async function runScenario(browser, name, seconds, throttle) {
 // reads). This checks the app's own suspension only; a real browser additionally throttles hidden-tab timers.
 async function lifecycle(browser) {
   const result = { navigation: {}, background: {} };
-  const timers = p => p.page.evaluate(() => window.__perfTimers());
+  const timers = p => p.page.evaluate(audio => ({ ...window.__perfTimers(), ...(audio ? { audioLive: window.__audioSummary().live, audioCreated: window.__audioSummary().created } : {}) }), !!args.audio);
   const home = p => p.page.getByText('우리 방 만들기').waitFor({ timeout: 10000 });
   const button = (p, name) => p.page.getByRole('button', { name, exact: true });
   const confirmLeave = async (p, open) => {
@@ -284,7 +395,8 @@ async function lifecycle(browser) {
     await p.page.getByText('방 나가기', { exact: true }).last().click();
     await home(p);
   };
-  const step = async (name, fn) => { try { result.navigation[name] = await fn(); } catch (e) { result.navigation[name] = { error: String(e.message ?? e).slice(0, 300) }; } };
+  const step = async (name, fn) => { try { result.navigation[name] = await fn(); } catch (e) { result.navigation[name] = { error: String(e.message ?? e).slice(0, 300) }; }
+    if (args.audio && LAST_SERVED) result.navigation[name].audioServedSoFar = structuredClone(LAST_SERVED); };
   // 1. Navigation cycles on one page (no reload between them).
   {
     const c = { browser, srv: await startServer(BUNDLE.js, { turnMs: 120000, nextHandMs: 600000 }), bots: [] };
@@ -303,7 +415,7 @@ async function lifecycle(browser) {
         const inRoom = [];
         for (let i = 0; i < 5; i++) {
           await p.page.getByText('우리 방 만들기').click(); await p.page.getByText('홀덤 시작').waitFor();
-          await sleep(500); inRoom.push((await timers(p)).intervals);
+          await sleep(500); inRoom.push(args.audio ? await timers(p) : (await timers(p)).intervals);
           await confirmLeave(p, () => p.page.getByText('방 나가기', { exact: true }).first().click());
         }
         await sleep(500); return { inRoom, after: await timers(p) };
@@ -320,10 +432,26 @@ async function lifecycle(browser) {
         for (let i = 0; i < 5; i++) {
           await p.page.getByLabel('초대 코드').fill(code); await p.page.getByText('친구 방 입장하기').click();
           await p.page.getByTestId('web-game').waitFor({ timeout: 15000 });
-          await sleep(1500); inGame.push((await timers(p)).intervals);
+          await sleep(1500); inGame.push(args.audio ? await timers(p) : (await timers(p)).intervals);
           await confirmLeave(p, () => p.page.getByTestId('game-leave').click());
         }
         await sleep(500); return { inGame, after: await timers(p) };
+      });
+      if (args.audio) await step('game mute on/off x5', async () => {
+        const host = c.bots[0], code = host.room.code;
+        await p.page.getByLabel('초대 코드').fill(code); await p.page.getByText('친구 방 입장하기').click();
+        await p.page.getByTestId('web-game').waitFor({ timeout: 15000 });
+        await sleep(1000);
+        const states = [];
+        await p.page.getByTestId('sound-toggle').click();
+        const master = p.page.getByRole('switch', { name: /전체 사운드/ });
+        await master.waitFor();
+        for (let i = 0; i < 10; i++) { await master.click(); await sleep(200); states.push({ checked: await master.getAttribute('aria-checked'), ...(await timers(p)) }); }
+        await p.page.getByText('닫기', { exact: true }).click();
+        await sleep(300);
+        const inGameAfter = await timers(p);
+        await confirmLeave(p, () => p.page.getByTestId('game-leave').click());
+        await sleep(500); return { states, inGameAfter, after: await timers(p) };
       });
       await p.cdp.send('HeapProfiler.collectGarbage');
       result.navigation.heapMB = [+(heapStart / 1e6).toFixed(2), +((await p.cdp.send('Runtime.getHeapUsage')).usedSize / 1e6).toFixed(2)];
@@ -362,6 +490,19 @@ async function lifecycle(browser) {
         intervalTicksWhileHidden: delta(b.intervalTicks, a.intervalTicks), scriptMsWhileHidden: +(1000 * (b.script - a.script)).toFixed(0),
         shownBefore, expectedAfter: Math.max(0, Math.round(shownBefore - elapsed)), shownOnReturn: { immediately: seconds(back.immediately), settled: seconds(back.settled), settledAfterMs: back.settledAfterMs },
         timersAfterReturn: await timers(p), pageErrors: p.errors };
+      if (args.audio) {
+        // 7-2-2: background/foreground x5 (1 s each), then the root unmount.
+        const cycles = [];
+        for (let i = 0; i < 5; i++) {
+          await p.page.evaluate(() => window.__setHidden(true)); await sleep(1000); const hidden = await timers(p);
+          await p.page.evaluate(() => window.__setHidden(false)); await sleep(1000); cycles.push({ hidden, visible: await timers(p) });
+        }
+        result.background.cycles = cycles;
+        result.background.playsAfterCycles = await p.page.evaluate(() => window.__audioSummary().plays);
+        await p.page.evaluate(() => window.__perfUnmount?.());
+        await sleep(500);
+        result.unmount = { available: await p.page.evaluate(() => typeof window.__perfUnmount === 'function'), ...(await timers(p)) };
+      }
     } finally { await p?.ctx.close().catch(() => {}); for (const b of c.bots) b.close(); c.srv.close(); }
   }
   return result;
@@ -372,9 +513,11 @@ async function measure() {
   const { chromium } = load('PLAYWRIGHT_PATH', 'playwright');
   BUNDLE = await bundle();
   if (BUNDLE.missing.length) console.warn('render counters not injected (name not found):', BUNDLE.missing.join(', '));
-  const names = args.only ? args.only.split(',') : Object.keys(SCENARIOS);
-  const throttled = args['no-throttle'] ? [] : ['home', 'lobby', 'game6-static', 'game6-active'].filter(n => names.includes(n));
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH, channel: process.env.CHROME_PATH ? undefined : 'chrome' });
+  const AUDIO_SET = ['login', 'home', 'friends', 'stats', 'lobby', 'game6-static', 'game6-active', 'game10-active', 'spectator6-active', 'midjoin6', 'home-muted', 'lobby-muted', 'game6-active-muted'];
+  const names = args.only ? args.only.split(',') : args.audio ? AUDIO_SET : Object.keys(SCENARIOS).filter(n => !n.endsWith('-muted') && !n.startsWith('midjoin'));
+  const throttled = args['no-throttle'] ? [] : (args.audio ? ['home', 'game6-active'] : ['home', 'lobby', 'game6-static', 'game6-active']).filter(n => names.includes(n));
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH, channel: process.env.CHROME_PATH ? undefined : 'chrome',
+    args: args.audio ? ['--autoplay-policy=no-user-gesture-required'] : [] });
   const report = { label: args.label, started: new Date().toISOString(), browser: browser.version(), node: process.version, platform: `${process.platform} ${process.arch}`,
     build: args.dev ? 'development (esbuild)' : args.profiling ? 'production + React profiling build (esbuild)' : 'production React (esbuild, not minified)',
     viewport: '390x844', seconds: Number(args.seconds), reps: Number(args.reps), missingCounters: BUNDLE.missing, runs: [] };
@@ -392,7 +535,7 @@ async function measure() {
 }
 function line(r) {
   const R = r.renders;
-  return `${r.scenario.padEnd(18)} x${r.throttle} ${String(r.seconds).padStart(5)}s Screens=${R.Screens ?? 0} Game=${R.GameScreen ?? 0} Table=${R.PokerTable ?? 0} Seat=${R.Seat ?? 0} commits=${r.commits} cpu=${r.cpuPercent}% script=${r.scriptMs}ms heap=${r.heapAfterMB}MB timers=${JSON.stringify(r.timersAtEnd.intervals)}/${r.timersAtEnd.timeouts}/${r.timersAtEnd.framesPending}${r.navigationLatencyMs !== undefined ? ' nav=' + r.navigationLatencyMs + 'ms' : ''}${r.actionLatencyMs ? ' act=' + JSON.stringify(r.actionLatencyMs.slice(0, 6)) : ''}${r.pageErrors.length ? ' ERR=' + r.pageErrors.length : ''}`;
+  return `${r.scenario.padEnd(18)} x${r.throttle} ${String(r.seconds).padStart(5)}s Screens=${R.Screens ?? 0} Game=${R.GameScreen ?? 0} Table=${R.PokerTable ?? 0} Seat=${R.Seat ?? 0} commits=${r.commits} cpu=${r.cpuPercent}% script=${r.scriptMs}ms heap=${r.heapAfterMB}MB timers=${JSON.stringify(r.timersAtEnd.intervals)}/${r.timersAtEnd.timeouts}/${r.timersAtEnd.framesPending}${r.navigationLatencyMs !== undefined ? ' nav=' + r.navigationLatencyMs + 'ms' : ''}${r.actionLatencyMs ? ' act=' + JSON.stringify(r.actionLatencyMs.slice(0, 6)) : ''}${r.audio ? ` audio=${r.audio.created}/${r.audio.live} req=${r.audioServed.requests}(${(r.audioServed.bytes/1024).toFixed(0)}KB) tick16=${r.intervalTicks[16] ?? 0} plays=${r.audio.plays} unloaded=${r.audio.playedUnloaded} first=${JSON.stringify(r.audio.firstPlay)}` : ''}${r.audio?.fail ? ` fail=${r.audio.fail} attempts=${r.audio.attempts} injected=${r.audio.injectedFailures} gameShown=${r.gameShown} acts=${r.actionLatencyMs?.length ?? '-'} hands=${r.handsSeen ?? '-'}` : ''}${r.unmount ? ` unmount=${JSON.stringify(r.unmount.intervals)}/${r.unmount.timeouts}/${r.unmount.framesPending} live=${r.unmount.audioLive}` : ''}${r.pageErrors.length ? ' ERR=' + r.pageErrors.length + ' ' + JSON.stringify(r.pageErrors.slice(0, 2)) : ''}`;
 }
 
 // ---- comparison ------------------------------------------------------------------------------------------------
@@ -424,5 +567,23 @@ function compare([before, after]) {
   console.log(rows.join('\n'));
 }
 
+// 7-2-2 audio comparison: per scenario (mean over runs) audio elements created/live, audio requests/bytes, interval ticks.
+function audioCompare([before, after]) {
+  const load = f => { const by = {}; for (const r of JSON.parse(fs.readFileSync(f, 'utf8')).runs) (by[r.scenario + (r.throttle > 1 ? ` (CPU x${r.throttle})` : '')] ??= []).push(r); return by; };
+  const [a, b] = [before, after].map(load);
+  const mean = xs => xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : NaN, median = xs => { const s = [...xs].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
+  const f = (x, d = 0) => Number.isNaN(x) ? '-' : x.toFixed(d);
+  const row = rs => ({ created: mean(rs.map(r => r.audio.created)), live: mean(rs.map(r => r.audio.live)), req: mean(rs.map(r => r.audioServed.requests)), kb: mean(rs.map(r => r.audioServed.bytes / 1024)),
+    tick16: mean(rs.map(r => 60 * (r.intervalTicks[16] ?? 0) / r.seconds)), cpu: mean(rs.map(r => r.cpuPercent)), script: mean(rs.map(r => 60 * r.scriptMs / r.seconds)), heap: mean(rs.map(r => r.heapAfterMB)),
+    plays: mean(rs.map(r => r.audio.plays)), unloaded: mean(rs.map(r => r.audio.playedUnloaded)), p2p: median(rs.flatMap(r => r.audio.playToPlayingMs)), ws2p: median(rs.flatMap(r => r.audio.wsToPlayMs)),
+    first: rs.map(r => r.audio.firstPlay ? `${r.audio.firstPlay.src}:${r.audio.firstPlay.sinceWsMs}/${r.audio.firstPlay.playingMs}${r.audio.firstPlay.loaded ? '' : '!'}` : '-').join(' '), ready: mean(rs.map(r => r.audio.readyMs.max ?? NaN)) });
+  const lines = ['| scenario | elements created | live | audio req | audio KB | 16ms ticks/min | CPU % | script ms/min | heap MB | plays | played before load | play→playing ms (median) | ws→play ms (median) | first sound (ws→play/play→playing) | slowest ready ms |', '|' + '---|'.repeat(15)];
+  for (const k of Object.keys(a)) { const x = row(a[k]), y = b[k] && row(b[k]); if (!y) continue;
+    const c = (u, v, d = 0) => `${f(u, d)} → ${f(v, d)}`;
+    lines.push(`| ${k} | ${c(x.created, y.created)} | ${c(x.live, y.live)} | ${c(x.req, y.req, 1)} | ${c(x.kb, y.kb)} | ${c(x.tick16, y.tick16)} | ${c(x.cpu, y.cpu, 2)} | ${c(x.script, y.script)} | ${c(x.heap, y.heap, 2)} | ${c(x.plays, y.plays, 1)} | ${c(x.unloaded, y.unloaded, 1)} | ${c(x.p2p, y.p2p, 1)} | ${c(x.ws2p, y.ws2p, 1)} | ${x.first} → ${y.first} | ${c(x.ready, y.ready, 1)} |`); }
+  console.log(lines.join('\n'));
+}
+
 if (args.compare) compare(process.argv.slice(2).filter(a => a.endsWith('.json')));
+else if (args['audio-compare']) audioCompare(process.argv.slice(2).filter(a => a.endsWith('.json')));
 else measure().catch(e => { console.error(e); process.exitCode = 1; });

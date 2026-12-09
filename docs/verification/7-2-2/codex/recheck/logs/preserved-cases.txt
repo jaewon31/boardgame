@@ -1,0 +1,14 @@
+(node:33576) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-recheck/fixed/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 7-2-2 in a game the 16 ms tick runs only while a sound is queued or playing, and comes back for the next one (69.9163ms)
+✔ 7-2-2 unmount while a sound plays and the tick runs leaves no timer, player or listener (18.3358ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 279.303

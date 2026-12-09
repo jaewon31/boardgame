@@ -1,0 +1,19 @@
+ M apps/mobile/App.tsx
+ M apps/mobile/src/hooks/useGameAudio.ts
+ M apps/mobile/src/services/audioScheduler.ts
+ M apps/mobile/test/audio-hook.test.cjs
+ M apps/mobile/test/browser/game-e2e-fixture.jsx
+ M apps/mobile/test/browser/perf-app-fixture.jsx
+ M apps/mobile/test/render-clock.test.cjs
+ M docs/DEVELOPMENT_CHECKLIST.md
+ M docs/PROJECT_STATUS.md
+ M docs/ai/HANDOFF.md
+ M docs/card-audio-sync.md
+ M docs/decisions.md
+ M docs/testing.md
+ M scripts/measure-client-render.cjs
+?? .agents/
+?? apps/mobile/src/services/audioPlayers.ts
+?? apps/mobile/test/audio-init.test.cjs
+?? docs/verification/7-2-2/
+?? supabase/migrations/007_friend_stats_permission.sql

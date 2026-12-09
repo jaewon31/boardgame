@@ -1,0 +1,722 @@
+=== head --label fail-joined-17-head --audio-fail joined:17 --only game6-active --reps 1 --seconds 15 --no-throttle
+game6-active       x1 15.18s Screens=62 Game=72 Table=65 Seat=325 commits=570 cpu=7.17% script=629ms heap=12.96MB timers=[16,250,250,5000,10000]/0/0 act=[35.1,14.4,13.7,13.3,30.2,13.3] audio=16/16 req=16(1221KB) tick16=943 plays=68 unloaded=1 first={"src":"deal-user.wav","sinceWsMs":9.8,"playingMs":16,"loaded":false} fail=joined:17 attempts=16 injected=0 gameShown=undefined acts=8 hands=2 unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\fail-joined-17-head-2026-12-08T12-18-59-133Z.json
+exit 0
+=== prev --label fail-joined-17-prev --audio-fail joined:17 --only game6-active --reps 1 --seconds 15 --no-throttle
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('web-game') to be visible[22m
+
+    at Object.run (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:328:44)
+    at async runScenario (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:361:9)
+    at async measure (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:527:45) {
+  log: [ "  - waiting for getByTestId('web-game') to be visible" ],
+  name: 'TimeoutError'
+}
+exit 1
+=== now --label fail-joined-17-now --audio-fail joined:17 --only game6-active --reps 1 --seconds 15 --no-throttle
+game6-active       x1 15.03s Screens=62 Game=72 Table=65 Seat=325 commits=576 cpu=7.27% script=629ms heap=12.89MB timers=[16,250,250,5000,10000]/0/0 act=[36.1,13.6,13.8,14.5,30.9,13.5] audio=10/10 req=10(436KB) tick16=907 plays=62 unloaded=4 first={"src":"deal-user.wav","sinceWsMs":8,"playingMs":95.4,"loaded":false} fail=joined:17 attempts=27 injected=17 gameShown=undefined acts=8 hands=2 unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\fail-joined-17-now-2026-12-08T12-19-40-331Z.json
+exit 0
+=== head --label fail-joined-ms-300-head --audio-fail joined-ms:300 --only game6-active --reps 1 --seconds 15 --no-throttle
+game6-active       x1 15.04s Screens=62 Game=72 Table=65 Seat=325 commits=608 cpu=7.38% script=641ms heap=12.98MB timers=[16,250,250,5000,10000]/0/0 act=[34.1,13.9,13.8,13,36.9,13.7] audio=16/16 req=16(1221KB) tick16=933 plays=67 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":10.6,"playingMs":120.2,"loaded":true} fail=joined-ms:300 attempts=16 injected=0 gameShown=undefined acts=8 hands=2 unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\fail-joined-ms-300-head-2026-12-08T12-20-00-405Z.json
+exit 0
+=== prev --label fail-joined-ms-300-prev --audio-fail joined-ms:300 --only game6-active --reps 1 --seconds 15 --no-throttle
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('web-game') to be visible[22m
+
+    at Object.run (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:328:44)
+    at async runScenario (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:361:9)
+    at async measure (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:527:45) {
+  log: [ "  - waiting for getByTestId('web-game') to be visible" ],
+  name: 'TimeoutError'
+}
+exit 1
+=== now --label fail-joined-ms-300-now --audio-fail joined-ms:300 --only game6-active --reps 1 --seconds 15 --no-throttle
+game6-active       x1 15.07s Screens=62 Game=72 Table=65 Seat=325 commits=620 cpu=7.47% script=664ms heap=12.88MB timers=[16,250,250,5000,10000]/0/0 act=[36.2,13.7,13.2,21.3,29.8,14.7] audio=13/13 req=13(1069KB) tick16=909 plays=67 unloaded=4 first={"src":"deal-user.wav","sinceWsMs":9.5,"playingMs":2.8,"loaded":true} fail=joined-ms:300 attempts=21 injected=8 gameShown=undefined acts=8 hands=2 unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\fail-joined-ms-300-now-2026-12-08T12-20-41-688Z.json
+exit 0
+=== head --label fail-file-deal-user-wav-head --audio-fail file:deal-user.wav --only game6-active --reps 1 --seconds 15 --no-throttle
+Error: bot timeout: A joined
+    at Bot.until (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\head\scripts\measure-client-render.cjs:179:107)
+    at async Object.run (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\head\scripts\measure-client-render.cjs:320:7)
+    at async runScenario (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\head\scripts\measure-client-render.cjs:361:9)
+    at async measure (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\head\scripts\measure-client-render.cjs:527:45)
+exit 1
+=== prev --label fail-file-deal-user-wav-prev --audio-fail file:deal-user.wav --only game6-active --reps 1 --seconds 15 --no-throttle
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('web-game') to be visible[22m
+
+    at Object.run (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:328:44)
+    at async runScenario (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:361:9)
+    at async measure (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:527:45) {
+  log: [ "  - waiting for getByTestId('web-game') to be visible" ],
+  name: 'TimeoutError'
+}
+exit 1
+=== now --label fail-file-deal-user-wav-now --audio-fail file:deal-user.wav --only game6-active --reps 1 --seconds 15 --no-throttle
+game6-active       x1 15.17s Screens=62 Game=72 Table=65 Seat=325 commits=579 cpu=7.19% script=631ms heap=12.95MB timers=[16,250,250,5000,10000]/0/0 act=[33.9,13.3,12.8,13.5,30.3,15.6] audio=11/11 req=11(1066KB) tick16=919 plays=60 unloaded=0 first={"src":"bet-user.wav","sinceWsMs":20.8,"playingMs":7.6,"loaded":true} fail=file:deal-user.wav attempts=24 injected=13 gameShown=undefined acts=8 hands=2 unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\fail-file-deal-user-wav-now-2026-12-08T12-21-33-905Z.json
+exit 0
+=== head --label fail-all-head --audio-fail all --only game6-active --reps 1 --seconds 15 --no-throttle
+game6-active       x1 15.18s Screens=62 Game=72 Table=65 Seat=325 commits=613 cpu=7.26% script=640ms heap=12.9MB timers=[16,250,250,5000,10000]/0/0 act=[34.2,13.6,13,13.2,30.3,14.3] audio=16/16 req=16(1221KB) tick16=943 plays=68 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":8.5,"playingMs":75.2,"loaded":true} fail=all attempts=16 injected=0 gameShown=undefined acts=8 hands=2 unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\fail-all-head-2026-12-08T12-21-53-942Z.json
+exit 0
+=== prev --label fail-all-prev --audio-fail all --only game6-active --reps 1 --seconds 15 --no-throttle
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('web-game') to be visible[22m
+
+    at Object.run (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:328:44)
+    at async runScenario (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:361:9)
+    at async measure (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:527:45) {
+  log: [ "  - waiting for getByTestId('web-game') to be visible" ],
+  name: 'TimeoutError'
+}
+exit 1
+=== now --label fail-all-now --audio-fail all --only game6-active --reps 1 --seconds 15 --no-throttle
+game6-active       x1 15.18s Screens=62 Game=72 Table=65 Seat=325 commits=574 cpu=7.17% script=627ms heap=12.9MB timers=[16,250,250,5000,10000]/0/0 act=[37.6,14.6,13.5,13.1,30.8,13.8] audio=6/6 req=6(271KB) tick16=916 plays=58 unloaded=1 first={"src":"deal-user.wav","sinceWsMs":11,"playingMs":17.2,"loaded":false} fail=all attempts=30 injected=24 gameShown=undefined acts=8 hands=2 unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\fail-all-now-2026-12-08T12-22-35-150Z.json
+exit 0
+=== head --label fail-all-until-8000-head --audio-fail all-until:8000 --only game6-active --reps 1 --seconds 15 --no-throttle
+game6-active       x1 15.05s Screens=62 Game=72 Table=65 Seat=325 commits=613 cpu=7.25% script=634ms heap=12.95MB timers=[16,250,250,5000,10000]/0/0 act=[37.5,14.2,13.6,13.8,29,13.5] audio=16/16 req=16(1221KB) tick16=935 plays=67 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":15.3,"playingMs":70.6,"loaded":true} fail=all-until:8000 attempts=16 injected=0 gameShown=undefined acts=8 hands=2 unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\fail-all-until-8000-head-2026-12-08T12-22-55-129Z.json
+exit 0
+=== prev --label fail-all-until-8000-prev --audio-fail all-until:8000 --only game6-active --reps 1 --seconds 15 --no-throttle
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('web-game') to be visible[22m
+
+    at Object.run (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:328:44)
+    at async runScenario (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:361:9)
+    at async measure (C:\Users\<user>\AppData\Local\Temp\claude\s\460890687753\scratchpad\cmp\prev\scripts\measure-client-render.cjs:527:45) {
+  log: [ "  - waiting for getByTestId('web-game') to be visible" ],
+  name: 'TimeoutError'
+}
+exit 1
+=== now --label fail-all-until-8000-now --audio-fail all-until:8000 --only game6-active --reps 1 --seconds 15 --no-throttle
+game6-active       x1 15.17s Screens=62 Game=72 Table=65 Seat=325 commits=615 cpu=7.25% script=639ms heap=12.96MB timers=[16,250,250,5000,10000]/0/0 act=[36.8,14.1,14,16.8,30.3,14.4] audio=12/12 req=12(1008KB) tick16=917 plays=65 unloaded=6 first={"src":"deal-user.wav","sinceWsMs":9.6,"playingMs":3.4,"loaded":false} fail=all-until:8000 attempts=25 injected=13 gameShown=undefined acts=8 hands=2 unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\fail-all-until-8000-now-2026-12-08T12-23-36-391Z.json
+exit 0
+=== head --label delay800-head --audio-delay-ms 800 --only game6-static,midjoin6 --reps 1 --seconds 10 --no-throttle
+game6-static       x1 10.02s Screens=0 Game=10 Table=10 Seat=50 commits=10 cpu=1.29% script=83ms heap=12.2MB timers=[16,250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=626 plays=4 unloaded=4 first={"src":"deal-user.wav","sinceWsMs":8.8,"playingMs":696.9,"loaded":false} unmount=[]/0/0 live=0
+midjoin6           x1 10.03s Screens=40 Game=46 Table=42 Seat=210 commits=395 cpu=7.31% script=420ms heap=12.77MB timers=[16,250,250,5000,10000]/0/0 act=[33.2,13.7,13.4,13.7] audio=16/16 req=16(1221KB) tick16=624 plays=53 unloaded=3 first={"src":"bet-user.wav","sinceWsMs":26.3,"playingMs":433.3,"loaded":false} unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\delay800-head-2026-12-08T12-23-56-439Z.json
+exit 0
+=== prev --label delay800-prev --audio-delay-ms 800 --only game6-static,midjoin6 --reps 1 --seconds 10 --no-throttle
+game6-static       x1 10.03s Screens=0 Game=10 Table=10 Seat=50 commits=10 cpu=1.26% script=85ms heap=12.11MB timers=[250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=0 plays=4 unloaded=4 first={"src":"deal-user.wav","sinceWsMs":8.8,"playingMs":837.3,"loaded":false} unmount=[]/0/0 live=0
+midjoin6           x1 10.03s Screens=40 Game=46 Table=42 Seat=210 commits=398 cpu=7.35% script=420ms heap=12.71MB timers=[16,250,250,5000,10000]/0/0 act=[33.6,13.1,13,13.2] audio=16/16 req=18(1334KB) tick16=608 plays=53 unloaded=4 first={"src":"bet-user.wav","sinceWsMs":41.7,"playingMs":745.4,"loaded":false} unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\delay800-prev-2026-12-08T12-24-26-277Z.json
+exit 0
+=== now --label delay800-now --audio-delay-ms 800 --only game6-static,midjoin6 --reps 1 --seconds 10 --no-throttle
+game6-static       x1 10.03s Screens=0 Game=10 Table=10 Seat=50 commits=10 cpu=1.26% script=80ms heap=12.11MB timers=[250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=0 plays=4 unloaded=4 first={"src":"deal-user.wav","sinceWsMs":8.1,"playingMs":816.8,"loaded":false} unmount=[]/0/0 live=0
+midjoin6           x1 10.17s Screens=41 Game=47 Table=43 Seat=215 commits=401 cpu=7.44% script=430ms heap=12.77MB timers=[16,250,250,5000,10000]/0/0 act=[33.6,13.6,13.4,13.6] audio=16/16 req=16(1221KB) tick16=612 plays=54 unloaded=3 first={"src":"bet-user.wav","sinceWsMs":24.5,"playingMs":488.5,"loaded":false} unmount=[]/0/0 live=0
+saved .qa-web\perf-7-2-2\delay800-now-2026-12-08T12-24-56-071Z.json
+exit 0
+=== head --label abba1-head --only home,lobby,game6-static,game6-active --reps 1 --seconds 15 --no-throttle
+home               x1 15.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.21% script=9ms heap=8.06MB timers=[16,10000]/0/0 audio=16/16 req=16(1221KB) tick16=939 plays=0 unloaded=0 first=null
+lobby              x1 15.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.22% script=13ms heap=9.21MB timers=[16,5000,10000]/0/0 nav=24.4ms audio=16/16 req=16(1221KB) tick16=938 plays=0 unloaded=0 first=null
+game6-static       x1 15.02s Screens=0 Game=15 Table=15 Seat=75 commits=15 cpu=1.23% script=120ms heap=12.28MB timers=[16,250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=939 plays=4 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":8.4,"playingMs":75.6,"loaded":true}
+game6-active       x1 15.04s Screens=62 Game=72 Table=65 Seat=325 commits=761 cpu=7.77% script=646ms heap=12.99MB timers=[16,250,250,5000,10000]/0/0 act=[35,13.2,13.9,13.4,30.4,13.7] audio=16/16 req=16(1221KB) tick16=934 plays=67 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":25.9,"playingMs":61.6,"loaded":true}
+saved .qa-web\perf-7-2-2\abba1-head-2026-12-08T12-25-25-982Z.json
+exit 0
+=== now --label abba2-now --only home,lobby,game6-static,game6-active --reps 1 --seconds 15 --no-throttle
+home               x1 15.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.07% script=0ms heap=7.91MB timers=[10000]/0/0 audio=0/0 req=0(0KB) tick16=0 plays=0 unloaded=0 first=null
+lobby              x1 15.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.07% script=2ms heap=9.16MB timers=[5000,10000]/0/0 nav=26ms audio=16/16 req=16(1221KB) tick16=0 plays=0 unloaded=0 first=null
+game6-static       x1 15.02s Screens=0 Game=15 Table=15 Seat=75 commits=15 cpu=1.25% script=130ms heap=12.24MB timers=[250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=0 plays=4 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":9,"playingMs":7.2,"loaded":true}
+game6-active       x1 15.04s Screens=62 Game=72 Table=65 Seat=325 commits=762 cpu=7.74% script=630ms heap=12.91MB timers=[16,250,250,5000,10000]/0/0 act=[35.9,13.8,13.8,13.4,29.7,13.4] audio=16/16 req=16(1221KB) tick16=908 plays=67 unloaded=1 first={"src":"deal-user.wav","sinceWsMs":8.2,"playingMs":29.2,"loaded":false}
+saved .qa-web\perf-7-2-2\abba2-now-2026-12-08T12-26-41-416Z.json
+exit 0
+=== prev --label abba3-prev --only home,lobby,game6-static,game6-active --reps 1 --seconds 15 --no-throttle
+home               x1 15.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.07% script=0ms heap=7.85MB timers=[10000]/0/0 audio=0/0 req=0(0KB) tick16=0 plays=0 unloaded=0 first=null
+lobby              x1 15.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.08% script=2ms heap=9.16MB timers=[5000,10000]/0/0 nav=109.7ms audio=16/16 req=16(1221KB) tick16=0 plays=0 unloaded=0 first=null
+game6-static       x1 15.02s Screens=0 Game=15 Table=15 Seat=75 commits=15 cpu=1.18% script=120ms heap=12.22MB timers=[250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=0 plays=4 unloaded=1 first={"src":"deal-user.wav","sinceWsMs":28.1,"playingMs":62.1,"loaded":false}
+game6-active       x1 15.04s Screens=62 Game=72 Table=65 Seat=325 commits=815 cpu=7.98% script=667ms heap=12.91MB timers=[16,250,250,5000,10000]/0/0 act=[35.6,14.1,13.5,12.9,30.2,13.4] audio=16/16 req=16(1221KB) tick16=906 plays=67 unloaded=1 first={"src":"deal-user.wav","sinceWsMs":27.7,"playingMs":67.6,"loaded":false}
+saved .qa-web\perf-7-2-2\abba3-prev-2026-12-08T12-27-56-819Z.json
+exit 0
+=== prev --label abba4-prev --only home,lobby,game6-static,game6-active --reps 1 --seconds 15 --no-throttle
+home               x1 15.03s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.06% script=0ms heap=7.88MB timers=[10000]/0/0 audio=0/0 req=0(0KB) tick16=0 plays=0 unloaded=0 first=null
+lobby              x1 15.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.07% script=2ms heap=9.2MB timers=[5000,10000]/0/0 nav=126.7ms audio=16/16 req=16(1221KB) tick16=0 plays=0 unloaded=0 first=null
+game6-static       x1 15.02s Screens=0 Game=15 Table=15 Seat=75 commits=15 cpu=1.19% script=121ms heap=12.23MB timers=[250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=0 plays=4 unloaded=1 first={"src":"deal-user.wav","sinceWsMs":30.4,"playingMs":64.1,"loaded":false}
+game6-active       x1 15.13s Screens=62 Game=72 Table=65 Seat=325 commits=762 cpu=7.75% script=643ms heap=12.9MB timers=[16,250,250,5000,10000]/0/0 act=[35.9,13.3,13.8,13.1,30.3,13.6] audio=16/16 req=16(1221KB) tick16=910 plays=68 unloaded=1 first={"src":"deal-user.wav","sinceWsMs":27.7,"playingMs":64.1,"loaded":false}
+saved .qa-web\perf-7-2-2\abba4-prev-2026-12-08T12-29-12-151Z.json
+exit 0
+=== now --label abba5-now --only home,lobby,game6-static,game6-active --reps 1 --seconds 15 --no-throttle
+home               x1 15.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.04% script=0ms heap=7.91MB timers=[10000]/0/0 audio=0/0 req=0(0KB) tick16=0 plays=0 unloaded=0 first=null
+lobby              x1 15.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.07% script=2ms heap=9.16MB timers=[5000,10000]/0/0 nav=26ms audio=16/16 req=16(1221KB) tick16=0 plays=0 unloaded=0 first=null
+game6-static       x1 15.02s Screens=0 Game=15 Table=15 Seat=75 commits=15 cpu=1.19% script=120ms heap=12.23MB timers=[250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=0 plays=4 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":9.3,"playingMs":6.3,"loaded":true}
+game6-active       x1 15.85s Screens=66 Game=77 Table=70 Seat=350 commits=828 cpu=8.09% script=724ms heap=13.1MB timers=[16,250,250,5000,10000]/0/0 act=[38.6,14.8,13,13.9,30.2,13.4] audio=16/16 req=16(1221KB) tick16=955 plays=71 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":8.5,"playingMs":11.4,"loaded":true}
+saved .qa-web\perf-7-2-2\abba5-now-2026-12-08T12-30-27-661Z.json
+exit 0
+=== head --label abba6-head --only home,lobby,game6-static,game6-active --reps 1 --seconds 15 --no-throttle
+home               x1 15.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.19% script=9ms heap=7.96MB timers=[16,10000]/0/0 audio=16/16 req=16(1221KB) tick16=938 plays=0 unloaded=0 first=null
+lobby              x1 15.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.2% script=11ms heap=9.21MB timers=[16,5000,10000]/0/0 nav=23ms audio=16/16 req=16(1221KB) tick16=938 plays=0 unloaded=0 first=null
+game6-static       x1 15.02s Screens=0 Game=15 Table=15 Seat=75 commits=15 cpu=1.19% script=118ms heap=12.26MB timers=[16,250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=939 plays=4 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":26.1,"playingMs":57.4,"loaded":true}
+game6-active       x1 15.17s Screens=62 Game=72 Table=65 Seat=325 commits=616 cpu=7.3% script=644ms heap=12.97MB timers=[16,250,250,5000,10000]/0/0 act=[34.4,14.1,14.1,13.7,30.8,13.5] audio=16/16 req=16(1221KB) tick16=943 plays=68 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":26.1,"playingMs":64.1,"loaded":true}
+saved .qa-web\perf-7-2-2\abba6-head-2026-12-08T12-31-43-702Z.json
+exit 0
+=== now --label life-now --lifecycle
+{
+ "navigation": {
+  "homeAtStart": {
+   "intervals": [
+    10000
+   ],
+   "timeouts": 0,
+   "framesPending": 0,
+   "audioLive": 0,
+   "audioCreated": 0
+  },
+  "friends x10": {
+   "intervals": [
+    10000
+   ],
+   "timeouts": 0,
+   "framesPending": 0,
+   "audioLive": 0,
+   "audioCreated": 0,
+   "audioServedSoFar": {
+    "requests": 0,
+    "notModified": 0,
+    "bytes": 0,
+    "files": {}
+   }
+  },
+  "room create/leave x5": {
+   "inRoom": [
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   ],
+   "after": {
+    "intervals": [
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0,
+    "audioLive": 16,
+    "audioCreated": 16
+   },
+   "audioServedSoFar": {
+    "requests": 16,
+    "notModified": 0,
+    "bytes": 1250440,
+    "files": {
+     "deal-user.wav": 5,
+     "turn.wav": 1,
+     "check-user.wav": 1,
+     "bet-user.wav": 2,
+     "raise-user.wav": 1,
+     "cards-fold.wav": 1,
+     "allin-user.wav": 1,
+     "warning.wav": 1,
+     "pot-collect.wav": 1,
+     "win.wav": 1,
+     "shuffle-user.wav": 1
+    }
+   }
+  },
+  "game join/leave x5 (6 players)": {
+   "inGame": [
+    {
+     "intervals": [
+      16,
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 3,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "intervals": [
+      16,
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 1,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "intervals": [
+      16,
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 1,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "intervals": [
+      16,
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 8,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   ],
+   "after": {
+    "intervals": [
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0,
+    "audioLive": 16,
+    "audioCreated": 16
+   },
+   "audioServedSoFar": {
+    "requests": 16,
+    "notModified": 0,
+    "bytes": 1250440,
+    "files": {
+     "deal-user.wav": 5,
+     "turn.wav": 1,
+     "check-user.wav": 1,
+     "bet-user.wav": 2,
+     "raise-user.wav": 1,
+     "cards-fold.wav": 1,
+     "allin-user.wav": 1,
+     "warning.wav": 1,
+     "pot-collect.wav": 1,
+     "win.wav": 1,
+     "shuffle-user.wav": 1
+    }
+   }
+  },
+  "game mute on/off x5": {
+   "states": [
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   ],
+   "inGameAfter": {
+    "intervals": [
+     250,
+     250,
+     5000,
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0,
+    "audioLive": 16,
+    "audioCreated": 16
+   },
+   "after": {
+    "intervals": [
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0,
+    "audioLive": 16,
+    "audioCreated": 16
+   },
+   "audioServedSoFar": {
+    "requests": 16,
+    "notModified": 0,
+    "bytes": 1250440,
+    "files": {
+     "deal-user.wav": 5,
+     "turn.wav": 1,
+     "check-user.wav": 1,
+     "bet-user.wav": 2,
+     "raise-user.wav": 1,
+     "cards-fold.wav": 1,
+     "allin-user.wav": 1,
+     "warning.wav": 1,
+     "pot-collect.wav": 1,
+     "win.wav": 1,
+     "shuffle-user.wav": 1
+    }
+   }
+  },
+  "heapMB": [
+   7.85,
+   11.21
+  ],
+  "pageErrors": []
+ },
+ "background": {
+  "hiddenSeconds": 10.03,
+  "rendersWhileHidden": {
+   "Screens": 2,
+   "GameScreen": 2,
+   "TurnActions": 2,
+   "ActionBar": 2,
+   "PokerTable": 2,
+   "PhysicalTable": 2,
+   "Seat": 10,
+   "Community": 2,
+   "Hero": 2
+  },
+  "commitsWhileHidden": 3,
+  "intervalTicksWhileHidden": {
+   "250": 40,
+   "5000": 2,
+   "10000": 1
+  },
+  "scriptMsWhileHidden": 15,
+  "shownBefore": 119,
+  "expectedAfter": 109,
+  "shownOnReturn": {
+   "immediately": 118,
+   "settled": 108,
+   "settledAfterMs": 11.3
+  },
+  "timersAfterReturn": {
+   "intervals": [
+    250,
+    250,
+    10000
+   ],
+   "timeouts": 1,
+   "framesPending": 40,
+   "audioLive": 16,
+   "audioCreated": 16
+  },
+  "pageErrors": [],
+  "cycles": [
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   },
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   },
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   },
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   },
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   }
+  ],
+  "playsAfterCycles": 4
+ },
+ "unmount": {
+  "available": true,
+  "intervals": [],
+  "timeouts": 0,
+  "framesPending": 0,
+  "audioLive": 0,
+  "audioCreated": 16
+ }
+}
+saved .qa-web\perf-7-2-2\life-now-2026-12-08T12-32-59-086Z.json
+exit 0
+ALLDONE

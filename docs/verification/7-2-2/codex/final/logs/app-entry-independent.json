@@ -1,0 +1,260 @@
+[
+  {
+    "condition": "A invalid code ZZZZZZZZ → C join a game",
+    "atFailure": {
+      "at": 444.3999999910593,
+      "created": 6
+    },
+    "after3s": {
+      "created": 6,
+      "live": 6,
+      "plays": 0,
+      "sounds": [],
+      "preparing": false,
+      "keptCount": 6,
+      "kept": true
+    },
+    "createdAfterFailure": 0,
+    "game": {
+      "actions": {
+        "actionLatencyMs": [
+          22.1,
+          16.4,
+          13.6,
+          14.1
+        ],
+        "handsSeen": 2
+      },
+      "gameShown": true,
+      "created": 16,
+      "live": 16,
+      "plays": 25,
+      "sounds": [
+        "deal-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "deal-user.wav"
+      ],
+      "preparing": false,
+      "keptCount": 6,
+      "kept": true
+    },
+    "errors": [],
+    "network": {
+      "requests": 16,
+      "notModified": 0,
+      "bytes": 1250440,
+      "files": {
+        "deal-user.wav": 5,
+        "turn.wav": 1,
+        "check-user.wav": 1,
+        "bet-user.wav": 2,
+        "raise-user.wav": 1,
+        "cards-fold.wav": 1,
+        "allin-user.wav": 1,
+        "warning.wav": 1,
+        "pot-collect.wav": 1,
+        "win.wav": 1,
+        "shuffle-user.wav": 1
+      }
+    },
+    "unmount": {
+      "intervals": [],
+      "timeouts": 0,
+      "framesPending": 0,
+      "audioLive": 0
+    }
+  },
+  {
+    "condition": "B cancel during create → C join a game",
+    "atCancel": {
+      "at": 374.09999999403954,
+      "created": 0
+    },
+    "after3s": {
+      "created": 0,
+      "live": 0,
+      "plays": 0,
+      "sounds": [],
+      "preparing": false,
+      "keptCount": 0,
+      "kept": true
+    },
+    "createdAfterCancel": 0,
+    "game": {
+      "actions": {
+        "actionLatencyMs": [
+          26.7,
+          16.8,
+          15.5,
+          15.4
+        ],
+        "handsSeen": 2
+      },
+      "gameShown": true,
+      "created": 16,
+      "live": 16,
+      "plays": 25,
+      "sounds": [
+        "deal-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "deal-user.wav"
+      ],
+      "preparing": false,
+      "keptCount": 0,
+      "kept": true
+    },
+    "errors": [],
+    "network": {
+      "requests": 16,
+      "notModified": 0,
+      "bytes": 1250440,
+      "files": {
+        "deal-user.wav": 5,
+        "turn.wav": 1,
+        "check-user.wav": 1,
+        "bet-user.wav": 2,
+        "raise-user.wav": 1,
+        "cards-fold.wav": 1,
+        "allin-user.wav": 1,
+        "warning.wav": 1,
+        "pot-collect.wav": 1,
+        "win.wav": 1,
+        "shuffle-user.wav": 1
+      }
+    },
+    "unmount": {
+      "intervals": [],
+      "timeouts": 0,
+      "framesPending": 0,
+      "audioLive": 0
+    }
+  },
+  {
+    "condition": "D1 refused then valid join at once",
+    "atFailure": {
+      "at": 345.79999999701977,
+      "created": 6
+    },
+    "game": {
+      "actions": {
+        "actionLatencyMs": [
+          23.6,
+          16,
+          14,
+          14.4
+        ],
+        "handsSeen": 2
+      },
+      "gameShown": true,
+      "created": 16,
+      "live": 16,
+      "plays": 25,
+      "sounds": [
+        "deal-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "deal-user.wav"
+      ],
+      "preparing": false,
+      "keptCount": 6,
+      "kept": true,
+      "stale": {
+        "before": {
+          "entering": true,
+          "request": 2
+        },
+        "after": {
+          "entering": true,
+          "request": 2
+        }
+      }
+    },
+    "errors": [],
+    "network": {
+      "requests": 16,
+      "notModified": 0,
+      "bytes": 1250440,
+      "files": {
+        "deal-user.wav": 5,
+        "turn.wav": 1,
+        "check-user.wav": 1,
+        "bet-user.wav": 2,
+        "raise-user.wav": 1,
+        "cards-fold.wav": 1,
+        "allin-user.wav": 1,
+        "warning.wav": 1,
+        "pot-collect.wav": 1,
+        "win.wav": 1,
+        "shuffle-user.wav": 1
+      }
+    },
+    "unmount": {
+      "intervals": [],
+      "timeouts": 0,
+      "framesPending": 0,
+      "audioLive": 0
+    }
+  },
+  {
+    "condition": "D2 second tap while the first request connects",
+    "game": {
+      "actions": {
+        "actionLatencyMs": [
+          29.4,
+          16.6,
+          18.1,
+          13.8
+        ],
+        "handsSeen": 2
+      },
+      "gameShown": true,
+      "created": 16,
+      "live": 16,
+      "plays": 25,
+      "sounds": [
+        "deal-user.wav",
+        "bet-user.wav",
+        "bet-user.wav",
+        "turn.wav",
+        "check-user.wav",
+        "deal-user.wav"
+      ],
+      "preparing": false,
+      "keptCount": 0,
+      "kept": true
+    },
+    "errors": [],
+    "network": {
+      "requests": 16,
+      "notModified": 0,
+      "bytes": 1250440,
+      "files": {
+        "deal-user.wav": 5,
+        "turn.wav": 1,
+        "check-user.wav": 1,
+        "bet-user.wav": 2,
+        "raise-user.wav": 1,
+        "cards-fold.wav": 1,
+        "allin-user.wav": 1,
+        "warning.wav": 1,
+        "pot-collect.wav": 1,
+        "win.wav": 1,
+        "shuffle-user.wav": 1
+      }
+    },
+    "unmount": {
+      "intervals": [],
+      "timeouts": 0,
+      "framesPending": 0,
+      "audioLive": 0
+    }
+  }
+]

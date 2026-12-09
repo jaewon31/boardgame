@@ -1,0 +1,11 @@
+REVIEW_PAGEERROR REVIEW_CREATION_FAILURE
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByTestId('web-game') to be visible
+
+    at Object.run (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\scripts\review-create-failure.cjs:292:44)
+    at async runScenario (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\scripts\review-create-failure.cjs:325:9)
+    at async measure (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\scripts\review-create-failure.cjs:482:45) {
+  log: [ "  - waiting for getByTestId('web-game') to be visible" ],
+  name: 'TimeoutError'
+}

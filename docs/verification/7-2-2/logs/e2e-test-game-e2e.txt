@@ -1,0 +1,109 @@
+{
+ "hands": 7,
+ "browser": {
+  "name": "chromium",
+  "version": "158.0.8127.108"
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "summary": {
+  "sound": {
+   "on": {
+    "stateToReveal": {
+     "n": 40,
+     "p50": 5.8,
+     "p90": 7.1,
+     "max": 8.3
+    },
+    "stateToFrame": {
+     "n": 40,
+     "p50": 14.3,
+     "p90": 19.9,
+     "max": 22.4
+    },
+    "revealToRevealSound": {
+     "n": 40,
+     "p50": 7.7,
+     "p90": 14.3,
+     "max": 16
+    },
+    "stateToDomCommit": {
+     "n": 40,
+     "p50": 13.6,
+     "p90": 19.6,
+     "max": 21
+    },
+    "stateToDomFrame": {
+     "n": 40,
+     "p50": 14.2,
+     "p90": 20.1,
+     "max": 22.3
+    },
+    "stateToActionSound": {
+     "n": 171,
+     "p50": 8,
+     "p90": 21,
+     "max": 25.1
+    }
+   },
+   "off": {
+    "stateToReveal": {
+     "n": 36,
+     "p50": 5.5,
+     "p90": 7,
+     "max": 7.9
+    },
+    "stateToFrame": {
+     "n": 36,
+     "p50": 12.1,
+     "p90": 19.9,
+     "max": 20.9
+    },
+    "stateToDomCommit": {
+     "n": 36,
+     "p50": 11.6,
+     "p90": 19.2,
+     "max": 20.1
+    },
+    "stateToDomFrame": {
+     "n": 36,
+     "p50": 12.1,
+     "p90": 20,
+     "max": 21.1
+    }
+   }
+  },
+  "actionSounds": {
+   "started": 171,
+   "startedAfterNewerState": 0
+  },
+  "resultOrder": "16/16",
+  "audioOutcomes": {
+   "on:check:superseded": 116,
+   "on:turnReveal:superseded": 12,
+   "on:myTurn:finished": 49,
+   "on:riverReveal:finished": 16,
+   "on:check:interrupted": 12,
+   "on:potCollect:finished": 16,
+   "on:shuffle:cancelled": 9,
+   "on:call:superseded": 24,
+   "on:deal:superseded": 6,
+   "on:flopReveal:superseded": 8,
+   "on:shuffle:window_end": 3,
+   "on:raise:superseded": 4,
+   "on:victory:finished": 5,
+   "on:allIn:superseded": 12,
+   "on:deal:finished": 6,
+   "on:allIn:finished": 4,
+   "on:flopReveal:finished": 4,
+   "on:turnReveal:finished": 4
+  },
+  "serverActionToBroadcast": {
+   "n": 88,
+   "p50": 0.9,
+   "p90": 1.1,
+   "max": 2.3
+  }
+ }
+}
+E2E PASSED

@@ -1,0 +1,6 @@
+login              x1 15.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.29% script=17ms heap=7.33MB timers=[16,10000]/0/0 audio=16/16 req=16(1221KB) tick16=938 plays=0 unloaded=0 first=null
+home               x1 15.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.29% script=16ms heap=7.96MB timers=[16,10000]/0/0 audio=16/16 req=16(1221KB) tick16=938 plays=0 unloaded=0 first=null
+lobby              x1 15.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.31% script=20ms heap=9.21MB timers=[16,5000,10000]/0/0 nav=24.2ms audio=16/16 req=16(1221KB) tick16=939 plays=0 unloaded=0 first=null
+game6-static       x1 15.03s Screens=0 Game=15 Table=15 Seat=75 commits=15 cpu=1.27% script=118ms heap=12.27MB timers=[16,250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=939 plays=4 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":9.2,"playingMs":62.9,"loaded":true}
+game6-active       x1 15.18s Screens=62 Game=72 Table=65 Seat=325 commits=814 cpu=8.72% script=725ms heap=12.96MB timers=[16,250,250,5000,10000]/0/0 act=[37.8,17.2,16,16,32.9,15.8] audio=16/16 req=16(1221KB) tick16=942 plays=68 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":10.5,"playingMs":92.2,"loaded":true}
+saved .qa-web\perf-7-2-2\A2-2026-12-08T07-48-34-463Z.json

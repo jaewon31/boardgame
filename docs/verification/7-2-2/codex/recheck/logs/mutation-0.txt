@@ -1,0 +1,137 @@
+(node:53188) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-recheck/fixed/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ audio hook loads per-event settings and master mute cancels deferred native play (97.3701ms)
+✔ background and reconnect suppress catch-up cues and cancel pending preview (20.5447ms)
+✔ independent event gains persist and apply through the Expo adapter (15.5321ms)
+✔ batched background/foreground events do not leave playback disabled (13.0209ms)
+✔ every preview resolves the expected independent player and asset, including replay after STATE_ENDED (10.9217ms)
+✔ preview is latest-selection-wins and game/connection changes cannot cancel an open audition (13.5629ms)
+✔ real winning hand sends pot and victory through the hook once (48.1633ms)
+✔ real-game CHECK and CALL use the same correct assets as previews without card fallback (13.915ms)
+✔ saved master and per-event levels are retained with bounded player compensation (13.0267ms)
+✔ rapid alternating CHECK/CALL plays each action on its own state and never queues a backlog (10.8629ms)
+✔ duplicate CHECK snapshots do not overlap and a rapid distinct CHECK restarts the same player (12.431ms)
+✔ rapid CHECK previews cancel stale seek without double-starting the same voice (13.0372ms)
+✔ game sound preference gates playback independently of master and survives reload with legacy gains (20.6908ms)
+(node:43492) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-recheck/fixed/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 7-2-2 outside a room (login, home, friends): no sound player is created and no timer runs (70.2084ms)
+✔ 7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them (25.0449ms)
+✔ 7-2-2 the first hand right after entering the room still plays its deal sound while the players are loading (13.3866ms)
+✔ 7-2-2 a shown hand counts as being in a room even without the room flag (14.2828ms)
+✔ 7-2-2 a sound requested outside a room (preview) creates exactly its own player and plays it (15.3623ms)
+✔ 7-2-2 muted at entry creates nothing; switching the sound on prepares the players and the next cue plays (16.1811ms)
+✔ 7-2-2 muting while the players load keeps them (no churn) and plays nothing until unmuted (12.9513ms)
+✔ 7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running (41.4451ms)
+✖ 7-2-2 a player that fails to be created once is retried after its back-off, within the cue's wait, and plays (12.211ms)
+✖ R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play (13.3089ms)
+✖ R722-01 one sound failing permanently: the other sounds play, its retries back off (no 16 ms loop), one warning (32.2391ms)
+✖ R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return (65.1659ms)
+✔ R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account (8.1851ms)
+✔ R722-02 the entry request starts loading (nothing created synchronously); a slow player is ready for the first hand (17.3888ms)
+✔ R722-02 entry request, then failure/cancel, mute or logout: stops or keeps as the account policy says, no timer left (17.8137ms)
+✔ 7-2-2 scheduler: no timer while idle; one timer however many cues arrive; stops when done; restarts (0.5737ms)
+✔ 7-2-2 scheduler: result order and the 400 ms yield keep their timing with the self-driven tick (1.4892ms)
+✔ 7-2-2 scheduler: a cue waiting for an unloaded player keeps the tick until it plays or goes stale (0.9917ms)
+✔ 7-2-2 scheduler: the shuffle fade still updates every tick and the window end stops the timer (1.3578ms)
+✔ 7-2-2 scheduler without a timer (manual tick, existing callers) never starts one (0.0958ms)
+✔ R722-01 scheduler: a port whose player throws or is missing never throws to the caller and blocks no other lane (1.2456ms)
+{"event":"game_audio","phase":"play_requested","sound":"deal"}
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"finished","sound":"deal"}
+{"event":"game_audio","phase":"finished","sound":"myTurn"}
+{"event":"game_audio","phase":"play_requested","sound":"warning"}
+{"event":"game_audio","phase":"finished","sound":"warning"}
+{"event":"game_audio","phase":"play_requested","sound":"deal"}
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"cancelled","sound":"deal"}
+{"event":"game_audio","phase":"cancelled","sound":"myTurn"}
+(node:19020) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-recheck/fixed/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FT-BUG-029 audio hook without a hand: no re-render over 10 s and no timer at all (7-2-2: no idle playback tick) (97.9438ms)
+✔ FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, and the clock causes no re-render (24.4467ms)
+✔ FT-BUG-029 background pauses the audio clock; the foreground restarts it without catch-up sounds (17.0097ms)
+✔ FT-BUG-029 disconnected with a hand shown: repeated restores do not re-render (15.096ms)
+✔ FT-BUG-029 CardPresentation.restore of the state already shown emits nothing; a real change still emits (0.3041ms)
+✔ FT-BUG-029 display clock: a countdown re-renders once per displayed second, exactly when it changes (4.2982ms)
+✔ FT-BUG-029 display clock: background redraws nothing; the foreground shows the current value at once (3.0477ms)
+✔ FT-BUG-029 display clock: values that do not depend on the time never re-render (2.9648ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 38
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 608.9507
+
+✖ failing tests:
+
+test at apps\mobile\test\audio-init.test.cjs:343:1
+✖ 7-2-2 a player that fails to be created once is retried after its back-off, within the cue's wait, and plays (12.211ms)
+  AssertionError [ERR_ASSERTION]: the failed one is not kept
+
+  16 !== 15
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\test\audio-init.test.cjs:348:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 16,
+    expected: 15,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:363:1
+✖ R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play (13.3089ms)
+  AssertionError [ERR_ASSERTION]: deal tried 4 times while its cue waited (not every 16 ms tick)
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\test\audio-init.test.cjs:372:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:388:1
+✖ R722-01 one sound failing permanently: the other sounds play, its retries back off (no 16 ms loop), one warning (32.2391ms)
+  AssertionError [ERR_ASSERTION]: deal creation attempts in 60 s: 206
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\test\audio-init.test.cjs:405:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:412:1
+✖ R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return (65.1659ms)
+  AssertionError [ERR_ASSERTION]: attempts in 60 s for 16 sounds: 4134
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\test\audio-init.test.cjs:423:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,72 @@
+(node:46504) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-recheck/fixed/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ audio hook loads per-event settings and master mute cancels deferred native play (100.3635ms)
+✔ background and reconnect suppress catch-up cues and cancel pending preview (23.7791ms)
+✔ independent event gains persist and apply through the Expo adapter (15.3033ms)
+✔ batched background/foreground events do not leave playback disabled (13.974ms)
+✔ every preview resolves the expected independent player and asset, including replay after STATE_ENDED (10.8774ms)
+✔ preview is latest-selection-wins and game/connection changes cannot cancel an open audition (16.4505ms)
+✔ real winning hand sends pot and victory through the hook once (45.3985ms)
+✔ real-game CHECK and CALL use the same correct assets as previews without card fallback (16.2475ms)
+✔ saved master and per-event levels are retained with bounded player compensation (13.0305ms)
+✔ rapid alternating CHECK/CALL plays each action on its own state and never queues a backlog (13.3402ms)
+✔ duplicate CHECK snapshots do not overlap and a rapid distinct CHECK restarts the same player (11.4008ms)
+✔ rapid CHECK previews cancel stale seek without double-starting the same voice (10.3608ms)
+✔ game sound preference gates playback independently of master and survives reload with legacy gains (20.7562ms)
+(node:29944) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-recheck/fixed/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 7-2-2 outside a room (login, home, friends): no sound player is created and no timer runs (72.3084ms)
+✔ 7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them (26.4436ms)
+✔ 7-2-2 the first hand right after entering the room still plays its deal sound while the players are loading (14.8168ms)
+✔ 7-2-2 a shown hand counts as being in a room even without the room flag (16.8554ms)
+✔ 7-2-2 a sound requested outside a room (preview) creates exactly its own player and plays it (19.9877ms)
+✔ 7-2-2 muted at entry creates nothing; switching the sound on prepares the players and the next cue plays (19.1461ms)
+✔ 7-2-2 muting while the players load keeps them (no churn) and plays nothing until unmuted (12.5301ms)
+✔ 7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running (49.9592ms)
+✔ 7-2-2 a player that fails to be created once is retried after its back-off, within the cue's wait, and plays (10.506ms)
+✔ R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play (11.9295ms)
+✔ R722-01 one sound failing permanently: the other sounds play, its retries back off (no 16 ms loop), one warning (28.8806ms)
+✔ R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return (27.8842ms)
+✔ R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account (9.2027ms)
+✔ R722-02 the entry request starts loading (nothing created synchronously); a slow player is ready for the first hand (20.9008ms)
+✔ R722-02 entry request, then failure/cancel, mute or logout: stops or keeps as the account policy says, no timer left (18.1505ms)
+✔ 7-2-2 scheduler: no timer while idle; one timer however many cues arrive; stops when done; restarts (0.5071ms)
+✔ 7-2-2 scheduler: result order and the 400 ms yield keep their timing with the self-driven tick (1.4032ms)
+✔ 7-2-2 scheduler: a cue waiting for an unloaded player keeps the tick until it plays or goes stale (0.9529ms)
+✔ 7-2-2 scheduler: the shuffle fade still updates every tick and the window end stops the timer (1.4765ms)
+✔ 7-2-2 scheduler without a timer (manual tick, existing callers) never starts one (0.0969ms)
+✔ R722-01 scheduler: a port whose player throws or is missing never throws to the caller and blocks no other lane (1.3191ms)
+{"event":"game_audio","phase":"play_requested","sound":"deal"}
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"finished","sound":"deal"}
+{"event":"game_audio","phase":"finished","sound":"myTurn"}
+{"event":"game_audio","phase":"play_requested","sound":"warning"}
+{"event":"game_audio","phase":"finished","sound":"warning"}
+{"event":"game_audio","phase":"play_requested","sound":"deal"}
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"cancelled","sound":"deal"}
+{"event":"game_audio","phase":"cancelled","sound":"myTurn"}
+(node:54428) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-recheck/fixed/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-recheck\fixed\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FT-BUG-029 audio hook without a hand: no re-render over 10 s and no timer at all (7-2-2: no idle playback tick) (104.3584ms)
+✔ FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, and the clock causes no re-render (26.1752ms)
+✔ FT-BUG-029 background pauses the audio clock; the foreground restarts it without catch-up sounds (18.5606ms)
+✔ FT-BUG-029 disconnected with a hand shown: repeated restores do not re-render (15.7624ms)
+✔ FT-BUG-029 CardPresentation.restore of the state already shown emits nothing; a real change still emits (0.4977ms)
+✔ FT-BUG-029 display clock: a countdown re-renders once per displayed second, exactly when it changes (8.1196ms)
+✔ FT-BUG-029 display clock: background redraws nothing; the foreground shows the current value at once (3.6057ms)
+✔ FT-BUG-029 display clock: values that do not depend on the time never re-render (3.8566ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 575.4918

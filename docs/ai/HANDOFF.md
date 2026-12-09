@@ -2,7 +2,15 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-08) · 7-2-1 마감: FT-BUG-029 VERIFIED(사용자 최종 승인 · Codex 독립 검증 PASS · 로컬 검증 범위 · 커밋 `perf: reduce unnecessary client rendering and clock updates` · feature/seat-management push(배포 없음) · 실기기 미측정)** R656-03·R71-04 렌더링 부분 완료. 다음은 7-2-2 오디오 초기화 최적화(사용자 지시 후 착수), 7-2-3 진단 로그 미착수. 커밋·push·배포는 별도 승인. 9절 첫 기록과 [최종 요약](../testing.md#7-2-1-최종-검증-요약마감-2026-12-08-ft-bug-029-verified)·[검증 자료 보존본](../verification/7-2-1/README.md)을 먼저 본다.
+**최신 인계 (2026-12-09) · 7-2-2 마감: FT-BUG-030 VERIFIED(사용자 최종 승인 · Codex 최종 CONDITIONAL PASS, R722-R2-01 PASS · 잔존 위험 승인 · Windows·로컬 Chrome·실제 React 로딩 모형·집중 회귀 검증 범위 · 커밋 `perf: defer audio initialization and suspend idle scheduler` · feature/seat-management push(배포 없음) · 실기기 미검증)** 제품 코드 추가 수정 없음. 실기기 후속은 [실기기 체크리스트 10절](../seat-playtest-checklist.md#10-효과음오디오-7-2-2-후속-실)(7-5, 미실행). Codex 3라운드 자료를 [보존본](../verification/7-2-2/README.md#codex-독립-검증-자료-codex)에 추가. **다음: 7-2-3 진단 로그 최적화 — 착수 대기(사용자 지시 전 미착수).** 9절 첫 기록과 [최종 요약](../testing.md#7-2-2-최종-검증-요약마감-2026-12-09-ft-bug-030-verified)을 먼저 본다.
+
+**이전 인계 (2026-12-08) · 7-2-2 R722-R2-01 보완(Codex 2차 FAIL 후속, FT-BUG-030 IMPLEMENTED 유지 · 미커밋 · Codex 재검증 → 사용자 승인 대기)** 9절 첫 기록과 [testing.md R2](../testing.md#2026-12-08-7-2-2-r722-r2-01-보완-codex-2차-재검증-후속-claude-code)를 먼저 본다.
+
+**이전 인계 (2026-12-08) · 7-2-2 R722-01~03 보완(Codex FAIL 후속, FT-BUG-030 IMPLEMENTED 유지 · 미커밋 · Codex 재검증 → 사용자 승인 대기)** 9절 첫 기록과 [testing.md R722](../testing.md#2026-12-08-7-2-2-r722-0103-보완-codex-독립-검증-fail-후속-claude-code)를 먼저 본다.
+
+**이전 인계 (2026-12-08) · 7-2-2 FT-BUG-030 오디오 초기화·자원·유휴 tick 최적화 구현(IMPLEMENTED · 미커밋 · Codex 독립 검증 → 사용자 승인 대기)** 9절 첫 기록과 [testing.md 7-2-2](../testing.md#2026-12-08-7-2-2-ft-bug-030-오디오-초기화자원유휴-tick-최적화-claude-code)·[검증 자료 보존본](../verification/7-2-2/README.md)을 먼저 본다. 7-2-3 진단 로그는 미착수. 커밋·push·배포는 별도 승인.
+
+**이전 인계 (2026-12-08) · 7-2-1 마감: FT-BUG-029 VERIFIED(사용자 최종 승인 · Codex 독립 검증 PASS · 로컬 검증 범위 · 커밋 `perf: reduce unnecessary client rendering and clock updates` · feature/seat-management push(배포 없음) · 실기기 미측정)** R656-03·R71-04 렌더링 부분 완료. 다음은 7-2-2 오디오 초기화 최적화(사용자 지시 후 착수), 7-2-3 진단 로그 미착수. 커밋·push·배포는 별도 승인. 9절 첫 기록과 [최종 요약](../testing.md#7-2-1-최종-검증-요약마감-2026-12-08-ft-bug-029-verified)·[검증 자료 보존본](../verification/7-2-1/README.md)을 먼저 본다.
 
 **이전 인계 (2026-12-08) · 7-2-1 FT-BUG-029 App 루트 렌더링 최적화 구현(IMPLEMENTED 단계)** 아래 9절 해당 기록과 [testing.md 7-2-1](../testing.md#2026-12-08-7-2-1-ft-bug-029-app-루트-렌더링-최적화-claude-code)을 먼저 본다.
 
@@ -24,19 +32,19 @@
 6. [디자인 시스템](../table-mate-design-system.md) 맨 위와 6-5-1 절, [아키텍처](../architecture.md) 마지막 절(화면 표시 계층).
 7. [테스트](../testing.md) 6-5-1 절, 배포 작업 전에는 [반복 배포 절차](../deployment-workflow.md).
 
-## 1. 기준점 (2026-12-08 갱신)
+## 1. 기준점 (2026-12-09 갱신)
 
 | 항목 | 값 |
 | --- | --- |
 | 프로젝트 | **Table Mate / 테이블 메이트** (PLAY · LEARN · IMPROVE). 저장소·패키지·저장 키·초대 URL·PWA 정체성 등 시스템 식별자는 옛 이름(`boardgame`, `friends-table`) 유지 |
 | 저장소 | `https://github.com/jaewon31/boardgame` · 작업본 `C:\Users\jwseo\Desktop\boardgame` |
 | 작업 브랜치 | `feature/seat-management` (신규 브랜치 생성·전환은 사용자 승인) |
-| 마지막 GitHub 백업 | 2026-12-08 7-2-1 마감 커밋 `perf: reduce unnecessary client rendering and clock updates`(부모 1ea3831)을 feature/seat-management에 push(배포 없음). 이전: 7-1 후속 마감 025a047과 후속 문서 커밋을 feature/seat-management에 push(Railway 트리거 0·PR 배포 꺼짐, Cloudflare Preview Idle 확인 후). 이전: 7-1-1 마감 6b1c80a(백업 전 원격 48a84f6); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
-| 최신 로컬 커밋 | `perf: reduce unnecessary client rendering and clock updates` (부모 1ea3831 `docs: record feature branch CI verification`, 그 부모 025a047 `test: stabilize regression checks and enable feature branch CI`, 그 부모 6b1c80a). 해시는 git log -1 |
+| 마지막 GitHub 백업 | 2026-12-09 7-2-2 마감 커밋 `perf: defer audio initialization and suspend idle scheduler`(부모 cc40c81)을 feature/seat-management에 push(배포 없음). 이전: 2026-12-08 7-2-1 마감 커밋 `perf: reduce unnecessary client rendering and clock updates`(부모 1ea3831)을 feature/seat-management에 push(배포 없음). 이전: 7-1 후속 마감 025a047과 후속 문서 커밋을 feature/seat-management에 push(Railway 트리거 0·PR 배포 꺼짐, Cloudflare Preview Idle 확인 후). 이전: 7-1-1 마감 6b1c80a(백업 전 원격 48a84f6); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
+| 최신 로컬 커밋 | `perf: defer audio initialization and suspend idle scheduler` (부모 cc40c81 `perf: reduce unnecessary client rendering and clock updates`, 그 부모 1ea3831 `docs: record feature branch CI verification`, 그 부모 025a047 `test: stabilize regression checks and enable feature branch CI`, 그 부모 6b1c80a). 해시는 git log -1 |
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | 7-2-2 오디오 초기화 최적화(사용자 지시 대기). 7-2-1 FT-BUG-029 VERIFIED(2026-12-08 사용자 최종 승인, 커밋은 별도 승인). 7-2-3 진단 로그는 별도 지시 전 미착수. 이전: 7-1 후속 정리 마감(2026-12-08 승인). 7-2 성능 최적화는 별도 지시 전 미착수. 남은 후속: FT-TEST-014, FT-OPS-014 두 SQLite 백업·복원, FT-TEST-015 자정 경계, FT-TEST-016 성능 측정, 검증 스크립트 편입) → 7단계 이후 순서(7-2 렌더·오디오, 7-3 인증, FT-TEST-013 실기기) |
+| 다음 단계 | **7-2-3 진단 로그 최적화 착수 대기(사용자 지시 전 미착수).** 7-2-2 FT-BUG-030 VERIFIED(2026-12-09 사용자 최종 승인, 커밋·push 완료, 실기기 후속은 seat-playtest-checklist 10절). 7-2-1 FT-BUG-029 VERIFIED(2026-12-08). 7-2-3 진단 로그는 별도 지시 전 미착수. 이전: 7-1 후속 정리 마감(2026-12-08 승인). 7-2 성능 최적화는 별도 지시 전 미착수. 남은 후속: FT-TEST-014, FT-OPS-014 두 SQLite 백업·복원, FT-TEST-015 자정 경계, FT-TEST-016 성능 측정, 검증 스크립트 편입) → 7단계 이후 순서(7-2 렌더·오디오, 7-3 인증, FT-TEST-013 실기기) |
 
 ## 2. 기술 스택·구조·실행
 
@@ -117,6 +125,37 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-09 KST · Claude Code · 마감(7-2-2 FT-BUG-030 최종 승인)
+- 브랜치/HEAD: `feature/seat-management` / 부모 `cc40c81` → 커밋 `perf: defer audio initialization and suspend idle scheduler`(해시는 git log -1. 7-2-2 구현·테스트·측정 도구·문서·검증 자료 보존본 `docs/verification/7-2-2/` 포함). `.agents/`·007 보존(커밋 제외)
+- 한 일: Codex 최종 집중 재검증(`Documents/ChatGPT/앱/audio-722-final/REPORT.txt`, R722-R2-01 PASS·전체 CONDITIONAL PASS) 확인, 사용자 정책·잔존 위험 승인에 따라 FT-BUG-030 VERIFIED. 확정 정책은 [decisions.md](../decisions.md#2026-12-08--7-2-2-오디오-플레이어-생성해제-시점과-유휴-tick-ft-bug-030-2026-12-09-사용자-승인). 실기기 후속 11항목 [체크리스트 10절](../seat-playtest-checklist.md#10-효과음오디오-7-2-2-후속-실) 등록(미실행). Codex review·recheck·final 보고서·스크립트·로그를 `docs/verification/7-2-2/codex/`에 보존(사용자 이름 마스킹, 사본 트리·zip·manifest 제외)
+- 실행한 테스트: 마감 단계 로컬 재실행 없음(지시대로 기존 결과 재사용). 최신 코드 결과는 Claude 모바일 225/225·TypeScript·diff --check, Codex 최종 집중 67/67·결함 3/3. 커밋 전 `git diff --check`만 실행. GitHub Actions(Check project·Verify server image)는 push 후 확인
+- 미실행·미검증: iOS·Android·PWA·네이티브 실기기(7-5), 실제 스피커 청취
+- 승인 범위: 커밋·feature/seat-management push. main 병합·Railway·Cloudflare 배포 없음
+
+### 2026-12-08 KST · Claude Code · 구현(7-2-2 R722-R2-01 보완, Codex 2차 재검증 후속)
+- 브랜치/HEAD/dirty: `feature/seat-management` / `cc40c81` / 미커밋(앞 기록들 위에): `hooks/useGameAudio.ts`(`entering` 인자·요청 번호·요청 종료 시 `stopPreparing`)·`App.tsx`(`entering` 전달)·`test/audio-init.test.cjs`(27)·`docs/verification/7-2-2/`(R2 자료) 및 문서. `.agents/`·007 보존
+- 한 일: 입장 요청 실패·취소 시 남은 분할 준비 중단(생성된 것은 계정 단위 유지, 방 입장 시 방 effect가 인수, 상태 기반이라 이전 요청 늦은 응답이 새 요청을 멈추지 않음). R722 때 실수로 빠뜨린 정상 hook 검사 2개 복원, 신호 없던 failure/cancel 테스트를 실제 신호·시간 경과 검사로 교체
+- 실행한 테스트: typecheck · 모바일 225/225 · 결함 23/23 · 실제 App(잘못된 코드 6→6, 취소 0→0, 이후 게임 입장 누적 16·재생, 연속 요청 2조건, pageerror 0·unmount 정리) · diff --check. ABBA·로딩 지연·생성 실패 전체·서버·E2E·export는 직접 영향 없어 재사용
+- 미실행·실패·미검증: 800ms 콜드 첫 효과음 생략(범위 제외), 실기기
+- 검수 요청 사항: `entering`(connecting/reconnecting) 신호가 모든 실패·취소 경로를 덮는지, 복원한 정상 검사 2개가 원문 assertion과 같은지, 최대 30s back-off 정책 승인 여부
+- 승인 대기: Codex 재검증 → 사용자 승인(VERIFIED) → 커밋(별도 승인). push·배포 없음
+
+### 2026-12-08 KST · Claude Code · 구현(7-2-2 R722-01~03 보완, Codex 독립 검증 FAIL 후속)
+- 브랜치/HEAD/dirty: `feature/seat-management` / `cc40c81` / 미커밋(7-2-2 1차 변경 위에 추가): `src/services/audioPlayers.ts`(실패 back-off·단계 생성·첫 핸드 순서)·`audioScheduler.ts`(player 획득 격리)·`hooks/useGameAudio.ts`(`prepareRoom`·2개 즉시+단계 생성·중단)·`App.tsx`(입장·초대 요청 시 `audio.prepareRoom()`)·`test/audio-init.test.cjs`(21)·`audio-hook`·`render-clock` 하네스(assertion 무변경)·`scripts/measure-client-render.cjs`(`--audio-fail`·`--audio-delay-ms`)·`docs/verification/7-2-2/`(R722 자료) 및 문서. `.agents/`·007 보존
+- 한 일: R722-01 생성 실패를 오디오 내부에서 격리(throw 없음·실패 미저장·효과음별 200ms→×4→30s back-off·경고 1회), R722-02 입장 요청 시 단계 준비·첫 핸드 순서, R722-03 layout effect 동기 생성 16→2
+- 실행한 테스트: typecheck · 모바일 219/219 · 고의 결함 19/19 · 실제 React 3버전 21조건 · 실제 App 실패 5모드×3버전·800ms 지연·ABBA(HEAD/보완/1차)·수명 주기 · export+release check · game E2E · diff --check. 서버 514·ingame-ux 등은 서버·UI 무변경으로 재사용
+- 미실행·실패·미검증: 콜드 경로(요청 없는 복원·진행 중 입장 직후 100ms 액션, 요청 선행 <300ms + 로딩 800ms)는 500ms 한도로 첫 효과음 생략 가능(HEAD는 재생) — 정책 유지 시 물리적 한계. 실기기·네이티브 로딩·iOS Safari·PWA 미검증
+- 검수 요청 사항: back-off 수치와 "사용 시점 재시도" 방식, 요청 실패 후 계정 단위 유지, 첫 핸드 순서 근거, `audio-hook`·`render-clock` 하네스 수정이 assertion을 바꾸지 않았는지, 콜드 경로 잔여 위험 수용 여부
+- 승인 대기: Codex 재검증 → 사용자 승인(VERIFIED) → 커밋(별도 승인). push·배포 없음
+
+### 2026-12-08 KST · Claude Code · 구현(7-2-2 FT-BUG-030 오디오 초기화·자원·유휴 tick)
+- 브랜치/HEAD/dirty: `feature/seat-management` / `cc40c81` / 미커밋: 수정 `apps/mobile/App.tsx`·`src/hooks/useGameAudio.ts`·`src/services/audioScheduler.ts`·`test/audio-hook.test.cjs`·`test/render-clock.test.cjs`(하네스 대역 교체·16ms tick 기대값 5곳)·`test/browser/game-e2e-fixture.jsx`·`test/browser/perf-app-fixture.jsx`(unmount 함수)·`scripts/measure-client-render.cjs`(`--audio` 모드), 신규 `src/services/audioPlayers.ts`·`test/audio-init.test.cjs`·`docs/verification/7-2-2/`, 문서(체크리스트·testing·PROJECT_STATUS·decisions·card-audio-sync·이 문서). `.agents/`·007 보존
+- 한 일: 효과음 플레이어 16개를 App 시작 대신 방 첫 입장(소리 켜짐) 때 생성, 퇴장 후 재사용, 계정 변경·unmount에서 해제(퇴장마다 해제하는 1차안은 재입장마다 1.2MB 재다운로드로 측정돼 폐기). `AudioScheduler`에 선택적 `TickTimer`: 대기·재생 cue가 있을 때만 16ms tick
+- 실행한 테스트: typecheck · 모바일 214/214 · 서버 514/514 · Expo web export+release check · E2E game·social 65·seat·betting 34·ingame-ux 128 · 고의 결함 8/8 · 변경 전후 측정(13장면×2회+CPU×4 2장면, 수명 주기) · diff --check
+- 미실행·실패·미검증: 실기기(iOS Safari 제스처 제한·Android·설치형 PWA)·네이티브 앱 로딩 시간·청취, 실제 탭 숨김, 오디오 메모리. 엔진 2,000핸드·재시작·디자인 전수(관련 코드 무변경). 첫 배분음 최악 조건 +22ms(누락 없음)
+- 검수 요청 사항: 계정 변경 감지(`account.user?.id`)가 로그아웃·세션 교체 경로를 모두 덮는지, 준비 layout effect와 첫 스냅샷 순서(실제 React에서 layout→passive), 네이티브에서 `isLoaded` 대기 중 첫 cue가 500ms 한도에 걸릴 가능성, scheduler `idle()`이 `finish` 안에서 타이머를 멈춘 뒤 같은 tick에서 다시 켜지는 경로, 재사용 방식(첫 입장 후 홈에서도 16개 유지) 수용 여부, `render-clock` 기대값 변경의 타당성
+- 승인 대기: Codex 독립 검증 → 사용자 승인(VERIFIED) → 커밋(별도 승인). push·배포 없음
 
 ### 2026-12-08 KST · Claude Code · 마감(7-2-1 FT-BUG-029 최종 승인)
 - 브랜치/HEAD: `feature/seat-management` / 부모 `1ea3831` → 커밋 `perf: reduce unnecessary client rendering and clock updates`(해시는 git log -1, 구현·문서·검증 자료 보존본 `docs/verification/7-2-1/` 포함). `.agents/`·007 보존

@@ -1,0 +1,2 @@
+game6-static       x1  2.02s Screens=0 Game=2 Table=2 Seat=10 commits=2 cpu=1.98% script=20ms heap=11.97MB timers=[16,250,250,5000,10000]/0/0 audio=16/16 req=16(1221KB) tick16=126 plays=4 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":9.5,"playingMs":105.3,"loaded":true}
+saved .qa-web\perf-7-2-2\room-create-failure-2026-12-08T07-54-35-248Z.json

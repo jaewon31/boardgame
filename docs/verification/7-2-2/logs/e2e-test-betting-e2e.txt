@@ -1,0 +1,43 @@
+{
+ "checks": [
+  "PASS preflop: the dealer (host) acts first, the others are off turn",
+  "PASS action bar always shown: off-turn players get reservation buttons",
+  "PASS raise is not reservable off turn",
+  "PASS call reservation highlighted (label + champagne ring)",
+  "PASS unconditional call notice shown the first time, approved wording",
+  "PASS notice still shown at 3 s",
+  "PASS notice disappears by itself after 5 s",
+  "PASS no repeated call notice on this device",
+  "PASS stored on the device only",
+  "PASS fold and call are exclusive (call replaced fold)",
+  "PASS reservation survives a reload",
+  "PASS presets named 2×/3×/4× with BB amounts",
+  "PASS limits in BB",
+  "PASS input in BB",
+  "PASS dragging the gauge to the top selects the maximum (50 BB)",
+  "PASS the submit button shows the same amount",
+  "PASS dragging does not submit",
+  "PASS typed BB amount shown with its chip equivalent",
+  "PASS Enter sends nothing (keyboard close only)",
+  "PASS host raised to 3 BB = 60 chips (street total)",
+  "PASS B fold reservation ran",
+  "PASS C call reservation called the later raise (20 → 60)",
+  "PASS reservations removed after running",
+  "PASS a folded player has its actions disabled",
+  "PASS pot presets when nobody has bet",
+  "PASS preset amount = submit amount",
+  "PASS chips conserved",
+  "PASS BB saved locally",
+  "PASS BB restored after reload",
+  "PASS BB restored after room re-entry",
+  "PASS BB restored in different room",
+  "PASS chips preference also persists",
+  "PASS no page or console errors",
+  "PASS only the local server was contacted"
+ ],
+ "shots": [
+  "01-call-reserved.png",
+  "02-raise-panel-bb.png"
+ ]
+}
+BETTING E2E PASSED 34

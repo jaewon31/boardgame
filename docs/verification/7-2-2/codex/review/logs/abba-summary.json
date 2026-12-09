@@ -1,0 +1,643 @@
+[
+  {
+    "scenario": "login",
+    "head": {
+      "cpu": 0.29,
+      "scriptMsPerMin": 65.9121171770972,
+      "ticksPerMin": 3749.0013315579226,
+      "heapMB": 7.3149999999999995,
+      "created": [
+        16,
+        16
+      ],
+      "uniqueAssets": [
+        11,
+        11
+      ],
+      "requests": [
+        16,
+        16
+      ],
+      "bytes": [
+        1250440,
+        1250440
+      ],
+      "first": [
+        null,
+        null
+      ],
+      "wsPlayMedian": null,
+      "playPlayingMedian": null,
+      "playPlayingMax": null,
+      "plays": [
+        0,
+        0
+      ],
+      "hands": [
+        null,
+        null
+      ],
+      "actions": [
+        null,
+        null
+      ],
+      "actionMedian": null,
+      "navigation": [
+        null,
+        null
+      ],
+      "errors": [],
+      "renders": [
+        {},
+        {}
+      ]
+    },
+    "latest": {
+      "cpu": 0.035,
+      "scriptMsPerMin": 0,
+      "ticksPerMin": 0,
+      "heapMB": 7.37,
+      "created": [
+        0,
+        0
+      ],
+      "uniqueAssets": [
+        0,
+        0
+      ],
+      "requests": [
+        0,
+        0
+      ],
+      "bytes": [
+        0,
+        0
+      ],
+      "first": [
+        null,
+        null
+      ],
+      "wsPlayMedian": null,
+      "playPlayingMedian": null,
+      "playPlayingMax": null,
+      "plays": [
+        0,
+        0
+      ],
+      "hands": [
+        null,
+        null
+      ],
+      "actions": [
+        null,
+        null
+      ],
+      "actionMedian": null,
+      "navigation": [
+        null,
+        null
+      ],
+      "errors": [],
+      "renders": [
+        {},
+        {}
+      ]
+    }
+  },
+  {
+    "scenario": "home",
+    "head": {
+      "cpu": 0.29,
+      "scriptMsPerMin": 63.9360710258851,
+      "ticksPerMin": 3748.2521638925136,
+      "heapMB": 7.96,
+      "created": [
+        16,
+        16
+      ],
+      "uniqueAssets": [
+        11,
+        11
+      ],
+      "requests": [
+        16,
+        16
+      ],
+      "bytes": [
+        1250440,
+        1250440
+      ],
+      "first": [
+        null,
+        null
+      ],
+      "wsPlayMedian": null,
+      "playPlayingMedian": null,
+      "playPlayingMax": null,
+      "plays": [
+        0,
+        0
+      ],
+      "hands": [
+        null,
+        null
+      ],
+      "actions": [
+        null,
+        null
+      ],
+      "actionMedian": null,
+      "navigation": [
+        null,
+        null
+      ],
+      "errors": [],
+      "renders": [
+        {},
+        {}
+      ]
+    },
+    "latest": {
+      "cpu": 0.04,
+      "scriptMsPerMin": 0,
+      "ticksPerMin": 0,
+      "heapMB": 7.85,
+      "created": [
+        0,
+        0
+      ],
+      "uniqueAssets": [
+        0,
+        0
+      ],
+      "requests": [
+        0,
+        0
+      ],
+      "bytes": [
+        0,
+        0
+      ],
+      "first": [
+        null,
+        null
+      ],
+      "wsPlayMedian": null,
+      "playPlayingMedian": null,
+      "playPlayingMax": null,
+      "plays": [
+        0,
+        0
+      ],
+      "hands": [
+        null,
+        null
+      ],
+      "actions": [
+        null,
+        null
+      ],
+      "actionMedian": null,
+      "navigation": [
+        null,
+        null
+      ],
+      "errors": [],
+      "renders": [
+        {},
+        {}
+      ]
+    }
+  },
+  {
+    "scenario": "lobby",
+    "head": {
+      "cpu": 0.31,
+      "scriptMsPerMin": 77.94803464357096,
+      "ticksPerMin": 3751.499000666223,
+      "heapMB": 9.21,
+      "created": [
+        16,
+        16
+      ],
+      "uniqueAssets": [
+        11,
+        11
+      ],
+      "requests": [
+        16,
+        16
+      ],
+      "bytes": [
+        1250440,
+        1250440
+      ],
+      "first": [
+        null,
+        null
+      ],
+      "wsPlayMedian": null,
+      "playPlayingMedian": null,
+      "playPlayingMax": null,
+      "plays": [
+        0,
+        0
+      ],
+      "hands": [
+        null,
+        null
+      ],
+      "actions": [
+        null,
+        null
+      ],
+      "actionMedian": null,
+      "navigation": [
+        23.9,
+        24.2
+      ],
+      "errors": [],
+      "renders": [
+        {},
+        {}
+      ]
+    },
+    "latest": {
+      "cpu": 0.05,
+      "scriptMsPerMin": 5.99334132327228,
+      "ticksPerMin": 0,
+      "heapMB": 9.15,
+      "created": [
+        16,
+        16
+      ],
+      "uniqueAssets": [
+        11,
+        11
+      ],
+      "requests": [
+        16,
+        16
+      ],
+      "bytes": [
+        1250440,
+        1250440
+      ],
+      "first": [
+        null,
+        null
+      ],
+      "wsPlayMedian": null,
+      "playPlayingMedian": null,
+      "playPlayingMax": null,
+      "plays": [
+        0,
+        0
+      ],
+      "hands": [
+        null,
+        null
+      ],
+      "actions": [
+        null,
+        null
+      ],
+      "actionMedian": null,
+      "navigation": [
+        111.6,
+        115.2
+      ],
+      "errors": [],
+      "renders": [
+        {},
+        {}
+      ]
+    }
+  },
+  {
+    "scenario": "game6-static",
+    "head": {
+      "cpu": 1.28,
+      "scriptMsPerMin": 469.2173575618404,
+      "ticksPerMin": 3749.7508312270265,
+      "heapMB": 12.27,
+      "created": [
+        16,
+        16
+      ],
+      "uniqueAssets": [
+        11,
+        11
+      ],
+      "requests": [
+        16,
+        16
+      ],
+      "bytes": [
+        1250440,
+        1250440
+      ],
+      "first": [
+        {
+          "src": "deal-user.wav",
+          "sinceWsMs": 8.7,
+          "playingMs": 93.4,
+          "loaded": true
+        },
+        {
+          "src": "deal-user.wav",
+          "sinceWsMs": 9.2,
+          "playingMs": 62.9,
+          "loaded": true
+        }
+      ],
+      "wsPlayMedian": 21.4,
+      "playPlayingMedian": 10.5,
+      "playPlayingMax": 93.4,
+      "plays": [
+        4,
+        4
+      ],
+      "hands": [
+        null,
+        null
+      ],
+      "actions": [
+        null,
+        null
+      ],
+      "actionMedian": null,
+      "navigation": [
+        null,
+        null
+      ],
+      "errors": [],
+      "renders": [
+        {
+          "GameScreen": 15,
+          "TurnActions": 15,
+          "ActionBar": 15,
+          "PokerTable": 15,
+          "PhysicalTable": 15,
+          "Seat": 75,
+          "Community": 15,
+          "Hero": 15
+        },
+        {
+          "GameScreen": 15,
+          "TurnActions": 15,
+          "ActionBar": 15,
+          "PokerTable": 15,
+          "PhysicalTable": 15,
+          "Seat": 75,
+          "Community": 15,
+          "Hero": 15
+        }
+      ]
+    },
+    "latest": {
+      "cpu": 1.105,
+      "scriptMsPerMin": 423.2958849278806,
+      "ticksPerMin": 0,
+      "heapMB": 12.215,
+      "created": [
+        16,
+        16
+      ],
+      "uniqueAssets": [
+        11,
+        11
+      ],
+      "requests": [
+        16,
+        16
+      ],
+      "bytes": [
+        1250440,
+        1250440
+      ],
+      "first": [
+        {
+          "src": "deal-user.wav",
+          "sinceWsMs": 9.7,
+          "playingMs": 6.4,
+          "loaded": false
+        },
+        {
+          "src": "deal-user.wav",
+          "sinceWsMs": 29.1,
+          "playingMs": 65,
+          "loaded": false
+        }
+      ],
+      "wsPlayMedian": 24,
+      "playPlayingMedian": 9.2,
+      "playPlayingMax": 65,
+      "plays": [
+        4,
+        4
+      ],
+      "hands": [
+        null,
+        null
+      ],
+      "actions": [
+        null,
+        null
+      ],
+      "actionMedian": null,
+      "navigation": [
+        null,
+        null
+      ],
+      "errors": [],
+      "renders": [
+        {
+          "GameScreen": 15,
+          "TurnActions": 15,
+          "ActionBar": 15,
+          "PokerTable": 15,
+          "PhysicalTable": 15,
+          "Seat": 75,
+          "Community": 15,
+          "Hero": 15
+        },
+        {
+          "GameScreen": 15,
+          "TurnActions": 15,
+          "ActionBar": 15,
+          "PokerTable": 15,
+          "PhysicalTable": 15,
+          "Seat": 75,
+          "Community": 15,
+          "Hero": 15
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "game6-active",
+    "head": {
+      "cpu": 8.879999999999999,
+      "scriptMsPerMin": 2921.8282801984965,
+      "ticksPerMin": 3721.9395201691477,
+      "heapMB": 12.95,
+      "created": [
+        16,
+        16
+      ],
+      "uniqueAssets": [
+        11,
+        11
+      ],
+      "requests": [
+        16,
+        16
+      ],
+      "bytes": [
+        1250440,
+        1250440
+      ],
+      "first": [
+        {
+          "src": "deal-user.wav",
+          "sinceWsMs": 8.4,
+          "playingMs": 66.5,
+          "loaded": true
+        },
+        {
+          "src": "deal-user.wav",
+          "sinceWsMs": 10.5,
+          "playingMs": 92.2,
+          "loaded": true
+        }
+      ],
+      "wsPlayMedian": 7.3,
+      "playPlayingMedian": 2.2,
+      "playPlayingMax": 92.2,
+      "plays": [
+        67,
+        68
+      ],
+      "hands": [
+        2,
+        2
+      ],
+      "actions": [
+        8,
+        8
+      ],
+      "actionMedian": 16.8,
+      "navigation": [
+        null,
+        null
+      ],
+      "errors": [],
+      "renders": [
+        {
+          "Screens": 62,
+          "GameScreen": 72,
+          "TurnActions": 61,
+          "ActionBar": 61,
+          "PokerTable": 65,
+          "PhysicalTable": 65,
+          "Seat": 325,
+          "Community": 65,
+          "Hero": 65
+        },
+        {
+          "Screens": 62,
+          "GameScreen": 72,
+          "TurnActions": 61,
+          "ActionBar": 61,
+          "PokerTable": 65,
+          "PhysicalTable": 65,
+          "Seat": 325,
+          "Community": 65,
+          "Hero": 65
+        }
+      ]
+    },
+    "latest": {
+      "cpu": 9.015,
+      "scriptMsPerMin": 2952.7203019703165,
+      "ticksPerMin": 3606.339795656212,
+      "heapMB": 12.89,
+      "created": [
+        16,
+        16
+      ],
+      "uniqueAssets": [
+        11,
+        11
+      ],
+      "requests": [
+        16,
+        16
+      ],
+      "bytes": [
+        1250440,
+        1250440
+      ],
+      "first": [
+        {
+          "src": "deal-user.wav",
+          "sinceWsMs": 8.8,
+          "playingMs": 46.8,
+          "loaded": false
+        },
+        {
+          "src": "deal-user.wav",
+          "sinceWsMs": 9.6,
+          "playingMs": 60.6,
+          "loaded": false
+        }
+      ],
+      "wsPlayMedian": 7.6,
+      "playPlayingMedian": 2.2,
+      "playPlayingMax": 60.6,
+      "plays": [
+        67,
+        68
+      ],
+      "hands": [
+        2,
+        2
+      ],
+      "actions": [
+        8,
+        8
+      ],
+      "actionMedian": 17.8,
+      "navigation": [
+        null,
+        null
+      ],
+      "errors": [],
+      "renders": [
+        {
+          "Screens": 62,
+          "GameScreen": 72,
+          "TurnActions": 61,
+          "ActionBar": 61,
+          "PokerTable": 65,
+          "PhysicalTable": 65,
+          "Seat": 325,
+          "Community": 65,
+          "Hero": 65
+        },
+        {
+          "Screens": 62,
+          "GameScreen": 72,
+          "TurnActions": 61,
+          "ActionBar": 61,
+          "PokerTable": 65,
+          "PhysicalTable": 65,
+          "Seat": 325,
+          "Community": 65,
+          "Hero": 65
+        }
+      ]
+    }
+  }
+]

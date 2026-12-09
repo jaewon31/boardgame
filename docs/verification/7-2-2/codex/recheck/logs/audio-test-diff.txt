@@ -1,0 +1,496 @@
+diff --git a/../audio-722-review/latest/apps/mobile/test/audio-init.test.cjs b/fixed/apps/mobile/test/audio-init.test.cjs
+index 9d44fe5..ecec443 100644
+--- a/../audio-722-review/latest/apps/mobile/test/audio-init.test.cjs
++++ b/fixed/apps/mobile/test/audio-init.test.cjs
+@@ -2,6 +2,8 @@
+ // AudioPlayerPool, SoundEvents and CardPresentation run; React, react-native, expo-audio and storage are stubbed.
+ // The clock is controllable (Date.now and performance.now move together, every timer fires at its own time), and
+ // each stub player can take time to load, like a real player that is still fetching or decoding its asset.
++// R722-01~03 (Codex review): creation failures (transient, one sound, every sound, during logout/unmount) never reach
++// the caller and are retried only after a back-off; preparation starts with the entry request and is staged.
+ const { test } = require('node:test');
+ const assert = require('node:assert/strict');
+ const fs = require('node:fs');
+@@ -9,6 +11,8 @@ const path = require('node:path');
+ const vm = require('node:vm');
+ const root = path.resolve(__dirname, '../../..');
+ const ts = require(require.resolve('typescript', { paths: [root] }));
++const Pool = require(path.join(root, 'apps/mobile/src/services/audioPlayers.ts'));
++const { GAME_SOUNDS, FIRST_SOUNDS, RETRY_FIRST_MS, RETRY_MAX_MS } = Pool;
+
+ function fakeTime(start = 1_000_000) {
+   let now = start, nextId = 1;
+@@ -63,11 +67,13 @@ function hookRuntime() {
+   };
+ }
+
+-function load(file, time, runtime, extra) {
++function load(file, time, runtime, extra, logs) {
+   const full = path.join(root, 'apps/mobile/src', file);
+   const code = ts.transpileModule(fs.readFileSync(full, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+   const exports = {};
+-  vm.runInNewContext(code, { exports, Promise, JSON, Math, Number, Object, Array, console: { info() {}, warn() {}, error() {} }, Date: time.Date, performance: time.performance,
++  const record = level => line => logs.push([level, JSON.parse(line)]);
++  vm.runInNewContext(code, { exports, Promise, JSON, Math, Number, Object, Array, console: { info: record('info'), warn: record('warn'), error: record('error') },
++    Date: time.Date, performance: time.performance,
+     setInterval: time.setInterval, clearInterval: time.clearInterval, setTimeout: time.setTimeout, clearTimeout: time.clearTimeout,
+     require(id) {
+       if (id === 'react') return runtime.react; if (id === 'react-native') return runtime.native;
+@@ -79,17 +85,22 @@ function load(file, time, runtime, extra) {
+   return exports;
+ }
+
+-const ORDER = ['deal', 'check', 'call', 'bet', 'raise', 'fold', 'flopReveal', 'turnReveal', 'riverReveal', 'potCollect', 'victory', 'myTurn', 'warning', 'shuffle', 'allIn', 'cardShow'];
+-const FILES = ['deal-user', 'check-user', 'bet-user', 'bet-user', 'raise-user', 'cards-fold', 'deal-user', 'deal-user', 'deal-user', 'pot-collect', 'win', 'turn', 'warning', 'shuffle-user', 'allin-user', 'deal-user'];
++const FILES = { deal: 'deal-user', check: 'check-user', call: 'bet-user', bet: 'bet-user', raise: 'raise-user', fold: 'cards-fold', flopReveal: 'deal-user',
++  turnReveal: 'deal-user', riverReveal: 'deal-user', potCollect: 'pot-collect', victory: 'win', myTurn: 'turn', warning: 'warning', shuffle: 'shuffle-user',
++  allIn: 'allin-user', cardShow: 'deal-user' };
+
+-/** useGameAudio with stub players: `loadMs` = time a new player needs before it is loaded; `failCreate` = creations that throw. */
++/**
++ * useGameAudio with stub players: `loadMs` = time a new player needs before it is loaded; `failCreate` = next
++ * creations that throw (also settable later as `h.failCreate`); `h.failing` = a predicate (sound) => true to make a
++ * sound's creation throw. The real pool is used; the wrapper only tags each player with its sound and counts attempts.
++ */
+ function harness({ saved = null, loadMs = 0, failCreate = 0 } = {}) {
+-  const time = fakeTime(), runtime = hookRuntime(), players = [];
+-  let failures = failCreate;
++  const time = fakeTime(), runtime = hookRuntime(), players = [], logs = [], attempts = [];
++  const control = { failCreate, failing: () => false };
+   const audio = {
+     setAudioModeAsync: async () => {},
+     createAudioPlayer(source) {
+-      if (failures > 0) { failures--; throw Error('native player unavailable'); }
++      if (control.failCreate > 0) { control.failCreate--; throw Error('native player unavailable'); }
+       const listeners = new Set();
+       const p = { source, loaded: loadMs <= 0, released: false, volume: 0, plays: 0, playsAt: [], pauses: 0, seek: null, playedAfterRelease: 0,
+         get isLoaded() { return this.loaded; }, get currentStatus() { return { isLoaded: this.loaded }; },
+@@ -103,19 +114,31 @@ function harness({ saved = null, loadMs = 0, failCreate = 0 } = {}) {
+       players.push(p); return p;
+     },
+   };
++  class TaggedPool extends Pool.AudioPlayerPool {
++    constructor(create, options) {
++      super(sound => {
++        attempts.push([sound, time.now]);
++        if (control.failing(sound)) throw Error('native player unavailable');
++        return Object.assign(create(sound), { sound });
++      }, options);
++    }
++  }
+   const storage = { getItemAsync: async () => saved, setItemAsync: async () => {} };
+-  const { useGameAudio } = load('hooks/useGameAudio.ts', time, runtime, { 'expo-audio': audio, '../services/settingsStorage': storage });
++  const { useGameAudio } = load('hooks/useGameAudio.ts', time, runtime,
++    { 'expo-audio': audio, '../services/settingsStorage': storage, '../services/audioPlayers': { ...Pool, AudioPlayerPool: TaggedPool } }, logs);
+   const props = { hand: null, connected: true, nextHandAt: undefined, inRoom: false, accountId: 'acct' };
+   runtime.mount(() => useGameAudio(props.hand, 'a', props.connected, props.nextHandAt, props.inRoom, props.accountId));
+   const live = () => players.filter(p => !p.released);
+-  const sound = name => { const index = ORDER.indexOf(name); return live().find(p => p.sound === name) ?? live()[index]; };
+-  return { time, runtime, players, live, sound, get audio() { return runtime.result; },
+-    set(next) { Object.assign(props, next); runtime.rerender(); } };
++  return { time, runtime, players, live, logs, attempts, control, sound: name => live().find(p => p.sound === name),
++    get audio() { return runtime.result; }, set(next) { Object.assign(props, next); runtime.rerender(); } };
+ }
+ /** 50 ms steps with promise settling in between (the scheduler starts a sound after an async seek). */
+ async function play(h, ms) { for (let t = 0; t < ms; t += 50) { h.time.advance(Math.min(50, ms - t)); await h.runtime.flush(); } }
++/** Lets the staged preparation (one player per task) finish. */
++const settle = async h => { await h.runtime.flush(); await play(h, 50); };
+ const newHand = (extra = {}) => ({ id: 'h1', number: 1, revision: 0, street: 'preflop', board: [], players: [], payouts: [], actorId: 'b', deadline: null, legal: null, ...extra });
+-const tag = h => h.players.forEach((p, i) => { p.sound ??= ORDER[i % 16]; });
++const action = (revision, kind, id = 'h1') => newHand({ id, revision, audioAction: { revision, kind } });
++const plays = h => h.players.reduce((n, p) => n + p.plays, 0);
+
+ test('7-2-2 outside a room (login, home, friends): no sound player is created and no timer runs', async () => {
+   const h = harness();
+@@ -128,18 +151,23 @@ test('7-2-2 outside a room (login, home, friends): no sound player is created an
+   assert.equal(h.runtime.subscriptions.size, 0);
+ });
+
+-test('7-2-2 entering a room prepares the 16 players once, in the historical order and assets; re-entry reuses them; logout releases them', async () => {
++test('7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them', async () => {
+   const h = harness();
+   await h.runtime.flush();
+   h.set({ inRoom: true });
+-  await h.runtime.flush();
++  // R722-03: only the first-hand sounds in the layout pass, never all 16 at once.
++  assert.deepEqual(h.players.map(p => p.sound), GAME_SOUNDS.slice(0, FIRST_SOUNDS));
++  assert.deepEqual(GAME_SOUNDS.slice(0, FIRST_SOUNDS), ['deal', 'myTurn']);
++  await settle(h);
+   assert.equal(h.players.length, 16);
+-  h.players.forEach((p, i) => assert.ok(p.source.endsWith('/' + FILES[i] + '.wav'), ORDER[i]));
++  assert.deepEqual(h.players.map(p => p.sound), [...GAME_SOUNDS], 'first-hand sounds first, one player per sound');
++  assert.deepEqual(new Set(GAME_SOUNDS), new Set(Object.keys(FILES)));
++  h.players.forEach(p => assert.ok(p.source.endsWith('/' + FILES[p.sound] + '.wav'), p.sound));
+   // Re-renders, reconnects and repeated room snapshots never create a second player.
+   for (let i = 0; i < 10; i++) { h.set({ connected: i % 2 === 0 }); await h.runtime.flush(); }
+   h.set({ connected: true });
+   h.runtime.appState('background'); h.runtime.appState('active');
+-  await h.runtime.flush();
++  await settle(h);
+   assert.equal(h.players.length, 16, 'no duplicate creation');
+   assert.deepEqual(h.time.intervals(), [], 'waiting room without a hand: no playback tick');
+   // Leaving and re-entering five times (room or game): the same 16 players, no new asset load, nothing accumulates.
+@@ -148,7 +176,7 @@ test('7-2-2 entering a room prepares the 16 players once, in the historical orde
+     assert.equal(h.live().length, 16, 'kept after leaving (re-creating would load every asset again)');
+     assert.deepEqual(h.time.intervals(), []);
+     h.set({ inRoom: true }); await h.runtime.flush();
+-    h.set({ hand: newHand({ id: 'g' + i }) }); await h.runtime.flush();
++    h.set({ hand: newHand({ id: 'g' + i }) }); await settle(h);
+   }
+   assert.equal(h.players.length, 16, 'never re-created');
+   // Logout / another account: everything of the previous session is released; the next room starts fresh.
+@@ -156,10 +184,10 @@ test('7-2-2 entering a room prepares the 16 players once, in the historical orde
+   assert.equal(h.live().length, 0, 'account change releases every player');
+   assert.ok(h.players.every(p => p.listeners === 0));
+   assert.deepEqual(h.time.intervals(), []);
+-  h.set({ inRoom: true }); await h.runtime.flush();
++  h.set({ inRoom: true }); await settle(h);
+   assert.equal(h.live().length, 16);
+   assert.equal(h.players.length, 32);
+-  for (let i = 0; i < 5; i++) { h.set({ accountId: 'a' + i, inRoom: false }); h.set({ inRoom: true }); await h.runtime.flush(); }
++  for (let i = 0; i < 5; i++) { h.set({ accountId: 'a' + i, inRoom: false }); h.set({ inRoom: true }); await settle(h); }
+   assert.equal(h.live().length, 16, 'repeated login/logout never accumulates live players');
+   h.runtime.unmount();
+   assert.equal(h.live().length, 0);
+@@ -172,7 +200,6 @@ test('7-2-2 the first hand right after entering the room still plays its deal so
+   h.set({ inRoom: true });                 // room entered: players are created and start loading
+   h.set({ hand: newHand() });              // the first hand arrives at the same moment
+   await h.runtime.flush();
+-  tag(h);
+   const deal = h.sound('deal');
+   assert.equal(deal.plays, 0, 'not before the player is loaded');
+   assert.deepEqual(h.time.intervals(), [16, 250], 'the tick runs while the cue waits for its player (250 = hand clock)');
+@@ -190,11 +217,10 @@ test('7-2-2 a shown hand counts as being in a room even without the room flag',
+   const h = harness();
+   await h.runtime.flush();
+   h.set({ hand: newHand({ id: 'pre', revision: 1 }) });
+-  await h.runtime.flush();
++  await settle(h);
+   assert.equal(h.players.length, 16);
+   h.set({ hand: newHand() });
+   await h.runtime.flush();
+-  tag(h);
+   assert.equal(h.sound('deal').plays, 1);
+   h.runtime.unmount();
+ });
+@@ -217,17 +243,17 @@ test('7-2-2 a sound requested outside a room (preview) creates exactly its own p
+ test('7-2-2 muted at entry creates nothing; switching the sound on prepares the players and the next cue plays', async () => {
+   const h = harness({ saved: JSON.stringify({ level: 0.75, muted: true, gameEnabled: true, gains: {} }) });
+   await h.runtime.flush();
++  h.audio.prepareRoom();
+   h.set({ inRoom: true, hand: newHand({ id: 'pre', revision: 1 }) });
+   await h.runtime.flush();
+   h.set({ hand: newHand() });
+-  await h.runtime.flush();
+-  assert.equal(h.players.length, 0, 'muted: no player, even with game events');
++  await settle(h);
++  assert.equal(h.players.length, 0, 'muted: no player, even with an entry request and game events');
+   assert.deepEqual(h.time.intervals(), [250], 'only the existing hand clock');
+   h.audio.setMuted(false);
+-  await h.runtime.flush();
++  await settle(h);
+   assert.equal(h.players.length, 16);
+-  tag(h);
+-  h.set({ hand: newHand({ revision: 1, audioAction: { revision: 1, kind: 'check' } }) });
++  h.set({ hand: action(1, 'check') });
+   await h.runtime.flush();
+   assert.equal(h.sound('check').plays, 1);
+   assert.equal(h.sound('deal').plays, 0, 'the muted past is not replayed');
+@@ -238,28 +264,26 @@ test('7-2-2 muting while the players load keeps them (no churn) and plays nothin
+   const h = harness({ loadMs: 300 });
+   await h.runtime.flush();
+   h.set({ inRoom: true, hand: newHand({ id: 'pre', revision: 1 }) });
+-  await h.runtime.flush();
+-  tag(h);
+   await play(h, 100);
+   h.audio.setMuted(true);
+   await h.runtime.flush();
+   h.set({ hand: newHand() });
+   await play(h, 400);
+-  assert.equal(h.players.reduce((n, p) => n + p.plays, 0), 0, 'nothing plays while muted');
++  assert.equal(plays(h), 0, 'nothing plays while muted');
+   for (let i = 0; i < 5; i++) { h.audio.setMuted(false); await h.runtime.flush(); h.audio.setMuted(true); await h.runtime.flush(); }
+   assert.equal(h.players.length, 16, 'mute on/off never re-creates players');
+   assert.equal(h.live().length, 16, 'and never releases them');
+   assert.deepEqual(h.time.intervals(), [250]);
+   h.audio.setMuted(false);
+   await h.runtime.flush();
+-  h.set({ hand: newHand({ revision: 1, audioAction: { revision: 1, kind: 'call' } }) });
++  h.set({ hand: action(1, 'call') });
+   await h.runtime.flush();
+   assert.equal(h.sound('call').plays, 1);
+   h.runtime.unmount();
+ });
+
+ test('7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running', async () => {
+-  // Left before the players finished loading: the queued deal is dropped, the players stay for the next room.
++  // Left at once: the staged preparation stops (the first-hand players stay), the queued deal is dropped.
+   const h = harness({ loadMs: 300 });
+   await h.runtime.flush();
+   h.set({ inRoom: true });
+@@ -267,10 +291,12 @@ test('7-2-2 leaving the room or logging out while players load or a sound is sta
+   await h.runtime.flush();
+   h.set({ hand: null, inRoom: false });
+   await play(h, 1_000);
+-  assert.equal(h.players.length, 16);
+-  assert.equal(h.players.reduce((n, p) => n + p.plays, 0), 0, 'no late sound after leaving');
++  assert.deepEqual(h.players.map(p => p.sound), ['deal', 'myTurn'], 'leaving stops the staged preparation');
++  assert.equal(plays(h), 0, 'no late sound after leaving');
+   assert.deepEqual(h.time.intervals(), []);
+-  assert.equal(h.time.pending(), 0, 'no load or tick timer survives the exit');
++  assert.equal(h.time.pending(), 0, 'no load, preparation or tick timer survives the exit');
++  h.set({ inRoom: true }); await settle(h);
++  assert.equal(h.players.length, 16, 'the next entry completes it without re-creating the first two');
+   // Logged out before the players finished loading: released, and nothing plays on them afterwards.
+   const l = harness({ loadMs: 300 });
+   await l.runtime.flush();
+@@ -287,8 +313,7 @@ test('7-2-2 leaving the room or logging out while players load or a sound is sta
+     const g = harness();
+     await g.runtime.flush();
+     g.set({ inRoom: true });
+-    await g.runtime.flush();
+-    tag(g);
++    await settle(g);
+     let release;
+     g.sound('deal').seek = () => new Promise(r => { release = r; });
+     g.set({ hand: newHand() });
+@@ -306,76 +331,181 @@ test('7-2-2 leaving the room or logging out while players load or a sound is sta
+     g.set({ inRoom: true });
+     await g.runtime.flush();
+     g.set({ hand: newHand({ id: 'h2' }) });
+-    await g.runtime.flush();
++    await settle(g);
+     assert.equal(g.live().length, 16);
+-    assert.equal(g.live()[0].plays, 1);
++    assert.equal(g.sound('deal').plays, 1);
+     assert.equal(g.players.length, change.accountId ? 32 : 16);
+     g.runtime.unmount();
+   }
+   h.runtime.unmount(); l.runtime.unmount();
+ });
+
+-test('7-2-2 a player that fails to be created is retried and the sound still plays', async () => {
++test('7-2-2 a player that fails to be created once is retried after its back-off, within the cue\'s wait, and plays', async () => {
+   const h = harness({ failCreate: 1 });
+   await h.runtime.flush();
+   h.set({ inRoom: true });
+-  await h.runtime.flush();
++  await settle(h);
+   assert.equal(h.players.length, 15, 'the failed one is not kept');
++  assert.equal(h.sound('deal'), undefined);
+   h.set({ hand: newHand() });
+   await h.runtime.flush();
++  await play(h, RETRY_FIRST_MS + 50);
+   assert.equal(h.players.length, 16);
+-  const deal = h.players.at(-1);
++  const deal = h.sound('deal');
+   assert.ok(deal.source.endsWith('/deal-user.wav'));
+   assert.equal(deal.plays, 1, 'deal plays on the re-created player');
++  assert.deepEqual(h.logs.filter(([, l]) => l.phase === 'create_failed').map(([level, l]) => [level, l.sound, l.error]), [['warn', 'deal', 'Error: native player unavailable']]);
++  assert.deepEqual(h.logs.filter(([, l]) => l.phase === 'create_recovered').map(([, l]) => [l.sound, l.attempts]), [['deal', 1]]);
+   h.runtime.unmount();
+ });
+
+-test('7-2-2 in a game the 16 ms tick runs only while a sound is queued or playing, and comes back for the next one', async () => {
+-  const h = harness();
+-  await h.runtime.flush();
+-  h.set({ inRoom: true, hand: newHand({ id: 'pre', revision: 1 }) });
++// ---- R722-01 creation failures never reach React; retries are bounded ------------------------------------------------
++test('R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play', async () => {
++  const h = harness({ failCreate: 17 });
+   await h.runtime.flush();
+-  tag(h);
+-  assert.deepEqual(h.time.intervals(), [250], 'quiet table: only the hand clock');
+-  h.set({ hand: newHand() });
++  // The same moment as the review: room joined and the first hand arrive together, every creation fails.
++  assert.doesNotThrow(() => { h.set({ inRoom: true }); h.set({ hand: newHand() }); });
+   await h.runtime.flush();
+-  assert.deepEqual(h.time.intervals(), [16, 250], 'tick while the deal plays');
+-  h.sound('deal').finish();
++  await play(h, 1_000);
++  assert.ok(h.audio && typeof h.audio.setMuted === 'function', 'the hook keeps rendering');
++  const deal = h.attempts.filter(([s]) => s === 'deal').length;
++  assert.ok(deal <= 2, `deal tried ${deal} times while its cue waited (not every 16 ms tick)`);
++  assert.equal(h.control.failCreate, 0, 'all 17 failures were consumed');
++  assert.deepEqual(h.time.intervals(), [250], 'the stale cue was dropped and the tick stopped');
++  // The next actions (the failure is gone): their players are created on use, they play.
++  for (const [r, kind] of [[1, 'check'], [2, 'call']]) {
++    h.set({ hand: action(r, kind) }); await play(h, RETRY_FIRST_MS + 50);
++    assert.equal(h.sound(kind).plays, 1, kind);
++    h.sound(kind).finish(); await h.runtime.flush();
++  }
++  assert.equal(new Set(h.live().map(p => p.sound)).size, h.live().length, 'one player per sound');
++  assert.ok(h.logs.filter(([, l]) => l.phase === 'create_failed').length <= 16, 'one warning per sound per failure streak');
++  h.runtime.unmount();
++  assert.equal(h.time.pending(), 0);
++  assert.equal(h.live().length, 0);
++});
++
++test('R722-01 one sound failing permanently: the other sounds play, its retries back off (no 16 ms loop), one warning', async () => {
++  const h = harness();
++  h.control.failing = sound => sound === 'deal';
++  await h.runtime.flush();
++  h.set({ inRoom: true }); await settle(h);
++  assert.equal(h.players.length, 15);
++  // A minute of hands: a deal cue every 10 s, an action every second.
++  for (let s = 0; s < 60; s++) {
++    const id = 'h' + Math.floor(s / 10);
++    h.set({ hand: s % 10 === 0 ? newHand({ id }) : action(s % 10, s % 2 ? 'check' : 'call', id) });
++    await play(h, 1_000);
++    const kind = s % 10 === 0 ? null : s % 2 ? 'check' : 'call';
++    if (kind) { assert.ok(h.sound(kind).plays >= 1); h.sound(kind).finish(); await h.runtime.flush(); }
++  }
++  assert.equal(h.sound('deal'), undefined);
++  assert.deepEqual([h.sound('check').plays, h.sound('call').plays], [30, 24], 'every other sound played: not blocked by the failing one');
++  const deal = h.attempts.filter(([s]) => s === 'deal');
++  assert.ok(deal.length <= 7, `deal creation attempts in 60 s: ${deal.length}`);
++  for (let i = 1; i < deal.length; i++) assert.ok(deal[i][1] - deal[i - 1][1] >= RETRY_FIRST_MS, 'never retried before its back-off');
++  assert.equal(h.logs.filter(([, l]) => l.phase === 'create_failed').length, 1, 'logged once, not per retry');
++  h.runtime.unmount();
++  assert.equal(h.time.pending(), 0);
++});
++
++test('R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return', async () => {
++  const h = harness();
++  h.control.failing = () => true;
+   await h.runtime.flush();
+-  assert.deepEqual(h.time.intervals(), [250]);
+-  for (let r = 1; r <= 5; r++) {
+-    h.set({ hand: newHand({ revision: r, audioAction: { revision: r, kind: r % 2 ? 'check' : 'call' } }) });
+-    await h.runtime.flush();
+-    assert.deepEqual(h.time.intervals(), [16, 250], 'restarted, and only one tick timer');
+-    h.sound(r % 2 ? 'check' : 'call').finish();
+-    await h.runtime.flush();
+-    assert.deepEqual(h.time.intervals(), [250], 'stopped again');
++  h.set({ inRoom: true });
++  for (let s = 0; s < 120; s++) {
++    const id = 'h' + Math.floor(s / 10);
++    assert.doesNotThrow(() => h.set({ hand: s % 10 === 0 ? newHand({ id }) : action(s % 10, 'check', id) }));
++    await play(h, 500);
+   }
+-  assert.equal(h.sound('check').plays, 3);
+-  assert.equal(h.sound('call').plays, 2);
+-  // Background and back, five times: players kept, no tick in the background, nothing replayed.
+-  for (let i = 0; i < 5; i++) { h.runtime.appState('background'); assert.deepEqual(h.time.intervals(), []); h.runtime.appState('active'); await h.runtime.flush(); }
+-  assert.equal(h.players.length, 16);
+-  assert.equal(h.live().length, 16);
+-  assert.equal(h.sound('check').plays, 3);
++  assert.equal(h.players.length, 0);
++  assert.ok(h.attempts.length <= 16 * 7, `attempts in 60 s for 16 sounds: ${h.attempts.length}`);
++  await play(h, 100);
++  assert.deepEqual(h.time.intervals(), [250], 'no tick left running for cues that cannot play');
++  assert.equal(h.logs.filter(([, l]) => l.phase === 'create_failed').length, 16, 'one warning per sound');
++  // Creation works again: within the back-off cap the next action sound plays again.
++  h.control.failing = () => false;
++  let played = 0;
++  for (let s = 0; s < 2 * RETRY_MAX_MS / 1_000 && !played; s++) { h.set({ hand: action(1_000 + s, 'check') }); await play(h, 1_000); played = h.sound('check')?.plays ?? 0; h.sound('check')?.finish(); }
++  assert.equal(played, 1, 'recovered');
++  assert.ok(h.logs.some(([, l]) => l.phase === 'create_recovered' && l.sound === 'check'));
+   h.runtime.unmount();
+-  assert.equal(h.live().length, 0, 'unmount releases the players');
+-  assert.ok(h.players.every(p => p.listeners === 0), 'and their listeners');
+   assert.equal(h.time.pending(), 0);
+-  assert.equal(h.runtime.subscriptions.size, 0);
+ });
+
+-test('7-2-2 unmount while a sound plays and the tick runs leaves no timer, player or listener', async () => {
++test('R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account', async () => {
+   const h = harness();
++  h.control.failing = () => true;
+   await h.runtime.flush();
+-  h.set({ inRoom: true, hand: newHand({ id: 'pre', revision: 1 }) });
+-  h.set({ hand: newHand() });
++  h.set({ inRoom: true, hand: newHand() });
++  await h.runtime.flush();
++  h.audio.setMuted(true);
++  await play(h, 1_000);
++  const muted = h.attempts.length;
++  await play(h, 5_000);
++  assert.equal(h.attempts.length, muted, 'muted: no creation attempt');
++  h.audio.setMuted(false);
+   await h.runtime.flush();
+-  assert.deepEqual(h.time.intervals(), [16, 250]);
++  h.set({ inRoom: false, hand: null, accountId: 'other' });
++  assert.equal(h.time.pending(), 0, 'logout: no preparation or tick timer left');
++  h.control.failing = () => false;
++  h.set({ inRoom: true });
++  assert.deepEqual(h.players.map(p => p.sound), ['deal', 'myTurn'], 'the new account is not held back by the old back-off');
++  await settle(h);
++  assert.equal(h.live().length, 16);
++  h.control.failing = () => true;
++  h.set({ accountId: 'third', inRoom: false }); h.set({ inRoom: true });
+   h.runtime.unmount();
+-  assert.equal(h.time.pending(), 0);
++  assert.equal(h.time.pending(), 0, 'unmount during a failing preparation leaves nothing');
+   assert.equal(h.live().length, 0);
+-  assert.ok(h.players.every(p => p.listeners === 0));
++});
++
++// ---- R722-02/03 preparation starts with the entry request, staged -----------------------------------------------------
++test('R722-02 the entry request starts loading (nothing created synchronously); a slow player is ready for the first hand', async () => {
++  const h = harness({ loadMs: 800 });
++  await h.runtime.flush();
++  h.audio.prepareRoom();
++  assert.equal(h.players.length, 0, 'the request itself creates nothing (no cost on the tap)');
++  await h.runtime.flush();
++  h.time.advance(1);
++  assert.deepEqual(h.players.map(p => p.sound), ['deal'], 'deal first, in the next task');
++  await play(h, 400);                       // request and join take 400 ms
++  assert.equal(h.players.length, 16);
++  h.set({ inRoom: true });
++  h.set({ hand: newHand() });               // first hand right away
++  await play(h, 500);
++  assert.equal(h.sound('deal').plays, 1, '800 ms load: plays because loading began at the request');
++  assert.equal(h.players.length, 16);
++  h.runtime.unmount();
++});
++
++test('R722-02 entry request, then failure/cancel, mute or logout: stops or keeps as the account policy says, no timer left', async () => {
++  // The request fails (never enters a room): the players stay for the account's next attempt.
++  const f = harness();
++  await f.runtime.flush();
++  f.audio.prepareRoom(); await settle(f);
++  assert.equal(f.live().length, 16);
++  assert.equal(f.time.pending(), 0);
++  f.audio.prepareRoom(); f.set({ inRoom: true }); await settle(f);
++  assert.equal(f.players.length, 16, 'retrying the entry creates nothing new');
++  f.runtime.unmount();
++  // Muted right after the request: the staged preparation stops.
++  const m = harness();
++  await m.runtime.flush();
++  m.audio.prepareRoom(); m.time.advance(1); m.audio.setMuted(true);
++  await settle(m);
++  assert.equal(m.players.length, 1);
++  assert.equal(m.time.pending(), 0);
++  m.runtime.unmount();
++  // Logged out during the request: released, nothing pending.
++  const l = harness();
++  await l.runtime.flush();
++  l.audio.prepareRoom(); l.time.advance(1); l.set({ accountId: null });
++  await settle(l);
++  assert.equal(l.live().length, 0);
++  assert.equal(l.time.pending(), 0);
++  l.runtime.unmount();
+ });
+
+ // ---- AudioScheduler with its own tick timer ------------------------------------------------------------------------
+@@ -479,3 +609,19 @@ test('7-2-2 scheduler without a timer (manual tick, existing callers) never star
+   assert.equal(a.time.pending(), 0);
+   assert.equal(a.s.ticking, false);
+ });
++
++test('R722-01 scheduler: a port whose player throws or is missing never throws to the caller and blocks no other lane', async () => {
++  for (const broken of [() => { throw Error('create failed'); }, () => undefined]) {
++    const a = scheduler();
++    const real = a.s['port'].player;
++    let asked = 0;
++    a.s['port'].player = x => x === 'deal' ? (asked++, broken()) : real(x);
++    assert.doesNotThrow(() => a.s.enqueue([{ id: 'd', sound: 'deal' }, { id: 'c', sound: 'myTurn' }, { id: 'p', sound: 'potCollect' }]));
++    await run(a, 40);
++    assert.deepEqual(a.played.map(x => x[0]).sort(), ['myTurn', 'potCollect'], 'the other lanes play');
++    assert.doesNotThrow(() => { a.s.tick(); a.s.refreshVolumes(); a.s.cancel(); });
++    await run(a, soundCatalog.deal.maxWaitMs + 40);
++    assert.deepEqual(a.time.intervals(), [], 'the unavailable cue goes stale as before and the tick stops');
++    assert.ok(asked > 0);
++  }
++});

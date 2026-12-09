@@ -1,0 +1,54 @@
+[
+  {
+    "name": "request failure/cancel unlink",
+    "exit": 1,
+    "summary": [
+      "ℹ tests 48",
+      "ℹ pass 44",
+      "ℹ fail 4"
+    ],
+    "failedTests": [
+      "✖ R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled (7.9731ms)",
+      "✖ R722-R2-01 entry cancelled before the first creation and in the middle of the staged creation (7.5833ms)",
+      "✖ R722-R2-01 a request the room client did not start (already busy or refused at once) does not keep creating (7.4961ms)",
+      "✖ R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation (7.4069ms)",
+      "✖ R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled (7.9731ms)",
+      "✖ R722-R2-01 entry cancelled before the first creation and in the middle of the staged creation (7.5833ms)",
+      "✖ R722-R2-01 a request the room client did not start (already busy or refused at once) does not keep creating (7.4961ms)",
+      "✖ R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation (7.4069ms)"
+    ],
+    "assertions": 8
+  },
+  {
+    "name": "room handoff guard removed",
+    "exit": 1,
+    "summary": [
+      "ℹ tests 48",
+      "ℹ pass 46",
+      "ℹ fail 2"
+    ],
+    "failedTests": [
+      "✖ R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled (7.8294ms)",
+      "✖ R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation (8.0537ms)",
+      "✖ R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled (7.8294ms)",
+      "✖ R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation (8.0537ms)"
+    ],
+    "assertions": 4
+  },
+  {
+    "name": "previous request deferred cleanup cancels next preparation",
+    "exit": 1,
+    "summary": [
+      "ℹ tests 48",
+      "ℹ pass 46",
+      "ℹ fail 2"
+    ],
+    "failedTests": [
+      "✖ R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled (8.1266ms)",
+      "✖ R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation (7.6434ms)",
+      "✖ R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled (8.1266ms)",
+      "✖ R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation (7.6434ms)"
+    ],
+    "assertions": 4
+  }
+]

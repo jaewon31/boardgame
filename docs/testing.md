@@ -1243,3 +1243,268 @@ Codex 대표 측정(변경 전 HEAD → 변경 후):
 | Codex | 고의 결함 검출(오디오 callback 차단·표시 갱신 차단·매 tick 갱신·restore 동일성 제거) | 4종 모두 검출 |
 
 Codex는 서버 514·모바일 198·E2E 6종을 재실행하지 않고 Claude 결과를 재사용했다. 엔진 2,000핸드·재시작 심층 검사는 양쪽 모두 미실행(엔진·정산 무변경).
+
+## 2026-12-08 7-2-2 FT-BUG-030 오디오 초기화·자원·유휴 tick 최적화 (Claude Code)
+
+상태 **IMPLEMENTED**(Codex 독립 검증·사용자 승인 대기, VERIFIED 아님). 기준 HEAD `cc40c81`. 원본 자료·측정 도구: [검증 자료 보존본](verification/7-2-2/README.md). 7-1 사전 조사 R71-11 원문은 저장소 문서에 없어(R71-04와 같은 상황) 지시서 기술과 현재 코드를 기준으로 조사했다.
+
+### 기존 구조 (HEAD 코드 확인)
+
+`App.tsx`의 `Screens`가 모든 화면에서 `useGameAudio`를 호출하고, 훅은 `useAudioPlayer` 16개를 무조건 만들었다(웹: 플레이어마다 `new Audio(uri)` 1개 → 즉시 파일 요청·디코딩, 네이티브: 플레이어마다 네이티브 객체·자산 로딩). App 시작부터 종료까지 유지하고 unmount 때만 해제. 16ms `setInterval(scheduler.tick)`도 App 마운트부터 항상 동작(백그라운드 포함). 효과음은 손(`hand`)이 있고 연결·전경·소리 켜짐일 때만 재생되며 게임 화면 밖(로그인·홈·친구·전적·프로필·대기실)에서 쓰는 소리는 없다. 미리 듣기(`preview`)는 제품 UI에서 호출하지 않는다(테스트 전용 경로). 사운드 설정 창은 게임 화면에만 있다.
+
+| 플레이어(레인) | 자산 · 크기 | 재생 이벤트 |
+| --- | --- | --- |
+| deal(board) | deal-user.wav 31.8KB | 새 핸드 배분 |
+| flopReveal·turnReveal·riverReveal(board) | deal-user.wav (같은 파일, 각자 플레이어) | 보드 공개 |
+| cardShow(flip) | deal-user.wav | FT-UI-026 공개·숨기기·재공개 |
+| check(action) | check-user.wav 63.6KB | 체크 |
+| call·bet(action) | bet-user.wav 36.1KB (각자 플레이어) | 콜·베팅 |
+| raise(action) | raise-user.wav 67.8KB | 레이즈 |
+| fold(action) | cards-fold.wav 61.2KB | 폴드 |
+| allIn(action) | allin-user.wav 85.3KB | 올인 |
+| potCollect(result) | pot-collect.wav 73.6KB | 팟 획득 |
+| victory(result) | win.wav 83.8KB | 내 승리 |
+| shuffle(result) | shuffle-user.wav 501.8KB | 다음 핸드 셔플(5초 창) |
+| myTurn(notice) | turn.wav 42.4KB | 내 차례 |
+| warning(notice) | warning.wav 39.7KB | 차례 5초 경고 |
+
+고유 파일 11개 1,061KB, 웹 요청은 요소마다 따로 나가 16요청 1,221KB(같은 파일 deal-user 5회·bet-user 2회). 재사용 방식: 효과음마다 플레이어 1개를 멈추고 처음부터 다시 재생. 웹 expo-audio는 `currentStatus.isLoaded`가 항상 true라 미로딩 요소도 바로 `play()`되고 로딩 후 재생된다. 네이티브는 `isLoaded`가 false인 동안 scheduler가 기존 대기 한도(`maxWaitMs`, 액션·보드 500ms) 안에서 기다린다.
+
+**초기화 비용의 원인:** ① 게임 밖 화면에서도 App 시작 즉시 16개 플레이어·1.2MB 다운로드·디코딩(음소거여도 동일). ② 할 일이 없어도 16ms tick이 분당 3,750회(백그라운드 10초에도 628회).
+
+### 변경
+
+- 신규 `src/services/audioPlayers.ts` `AudioPlayerPool`: 효과음별 플레이어를 동기적으로 한 번만 생성(같은 효과음 중복 생성 불가), 생성 실패는 보관하지 않고 다음 요청에서 재시도, `release()`로 일괄 해제.
+- `useGameAudio`: `useAudioPlayer` 16개 → `createAudioPlayer`(같은 생성 경로, 같은 자산·순서). 인자 `inRoom`·`accountId` 추가(App이 `!!room.room`, `account.user?.id` 전달). **방에 처음 들어갈 때(대기실·초대·재접속, 소리 켜짐) 16개 준비 → 방을 나가도 유지·재사용 → 계정 변경(로그아웃·다른 계정)과 unmount에서 해제.** 입장 시 음소거면 만들지 않고 소리를 켤 때 만든다. 음소거·백그라운드에서는 해제하지 않는다(반복 시 재생성 방지). 준비는 첫 스냅샷 표시보다 먼저 실행(같은 커밋).
+- `AudioScheduler`: 선택적 `TickTimer`를 받으면 대기·재생 중인 cue가 있을 때만 16ms 타이머를 직접 켜고, 둘 다 비면 즉시 끈다(중복 타이머 없음, `dispose()`). 타이머를 주지 않으면 기존처럼 소유자가 `tick()` 호출(서버 테스트 등 기존 호출자 동작 불변). 활성 구간의 16ms 주기·대기 한도·결과 레인 400ms 양보·셔플 페이드 계산은 그대로.
+- 사운드 정책·자산·볼륨·레인·우선순위·카드 공개 정책·silent restore·애니메이션·UI 무변경. 신규 의존성 없음.
+
+**해제 방식 검토(측정 근거):** 1차안(방 퇴장 시 해제)은 재입장마다 16개 파일을 다시 받았다(재입장 10회 누적 176요청·13.4MB, ETag 304 재검증 0회 — Chrome 미디어 요청이 캐시 재검증으로 처리되지 않음). 그래서 제한적 재사용으로 바꿨다: 재입장 10회 누적 16요청·1.2MB, 잔존 요소 항상 16개 이하. 대가: 한 번 방에 들어간 뒤에는 홈에서도 16개가 남는다(변경 전과 같은 수, 누적 없음). 1차안 측정은 보존본의 `*-superseded` 파일.
+
+### 측정 (변경 전 HEAD `cc40c81` → 최종, 장면당 20초 × 2회 평균, 실제 소리 활성 조건 포함)
+
+| 장면 | 오디오 요소(생성/잔존) | 오디오 요청·KB | 16ms 호출/분 | CPU proxy % | 스크립트 ms/분 |
+| --- | --- | --- | --- | --- | --- |
+| 로그인·홈·친구·전적 | 16/16 → 0/0 | 16·1,221 → 0·0 | 3,749 → 0 | 0.20~0.21 → 0.03~0.04 | 42~48 → 0 |
+| 홈 CPU×4 | 16/16 → 0/0 | 16·1,221 → 0·0 | 1,114 → 0 | 0.46 → 0.09 | 108 → 3 |
+| 대기실 | 16/16 → 16/16 | 16·1,221 → 16·1,221 | 3,749 → 0 | 0.21 → 0.04 | 48 → 6 |
+| 홈·대기실 음소거 | 16/16 → 0/0 | 16·1,221 → 0·0 | 3,749 → 0 | 0.24~0.27 → 0.03~0.04 | 52~67 → 0~6 |
+| 6인 정적(내 차례 대기) | 16 → 16 | 동일 | 3,749 → 0 | 1.19 → 1.04 | 457 → 412 |
+| 6인 진행 | 16 → 16 | 동일 | 3,724 → 3,614 | 8.32 → 8.09 | 2,852 → 2,791 |
+| 10인 진행 | 16 → 16 | 동일 | 3,713 → 3,571 | 9.01 → 8.30 | 3,102 → 2,928 |
+| 관전 6인 진행 | 16 → 16 | 동일 | 3,734 → 3,609 | 6.50 → 5.95 | 2,221 → 2,084 |
+| 진행 중 입장 6인 | 16 → 16 | 동일 | 3,728 → 3,625 | 7.95 → 7.46 | 2,626 → 2,546 |
+| 6인 진행 음소거 | 16/16 → 0/0 | 16·1,221 → 0·0 | 3,727 → 0 | 8.10 → 7.70 | 2,758 → 2,692 |
+| 6인 진행 CPU×4 | 16 → 16 | 동일 | 2,030 → 2,026 | 37.96 → 34.14 | 14,367 → 13,365 |
+
+- 진행 게임에서는 봇이 300ms마다 행동해 효과음이 거의 끊이지 않으므로 16ms tick이 필요한 구간이며 호출 수는 약 3% 줄었다(소리 사이 빈 구간만). 진행 게임 CPU 차이(-0.2~-0.7%p, CPU×4 -3.8%p)는 2회 표본이라 확정하지 않는다.
+- GC 후 JS heap 차이는 0.15MB 이하(미디어 버퍼는 JS heap 밖이라 측정 불가).
+- 재생 수(봇 행동에 따른 변동)는 6인 진행 91→93, 10인 88→88, 관전 79→79, 진행 중 입장 92→92 — 누락 없음.
+
+**첫 효과음과 재생 지연(웹 `play()`→`playing` 이벤트 기준, 스피커 출력 아님):**
+- 연속 효과음 `play()`→`playing` 중앙값 1.4~1.8ms → 1.4~1.8ms, WebSocket 수신→`play()` 중앙값 7.0~8.1 → 7.5~7.8ms(변화 없음).
+- **첫 배분음(입장 직후 수십 ms 안에 핸드 시작하는 최악 조건): 플레이어가 아직 로딩 중일 때 `play()`가 호출됨(게임 장면 1회차마다 1건), 수신→`playing` 합계 중앙값 71.7 → 93.4ms(약 +22ms, 9표본).** 소리는 누락되지 않았고 기존 대기 한도(500ms) 안이다. 측정 장면은 봇 방장이 입장 확인 즉시 시작하는 인위적 조건이며, 실제로는 대기실에서 방장이 시작 버튼을 누르기까지 시간이 있어 미리 로딩된다(대기실 장면의 가장 느린 로딩 완료 174~207ms). 진행 중 입장은 첫 소리 지연 변화 없음(26.3/8.0 → 26.4/12.3, 24.7/7.5ms). 네이티브는 미로딩 동안 재생 대기 → 500ms 안에 로딩되지 않으면 기존 규칙대로 생략되며 실기기 로딩 시간은 미측정. 대응 후보: 입장 요청 시점(연결 중)으로 준비 앞당기기, 첫 핸드 소리(deal·myTurn) 우선 생성.
+
+**수명 주기(`--audio --lifecycle`, 같은 페이지에서 반복):** 친구 10회 후 오디오 요소 0·타이머 `[10000]`(변경 전 16개·`[16,10000]`) · 방 생성/퇴장 5회 · 게임 입장/퇴장 5회 · 게임 중 음소거 ON/OFF 10회 동안 잔존 16·생성 누적 16·요청 누적 16(1,221KB), 16ms 타이머는 소리가 날 때만 · 모의 백그라운드 10초 16ms 호출 628 → 0(250ms 시계 40회는 7-2-1 표시 시계 경로, 기존과 동일) · 백그라운드/복귀 5회 후 요소 16 유지·과거 효과음 재생 없음(재생 수 4 그대로) · root unmount 후 타이머 0·잔존 요소 0 · 반복 전후 heap 7.88→11.18MB(변경 전 8.02→11.28, 같은 경향).
+
+### 회귀 검사
+
+| 실행 | 결과 |
+| --- | --- |
+| TypeScript 전체(`npm run typecheck`) | PASS |
+| 모바일 전체 | 214/214(기존 198 + 신규 `audio-init.test.cjs` 16) |
+| 서버 전체(`audioScheduler.test.ts` 포함) | 514/514 |
+| Expo web export + `check-web-release` | PASS |
+| 브라우저 E2E game·social(65)·seat·betting(34)·ingame-ux(128/128) | PASS |
+| 고의 결함 8종(방 입장 준비 누락·중복 생성·로그아웃 해제 누락·퇴장마다 해제(재다운로드)·로딩 중 대기 cue에 tick 없음(첫 소리 누락)·tick 재시작 누락·tick 정지 누락·음소거 시 해제(반복 생성)) | 8/8 검출 |
+| `git diff --check` | PASS |
+
+신규 검사(`audio-init.test.cjs`): 게임 밖 플레이어·타이머 0, 방 입장 시 16개 1회 생성(순서·자산), 재렌더·재연결·백그라운드에서 중복 없음, 퇴장/재입장 5회 재사용, 계정 변경 해제·반복 로그인/로그아웃 누적 없음, 로딩 중 첫 배분음 재생, 손만 있어도 준비, 방 밖 미리 듣기는 해당 플레이어 1개만, 입장 시 음소거면 0개·켜면 준비 후 다음 cue 재생, 로딩 중 음소거 반복에도 재생성·해제 없음, 로딩·seek 중 퇴장·로그아웃 시 늦은 재생 없음, 생성 실패 재시도, 게임 중 tick 정지·재시작 5회·백그라운드 5회, unmount 정리, scheduler 단위(타이머 1개·정지·재시작·dispose, 결과 레인 순서와 400ms 양보 시점 = 수동 tick과 같은 순서·첫 16ms tick 안, 미로딩 대기 tick 유지·한도 후 정지, 셔플 페이드 매 tick 갱신·창 종료 정지, 타이머 없는 기존 호출 방식).
+
+**기존 테스트 변경(단정 삭제·약화 없음):** `audio-hook.test.cjs`·`render-clock.test.cjs` 하네스의 `useAudioPlayer` 대역을 같은 동작의 `createAudioPlayer` 대역으로 교체하고 `audio-hook` 하네스는 방 안(`inRoom=true`)으로 호출. `render-clock.test.cjs`의 타이머 목록 기대값 5곳은 7-2-1 당시 항상 켜져 있던 16ms tick을 포함했으므로 새 동작에 맞춰 바꿨다: 손 없음 `[16]`→`[]`, 손 있음·소리 종료 후 `[16,250]`→`[250]`, 손 사라짐 `[16]`→`[]`, 백그라운드 `[16]`→`[]`, 복귀 `[16,250]`→`[250]`(모두 더 엄격한 정확 일치). `game-e2e-fixture.jsx`는 App과 같은 인자(`!!room.room`) 전달.
+
+**생략:** 엔진 2,000핸드·정산 재시작 심층·디자인 전수 검사(엔진·정산·UI 무변경).
+
+**미검증:** iOS Safari(사용자 제스처 제한, HTMLAudioElement 생성 시점이 방 입장으로 바뀐 영향)·Android·설치형 PWA·네이티브 앱의 실제 청취와 플레이어 로딩 시간, 실제 탭 숨김, 오디오 메모리(네이티브·디코딩 버퍼), 새로고침 후 진행 중 게임 복귀의 실기기 동작. 웹 자동 검사 범위에서는 재생 경로가 타이머·WebSocket 이벤트 기반으로 변경 전과 같고(사용자 제스처 안에서 재생하는 경로 없음) 추가 터치·안내·권한 UI를 만들지 않았다.
+
+**명령:** `node scripts/measure-client-render.cjs --audio --label <이름> [--reps 2] [--seconds 20]`, `--audio --lifecycle`, `--audio-compare <전.json> <후.json>`(결과 `.qa-web/perf-7-2-2/`), 회귀 `node --test apps/mobile/test/audio-init.test.cjs`, 결함 주입 `node docs/verification/7-2-2/scripts/mutate-722.cjs <repo> <out.json>`.
+
+## 2026-12-08 7-2-2 R722-01~03 보완 (Codex 독립 검증 FAIL 후속, Claude Code)
+
+상태: FT-BUG-030 **IMPLEMENTED 유지**(Codex 재검증·사용자 승인 대기). 기준 `cc40c81`, 미커밋. 서버·공유·규칙·자산·볼륨·UI·인증·네트워크 무변경. 원자료 [verification/7-2-2](verification/7-2-2/README.md#r722-보완-자료). 비교 대상: **HEAD**(`cc40c81`, 시작 때 16개 생성), **1차**(Codex가 FAIL 판정한 첫 7-2-2 구현, Codex 보존본에서 제품 파일 4개 복원), **보완**(이번). 1차·HEAD는 `git archive` 임시 사본에 같은 측정 도구를 넣어 같은 세션·같은 기기에서 순차 실행했다(병렬 실행 없음).
+
+### 변경
+
+- **R722-01 생성 실패 격리:** `AudioPlayerPool.get`은 예외를 던지지 않는다. 실패하면 아무것도 저장하지 않고 `undefined`를 돌려주며, 효과음별로 **200ms → ×4 → 최대 30s** back-off 전에는 다시 만들지 않는다(16ms tick마다 재시도 불가. 재시도는 그 효과음이 실제로 필요할 때·준비 호출 때만). 실패 경고는 연속 실패 묶음마다 1회(`game_audio create_failed`, 효과음 이름과 오류 `name: message` 160자), 복구 시 1회(`create_recovered`). `release`(계정 변경·unmount)는 실패 기록과 진행 중 준비도 지운다. `AudioScheduler`는 port의 player 획득·로딩 확인을 `voice()`로 감싸 throw·누락을 "준비 안 됨"으로 처리한다(대기 cue는 기존 maxWaitMs 후 stale 제거, 다른 lane 무영향). 시작 직전 사라진 player는 `unavailable`로 조용히 끝낸다.
+- **R722-02 사전 준비(D안: A+B+C):** (A) App이 방 만들기·입장·초대 입장 요청과 함께 `audio.prepareRoom()`을 호출한다. 요청 순간에는 아무것도 만들지 않고 다음 task부터 1개씩 생성한다(탭 비용 0). (B) 생성 순서를 첫 핸드 순서로 바꿨다: `deal`·`myTurn` → 액션(check·call·bet·raise·fold·allIn·warning) → 공개(flop·turn·river reveal·cardShow) → 결과(pot·victory·shuffle). 근거: 7-2-2 측정의 실제 재생 순서(6인 진행 게임: 첫 소리는 홀카드 배분 `deal-user`, 다음 `bet/check`·`turn`(내 차례), 공개 `deal-user`, 결과 `pot-collect`·`shuffle`은 핸드 끝). (C) 방이 요청 없이 보이는 경로(복원·재접속·진행 중 입장, 또는 단계 생성이 덜 끝났을 때)는 layout effect에서 `deal`·`myTurn` 2개만 즉시 만들고 나머지는 task마다 1개. 음소거·퇴장·계정 변경·unmount는 단계 생성을 멈춘다(이미 만든 것은 계정 정책대로 유지). 요청 실패·취소 시 만든 플레이어는 계정 단위로 남는다(다음 시도에 재사용).
+- 500ms stale 한도, 사운드 타이밍·정책, 계정 단위 재사용, 홈 0개는 그대로다.
+
+### R722-01 결과
+
+실제 React(Codex `react-races.cjs`와 같은 mock·production React DOM, [react-races-r722.cjs](verification/7-2-2/scripts/react-races-r722.cjs)), 방 입장 직후부터 실패, 이후 500ms마다 액션 snapshot 40회:
+
+| 조건 | HEAD | 1차 | 보완 |
+| --- | --- | --- | --- |
+| 17회 연속 실패(Codex 재현) | 실패 없음(홈에서 이미 생성) · 오류 0 | **pageerror 1**·생성 시도 33 | 오류 0 · 시도 19 · check/call 각 20회 재생, 첫 deal은 stale 제거 |
+| 300ms 일시 실패 | 오류 0 | **pageerror 1** | 오류 0 · 시도 19 · 이후 정상 재생 |
+| `deal-user.wav`만 영구 실패 | 오류 0(실패 전 생성) | **pageerror 1** | 오류 0 · 시도 17 · 다른 효과음 정상 |
+| 전체 영구 실패 → 8s 후 해제 | 오류 0 | **pageerror 8**·시도 154 | 오류 0 · 시도 25 · 해제 후 back-off 경과 시 복구(check·call 각 3회) |
+| 실패 중 로그아웃 → 다음 계정 | — | pageerror 1 | 오류 0 · 로그아웃 후 시도 0 · 새 계정 16개 즉시 |
+| 실패 중 unmount | — | pageerror 1 | 오류 0 · live 0 · 리스너 0 · unmount 후 시도 0 |
+
+실제 App(측정 도구 `--audio-fail`, 6인 진행 게임 15초, A가 체크/콜 진행, 끝에 root unmount):
+
+| 조건 | HEAD | 1차 | 보완 |
+| --- | --- | --- | --- |
+| `joined` 후 17회 연속 | 정상 · play 68 | **게임 화면 timeout(진입 실패)** | 게임 표시 · 액션 8 · 핸드 2 · play 62 · 오류 0 · 주입 17/시도 27 |
+| `joined` 후 300ms 일시 | 정상 · play 67 | **timeout** | 정상 · play 67 · 주입 8/시도 21 |
+| `deal-user.wav` 영구 | **앱 시작 때 중단(A 입장 실패)** | **timeout** | 정상 · play 60 · 주입 13/시도 24 |
+| `joined` 후 전체 영구 | 정상(이미 생성) · play 68 | **timeout** | 정상 · 액션 8 · play 58(시작 전 만든 6개만) · 주입 24/시도 30 |
+| 전체 실패 8s 후 해제 | 정상 · play 67 | **timeout** | 정상 · play 65 · 주입 13/시도 25 |
+
+모든 보완 실행: pageerror 0, unmount 후 interval 0·timeout 0·live 오디오 0. HEAD도 시작 때 생성이 실패하면 화면이 중단된다(기존 위험, 이번 보완으로 해소). 플레이 수 차이는 실패한 효과음이 빠진 몫과 봇 행동 차이다.
+
+### R722-02 결과 (실제 React 로딩 모형: player가 생성 `load`ms 후 loaded, 첫 배분음 = snapshot→play ms)
+
+| 조건 | HEAD | 1차 | 보완 |
+| --- | --- | --- | --- |
+| load 300 · 즉시 시작(입장 10ms 뒤 핸드) | 0.4 | 290.0 | 289.4 |
+| load 480 · 즉시 | 0.5 | 481.3 | 466.3 |
+| load 510 · 즉시 | 0.5 | 497.5 | 497.3 |
+| load 800 · 즉시 | 1.1 | **누락** | **누락** |
+| load 800 · 요청 150ms 전 | 0.6 | 누락 | **누락** |
+| load 800 · 요청 300ms 전 | 1.0 | 누락 | 482.6 |
+| load 800 · 요청 400ms 전 | 1.1 | 누락 | 385.2 |
+| load 300 · 요청 150ms 전 | 0.5 | 289.0 | 129.0 |
+| load 800 · 대기실 950ms | 1.2 | 1.4 | 1.4 |
+| load 800 · 요청 150ms + 대기실 3s(일반 시작) | 1.2 | 1.2 | 0.8 |
+| 음소거 입장 → 해제 50ms 후 액션(load 300) | 0.9 | 241.3 | 241.4(음소거 중 생성 0) |
+| 진행 중 입장 +100ms 액션(load 800) | 0.6 | 누락 | **누락** |
+| 진행 중 입장 +1000ms 액션(load 800) | 0.9 | 0.9 | 0.5 |
+| 재접속(콜드 마운트) +100ms 액션(load 800) | 0.5 | 누락 | **누락** |
+
+- 판정: 500ms 한도를 유지하면 **(생성 시작 → cue) 선행 시간 + 500ms ≥ 로딩 시간**일 때만 재생된다. 보완은 선행 시간을 입장 요청 시점까지 늘렸다(요청→입장 응답→첫 snapshot). load 800ms에서 선행 300ms 이상이면 재생, 미만이면 **물리적으로 재생 불가**(기다리면 이미 지나간 배분 소리를 뒤늦게 내게 되므로 한도를 늘리지 않았다). 요청 없이 방이 나타나는 경로(복원·콜드 재접속·진행 중 입장 직후 100ms 액션)는 HEAD와 달리 누락이 남는다. 이미 방에 있던 같은 세션의 재접속은 플레이어를 유지하므로 해당 없음.
+- 실제 App 웹(WAV 응답 800ms 지연, `--audio-delay-ms 800`): 정적 게임 첫 deal play→playing HEAD 696.9 / 1차 837.3 / 보완 816.8ms, 진행 중 입장 첫 소리 433.3 / 745.4 / 488.5ms, 모두 누락 0(웹은 `isLoaded`가 항상 true라 로딩 전 play 요청 후 브라우저가 기다림, 기존과 같음).
+- 웹 실제 App 대표 측정에서 초대 입장 요청 시점 준비 덕분에 정적 게임 첫 deal play→playing은 HEAD 75.6/57.4 → 보완 7.2/6.3ms(아래 ABBA).
+
+### R722-03 결과 (실제 App ABBA: HEAD → 보완 → 1차 → 1차 → 보완 → HEAD, 장면별 15초 × 버전별 2표본, CPU 제한 없음)
+
+| 장면 | 지표 | HEAD | 1차 | 보완 |
+| --- | --- | --- | --- | --- |
+| 첫 대기실 | UI 응답(탭→화면) | 24.4 / 23.0ms | 109.7 / 126.7ms | **26.0 / 26.0ms** |
+| 홈 | 오디오 요소·요청 | 16·16(1,221KB) | 0·0 | 0·0 |
+| 홈 | 16ms tick/분 · CPU | 3,749 · 0.20% | 0 · 0.065% | 0 · 0.055% |
+| 대기실 | 요소·요청 · tick/분 | 16·16 · 3,750 | 16·16 · 0 | 16·16 · 0 |
+| 정적 6인 | 첫 deal WS→play / play→playing | 8.4/75.6, 26.1/57.4 | 28.1/62.1, 30.4/64.1 | 9.0/7.2, 9.3/6.3 |
+| 진행 6인 | play 수 · WS→play 중앙값 · play→playing 중앙값 · 액션 응답 중앙값 | 67·68 · 7.4 · 1.7 · 14.0ms | 67·68 · 7.3 · 1.7 · 13.8ms | 67·71 · 7.2 · 1.8 · 13.8ms |
+| 진행 6인 | 16ms tick/분 · CPU | 3,728 · 7.54% | 3,612 · 7.87% | 3,619 · 7.92% |
+
+- 첫 대기실 지연은 HEAD와 같은 수준으로 돌아왔다(1차의 16개 동기 생성 제거, 요청 시점 단계 생성). 진행 게임 CPU 차이(±0.4%p)는 2표본 범위로 판단하지 않는다. 렌더 수는 진행 게임 한 표본(보완 2번째)이 핸드 진행 차이로 Screens 66·Seat 350, 나머지 62·325로 7-2-1 구조 회귀 없음.
+- 반복 입퇴장(보완 `--audio --lifecycle`): 친구 10회 요청 0, 방 생성/퇴장 5회·게임 입장/퇴장 5회 누적 요청 16(1,250,440 bytes)·잔존 16, 음소거 토글 10회 잔존 16, 백그라운드 5회 숨김 중 16ms tick 없음, root unmount 후 interval 0·live 0.
+
+### 회귀
+
+- 직접 실행: TypeScript(모바일·서버·공유) PASS · 모바일 219/219(`audio-init` 21: 신규 R722 7개 포함, `audio-hook` 13, `render-clock` 8) · Expo web export + `check-web-release apps/mobile/dist` PASS · `test-game-e2e.cjs` PASS · `git diff --check` PASS.
+- 고의 결함 19종 모두 검출(1차 8종 패턴 갱신 + R722 11종: pool 예외 전파, scheduler 미격리, back-off 제거, 재시도마다 경고, release 후 실패 기록 잔존, 실패 객체 저장, 요청 시 준비 안 함, 음소거 시 단계 생성 미중단, 퇴장 시 미중단, 16개 동기 생성, 첫 핸드 순서 아님). `results/mutation-results-r722.json`.
+- 기존 테스트 변경: `audio-hook`·`render-clock` 하네스만 수정(대역 player에 효과음 이름 표시, 단계 생성용 지연 실행). assertion 무변경·삭제 없음. `audio-init` 기존 테스트는 단계 생성 대기(`settle`)와 효과음 이름 기반 조회로 갱신, "방 퇴장 시 단계 생성 중단" 단정 추가.
+- 재사용(재실행 안 함, 서버 무변경): 서버 514/514, 엔진·정산 심층, ingame-ux 128·social 65·betting 34·seat E2E(7-2-2 1차 보존 로그).
+
+### 남은 위험·미검증
+
+- 콜드 경로 첫 소리: 요청 없이 방이 보이는 경로(앱 재시작 후 방 복원, 진행 중 입장 직후 즉시 액션)와 요청 후 300ms 안에 첫 핸드가 오고 로딩이 800ms 이상인 경우 첫 효과음이 생략될 수 있다(HEAD는 홈에서 미리 만들어 재생). 웹은 생략이 아닌 지연. 네이티브 실제 로딩 시간 미측정.
+- 실패한 효과음은 사용 시점에만 back-off 후 재생성한다. 오래 실패하면 복구 후 첫 재생이 back-off(최대 30s)만큼 늦을 수 있다.
+- 실기기(iOS Safari 제스처·Android·설치형 PWA·네이티브 로딩·디코딩), 실제 탭 숨김, 오디오 메모리 미검증. 측정은 Windows headless Chrome 로컬.
+
+명령: `node docs/verification/7-2-2/scripts/react-races-r722.cjs <out.json> head=<dir> prev=<dir> now=.`, `node scripts/measure-client-render.cjs --audio --audio-fail joined:17 --only game6-active --reps 1 --seconds 15 --no-throttle`(모드: `joined:N`·`joined-ms:MS`·`file:NAME`·`all`·`all-until:MS`), `--audio-delay-ms 800`, `node docs/verification/7-2-2/scripts/mutate-722.cjs <repo> <out.json>`.
+
+## 2026-12-08 7-2-2 R722-R2-01 보완 (Codex 2차 재검증 후속, Claude Code)
+
+상태: FT-BUG-030 **IMPLEMENTED 유지**(Codex 재검증·사용자 승인 대기). Codex 2차: R722-01 PASS, R722-03 PASS, R722-02 개선 확인(800ms 콜드 잔여 위험은 이번 범위 제외), **R722-R2-01 FAIL** — 입장 실패·취소 후에도 `prepareRoom`이 시작한 분할 준비가 계속돼 16개까지 생성(잘못된 코드 6→16, 연결 취소 0→16). 원자료 [verification/7-2-2](verification/7-2-2/README.md#r722-r2-01-자료).
+
+### 변경 (요청 수명과 준비 작업 연결)
+
+- `App.tsx`: `useGameAudio`에 7번째 인자 `entering` = `room.status`가 `connecting`·`reconnecting`(입장 요청 진행 중). 네트워크·인증·입장 정책 무변경.
+- `useGameAudio.ts`: `prepareRoom`이 요청 번호(`request`, 계속 증가하는 `serial`)를 기록하고 상태(`requests`)를 갱신한다. layout effect가 현재 상태만 보고 판정한다.
+  - 방이 나타나면(`needed`) 요청 소유를 해제하고 방 effect가 준비를 이어받는다. 이미 입장한 방의 준비는 이전 요청 정리로 멈추지 않는다.
+  - 방 없이 `entering`이 끝나면(서버 거절, 오류, `연결 취소`, 요청을 시작하지 못한 경우) `pool.stopPreparing()`으로 남은 예약을 멈춘다. 이미 만든 플레이어는 계정 단위로 유지한다.
+  - 상태 기반이라 이전 요청의 늦은 응답은 현재 진행 중인 요청을 실제로 끝내지 않는 한 새 요청을 멈추지 못한다(RoomClient는 진행 중 입장이 있으면 새 입장을 시작하지 않는다).
+  - 계정 변경은 요청 소유도 지운다. 재입장은 `prepare`가 없는 것만 만든다(기존 동작).
+- `audioPlayers.ts` 무변경(`stopPreparing` 재사용).
+
+### 테스트 정정과 추가
+
+- **정정:** R722 보완 때 `audio-init.test.cjs`를 재구성하면서 기존 정상 검사 2개('in a game the 16 ms tick runs only while a sound is queued or playing…'(재생 중 idle 재시작·background 5회), 'unmount while a sound plays…')가 **실수로 빠졌다**(앞 절 "audio-init 21"에 포함되지 않음). 원문 assertion 그대로 현재 sound-tag·분할 생성 하네스에 맞춰 복원했다(`tag(h)`→`h.sound()`, 진입 후 `settle`, 같은 revision의 `action()` 헬퍼).
+- **정정:** 앞 절의 'R722-02 entry request, then failure/cancel…' 테스트는 실제 실패·취소 신호 없이 16개 완료만 확인해 이 결함을 잡지 못했다. 실제 신호(`entering` true→false)와 시간 경과로 검사하는 테스트로 교체했다.
+- 신규 R722-R2-01 테스트 5개(시간을 5초 진행해 생성 시도 0·예약 0 확인):
+  - 일부(3개) 생성 후 거절 → 이후 0, 재입장 시 같은 3개 객체 유지 + 부족한 13개만 생성 → 16, deal 재생.
+  - 생성 전 취소 0개, 생성 도중(7개) 취소 → 7 유지.
+  - 시작되지 않은 요청(RoomClient가 무시) → 0.
+  - 연속 요청: A 거절 직후 B, B 진행 중 A의 늦은 응답 → B 16. A 진행 중 두 번째 탭 후 A 입장 → 16. 입장한 방에서 재연결 깜빡임 → 16 유지.
+  - 정상 입장 16 · 요청 중 로그아웃(해제·예약 0) · unmount(0) · 음소거(1개에서 중단).
+- `audio-init` 27(정상 2 복원 + R2 5 포함), `audio-hook` 13, `render-clock` 8. assertion 삭제·약화 없음.
+
+### 실제 App (로컬 서버·봇, [app-entry-r2.cjs](verification/7-2-2/scripts/app-entry-r2.cjs))
+
+| 조건 | 실패·취소 시점 생성 수 | 3초 뒤 | 이후 실제 게임 입장 | pageerror · unmount 후 |
+| --- | --- | --- | --- | --- |
+| A 존재하지 않는 코드 `ZZZZZZZZ`(서버 오류 문구 관측, 365.6ms) | 6 | **6(추가 0)** | 게임 표시 · 누적 16(6 유지+10) · deal·bet·turn 재생 | 0 · interval 0·timeout 0·live 0 |
+| B 생성 요청 1.5s 지연 중 실제 `연결 취소` 클릭(340.8ms) | 0 | **0(추가 0)** | 게임 표시 · 16 · 재생 | 0 · 0 |
+| D1 거절 직후 정상 코드 입장 | 6 | — | 16 · 재생 | 0 · 0 |
+| D2 입장 요청 800ms 지연 중 버튼 재탭 | — | — | 16 · 재생 | 0 · 0 |
+
+Codex 2차 측정(보완 전): A 6→16, B 0→16.
+
+### 회귀
+
+- 직접: TypeScript PASS · 모바일 225/225 · 고의 결함 **23/23 검출**(기존 19 + R2 4: 요청 종료와 준비 미연결(Codex 지적 결함), 입장 방의 준비 인수 누락, 요청 재렌더 누락, 취소 시 생성된 플레이어 해제) · `git diff --check` PASS.
+- 재실행 안 함(이번 변경의 직접 영향 없음, 지시대로 재사용): 생성 실패 전체 재현, ABBA, 첫 대기실 응답, 로딩 지연 조건, 서버 514, 엔진 심층, 정산 재시작, 전체 E2E, Expo export.
+- 정책 유지: 홈 생성 0, 유휴 tick 0, 계정 단위 최대 16 재사용, 500ms stale, back-off(최대 30s는 사용자 정책 승인 대상), 카드·셔플 정책, R722-01 격리, R722-03 동기 생성 2개.
+- 남은 위험: 800ms 콜드 첫 효과음 생략(범위 제외, 앞 절). 실기기 미검증.
+
+명령: `node docs/verification/7-2-2/scripts/app-entry-r2.cjs . <out.json>`, `node docs/verification/7-2-2/scripts/mutate-722.cjs <repo> <out.json>`.
+
+### 7-2-2 최종 검증 요약·마감 (2026-12-09, FT-BUG-030 VERIFIED)
+
+2026-12-09 사용자 최종 승인. Codex 최종 집중 재검증: **R722-R2-01 PASS, 7-2-2 전체 CONDITIONAL PASS**. 사용자가 아래 잔존 위험을 명시적으로 승인해 FT-BUG-030을 VERIFIED로 마감했다. **검증 범위는 Windows·로컬 Chrome(headless)·실제 React 로딩 모형 및 집중 회귀 검사**이며 iOS·Android·설치형 PWA·네이티브 앱 실기기는 미검증이다. 기준 `cc40c81` + 7-2-2 미커밋 구현, 마감 단계에서 제품 코드 추가 수정 없음. 7-2-3 진단 로그는 미착수. 자료: [검증 자료 보존본](verification/7-2-2/README.md)(Claude 측정·회귀 + Codex 3라운드 `codex/review`·`codex/recheck`·`codex/final`).
+
+**판정(Codex 라운드별):**
+
+| 항목 | 1차 독립 검증(`codex/review`) | 2차 재검증(`codex/recheck`) | 최종 재검증(`codex/final`) |
+| --- | --- | --- | --- |
+| 전체 | FAIL | FAIL | **CONDITIONAL PASS** |
+| R722-01 생성 실패가 화면·게임에 전파 | 발견 | PASS | PASS 유지(관련 구현 해시 동일) |
+| R722-02 콜드 입장 첫 효과음 누락 | 발견(로딩 모형) | 사전 준비로 개선, 800ms 콜드 잔존 | 잔존 위험 → **사용자 승인** |
+| R722-03 첫 대기실 응답 지연 | 발견(24.05→113.4ms) | PASS(HEAD 27.75 → 보완 27.40ms) | PASS 유지 |
+| R722-R2-01 입장 실패·취소 후 분할 준비 지속 | — | 발견(6→16, 0→16) | **PASS** |
+| 누락됐던 정상 hook 검사 2개 | 누락 지적 | — | 복원 확인(assertion 19/19 동일) |
+| FT-BUG-029 회귀 | 구조적 회귀 없음 | — | render-clock 직접 PASS, 회귀 없음 |
+
+R722-02는 "사전 준비 개선 + 잔존 위험 승인"이며 모든 플랫폼에서 완전히 해결된 것이 아니다.
+
+**확정 정책(사용자 승인, [결정 기록](decisions.md#2026-12-08--7-2-2-오디오-플레이어-생성해제-시점과-유휴-tick-ft-bug-030-2026-12-09-사용자-승인)):** 게임 밖 최초 화면에서 게임 오디오 초기화 금지 · 방 입장 요청 시 분할 사전 준비 · 첫 핸드 효과음 우선 · 계정 단위 최대 16개 재사용 · 입장 실패·취소 시 예약된 추가 생성 중단, 이미 만든 플레이어는 계정 단위 유지 · 계정 변경·unmount 시 전체 해제 · 유휴 scheduler 정지 · 500ms stale 한도 유지(준비 부족으로 한도를 넘은 효과음은 생략, 지나간 효과음 catch-up 금지) · 생성 실패 back-off 최대 30초 · 오디오 실패로 화면·게임 진행이 중단되지 않음.
+
+**승인한 잔존 위험:**
+- 충분한 사전 준비 없는 콜드 로딩(모형 800ms)에서 500ms 한도로 첫 효과음이 생략될 수 있음(요청 선행 ≥300ms면 재생, 복원·진행 중 즉시 입장 등 요청 없는 경로는 생략 가능).
+- 생성 실패 후 최대 30초 back-off 동안 일부 효과음 생략 가능.
+- iOS Safari 사용자 제스처·자동재생, iOS/Android 브라우저·PWA·네이티브의 실제 로딩·재생·스피커 출력 미검증. 로컬 `play`/`playing`은 HTMLMediaElement 이벤트이며 스피커 청취가 아니다.
+- 후속 실기기 검사: [실기기 체크리스트 10절](seat-playtest-checklist.md#10-효과음오디오-7-2-2-후속-실) `[실]`(미실행). 누락이 잦거나 복구 지연이 실제 플레이에 영향을 주면 추가 개선 항목으로 등록한다.
+
+**검증 결과(실행 주체·라운드 구분, 라운드 간 수치를 합산하지 않음):**
+
+| 주체·시점 | 실행 | 결과 |
+| --- | --- | --- |
+| Claude (1차 구현) | 서버 전체 | 514/514(이후 서버 무변경, 재실행 안 함) |
+| Claude (1차 구현) | E2E 5종·Expo web export·결함 8/8 | PASS |
+| Claude (R722) | 모바일 219/219 · 결함 19/19 · export · game E2E | PASS |
+| Claude (R2, 최신 코드) | TypeScript · 모바일 **225/225** · 결함 23/23 · 실제 App 입장 실패·취소 4조건 · `git diff --check` | PASS |
+| Codex 1차 | 실제 App ABBA(HEAD A1→1차 B1→B2→HEAD A2, 5장면×15초, 버전별 2표본) | 로그인·홈 플레이어 16→0·tick 3,749→0/분·요청 16→0, 대기실 tick 3,752→0, 진행 게임 연속 효과음 지연 변화 없음. 단 R722-01·03 발견 |
+| Codex 2차 | R722-01 실제 App 실패 5모드, R722-03 첫 대기실 응답(HEAD→보완→보완→HEAD 각 2회) | PASS · **27.8→27.4ms**(27.75→27.40) |
+| Codex 최종(최신 코드 직접) | TypeScript(mobile·server·shared) · `git diff --check` | PASS |
+| Codex 최종 | 집중 단위: audio-init+audio-hook+render-clock 48 + AudioScheduler 19 | **67/67** |
+| Codex 최종 | 독립 결함 주입(실패·취소 종료 연결 제거, 방 준비 인계 guard 제거, 지연 cleanup 경쟁) | **3/3 검출**, 원복 후 48/48 |
+| Codex 최종 | 복원한 정상 테스트 2개 assertion 대조 | 19/19 동일·누락 0, 실행 PASS |
+| Codex 최종 | 실제 App: 잘못된 코드(6→3초 뒤 6)·연결 취소(0→0)·실패 직후 재입장·늦은 이전 응답 주입·연결 중 재탭 | PASS. 재입장 누적 16·액션 4·play 25, pageerror 0 |
+| Codex 최종 | 실제 React batching 5조건(미시작 요청·같은 commit 시작/종료·A 종료+B 시작·방 인계·계정 전환) | PASS |
+| Codex 최종 | unmount 후 | 플레이어 live 0·interval/timeout 0·rAF 0 |
+
+Codex는 서버 514·모바일 225·결함 23종·전체 ABBA·로딩 모형 전체·E2E·export를 최종 라운드에서 재실행하지 않고 해당 구현의 해시 동일성을 확인해 이전 결과를 재사용했다. Claude 측정 비교표는 [compare.md](verification/7-2-2/compare.md)(장면별 2회, 1차 구현 기준)이며 Codex ABBA(15초 구간)와 측정 조건이 달라 합치지 않는다.

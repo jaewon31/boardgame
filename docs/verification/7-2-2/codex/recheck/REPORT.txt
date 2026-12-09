@@ -1,0 +1,178 @@
+Table Mate 7-2-2 R722-01~03 집중 재검증
+2026-12-08 KST / Codex
+
+최종 판정: FAIL — 입장 실패·취소 후 예약된 분할 준비가 중단되지 않음.
+R722-01: PASS (로컬 검증 범위)
+R722-02: 사전 준비 개선 확인 + 콜드 로딩 잔존 위험. 별도로 입장 실패·취소 정리 요구 미충족 발견.
+R722-03: PASS (동일 환경 실제 App 각 2표본)
+
+1. 기준과 작업 보존
+
+원본 C:\Users\<user>\Desktop\boardgame, feature/seat-management,
+HEAD cc40c81012a0f326afd2139224d4f84ba0daeb12 + 시작 시 최신 미커밋 작업 트리.
+보완본은 이 폴더 fixed/에 HEAD archive + 현재 변경·미추적 파일로 복제했다.
+HEAD와 1차 구현은 이전 audio-722-review/head 및 latest 제품 사본을 재사용했다.
+기존 react-races.cjs의 실제 React DOM/모의 오디오 방식, review-create-failure.cjs의 실제 App 생성 실패 주입 방식을 재사용·확장했다. 이전 전체 ABBA 및 서버 전수 검사는 반복하지 않았다.
+원본 코드·문서 수정 없음. .agents/ 및 007 SQL 포함 변경·미추적 파일 249개를 SHA-256으로 보존 검증했다. 결함 주입은 fixed에서만 하고 원복했다. 기존 설치 의존성은 읽기 연결로 재사용했다.
+FT-BUG-030 IMPLEMENTED, FT-BUG-029/027 VERIFIED 유지. 운영 서버·DB 접근, commit, push, 배포 및 7-2-3 착수 없음.
+근거: source-manifest.json, logs/preservation.json, logs/final-source-status.txt, logs/diff-check.txt.
+
+2. 승인 전에 수정해야 할 기능·자원 수명 문제
+
+검수 식별자 R722-R2-01 / P2: 입장 실패·취소 후 분할 준비 계속 실행.
+
+실제 App 재현 A — 잘못된 코드:
+- 홈에서 유효 형식의 존재하지 않는 코드 ZZZZZZZZ로 입장 요청.
+- 서버의 '초대 코드를 확인해 주세요. 방이 없거나 닫혔어요.' 표시 시각 400.0ms, 생성된 플레이어 6개.
+- 요청 실패 후에도 403.4~443.9ms에 나머지 10개를 생성. 최종 16개.
+- 게임 화면 진입 없음, pageerror 0. 오디오 로딩 자체는 계속됨.
+
+실제 App 재현 B — 연결 취소:
+- 취소할 수 있는 연결 중 구간을 만들기 위해 테스트에서 create/join WebSocket 전송만 500ms 지연. 오디오 timer/제품 코드는 지연하지 않음.
+- 실제 '연결 취소' 버튼이 나타나면 DOM observer가 버튼을 클릭. 취소 시각 341.7ms, 플레이어 0개.
+- '방 확인을 취소했어요...' 오류 표시 확인 후에도 346.7~398.2ms에 16개 모두 생성.
+- 취소 후 추가 생성 16개, pageerror 0.
+근거: app-lifecycle.cjs, logs/app-lifecycle.json/txt의 invalid-code, cancel-request.
+실제 React hook에서도 prepareRoom 직후 inRoom=false 유지 시 16개까지 생성됨: logs/react-focus.json의 cancel-before-room-no-signal.
+
+원인:
+- App.tsx:88의 onCancel은 room.cancel만 호출한다. 입장 거절/오류 상태와 오디오 준비 중단 연결도 없다.
+- useGameAudio.ts:166~171의 room layout effect는 needed=false일 때 cleanup을 등록하지 않는다.
+- prepareRoom():234~237은 pool.prepare(0)을 시작하지만 취소 수단을 반환/노출하지 않는다.
+- 요청이 방 입장으로 이어지지 않으면 needed는 false→false여서 room cleanup이 실행되지 않는다.
+- pool.stopPreparing() 자체는 정상이다. 계정 변경, mute, 이미 입장한 방에서의 퇴장은 이를 호출한다.
+
+이는 '이미 생성된 자원은 계정 단위로 유지 가능' 정책에 대한 이의가 아니다. 실패·취소 시점 이후 아직 생성하지 않은 자원을 만드는 예약 작업이 계속되는 것이 이번 명시 요구와 다르다. 800ms stale 생략과도 별개다.
+따라서 R722-01/03의 수정을 실패로 되돌리지는 않지만, 전체 승인 조건을 충족한 CONDITIONAL PASS로 판정할 수는 없다.
+수정 후보: 취소/최종 입장 실패와 준비 중단 연결, 이미 생성된 pool은 그대로 유지, 재시도 시 필요한 준비 재개. 제품 수정은 하지 않았다.
+
+테스트 누락:
+audio-init.test.cjs:483의 'failure/cancel' 테스트는 prepareRoom 후 준비를 끝까지 완료시켜 16개가 남는 것을 기대한다. 실제 취소 신호나 준비 도중 입장 실패를 발생시키지 않아 위 결함을 검출하지 못한다. 그 테스트명만으로 취소 중단 PASS를 주장할 수 없다.
+
+3. R722-01 — PASS
+
+구현 검토:
+- AudioPlayerPool.get이 factory 예외를 잡고 undefined 반환. 실패 객체는 players Map에 저장하지 않음.
+- 실패 기록은 sound별. 재시도 전 retryAt을 확인하며 200ms→800ms→3200ms→12800ms→최대30000ms 간격.
+- 성공하면 해당 실패 기록 제거, release는 전체 실패 기록/분할 작업/플레이어 정리.
+- failed 로그는 실패 연속 구간의 첫 실패에서만, recovered는 성공 시 한 번. 진단 callback도 예외 격리.
+- Scheduler.voice는 throwing port 격리, ready는 undefined/상태 getter 실패를 미준비로 취급. start의 voice 접근도 try 안으로 이동.
+- 실패 cue는 기존 stale 제한으로 제거되고, 다른 준비된 sound/lane을 막지 않음.
+
+실제 App 결과(각 조건 화면 유지, pageerror0, 실제 UI 액션 성공):
+조건                         생성 시도/주입 실패   play 호출   실제 액션
+joined 이후17회 실패          23 /17                 34          5
+joined 이후300ms 실패         21 /10                 39          5
+deal-user.wav 영구 실패       21 /10                 34          5
+joined 이후 전체 실패         23 /17                 34          5
+joined 이후8초 실패 후 해제   25 /13                 98         12
+
+사전 준비가 joined보다 빠르므로 'joined 이후 전체 실패'는 이미 생성된 자원까지 실패시키지 않는다. 이 측정만으로 '모든 플레이어가 실패'했다고 판단하지 않고, 최초 요청 전부터 실패하는 추가 조건도 실행했다:
+요청 전17회 실패              26 /17, 생성9          38          5
+요청 전부터 전체 영구 실패    36 /36, 생성0           0          5
+요청 전부터8초 실패 후 해제   37 /27, 생성10         70         12
+실패가 풀린 뒤 실제 효과음이 복구됨. 사용하지 않은 실패 sound를 불필요하게 모두 재생성해야 한다는 조건은 두지 않았다.
+별도 check-user.wav 하나만 영구 실패: 생성15, check 재생0, 다른 효과음 play20, 화면/액션 정상. 공유 deal 파일의 여러 sound 실패와 단일 효과음 실패를 구분했다.
+위 실패 검사 root unmount는 audioLive0, intervals[], timeouts0, framesPending0.
+근거: logs/app-failures.json, logs/app-lifecycle.json의 before-request-fault, logs/app-reuse.json.
+
+실패 중 실제 App 계정 변경:
+- 모든 생성 실패 상태에서 게임 액션2회 수행.
+- 로그아웃 직후 시도24, 300ms 추가 대기 후에도24. 예약 작업/재시도 중단.
+- 다른 로컬 fixture 계정으로 전환하고 실패 주입 해제 후 방 생성: live16. 이전 backoff에 묶이지 않음.
+- unmount live0. pageerror0. create_failed 로그는 기존 계정의 sound별16회, 반복 폭증 없음.
+실제 React에서 준비 직후 unmount도 이후 추가 생성 시도0.
+근거: logs/app-account.json, logs/react-focus.json.
+
+독립 backoff 검사(가상 시간, 매16ms get 요청):
+실패 시도 시각 0,208,1008,4208,17008,47008ms. 65초까지 단6회. 첫 실패 구간 경고1회.
+65008ms에 실패 해제 후77008ms에 복구(12초 후, 마지막 backoff 간격30000ms). 다음 계정은 release 후 즉시 생성 가능.
+일단 성공하면 실패 기록 제거. 분할 준비를 1개 생성 후 중단/해제하면 pending0.
+근거: pool-focus.cjs, logs/pool-focus.json. warnings 합계2는 별도 계정 리셋 검사에서 새 실패 구간을 만든 것을 포함한다.
+최대30초 동안 후속 소리가 생략될 수 있다는 정책 후보의 사용자 승인 필요성은 남지만, 잘못된 실패 기록으로 영구 재생불가가 되는 경로는 발견하지 못했다.
+
+4. R722-02 — 개선 확인 및 잔존 위험
+
+실제 production React DOM + 실제 hook/scheduler/SoundEvents/CardPresentation, 오디오 객체만 생성 후 loadMs에 준비되는 모형.
+HEAD / 1차 구현 / 보완본을 같은 일정으로 비교. 홈1초 → 필요 시 입장 요청 lead → 방 표시 → 첫 snapshot. 첫 cue 뒤1초 대기 후 후속 check도 주입.
+숫자는 첫 snapshot→play 호출 ms, '-'는 첫 cue 생략.
+
+조건                         HEAD    1차       보완
+300ms 즉시 시작               0.7     290.1     289.4
+480ms 경계                    0.6     465.2     466.0
+510ms 경계                    0.7     497.6     498.4
+800ms 즉시 시작               1.4       -         -
+800ms + 입장 요청300ms 선행    0.6       -       482.1
+800ms + 대기실950ms           0.8       0.7       0.6
+진행 중 입장100ms 뒤 액션     0.5       -         -
+콜드 복원100ms 뒤 액션        0.7       -         -
+
+모든 조건의 준비 완료 후 후속 check 정상 재생. 생략된 과거 cue가 로딩 완료 후 뒤늦게 재생되지는 않음. pageerror0, 각 unmount live0/listeners0/추가 생성0.
+510ms는 객체 생성부터의 로딩 시간이며 cue는 방 표시 후 약10ms 뒤 등록된다. event 기준 약498ms에 시작할 수 있었음. 실제 경계는 cue.at부터500ms 및 tick 시점이므로 특정 로딩 시간만으로 무조건 성공을 보장하지 않는다.
+요청300ms 선행 조건은 이 표본에서 성공했으나 네트워크/JS 지연을 포함한 모든 환경의 보장이 아니다.
+
+코드/실행 경로 확인:
+- 방 생성·코드 입장: Home onEnter가 prepareRoom→room.enter 순서. 요청 콜백 자체는0개 생성.
+- 초대 링크: App effect도 prepareRoom→room.enter. 실제 실패 게임 검사는 초대 링크로 입장.
+- 진행 중 입장·앱 재시작 복원: 요청 준비가 없거나 늦어도 room/hand의 needed fallback이 deal,myTurn을 우선 준비하고 나머지를 분할 생성.
+- 실제 App 진행 중 입장 후 reload로 콜드 복원: 게임 화면 유지·pageerror0·새 페이지16개 생성. 추가 관측에서는 다음 핸드의 실제 액션도 성공(별도 logs/app-restore.json).
+- 같은 mounted React 세션의 재접속: 세 버전 모두 생성16→16, 복원 snapshot은 silent, 후속 액션1회 재생. 보완본의 불필요한 재초기화 없음.
+- 음소거 입장 준비0, 해제 후 준비·후속 효과음 정상. 지나간 음소거 효과음 재생 없음.
+- 로딩/실패 중 계정 변경은 이전 예약 작업을 취소하고 새 계정 실패 기록을 초기화. 이전 계정의 분할 작업이 다음 계정에서 실행되는 현상 없음.
+- 실패·취소된 입장 요청은 2절의 명확한 정리 결함이 있음.
+
+상태 구분:
+(a) 현재 로컬 기능 결함: R722-R2-01 입장 취소/실패 시 분할 준비 미중단.
+(b) 정책 후보 내 stale 생략: 사전 준비가 부족한800ms 콜드 입장/복원의 첫 cue. 게임을 기다리게 하지 않고500ms 제한 유지, 뒤늦은 catch-up 없음.
+(c) 사용자 승인 필요 잔존 위험: (b) 및 최대30초 backoff 중 효과음 생략 허용 여부. R722-02를 완전 해결로 기록하지 않음.
+(d) 실기기만 확인 가능: 실제 iOS/Android 로딩시간·발생률, Safari 사용자 제스처/자동재생, 스피커 출력 성공·지연.
+이번800ms는 네이티브형 준비 상태 모형 결과이며 네이티브 실기기 재현 보고가 아니다. 설치된 Expo 웹 currentStatus는 실제 로딩 전 true일 수 있어 브라우저 play/playing과 구분해야 한다(이전 보고서 근거 유지).
+근거: react-focus.cjs, logs/react-focus.json, 이전 audio-722-review/react-races.cjs.
+
+5. R722-03 — PASS
+
+실제 App의 동일 '우리 방 만들기' 시나리오, 390x844, 설치 Chrome headless, production React esbuild, 로컬 서버. HEAD→보완→보완→HEAD, 각2회. 응답은 기존 도구의 pointerup→대기실 텍스트 반영(requestAnimationFrame 관측) 기준. 전체 CPU ABBA는 반복하지 않음.
+HEAD:30.3,25.2ms / 평균27.75ms.
+보완:28.2,26.6ms / 평균27.40ms.
+이전 독립1차 평균113.4ms(23.9/24.2→111.6/115.2ms 비교)는 과거 별도 실행이므로 현재 같은 세션3버전 측정으로 혼합하지 않음. 사용자가 제시한 Claude118.2/26ms도 별도 표본.
+
+보완 요청 콜백 진입/반환 생성 수0→0, 실행 약0~0.1ms. 대기실 fallback 당시 이미6개 준비되어 추가 동기 생성0. 화면 관측 때7개, 이후16개까지 분할 완료. fallback이 먼저 온 경우의 최대 우선2개 동기 생성은 코드 및 집중 테스트로 확인.
+최초 로그인/홈 별도 실제 App 검사: 생성0, 자산 요청0. 준비 요청 자체가16개 생성으로 UI를 막지 않음.
+근거: logs/lobby.json 및 app-focus.cjs. script의 hook 계측은 전후 생성 수 기록만 추가하며 준비 조건/순서는 보존한다.
+
+6. 자원·사운드·렌더링
+
+계정 재사용: 실제 코드 입장/퇴장/재입장2회 누적생성16, live16, HTTP요청16, 전송1,250,440bytes 유지. 추가 다운로드0. 이후 unmount live0 및 timer0.
+계정 변경·unmount 정상, 단 입장실패·취소 예약중단은 FAIL(2절).
+기존500ms stale, 결과400ms 양보, shuffle fade/endAt, 카드 공개/숨기기 사운드 정책·soundCatalog·볼륨·자산 무변경.
+AudioScheduler/SoundEvents30개 통과. render-clock을 포함한 정상·실패 hook42개 통과. mute/background timer정리, idle이후재시작 확인.
+정상 hook 검사2개('재생 중 idle재시작·background반복', '재생 중 unmount')가 보완 과정에서 실패 검사로 대체돼 있었다. 정상 경로의 직접 assertion 일부가 사라졌으므로 격리 사본에서 기존2개를 현재 sound-tag/staging harness에 맞춰 복원해2/2 통과. 제품 테스트는 수정하지 않았다. 이2개를 공식 회귀 검사에도 유지하는 것이 후속 권장사항이다.
+FT-BUG-029 render-clock 검사 및 복원한 정상검사 통과, 불필요한 루트 주기 렌더 회귀 발견 없음. 이번에는 전체 장면 CPU/heap 성능을 재측정하지 않아 일반적인 성능 개선을 추가 주장하지 않음.
+서버·게임 규칙·정산·공유 코드·사운드 자산 변경 없음.
+
+7. 직접 실행 / 재사용
+
+직접:
+- TypeScript mobile/server/shared PASS.
+- audio-init/audio-hook/render-clock42/42. mutation 원복 후42/42 재확인.
+- AudioScheduler/SoundEvents30/30.
+- 이전 정상 hook검사2/2 추가 보존 재검사. 합계 집중 테스트74개.
+- 독립 pool backoff/staging assertion PASS.
+- 실제 React 비교31조건 기록 및 실제 App 실패·계정·입장·복원·대기실 검사. 개별 결과는 위 절과 JSON 참고. 전체를 단일 PASS suite로 부르지 않음.
+- 독립 mutation5종: retry guard제거→4개 실패, pool예외격리제거→5개 실패, scheduler격리제거→1개 실패, 계정실패기록reset제거→1개 실패, 로그반복억제제거→3개 실패. 전부검출. 로그에 assertion실패 확인, 사본원복.
+- git diff --check exit0.
+근거: logs/typecheck.txt, audio.txt, scheduler-events.txt, preserved-cases.txt, restored-tests.txt, pool-focus.json, mutations.json 및 mutation-*.txt.
+
+열어 확인한 보존 로그 재사용:
+- Claude mobile219/219, typecheck PASS, Expo export완료 및 Web release checks passed(local configuration/assets only), game E2E PASSED.
+- mutation19종 detected 결과. 직접19종을 재실행했다고 합산하지 않음.
+- 기존 서버514/514 및 이전 사운드/성능 결과는 기존 검증 근거로 유지. 변경 없는 서버전수·엔진2000핸드·정산재시작 검사는 생략.
+출처 fixed/docs/verification/7-2-2/logs/*-r722.txt 및 results/mutation-results-r722.json. 로그의 존재·결과를 확인한 것이며 이번에 전체 export/E2E를 다시 실행했다는 뜻은 아니다.
+
+8. 남은 승인 조건
+
+R722-01과R722-03은 로컬 집중 검증 PASS로 분리 인정한다. 800ms 콜드 생략만으로 이 수정들을 FAIL 처리하지 않는다.
+현재 전체 FAIL의 사유는 사용자가 명시한 '입장 실패·취소 후 예약된 분할 준비 중단' 미충족이다. 이를 보완한 뒤 해당 경로를 집중 재검증하면 된다.
+그 후에도 R722-02 콜드 첫 효과음 생략과 최대30초 backoff는 사용자 승인 대상 잔존 위험이며, 실기기 검증 전 Safari/네이티브 재생 성공을 확정할 수 없다.
+실제 탭 숨김·설치형PWA·스피커 청취·운영 인증은 이번 범위에서 실행하지 않았다. 브라우저는 자동재생 허용 옵션을 사용했고 계정 전환은 로컬 auth fixture로 검증했다.
+검수 식별자는 보고서용이며 원본 체크리스트 상태/항목은 변경하지 않았다.

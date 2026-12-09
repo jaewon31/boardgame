@@ -5,4 +5,7 @@
 import { createRoot } from 'react-dom/client';
 import App from '../../App';
 
-createRoot(document.getElementById('root')).render(<App />);
+const root = createRoot(document.getElementById('root'));
+root.render(<App />);
+// 7-2-2 lifecycle measurement: root unmount (resources left behind afterwards are reported by the harness).
+window.__perfUnmount = () => root.unmount();

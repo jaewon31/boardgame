@@ -1,0 +1,152 @@
+DETECTED no-prepare-on-room-entry: fail 27/48
+    audio hook loads per-event settings and master mute cancels deferred native play
+    background and reconnect suppress catch-up cues and cancel pending preview
+    independent event gains persist and apply through the Expo adapter
+    batched background/foreground events do not leave playback disabled
+    every preview resolves the expected independent player and asset, including replay after STATE_ENDED
+    preview is latest-selection-wins and game/connection changes cannot cancel an open audition
+    real winning hand sends pot and victory through the hook once
+    real-game CHECK and CALL use the same correct assets as previews without card fallback
+    saved master and per-event levels are retained with bounded player compensation
+    rapid alternating CHECK/CALL plays each action on its own state and never queues a backlog
+    duplicate CHECK snapshots do not overlap and a rapid distinct CHECK restarts the same player
+    rapid CHECK previews cancel stale seek without double-starting the same voice
+    game sound preference gates playback independently of master and survives reload with legacy gains
+    7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them
+    7-2-2 the first hand right after entering the room still plays its deal sound while the players are loading
+    7-2-2 a shown hand counts as being in a room even without the room flag
+    7-2-2 muted at entry creates nothing; switching the sound on prepares the players and the next cue plays
+    7-2-2 muting while the players load keeps them (no churn) and plays nothing until unmuted
+    7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running
+    7-2-2 a player that fails to be created once is retried after its back-off, within the cue's wait, and plays
+    R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play
+    R722-01 one sound failing permanently: the other sounds play, its retries back off (no 16 ms loop), one warning
+    R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return
+    R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account
+    7-2-2 in a game the 16 ms tick runs only while a sound is queued or playing, and comes back for the next one
+    FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, and the clock causes no re-render
+    FT-BUG-029 background pauses the audio clock; the foreground restarts it without catch-up sounds
+DETECTED duplicate-creation: fail 31/48
+    audio hook loads per-event settings and master mute cancels deferred native play
+    background and reconnect suppress catch-up cues and cancel pending preview
+    independent event gains persist and apply through the Expo adapter
+    batched background/foreground events do not leave playback disabled
+    every preview resolves the expected independent player and asset, including replay after STATE_ENDED
+    preview is latest-selection-wins and game/connection changes cannot cancel an open audition
+    real winning hand sends pot and victory through the hook once
+    real-game CHECK and CALL use the same correct assets as previews without card fallback
+    saved master and per-event levels are retained with bounded player compensation
+    rapid alternating CHECK/CALL plays each action on its own state and never queues a backlog
+    duplicate CHECK snapshots do not overlap and a rapid distinct CHECK restarts the same player
+    rapid CHECK previews cancel stale seek without double-starting the same voice
+    game sound preference gates playback independently of master and survives reload with legacy gains
+    7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them
+    7-2-2 the first hand right after entering the room still plays its deal sound while the players are loading
+    7-2-2 a shown hand counts as being in a room even without the room flag
+    7-2-2 a sound requested outside a room (preview) creates exactly its own player and plays it
+    7-2-2 muted at entry creates nothing; switching the sound on prepares the players and the next cue plays
+    7-2-2 muting while the players load keeps them (no churn) and plays nothing until unmuted
+    7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running
+    7-2-2 a player that fails to be created once is retried after its back-off, within the cue's wait, and plays
+    R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play
+    R722-01 one sound failing permanently: the other sounds play, its retries back off (no 16 ms loop), one warning
+    R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return
+    R722-02 the entry request starts loading (nothing created synchronously); a slow player is ready for the first hand
+    R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled
+    R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation
+    R722-R2-01 a successful entry completes the preparation; account change or unmount during a request leaves nothing
+    7-2-2 in a game the 16 ms tick runs only while a sound is queued or playing, and comes back for the next one
+    7-2-2 unmount while a sound plays and the tick runs leaves no timer, player or listener
+    FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, and the clock causes no re-render
+DETECTED no-release-on-account-change (logout leak): fail 4/48
+    7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them
+    7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running
+    R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account
+    R722-R2-01 a successful entry completes the preparation; account change or unmount during a request leaves nothing
+DETECTED release-on-leave (re-download every entry): fail 2/48
+    7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them
+    7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running
+DETECTED first-cue-lost-while-loading (tick ignores waiting cues): fail 4/48
+    rapid CHECK previews cancel stale seek without double-starting the same voice
+    7-2-2 the first hand right after entering the room still plays its deal sound while the players are loading
+    7-2-2 scheduler: result order and the 400 ms yield keep their timing with the self-driven tick
+    7-2-2 scheduler: a cue waiting for an unloaded player keeps the tick until it plays or goes stale
+DETECTED scheduler-never-restarts: fail 3/48
+    rapid CHECK previews cancel stale seek without double-starting the same voice
+    7-2-2 in a game the 16 ms tick runs only while a sound is queued or playing, and comes back for the next one
+    7-2-2 scheduler: no timer while idle; one timer however many cues arrive; stops when done; restarts
+DETECTED scheduler-never-stops: fail 14/48
+    7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them
+    7-2-2 the first hand right after entering the room still plays its deal sound while the players are loading
+    7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running
+    R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play
+    R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return
+    R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account
+    7-2-2 in a game the 16 ms tick runs only while a sound is queued or playing, and comes back for the next one
+    7-2-2 scheduler: no timer while idle; one timer however many cues arrive; stops when done; restarts
+    7-2-2 scheduler: result order and the 400 ms yield keep their timing with the self-driven tick
+    7-2-2 scheduler: a cue waiting for an unloaded player keeps the tick until it plays or goes stale
+    7-2-2 scheduler: the shuffle fade still updates every tick and the window end stops the timer
+    R722-01 scheduler: a port whose player throws or is missing never throws to the caller and blocks no other lane
+    FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, and the clock causes no re-render
+    FT-BUG-029 background pauses the audio clock; the foreground restarts it without catch-up sounds
+DETECTED release-on-mute (churn): fail 3/48
+    7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them
+    7-2-2 muting while the players load keeps them (no churn) and plays nothing until unmuted
+    7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running
+DETECTED R722-01 pool rethrows creation failure (review defect): fail 5/48
+    7-2-2 a player that fails to be created once is retried after its back-off, within the cue's wait, and plays
+    R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play
+    R722-01 one sound failing permanently: the other sounds play, its retries back off (no 16 ms loop), one warning
+    R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return
+    R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account
+DETECTED R722-01 scheduler does not contain a throwing port: fail 1/48
+    R722-01 scheduler: a port whose player throws or is missing never throws to the caller and blocks no other lane
+DETECTED R722-01 no back-off (retry on every 16 ms tick): fail 4/48
+    7-2-2 a player that fails to be created once is retried after its back-off, within the cue's wait, and plays
+    R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play
+    R722-01 one sound failing permanently: the other sounds play, its retries back off (no 16 ms loop), one warning
+    R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return
+DETECTED R722-01 warning logged on every retry: fail 3/48
+    R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play
+    R722-01 one sound failing permanently: the other sounds play, its retries back off (no 16 ms loop), one warning
+    R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return
+DETECTED R722-01 failures survive release (next account held back): fail 1/48
+    R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account
+DETECTED R722-01 failed player stored as a normal object: fail 3/48
+    7-2-2 a player that fails to be created once is retried after its back-off, within the cue's wait, and plays
+    R722-01 seventeen consecutive creation failures at room entry (Codex repro): no exception, bounded retries, later sounds play
+    R722-01 every sound failing permanently: the table keeps working, attempts are bounded; once creation works again sounds return
+DETECTED R722-02 entry request does not prepare: fail 5/48
+    R722-02 the entry request starts loading (nothing created synchronously); a slow player is ready for the first hand
+    R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled
+    R722-R2-01 entry cancelled before the first creation and in the middle of the staged creation
+    R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation
+    R722-R2-01 a successful entry completes the preparation; account change or unmount during a request leaves nothing
+DETECTED R722-02 mute does not stop a request-started preparation: fail 1/48
+    R722-R2-01 a successful entry completes the preparation; account change or unmount during a request leaves nothing
+DETECTED R722-02 leaving does not stop the staged preparation: fail 1/48
+    7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running
+DETECTED R722-03 all 16 created synchronously on room entry: fail 3/48
+    7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them
+    7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running
+    R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account
+DETECTED R722-03 first-hand sounds not first (historical order): fail 4/48
+    7-2-2 entering a room creates the first-hand players at once and the rest staged, once; re-entry reuses them; logout releases them
+    7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running
+    R722-01 failing creation during logout, unmount and muting: nothing pending, no stale failure carried to the next account
+    R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled
+DETECTED R722-R2-01 request end not linked to the preparation (Codex finding): fail 4/48
+    R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled
+    R722-R2-01 entry cancelled before the first creation and in the middle of the staged creation
+    R722-R2-01 a request the room client did not start (already busy or refused at once) does not keep creating
+    R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation
+DETECTED R722-R2-01 joined room does not take the preparation over: fail 2/48
+    R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled
+    R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation
+DETECTED R722-R2-01 request does not re-render (refused request keeps creating): fail 1/48
+    R722-R2-01 a request the room client did not start (already busy or refused at once) does not keep creating
+DETECTED R722-R2-01 cancel releases already created players: fail 3/48
+    R722-R2-01 entry refused after some players were created: the rest are never created, nothing stays scheduled
+    R722-R2-01 entry cancelled before the first creation and in the middle of the staged creation
+    R722-R2-01 consecutive requests: an earlier request ending does not stop a later one; a joined room keeps its preparation

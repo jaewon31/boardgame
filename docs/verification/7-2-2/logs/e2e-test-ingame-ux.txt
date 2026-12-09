@@ -1,0 +1,182 @@
+PASS 320 my turn: every button ≥ 44 px where it can be tapped (ok)
+PASS 320 my turn: no two tappable areas overlap (ok)
+PASS 320: held header / action buttons do not move or resize (ok)
+PASS 320: history-toggle open/close moves no table element
+PASS 320: chat-toggle open/close moves no table element
+PASS 320: sound-toggle open/close moves no table element
+PASS 320: menu open moves no table element
+PASS 320: chip approvals only in the host section ({"approvalRows":1,"inPanel":1,"inviteIcons":1})
+PASS 320: invite symbol shown once (on the share button, not the heading) (1)
+PASS 320: held menu button does not move (ok)
+PASS 320: held sheet button (닫기) does not move (ok)
+PASS 320: menu close moves no table element
+PASS 320 raise open: the whole drawn pot is tappable and never under the sheet ({"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null})
+PASS 320 win=single: champagne halo on each winner (1/1), WINNER pills 1
+PASS 320 win=single: winning five marked 5/5, others dimmed 2/2
+PASS 320 win=single: no visible "★ … 승리" line; screen-reader line kept (아주긴닉네임플레이어 승리)
+PASS 320 showdown: buttons ≥ 44 px and no overlapping tappable areas (ok)
+PASS 320: next hand clears the winner look (0)
+PASS 320 win=split: champagne halo on each winner (3/3), WINNER pills 3
+PASS 320 win=split: winning five marked 5/5, others dimmed 6/6
+PASS 320 win=split: no visible "★ … 승리" line; screen-reader line kept (나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리)
+PASS 320 win=side: champagne halo on each winner (2/2), WINNER pills 2
+PASS 320 win=side: winning five marked 3/3, others dimmed 1/1
+PASS 320 win=side: no visible "★ … 승리" line; screen-reader line kept (VeryLongNickname_01 · 나 승리)
+PASS 360 my turn: every button ≥ 44 px where it can be tapped (ok)
+PASS 360 my turn: no two tappable areas overlap (ok)
+PASS 360: held header / action buttons do not move or resize (ok)
+PASS 360: history-toggle open/close moves no table element
+PASS 360: chat-toggle open/close moves no table element
+PASS 360: sound-toggle open/close moves no table element
+PASS 360: menu open moves no table element
+PASS 360: chip approvals only in the host section ({"approvalRows":1,"inPanel":1,"inviteIcons":1})
+PASS 360: invite symbol shown once (on the share button, not the heading) (1)
+PASS 360: held menu button does not move (ok)
+PASS 360: held sheet button (닫기) does not move (ok)
+PASS 360: menu close moves no table element
+PASS 360 raise open: the whole drawn pot is tappable and never under the sheet ({"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null})
+PASS 360 win=single: champagne halo on each winner (1/1), WINNER pills 1
+PASS 360 win=single: winning five marked 5/5, others dimmed 2/2
+PASS 360 win=single: no visible "★ … 승리" line; screen-reader line kept (아주긴닉네임플레이어 승리)
+PASS 360 showdown: buttons ≥ 44 px and no overlapping tappable areas (ok)
+PASS 360: next hand clears the winner look (0)
+PASS 360 win=split: champagne halo on each winner (3/3), WINNER pills 3
+PASS 360 win=split: winning five marked 5/5, others dimmed 6/6
+PASS 360 win=split: no visible "★ … 승리" line; screen-reader line kept (나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리)
+PASS 360 win=side: champagne halo on each winner (2/2), WINNER pills 2
+PASS 360 win=side: winning five marked 3/3, others dimmed 1/1
+PASS 360 win=side: no visible "★ … 승리" line; screen-reader line kept (VeryLongNickname_01 · 나 승리)
+PASS 375 my turn: every button ≥ 44 px where it can be tapped (ok)
+PASS 375 my turn: no two tappable areas overlap (ok)
+PASS 375: held header / action buttons do not move or resize (ok)
+PASS 375: history-toggle open/close moves no table element
+PASS 375: chat-toggle open/close moves no table element
+PASS 375: sound-toggle open/close moves no table element
+PASS 375: menu open moves no table element
+PASS 375: chip approvals only in the host section ({"approvalRows":1,"inPanel":1,"inviteIcons":1})
+PASS 375: invite symbol shown once (on the share button, not the heading) (1)
+PASS 375: held menu button does not move (ok)
+PASS 375: held sheet button (닫기) does not move (ok)
+PASS 375: menu close moves no table element
+PASS 375 raise open: the whole drawn pot is tappable and never under the sheet ({"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null})
+PASS 375 win=single: champagne halo on each winner (1/1), WINNER pills 1
+PASS 375 win=single: winning five marked 5/5, others dimmed 2/2
+PASS 375 win=single: no visible "★ … 승리" line; screen-reader line kept (아주긴닉네임플레이어 승리)
+PASS 375 showdown: buttons ≥ 44 px and no overlapping tappable areas (ok)
+PASS 375: next hand clears the winner look (0)
+PASS 375 win=split: champagne halo on each winner (3/3), WINNER pills 3
+PASS 375 win=split: winning five marked 5/5, others dimmed 6/6
+PASS 375 win=split: no visible "★ … 승리" line; screen-reader line kept (나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리)
+PASS 375 win=side: champagne halo on each winner (2/2), WINNER pills 2
+PASS 375 win=side: winning five marked 3/3, others dimmed 1/1
+PASS 375 win=side: no visible "★ … 승리" line; screen-reader line kept (VeryLongNickname_01 · 나 승리)
+PASS 390 my turn: every button ≥ 44 px where it can be tapped (ok)
+PASS 390 my turn: no two tappable areas overlap (ok)
+PASS 390: held header / action buttons do not move or resize (ok)
+PASS 390: history-toggle open/close moves no table element
+PASS 390: chat-toggle open/close moves no table element
+PASS 390: sound-toggle open/close moves no table element
+PASS 390: menu open moves no table element
+PASS 390: chip approvals only in the host section ({"approvalRows":1,"inPanel":1,"inviteIcons":1})
+PASS 390: invite symbol shown once (on the share button, not the heading) (1)
+PASS 390: held menu button does not move (ok)
+PASS 390: held sheet button (닫기) does not move (ok)
+PASS 390: menu close moves no table element
+PASS 390 raise open: the whole drawn pot is tappable and never under the sheet ({"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null})
+PASS 390 win=single: champagne halo on each winner (1/1), WINNER pills 1
+PASS 390 win=single: winning five marked 5/5, others dimmed 2/2
+PASS 390 win=single: no visible "★ … 승리" line; screen-reader line kept (아주긴닉네임플레이어 승리)
+PASS 390 showdown: buttons ≥ 44 px and no overlapping tappable areas (ok)
+PASS 390: next hand clears the winner look (0)
+PASS 390 win=split: champagne halo on each winner (3/3), WINNER pills 3
+PASS 390 win=split: winning five marked 5/5, others dimmed 6/6
+PASS 390 win=split: no visible "★ … 승리" line; screen-reader line kept (나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리)
+PASS 390 win=side: champagne halo on each winner (2/2), WINNER pills 2
+PASS 390 win=side: winning five marked 3/3, others dimmed 1/1
+PASS 390 win=side: no visible "★ … 승리" line; screen-reader line kept (VeryLongNickname_01 · 나 승리)
+PASS 390 reduce motion: no running table animation (0); turn still marked (2 glow layers)
+PASS 390 reduce motion: winner halo and winning five still shown (1,5)
+PASS 1440 my turn: every button ≥ 44 px where it can be tapped (ok)
+PASS 1440 my turn: no two tappable areas overlap (ok)
+PASS 1440: held header / action buttons do not move or resize (ok)
+PASS 1440: history-toggle open/close moves no table element
+PASS 1440: chat-toggle open/close moves no table element
+PASS 1440: sound-toggle open/close moves no table element
+PASS 1440: menu open moves no table element
+PASS 1440: chip approvals only in the host section ({"approvalRows":1,"inPanel":1,"inviteIcons":1})
+PASS 1440: invite symbol shown once (on the share button, not the heading) (1)
+PASS 1440: held menu button does not move (ok)
+PASS 1440: held sheet button (닫기) does not move (ok)
+PASS 1440: menu close moves no table element
+PASS 1440 raise open: the whole drawn pot is tappable and never under the sheet ({"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null})
+PASS 1440 win=single: champagne halo on each winner (1/1), WINNER pills 1
+PASS 1440 win=single: winning five marked 5/5, others dimmed 2/2
+PASS 1440 win=single: no visible "★ … 승리" line; screen-reader line kept (아주긴닉네임플레이어 승리)
+PASS 1440 showdown: buttons ≥ 44 px and no overlapping tappable areas (ok)
+PASS 1440: next hand clears the winner look (0)
+PASS 1440 win=split: champagne halo on each winner (3/3), WINNER pills 3
+PASS 1440 win=split: winning five marked 5/5, others dimmed 6/6
+PASS 1440 win=split: no visible "★ … 승리" line; screen-reader line kept (나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리)
+PASS 1440 win=side: champagne halo on each winner (2/2), WINNER pills 2
+PASS 1440 win=side: winning five marked 3/3, others dimmed 1/1
+PASS 1440 win=side: no visible "★ … 승리" line; screen-reader line kept (VeryLongNickname_01 · 나 승리)
+PASS 1440 reduce motion: no running table animation (0); turn still marked (2 glow layers)
+PASS 1440 reduce motion: winner halo and winning five still shown (1,5)
+PASS landscape 844×390 6p: the action bar is on screen and my cards can be scrolled fully into view ({"inView":true,"tap":true,"n":2})
+PASS landscape 844×390 10p: the action bar is on screen and my cards can be scrolled fully into view ({"inView":true,"tap":true,"n":2})
+PASS landscape 932×430 6p: the action bar is on screen and my cards can be scrolled fully into view ({"inView":true,"tap":true,"n":2})
+PASS page errors: 0
+INFO 320 my turn: 17 buttons · under 44 px: none · overlapping tappable areas: none · partly scrolled away: 내 이모티콘(120×25 of 120×51)
+INFO 320 held buttons that moved: none
+INFO 320 text: 닉네임 11px/16.3:1 · 보유 칩 10px/11.7:1 · 베팅 금액 10px/17.5:1 · 팟 14px/12.3:1 · 상태 표시 10px/7.3:1 · 핸드 족보 12px/12.3:1 · 액션 버튼 11px/16.7:1 · 상단 상태 13px/1.1:1
+INFO 320 menu: under 44 px: none · overlapping: none
+INFO 320 rebuy form buttons: 닫기 103×44, 칩 추가하기 103×44
+INFO 320 raise open: pot taps {"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null}
+INFO 320 win=single: {"halos":1,"used":5,"dim":2,"pills":1,"star":false,"announce":"아주긴닉네임플레이어 승리"}
+INFO 320 showdown: under 44 px: none · overlapping: none
+INFO 320 win=split: {"halos":3,"used":5,"dim":6,"pills":3,"star":false,"announce":"나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리"}
+INFO 320 win=side: {"halos":2,"used":3,"dim":1,"pills":2,"star":false,"announce":"VeryLongNickname_01 · 나 승리"}
+INFO 360 my turn: 17 buttons · under 44 px: none · overlapping tappable areas: none · partly scrolled away: none
+INFO 360 held buttons that moved: none
+INFO 360 text: 닉네임 11px/16.3:1 · 보유 칩 12px/11.7:1 · 베팅 금액 10px/17.5:1 · 팟 14px/12.3:1 · 상태 표시 10px/7.3:1 · 핸드 족보 12px/12.3:1 · 액션 버튼 11px/16.7:1 · 상단 상태 13px/1.1:1
+INFO 360 menu: under 44 px: none · overlapping: none
+INFO 360 rebuy form buttons: 닫기 120×44, 칩 추가하기 120×44
+INFO 360 raise open: pot taps {"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null}
+INFO 360 win=single: {"halos":1,"used":5,"dim":2,"pills":1,"star":false,"announce":"아주긴닉네임플레이어 승리"}
+INFO 360 showdown: under 44 px: none · overlapping: none
+INFO 360 win=split: {"halos":3,"used":5,"dim":6,"pills":3,"star":false,"announce":"나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리"}
+INFO 360 win=side: {"halos":2,"used":3,"dim":1,"pills":2,"star":false,"announce":"VeryLongNickname_01 · 나 승리"}
+INFO 375 my turn: 17 buttons · under 44 px: none · overlapping tappable areas: none · partly scrolled away: none
+INFO 375 held buttons that moved: none
+INFO 375 text: 닉네임 11px/16.3:1 · 보유 칩 11px/11.7:1 · 베팅 금액 10px/17.5:1 · 팟 14px/12.3:1 · 상태 표시 10px/7.3:1 · 핸드 족보 12px/12.3:1 · 액션 버튼 11px/16.7:1 · 상단 상태 13px/1.1:1
+INFO 375 menu: under 44 px: none · overlapping: none
+INFO 375 rebuy form buttons: 닫기 127×44, 칩 추가하기 127×44
+INFO 375 raise open: pot taps {"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null}
+INFO 375 win=single: {"halos":1,"used":5,"dim":2,"pills":1,"star":false,"announce":"아주긴닉네임플레이어 승리"}
+INFO 375 showdown: under 44 px: none · overlapping: none
+INFO 375 win=split: {"halos":3,"used":5,"dim":6,"pills":3,"star":false,"announce":"나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리"}
+INFO 375 win=side: {"halos":2,"used":3,"dim":1,"pills":2,"star":false,"announce":"VeryLongNickname_01 · 나 승리"}
+INFO 390 my turn: 17 buttons · under 44 px: none · overlapping tappable areas: none · partly scrolled away: none
+INFO 390 held buttons that moved: none
+INFO 390 text: 닉네임 11px/16.3:1 · 보유 칩 12px/11.7:1 · 베팅 금액 11px/17.5:1 · 팟 14px/12.3:1 · 상태 표시 10px/7.3:1 · 핸드 족보 12px/12.3:1 · 액션 버튼 11px/16.7:1 · 상단 상태 13px/1.1:1
+INFO 390 menu: under 44 px: none · overlapping: none
+INFO 390 rebuy form buttons: 닫기 133×44, 칩 추가하기 133×44
+INFO 390 raise open: pot taps {"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null}
+INFO 390 win=single: {"halos":1,"used":5,"dim":2,"pills":1,"star":false,"announce":"아주긴닉네임플레이어 승리"}
+INFO 390 showdown: under 44 px: none · overlapping: none
+INFO 390 win=split: {"halos":3,"used":5,"dim":6,"pills":3,"star":false,"announce":"나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리"}
+INFO 390 win=side: {"halos":2,"used":3,"dim":1,"pills":2,"star":false,"announce":"VeryLongNickname_01 · 나 승리"}
+INFO 1440 my turn: 17 buttons · under 44 px: none · overlapping tappable areas: none · partly scrolled away: none
+INFO 1440 held buttons that moved: none
+INFO 1440 text: 닉네임 12px/16.3:1 · 보유 칩 12px/11.7:1 · 베팅 금액 11px/17.5:1 · 팟 14px/12.3:1 · 상태 표시 10px/7.3:1 · 핸드 족보 12px/12.3:1 · 액션 버튼 11px/16.7:1 · 상단 상태 13px/1.1:1
+INFO 1440 menu: under 44 px: none · overlapping: none
+INFO 1440 rebuy form buttons: 닫기 146×44, 칩 추가하기 146×44
+INFO 1440 raise open: pot taps {"centre":"팟 상세 정보","top":"팟 상세 정보","bottom":"팟 상세 정보","pillUnderSheet":false,"below":null}
+INFO 1440 win=single: {"halos":1,"used":5,"dim":2,"pills":1,"star":false,"announce":"아주긴닉네임플레이어 승리"}
+INFO 1440 showdown: under 44 px: none · overlapping: none
+INFO 1440 win=split: {"halos":3,"used":5,"dim":6,"pills":3,"star":false,"announce":"나 · 아주긴닉네임플레이어 · VeryLongNickname_01 승리"}
+INFO 1440 win=side: {"halos":2,"used":3,"dim":1,"pills":2,"star":false,"announce":"VeryLongNickname_01 · 나 승리"}
+INFO landscape 844×390 6p: action bar on screen true, table scrolls true, my cards top 409px before scrolling, after scrolling in view true / tappable true
+INFO landscape 844×390 10p: action bar on screen true, table scrolls true, my cards top 409px before scrolling, after scrolling in view true / tappable true
+INFO landscape 932×430 6p: action bar on screen true, table scrolls true, my cards top 409px before scrolling, after scrolling in view true / tappable true
+INGAME UX [run] 128/128 passed → .qa-web\ingame-ux\run

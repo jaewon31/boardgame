@@ -91,16 +91,19 @@ function load(file, time, runtime, extra = {}) {
 // ---- useGameAudio ---------------------------------------------------------------------------------------------
 function audioHarness() {
   const time = fakeTime(), runtime = hookRuntime(time), players = [];
-  const audio = { setAudioModeAsync: async () => {}, useAudioPlayer(source) { return runtime.react.useMemo(() => {
+  const audio = { setAudioModeAsync: async () => {}, createAudioPlayer(source) { return (() => {
     const listeners = new Set();
     const p = { source, isLoaded: true, volume: 0, plays: 0, get currentStatus() { return { isLoaded: true }; }, pause() {}, seekTo: () => Promise.resolve(), play() { this.plays++; },
-      addListener(_e, fn) { listeners.add(fn); return { remove() { listeners.delete(fn); } }; }, finish() { for (const fn of [...listeners]) fn({ didJustFinish: true }); } };
-    players.push(p); return p; }, []); } };
+      addListener(_e, fn) { listeners.add(fn); return { remove() { listeners.delete(fn); } }; }, finish() { for (const fn of [...listeners]) fn({ didJustFinish: true }); }, release() {} };
+    players.push(p); return p; })(); } };
   const storage = { getItemAsync: async () => null, setItemAsync: async () => {} };
-  const { useGameAudio } = load('hooks/useGameAudio.ts', time, runtime, { 'expo-audio': audio, '../services/settingsStorage': storage });
+  // 7-2-2 R722-02: players are created staged (first-hand sounds first); the real pool tags each with its sound.
+  const Pool = require(path.join(root, 'apps/mobile/src/services/audioPlayers.ts'));
+  class TaggedPool extends Pool.AudioPlayerPool { constructor(create, options) { super(sound => Object.assign(create(sound), { sound }), options); } }
+  const { useGameAudio } = load('hooks/useGameAudio.ts', time, runtime, { 'expo-audio': audio, '../services/settingsStorage': storage, '../services/audioPlayers': { ...Pool, AudioPlayerPool: TaggedPool } });
   const props = { hand: null, connected: true, nextHandAt: undefined };
   runtime.mount(() => useGameAudio(props.hand, 'a', props.connected, props.nextHandAt));
-  const sound = name => players[['deal', 'check', 'call', 'bet', 'raise', 'fold', 'flopReveal', 'turnReveal', 'riverReveal', 'potCollect', 'victory', 'myTurn', 'warning', 'shuffle', 'allIn', 'cardShow'].indexOf(name)];
+  const sound = name => players.find(p => p.sound === name);
   return { time, runtime, players, sound, set(next) { Object.assign(props, next); runtime.rerender(); } };
 }
 /** Advances in 50 ms steps and lets promises settle in between (the scheduler starts sounds after an async seek). */
@@ -108,14 +111,16 @@ async function play(h, ms) { for (let t = 0; t < ms; t += 50) { h.time.advance(M
 const handFor = (now, extra = {}) => ({ id: 'h1', number: 1, revision: 1, street: 'preflop', board: [], players: [], payouts: [], actorId: 'a', deadline: now + 8000,
   legal: { canCheck: true, callAmount: 0, canRaise: false, canAllIn: false, minRaiseTo: 0, maxRaiseTo: 0 }, ...extra });
 
-test('FT-BUG-029 audio hook without a hand: no re-render over 10 s and no clock timer (only the 16 ms playback tick)', async () => {
+// 7-2-2 (FT-BUG-030): the 16 ms playback tick now runs only while a sound is queued or playing, so the interval
+// expectations below no longer include it when nothing plays (they were [16] / [16, 250] in 7-2-1).
+test('FT-BUG-029 audio hook without a hand: no re-render over 10 s and no timer at all (7-2-2: no idle playback tick)', async () => {
   const h = audioHarness();
   await h.runtime.flush();
   const before = h.runtime.renders;
   h.time.advance(10_000);
   await h.runtime.flush();
   assert.equal(h.runtime.renders - before, 0, 'idle home must not re-render');
-  assert.deepEqual(h.time.intervals(), [16]);
+  assert.deepEqual(h.time.intervals(), []);
   h.runtime.unmount();
   assert.equal(h.time.pending(), 0, 'no timer left after unmount');
   assert.equal(h.runtime.subscriptions.size, 0, 'no AppState subscription left');
@@ -129,7 +134,7 @@ test('FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, 
   await h.runtime.flush();
   assert.equal(h.sound('myTurn').plays, 1);
   h.sound('deal').finish(); h.sound('myTurn').finish(); // real playback ends; an unfinished sound is reported as an error
-  assert.deepEqual(h.time.intervals(), [16, 250], 'clock runs while a hand is shown');
+  assert.deepEqual(h.time.intervals(), [250], 'clock runs while a hand is shown (no playback tick once the sounds ended)');
   const renders = h.runtime.renders;
   await play(h, 2_900);
   assert.equal(h.sound('warning').plays, 0, 'not before 5 s left');
@@ -140,7 +145,7 @@ test('FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, 
   assert.equal(h.sound('warning').plays, 1, 'once per turn');
   assert.equal(h.runtime.renders - renders, 0, 'the 250 ms clock itself never re-renders');
   h.set({ hand: null });
-  assert.deepEqual(h.time.intervals(), [16], 'clock stops when the hand is gone');
+  assert.deepEqual(h.time.intervals(), [], 'clock stops when the hand is gone');
   h.runtime.unmount();
   assert.equal(h.time.pending(), 0);
 });
@@ -152,10 +157,10 @@ test('FT-BUG-029 background pauses the audio clock; the foreground restarts it w
   h.set({ hand: handFor(h.time.now) });
   await h.runtime.flush();
   h.runtime.appState('background');
-  assert.deepEqual(h.time.intervals(), [16], 'no clock in the background');
+  assert.deepEqual(h.time.intervals(), [], 'no clock (and no playback tick) in the background');
   await play(h, 4_000);
   h.runtime.appState('active');
-  assert.deepEqual(h.time.intervals(), [16, 250], 'clock back in the foreground');
+  assert.deepEqual(h.time.intervals(), [250], 'clock back in the foreground');
   await play(h, 1_000);
   assert.equal(h.sound('warning').plays, 0, 'restoring from the background is silent (existing policy)');
   h.runtime.unmount();

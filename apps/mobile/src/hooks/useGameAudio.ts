@@ -1,36 +1,74 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as settingsStorage from '../services/settingsStorage';
 import type { HoldemView } from '@boardgame/shared';
 import { SoundEvents } from '../services/soundEvents';
 import { CardPresentation } from '../services/cardPresentation';
 import { AudioScheduler } from '../services/audioScheduler';
+import { AudioPlayerPool, FIRST_SOUNDS } from '../services/audioPlayers';
 import { boardFrameTracker, gameTiming, handRef } from '../services/gameTiming';
 import { defaultSoundGains, readSoundGains, DEFAULT_MASTER_LEVEL, playerGain, type GameSound } from '../services/soundCatalog';
 
-export function useGameAudio(hand: HoldemView | null, playerId: string | null, connected: boolean, nextHandAt?: number | null) {
-  // User-provided replacements; other effects retain their original assets.
-  const deal = useAudioPlayer(require('../../assets/audio/deal-user.wav'));
-  const check = useAudioPlayer(require('../../assets/audio/check-user.wav'));
-  const call = useAudioPlayer(require('../../assets/audio/bet-user.wav'));
-  const bet = useAudioPlayer(require('../../assets/audio/bet-user.wav'));
-  const raise = useAudioPlayer(require('../../assets/audio/raise-user.wav'));
-  const fold = useAudioPlayer(require('../../assets/audio/cards-fold.wav'));
-  const flopReveal = useAudioPlayer(require('../../assets/audio/deal-user.wav'));
-  const turnReveal = useAudioPlayer(require('../../assets/audio/deal-user.wav'));
-  const riverReveal = useAudioPlayer(require('../../assets/audio/deal-user.wav'));
-  const potCollect = useAudioPlayer(require('../../assets/audio/pot-collect.wav'));
-  const victory = useAudioPlayer(require('../../assets/audio/win.wav'));
+// User-provided replacements; other effects retain their original assets. One player per sound (lanes play independently).
+const SOURCES: Record<GameSound, number> = {
+  deal: require('../../assets/audio/deal-user.wav'),
+  check: require('../../assets/audio/check-user.wav'),
+  call: require('../../assets/audio/bet-user.wav'),
+  bet: require('../../assets/audio/bet-user.wav'),
+  raise: require('../../assets/audio/raise-user.wav'),
+  fold: require('../../assets/audio/cards-fold.wav'),
+  flopReveal: require('../../assets/audio/deal-user.wav'),
+  turnReveal: require('../../assets/audio/deal-user.wav'),
+  riverReveal: require('../../assets/audio/deal-user.wav'),
+  potCollect: require('../../assets/audio/pot-collect.wav'),
+  victory: require('../../assets/audio/win.wav'),
   // Historical filename turn.wav is exclusively the MY TURN notification.
-  const myTurn = useAudioPlayer(require('../../assets/audio/turn.wav'));
-  const warning = useAudioPlayer(require('../../assets/audio/warning.wav'));
-  const shuffle = useAudioPlayer(require('../../assets/audio/shuffle-user.wav'));
-  const allIn = useAudioPlayer(require('../../assets/audio/allin-user.wav'));
-  // FT-UI-026 card show: the existing card sound (created last so the earlier players keep their order).
-  const cardShow = useAudioPlayer(require('../../assets/audio/deal-user.wav'));
-  const players = useMemo(() => ({ deal, check, call, bet, raise, fold, flopReveal, turnReveal, riverReveal, cardShow, potCollect, victory, myTurn, warning, shuffle, allIn }),
-    [deal, check, call, bet, raise, fold, flopReveal, turnReveal, riverReveal, cardShow, potCollect, victory, myTurn, warning, shuffle, allIn]);
+  myTurn: require('../../assets/audio/turn.wav'),
+  warning: require('../../assets/audio/warning.wav'),
+  shuffle: require('../../assets/audio/shuffle-user.wav'),
+  allIn: require('../../assets/audio/allin-user.wav'),
+  // FT-UI-026 card show: the existing card sound.
+  cardShow: require('../../assets/audio/deal-user.wav'),
+};
+
+/**
+ * `inRoom`: the account is in a room (waiting room or game, also while the home screen is shown over it).
+ * `accountId`: the signed-in account; a change (logout, another account) releases the players.
+ * 7-2-2 (FT-BUG-030): no sound player exists at app start (login, home, friends, records). The 16 players are created
+ * for the account's first room with sound on, and then kept: leaving and re-entering a room reuses them, because a
+ * re-created player downloads and decodes its asset again (measured on the web: all 16 files, 1.2 MB, per room
+ * entry). They are released on an account change and on unmount. A sound requested without its player (a preview
+ * outside a room) creates only that player, at once.
+ * R722-02/03: preparation starts when the user asks to create or join a room (`prepareRoom`, called by the app with
+ * the request; nothing is created at that moment, the first player follows in the next task) so the players load
+ * during the request. A room shown without such a request (restored room, reconnect, a hand already in progress) or
+ * before the staged creation reached them creates the first-hand sounds (deal, my turn) at once and the rest one per
+ * task, never all 16 in one layout effect. Muting, leaving the room, an account change and unmount stop a staged
+ * preparation; players already created stay (released only on an account change and unmount).
+ * R722-01: a player that cannot be created never reaches React or the game screen (see AudioPlayerPool.get).
+ * `entering` (R722-R2-01): an entry request is in flight (the app's room status is connecting/reconnecting). A
+ * preparation started by `prepareRoom` belongs to that request: when the request ends without a room (refused code,
+ * error, the user's cancel, or a request the room client did not start) the remaining staged creations stop at that
+ * moment; players already created stay for the account. A room that appears takes the preparation over (it then
+ * stops on leaving, mute, account change or unmount as above). Only the current state is read, so a late reply of
+ * an earlier request cannot stop a newer one unless it really ends the request in flight.
+ */
+/** "Name: message" of a thrown value (also from another realm), at most 160 characters. */
+function describeError(error: unknown) {
+  const e = error as { name?: unknown; message?: unknown } | null;
+  return e && typeof e === 'object' && typeof e.message === 'string' ? `${String(e.name ?? 'Error')}: ${e.message}`.slice(0, 160) : typeof error;
+}
+export function useGameAudio(hand: HoldemView | null, playerId: string | null, connected: boolean, nextHandAt?: number | null,
+  inRoom = false, accountId: string | null = null, entering = false) {
+  const pool = useMemo(() => new AudioPlayerPool<AudioPlayer>(sound => createAudioPlayer(SOURCES[sound]), {
+    clock: () => performance.now(),
+    defer: fn => { const id = setTimeout(fn, 0); return () => clearTimeout(id); },
+    // Once per failure streak (not per retry). Sound name and error type and message only: no account or hand data.
+    failed: (sound, error) => console.warn(JSON.stringify({ event: 'game_audio', phase: 'create_failed', sound,
+      error: describeError(error) })),
+    recovered: (sound, attempts) => console.info(JSON.stringify({ event: 'game_audio', phase: 'create_recovered', sound, attempts })),
+  }), []);
   const [level, setLevelState] = useState(DEFAULT_MASTER_LEVEL), [muted, setMutedState] = useState(false);
   const [gameEnabled, setGameEnabledState] = useState(true);
   const [gains, setGains] = useState({ ...defaultSoundGains });
@@ -60,10 +98,13 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   const gate = useRef({ loaded, ready, muted, gameEnabled, level, connected, previewOpen });
   gate.current = { loaded, ready, muted, gameEnabled, level, connected, previewOpen };
   const scheduler = useMemo(() => new AudioScheduler({
-    player: sound => players[sound],
+    player: sound => pool.get(sound),
     gain: sound => playerGain(mix.current.level, mix.current.gains[sound]),
     onEnd: (sound, done, failed) => {
-      const sub = players[sound].addListener('playbackStatusUpdate', status => {
+      const player = pool.get(sound);
+      // Called right after the scheduler obtained this player; missing only if it was released meanwhile.
+      if (!player) throw Error('player released');
+      const sub = player.addListener('playbackStatusUpdate', status => {
         if ((status as {error?: unknown}).error) failed?.();
         else if (status.didJustFinish) done();
       });
@@ -76,7 +117,8 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
     timing: gameTiming.enabled ? (event, detail) => gameTiming.record(event, { ...detail,
       sinceReceiptMs: gameTiming.sinceReceipt(typeof detail.handRef === 'string' ? detail.handRef : undefined,
         typeof detail.revision === 'number' ? detail.revision : Number(detail.cueKey)) }) : undefined,
-  }, () => performance.now()), [players]);
+  // 7-2-2: the 16 ms playback tick runs only while a cue is queued or playing (the scheduler starts and stops it).
+  }, () => performance.now(), { start: (tick, ms) => setInterval(tick, ms), stop: handle => clearInterval(handle as ReturnType<typeof setInterval>) }), [pool]);
   useEffect(() => {
     let live = true;
     void settingsStorage.getItemAsync('table-audio').then(raw => {
@@ -102,9 +144,10 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
       }
       setActive(state === 'active');
     });
-    const playbackTimer = setInterval(() => scheduler.tick(), 16);
-    return () => { sub.remove(); clearInterval(playbackTimer); scheduler.setEnabled(false); };
+    return () => { sub.remove(); scheduler.setEnabled(false); };
   }, [scheduler]);
+  // Unmount: no tick timer, queued cue or player is left behind.
+  useEffect(() => () => { scheduler.dispose(); pool.release(); }, [scheduler, pool]);
   useEffect(() => {
     if (!loaded) return;
     let live = true;
@@ -117,6 +160,32 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
     scheduler.setEnabled(loaded && ready && !muted && gameEnabled && level > 0 && active && (connected || previewOpen));
     scheduler.refreshVolumes();
   }, [scheduler, loaded, ready, muted, gameEnabled, level, gains, active, connected, previewOpen]);
+  // Account change (logout or another account): nothing of the previous session keeps playing or stays allocated.
+  // R722-R2-01: the entry request that owns a staged preparation (0 = none); a new request re-renders (requests).
+  const request = useRef(0), serial = useRef(0);
+  const [requests, setRequests] = useState(0);
+  const account = useRef(accountId);
+  useLayoutEffect(() => {
+    if (account.current === accountId) return;
+    account.current = accountId;
+    scheduler.cancel();
+    pool.release();
+    request.current = 0;
+  }, [pool, scheduler, accountId]);
+  // Before the presentation below, so a room's first snapshot already finds its players.
+  const needed = inRoom || !!hand, sounding = loaded && !muted && gameEnabled && level > 0;
+  useLayoutEffect(() => {
+    if (!needed || !sounding) return;
+    pool.prepare(FIRST_SOUNDS);
+    return () => pool.stopPreparing();
+  }, [pool, needed, sounding]);
+  // The request ended without a room: stop what it scheduled (the players it already created are kept).
+  useLayoutEffect(() => {
+    if (needed) { request.current = 0; return; }
+    if (entering || !request.current) return;
+    request.current = 0;
+    pool.stopPreparing();
+  }, [pool, needed, entering, requests]);
   useLayoutEffect(() => {
     if (!previewMode.current) scheduler.cancel();
   }, [scheduler, hand?.id, playerId]);
@@ -150,21 +219,22 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
     const clockTimer = setInterval(() => present.current(Date.now()), 250);
     return () => clearInterval(clockTimer);
   }, [showing, active]);
+  // Silence also stops a preparation started by an entry request (the room effect above covers a shown room).
   function setMuted(value: boolean) {
     gate.current.muted = value;
-    if (value) scheduler.setEnabled(false);
+    if (value) { scheduler.setEnabled(false); pool.stopPreparing(); }
     setMutedState(value);
   }
   function setGameEnabled(value: boolean) {
     gate.current.gameEnabled = value;
-    if (!value) scheduler.setEnabled(false);
+    if (!value) { scheduler.setEnabled(false); pool.stopPreparing(); }
     setGameEnabledState(value);
   }
   function setLevel(value: number) {
     if (!Number.isFinite(value)) return;
     const next = Math.max(0, Math.min(1, value));
     gate.current.level = next;
-    if (!next) scheduler.setEnabled(false);
+    if (!next) { scheduler.setEnabled(false); pool.stopPreparing(); }
     setLevelState(next);
   }
   function setSoundGain(sound: GameSound, value: number) {
@@ -177,7 +247,15 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
     setPreviewOpen(open);
   }, [scheduler]);
   const previews = useRef(0);
-  return { presentation, level, muted, gameEnabled, setGameEnabled, gains, loaded, error, setLevel, setMuted, setSoundGain, setPreviewMode,
+  /** Room create/join requested (R722-02): start loading the players now, staged, if the sound is on. */
+  const prepareRoom = useMemo(() => () => {
+    const current = gate.current;
+    if (!current.loaded || current.muted || !current.gameEnabled || current.level <= 0) return;
+    request.current = ++serial.current;
+    setRequests(serial.current);
+    pool.prepare(0);
+  }, [pool]);
+  return { prepareRoom, presentation, level, muted, gameEnabled, setGameEnabled, gains, loaded, error, setLevel, setMuted, setSoundGain, setPreviewMode,
     preview: (sound: GameSound = 'myTurn') => scheduler.preview({ id: `preview:${++previews.current}`, sound }) };
 }
 export type GameAudio = ReturnType<typeof useGameAudio>;

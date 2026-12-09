@@ -1,0 +1,21 @@
+{
+  "pass": true,
+  "failAttempts": [
+    0,
+    208,
+    1008,
+    4208,
+    17008,
+    47008
+  ],
+  "recoveryAt": 77008,
+  "recoveryDelay": 12000,
+  "cap": 30000,
+  "warnings": 2,
+  "recovered": 1,
+  "staged": {
+    "created": 1,
+    "released": 1,
+    "pending": 0
+  }
+}

@@ -8,7 +8,7 @@ const ts=require(require.resolve('typescript',{paths:[root]}));
 
 // Execute the actual hook and scheduler; only React/native/storage boundaries are stubbed.
 function harness(saved=null){
-  const slots=[],players=[],subscriptions=new Set(),timers=new Set(),writes=[];
+  const slots=[],players=[],subscriptions=new Set(),timers=new Set(),writes=[],later=[];
   let time=0;
   let cursor=0,dirty=false,effects=[],result,hand=null,connected=true;
   const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));
@@ -20,29 +20,38 @@ function harness(saved=null){
   };
   react.useLayoutEffect=react.useEffect;
   const native={AppState:{currentState:'active',addEventListener(_event,fn){subscriptions.add(fn);return {remove(){subscriptions.delete(fn);}};}}};
-  const audio={setAudioModeAsync:async()=>{},useAudioPlayer(source){return react.useMemo(()=>{
+  // 7-2-2: players come from createAudioPlayer (created when a room is entered); same stub player as before.
+  const audio={setAudioModeAsync:async()=>{},createAudioPlayer(source){return (()=>{
     const listeners=new Set();
     const p={source,isLoaded:true,ended:false,volume:0,plays:0,pauses:0,seek:null,
       get currentStatus(){return {isLoaded:this.isLoaded||this.ended};},
       pause(){this.pauses++;},seekTo(){return (this.seek?.()??Promise.resolve()).then(()=>{this.isLoaded=true;this.ended=false;});},play(){this.plays++;},
       addListener(_event,fn){listeners.add(fn);return {remove(){listeners.delete(fn);}};},
       finish(){this.isLoaded=false;this.ended=true;for(const fn of [...listeners])fn({didJustFinish:true});},
+      release(){this.released=true;},
     };players.push(p);return p;
-  },[]);}};
+  })();}};
   const file=path.join(root,'apps/mobile/src/hooks/useGameAudio.ts');
   const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   const exports={};
-  vm.runInNewContext(code,{exports,performance:{now:()=>time},Date,Promise,setInterval(fn){timers.add(fn);return fn;},clearInterval(fn){timers.delete(fn);},require(id){
+  // R722-02: staged player creation (one per task) runs on flush; players are tagged with their sound by the real pool.
+  const Pool=require(path.join(root,'apps/mobile/src/services/audioPlayers.ts'));
+  class TaggedPool extends Pool.AudioPlayerPool{constructor(create,options){super(sound=>Object.assign(create(sound),{sound}),options);}}
+  vm.runInNewContext(code,{exports,performance:{now:()=>time},Date,Promise,setInterval(fn){timers.add(fn);return fn;},clearInterval(fn){timers.delete(fn);},
+    setTimeout(fn){const t={fn};later.push(t);return t;},clearTimeout(t){if(t)t.fn=null;},require(id){
+    if(id==='../services/audioPlayers')return {...Pool,AudioPlayerPool:TaggedPool};
     if(id==='react')return react;if(id==='react-native')return native;if(id==='expo-audio')return audio;
     if(id==='../services/settingsStorage')return {getItemAsync:async()=>saved,setItemAsync:async(_key,value)=>{writes.push(JSON.parse(value));}};
     if(id.endsWith('.wav'))return id;
     if(id.startsWith('../services/'))return require(path.join(root,'apps/mobile/src/services',id.split('/').at(-1)+'.ts'));
     throw Error(id);
   }},{filename:file});
-  function render(){let limit=0;do{dirty=false;cursor=0;effects=[];result=exports.useGameAudio(hand,'a',connected);effects.forEach(fn=>fn());if(++limit>20)throw Error('Render loop');}while(dirty);return result;}
-  async function flush(){for(let i=0;i<10;i++){await Promise.resolve();if(dirty)render();}}
+  function render(){let limit=0;do{dirty=false;cursor=0;effects=[];result=exports.useGameAudio(hand,'a',connected,undefined,true);effects.forEach(fn=>fn());if(++limit>20)throw Error('Render loop');}while(dirty);return result;}
+  async function flush(){for(let i=0;i<10;i++){await Promise.resolve();if(dirty)render();while(later.length){const t=later.shift();t.fn?.();}if(dirty)render();}}
+  // Index = the historical one-player-per-sound declaration order the assertions below use.
+  const HISTORICAL=['deal','check','call','bet','raise','fold','flopReveal','turnReveal','riverReveal','potCollect','victory','myTurn','warning','shuffle','allIn','cardShow'];
   render();
-  return {players,writes,render,flush,get audio(){return result;},setHand(value){hand=value;render();},
+  return {get players(){return [...players].sort((a,b)=>HISTORICAL.indexOf(a.sound)-HISTORICAL.indexOf(b.sound));},writes,render,flush,get audio(){return result;},setHand(value){hand=value;render();},
     connect(value){connected=value;render();},tick(ms=400){time+=ms;timers.forEach(fn=>fn());render();},
     appState(value,renderNow=true){native.AppState.currentState=value;subscriptions.forEach(fn=>fn(value));if(renderNow)render();},
     dispose(){slots.forEach(s=>s?.cleanup?.());},

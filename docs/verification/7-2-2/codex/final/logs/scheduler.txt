@@ -1,0 +1,31 @@
+(node:31536) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-final/candidate/apps/mobile/src/services/audioScheduler.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-final\candidate\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ same event is played once, including re-enable and repeated snapshots (1.4518ms)
+✔ action, card, result and notice lanes never block each other; result yields briefly to the final action (0.2643ms)
+✔ mute/background/reconnect cancellation prevents pending seek from starting and serializes same voice (0.1824ms)
+✔ stale completion cannot end a newer playback (0.1832ms)
+✔ unloaded audio waits briefly, expired bursts drop and muted events are not replayed (0.2416ms)
+✔ seek rejection releases lane and reports a safe error; no raw error is forwarded (0.3142ms)
+✔ independent gains apply at actual play and update without restarting (0.2012ms)
+✔ missing native completion eventually releases lane without keeping pending sounds (0.1052ms)
+✔ Android STATE_ENDED direct isLoaded=false still allows replay from loaded currentStatus (0.1152ms)
+✔ an unavailable high-priority player must not block another ready sound (0.1602ms)
+✔ victory survives a previous effect plus pot collection in the same result update (0.1197ms)
+✔ asynchronous native volume setter must not cancel playback using its old getter value (0.1268ms)
+✔ shuffle can finish beyond five seconds, but its missing callback remains bounded (0.1115ms)
+✔ server window bounds shuffle, seeks to elapsed position and fades without a loop (0.1419ms)
+✔ hole sound uses pitch-corrected 1.5 speed while board sound keeps original pitch and speed (0.1246ms)
+✔ rapid actions never accumulate: each newer action stops the older one and nothing replays later (0.2078ms)
+✔ an action cue waiting for an unavailable voice is replaced by a newer action and dropped as stale (0.1507ms)
+✔ result order: pot, then victory, then shuffle; actions cannot cut result sounds (0.122ms)
+✔ FT-UI-026 flip: a new flip restarts the one still playing (one voice, no stacking) and never stops other sounds (0.1465ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.2046

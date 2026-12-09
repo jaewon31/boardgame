@@ -1,0 +1,136 @@
+Table Mate 7-2-2 — R722-R2-01 최종 독립 재검증
+최종 정리: 2026-12-09 KST / Codex
+
+R722-R2-01: PASS (이번 요청 수명 수정의 로컬 독립 검증)
+7-2-2 전체 마감 가능 여부: CONDITIONAL PASS
+R722-01 및 R722-03: 기존 PASS 유지
+FT-BUG-030: IMPLEMENTED 유지. VERIFIED 승격이나 사용자 승인 처리는 하지 않음.
+
+1. 기준·격리·변경 범위
+
+원본: C:\Users\<user>\Desktop\boardgame
+브랜치: feature/seat-management
+HEAD: cc40c81012a0f326afd2139224d4f84ba0daeb12
+대상: 작업 시작 시 최신 미커밋 작업 트리.
+격리 사본: 이 폴더 candidate/. 기존 HEAD archive에 현재 변경·미추적 파일을 복제.
+이전 비교본: ../audio-722-recheck/fixed 및 최초 정상 테스트의 ../audio-722-review/latest.
+
+이번 직전 검증 대비 제품 변경은 App의 entering 전달과 useGameAudio의 요청 수명 처리다. audioPlayers.ts, audioScheduler.ts, 기존 측정 도구, audio-hook.test.cjs, render-clock.test.cjs는 SHA-256 동일. 서버·공유 게임 규칙은 HEAD와 diff 없음. AGENTS.md도 이전과 동일.
+따라서 기존 R722-01 실패 격리/backoff, R722-03 첫 대기실 응답 결과는 유지하며 전체 성능·생성실패·로딩모형을 다시 실행하지 않았다.
+원본의 변경·미추적 파일256개(.agents/ 및007 SQL 포함) 시작/종료 해시 변경0. 결함 주입 후 candidate의 동일256개도 원복 확인0.
+원본 코드·문서 수정, 운영 접근, commit, push, 배포, 7-2-3 착수 없음. FT-BUG-029/027 VERIFIED 유지.
+근거: source-manifest.json, logs/preservation.json, unchanged-scope.json, final-source-status.txt.
+
+2. 요청 수명 구현 검토
+
+App.tsx:48~49는 connecting 또는 reconnecting을 entering으로 전달한다. 방 생성/코드 입장/초대 입장의 prepareRoom→room.enter 호출 순서는 유지된다.
+useGameAudio.ts:165~188,251~257:
+- prepareRoom은 증가하는 serial을 request.current와 requests state에 기록하고 pool.prepare(0)을 시작한다.
+- requests state 갱신이 새 commit/effect 실행을 보장한다. room client가 요청을 시작하지 않아 entering이 false 그대로여도 준비를 중단할 수 있다.
+- needed(방 또는 핸드 있음)이 우선: 요청 소유권을0으로 넘기고 정상 방 준비 effect가 계속 진행한다.
+- 방이 없고 entering=false이면 현재 요청을 종료하고 pool.stopPreparing. 이미 생성한 객체는 해제하지 않는다.
+- entering=true인 최신 요청은 계속 준비한다. 이전 렌더의 값을 캡처한 비동기 cleanup을 예약하지 않는다.
+- 계정 변경은 scheduler.cancel→pool.release→request.current=0. unmount의 기존 dispose/release 유지.
+
+요청 번호는 네트워크 응답의 requestId를 대조하는 용도가 아니다. 최신 준비 요청의 존재와 재렌더링을 관리한다. 이전 연결의 늦은 결과는 기존 RoomClient.ts의 generation guard가 먼저 무시한다. 그 뒤 hook은 현재 entering/needed를 기준으로 결정한다. 이 두 책임을 구분해 확인했다.
+
+3. 실제 App A/B/C/D 직접 검증
+
+Claude의 docs/verification/7-2-2/scripts/app-entry-r2.cjs와 이전 Codex app-lifecycle.cjs의 로컬 서버·WebSocket 지연·DOM observer 방식을 재사용했다.
+독립 실행본은 예약 준비 상태, 기존 media 요소 참조, 실제 게임 액션, 늦은 이전 연결 오류를 추가 관측하고 assertion을 넣었다. 제품 파일은 바꾸지 않고 테스트 번들에서 읽기용 probe만 노출했다.
+실행: node app-entry-independent.cjs candidate logs/app-entry-independent.json
+환경: Windows, Node24, 설치 Chrome headless, production React esbuild 실제 App.tsx, 로컬 메모리 서버/봇, 390x844. 외부 origin은 차단. autoplay 허용 옵션 사용.
+
+A. 잘못된 코드 ZZZZZZZZ
+- 실제 서버 거절 문구 표시 시 생성6개(444.4ms).
+- 이후3000ms 대기: 생성6,live6, 추가생성0, pool.preparing=false.
+- 남아 있던6개 media 요소 참조 모두 보존.
+- 유효 코드로 다시 입장: 부족한10개만 보충, 누적생성16/live16, 실제 UI 액션4회, play 호출25회.
+
+B. 연결 취소
+- create/join 전송을1500ms 지연하여 연결 중 구간 확보. 오디오 timer는 지연하지 않음.
+- 실제 '연결 취소' 버튼 클릭 시 생성0개(374.1ms).
+- 이후3000ms 대기: 생성0/live0, 추가생성0, pool.preparing=false.
+- 유효 코드로 입장: 총16개, 실제 UI 액션4회, play25회.
+
+C. 실패/취소 후 재입장
+- 위 A/B 모두 게임 화면 표시, 실제 액션/효과음 정상.
+- 각 실행 누적 네트워크 요청16회, 전송1,250,440bytes. 생성된 플레이어/asset을 다시 만들거나 추가 다운로드하는 현상 없음.
+- A의 기존6개 참조 보존은 실제 media 요소로, pool 객체 동일성은 신규 단위 테스트의 직접 참조 assertion으로 함께 확인.
+
+D1. 실패 직후 새 요청 및 늦은 이전 응답
+- 잘못된 코드 실패 직후 유효 요청 시작. 새 join 전송을300ms 지연해 겹치는 구간 확보.
+- 이전 socket에 ROOM_NOT_FOUND 오류 MessageEvent를 뒤늦게 주입.
+- 주입 전/후 entering=true, request=2 유지. 기존 RoomClient generation guard가 이전 연결 결과를 무시함.
+- 이후 정상 입장, 준비16개 완료, 실제 액션4회, play25회, 기존6개 참조 보존.
+
+D2. 연결 중 재탭 시도
+- 유효 join을800ms 지연하고 연결 중 입장 버튼 재탭을 시도. 정상 입장·준비16개·액션4회·play25회.
+- busy UI가 재탭을 차단할 수 있으므로 이 UI 시나리오만으로 prepareRoom이 두 번 호출됐다고 주장하지 않는다. 두 요청이 실제 발생하는 경쟁 조건은 아래 실제 React batching 및 단위 테스트에서 직접 검증했다.
+
+네 App 실행 모두 pageerror0. root unmount 후 audioLive0, intervals[], timeouts0, framesPending0.
+단순 생성 개수뿐 아니라 pool.preparing=false와 후속 실제 재생·액션을 확인했다.
+근거: prepare-app-check.cjs, app-entry-independent.cjs, logs/app-entry-independent.json/txt.
+
+4. 실제 React batching 직접 검증
+
+이전 Codex react-focus의 실제 React DOM/hook 번들을 재사용하되 과거 로딩·실패 행렬은 실행하지 않았다. 오디오 객체는 빠른 준비 모형, React는 실제 production React DOM이다. flushSync 안에서 여러 상태 변경과 prepare 요청을 묶어 한 commit으로 처리했다.
+
+- 요청을 시작하지 않음: prepareRoom만 호출, entering=false 유지 → 생성0, 준비중false.
+- 시작과 종료가 같은 commit: prepare→entering true→false → 생성0, 준비중false.
+- A 종료와 B 시작이 같은 commit: prepare A→true→false→prepare B→true → 최신 request2 유지, 총16개 준비. 방 진입 후 효과음1회.
+- 정상 방으로 인계: prepare→entering true→entering false/inRoom true → 총16개, 효과음1회. 요청 종료가 방 준비를 잘못 취소하지 않음.
+- 준비 요청과 계정 전환이 같은 commit: 이전 계정 예약 작업 취소, 생성0.
+
+다섯 조건 모두 pageerror0, unmount live0/preparing=false. 방 준비 인계 및 B 요청 완료 후 후속 효과음도 assertion으로 확인.
+실제 React의 비동기 타이머 관측과 별도로, 단위 테스트는 실패/취소 후 가상시간5초를 진행해 추가 생성시도0/pending0을 검사한다.
+근거: react-batching.cjs, logs/react-batching.json/txt.
+
+5. 신규·복원 테스트 검토
+
+audio-init의 신규 요청 수명 테스트는 이전의 '실패를 가정하고 끝까지 준비'하는 검사가 아니다.
+- request helper가 prepareRoom 호출과 entering=true를 전달.
+- 실패/취소는 entering=false를 실제로 전달하며, 준비 도중3개/7개 생성 후 중단 및5초 추가 경과를 검사.
+- 시작되지 않은 요청: entering을 변경하지 않고 commit을 발생시켜 중단 검사.
+- A실패→B시작, 연결 중 두 번째 요청, 방이 있는 상태의 reconnect 변화, 정상 입장 인계, 계정 변경/unmount/mute 검사.
+- 일반 harness는 layout/passive effect를 동일 방식으로 처리하므로 batching 증거는 그것만으로 확정하지 않고4절의 실제 React를 보완 실행했다.
+
+복원된 정상2개:
+- idle→재생→idle 및5회 재시작, check3회/call2회, background5회, 객체16개 유지, 구독/timer 정리.
+- 재생 중 unmount 시 timer/player/listener 정리.
+최초 정상본과 복원본의 assertion 포함19개 코드 줄을 추출해 대조:19/19 동일, 누락0. setup의 staged 준비 대기와 action helper 사용은 새 구현에 맞춘 것으로 확인. 직접 실행도 PASS.
+근거: logs/restored-assertions.json 및 compare-restored.cjs.
+
+6. 직접 실행 결과
+
+- npm run typecheck: mobile/server/shared PASS, exit0.
+- audio-init + audio-hook + render-clock:48/48 PASS. 결함 주입 원복 후48/48 재확인.
+- AudioScheduler 집중 검사:19/19 PASS.
+- 합계 직접 집중 단위 검사67개. 반복 실행을 추가 개수로 합산하지 않음.
+- 실제 App4경로, 실제 React batching5조건: 위 기록 및 assertion 통과.
+- git diff --check:exit0.
+
+독립 결함 주입(candidate에서만 실행, 각각 원복):
+1) 실패/취소와 준비 종료 연결 제거 → 신규 테스트4개 실패, 검출.
+2) 정상 방 준비 인계 guard 제거 → 신규 테스트2개 실패, 검출.
+3) 이전 요청 cleanup이 setTimeout으로 뒤늦게 새 준비를 중단하게 변경 → 신규 테스트2개 실패, 검출.
+세 번째는 이전 요청에 속한 cleanup이 최신 소유권을 보지 않고 실행되는 경쟁 결함이다. 연속 요청 및 실패 후 재입장 테스트가 실제 assertion 실패로 검출했다.
+문법 오류나 초기화 실패를 검출 성공으로 간주하지 않았다. 각 로그의 assertion 및 실패한 R722-R2-01 테스트를 확인했고 원복 후 정상 통과를 확인했다.
+근거: logs/typecheck.txt, audio-tests.txt, scheduler.txt, restored-tests.txt, mutations.json, mutation-0~2.txt, diff-check.txt.
+
+7. 재사용한 결과 및 반복하지 않은 범위
+
+Claude 보존 로그 mobile-tests-r2.txt에서225/225 PASS 확인. typecheck-r2.txt 및 app-entry-r2.json/txt 확인. mutation-results-r2.json은23종 모두 detected=true 확인. 이들은 재사용 결과이며 독립225개/23종 전수 재실행으로 표기하지 않는다.
+직전 검증에서 PASS한 생성 예외 격리/backoff, 첫 대기실 응답, 사운드 이벤트 정책은 관련 구현이 동일함을 확인해 유지한다.
+FT-BUG-029는 이번 render-clock 직접 검사 통과. 요청 발생 시 필요한 state 갱신은 추가됐지만 기존250ms 루트 렌더링을 되돌리는 변경은 없음.
+전체 ABBA, 첫 대기실 시간 측정, 전체 생성 실패 행렬, 전체 로딩 지연 모형, 서버514개, 엔진/정산 심층 검사, Expo export/E2E 전수 검사는 요청대로 반복하지 않음.
+
+8. 최종 판단과 남은 승인 대상
+
+이번 변경에서 새로운 기능 결함을 발견하지 못했다. R722-R2-01은 PASS로 판정한다. 기존 R722-01 및R722-03 PASS도 유지한다.
+7-2-2는 로컬 구현 검증 관점에서 CONDITIONAL PASS로 마감 검토가 가능하다. 단 다음 기존 잔존 위험은 사용자 승인 및 실기기 확인 범위로 남긴다:
+- 충분한 사전 준비 없는800ms 콜드 로딩에서500ms stale 제한으로 첫 효과음이 생략될 가능성.
+- 생성 실패 후 최대30초 backoff 동안 일부 효과음이 생략될 가능성.
+- iOS Safari 사용자 제스처/자동재생 및 iOS/Android 네이티브 실기기 재생·로딩·스피커 출력 미검증.
+이 위험만으로 요청 수명 수정의 판정을 FAIL로 처리하지 않았다. 이번 play는 코드/HTMLMediaElement 재생 이벤트 검증이며 실제 스피커 청취가 아니다.
+CONDITIONAL PASS는 FT-BUG-030 VERIFIED 승격이나 사용자 최종 승인을 대신하지 않는다. 원본 상태는 IMPLEMENTED 그대로다.

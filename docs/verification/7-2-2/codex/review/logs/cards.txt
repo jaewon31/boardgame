@@ -1,0 +1,37 @@
+✔ rendered table gives all players identical hole motion and hides pending board faces (74.5355ms)
+✔ PlayingCard runs 360/540ms motion, static restore does not animate, reduced motion stays static (11.9716ms)
+✔ chip breakdown is exact, largest first, and never invents chips (1.1218ms)
+✔ pile columns are capped for drawing but keep the real counts (0.2038ms)
+✔ classic cards: ivory face, upright corner index, red/black suits, shared navy back (21.4427ms)
+✔ adopted face = round 2 tuning + bolder index; round 1 kept for comparison (9.6204ms)
+✔ chips: one svg per pile, bounded nodes, labels only when large enough (10.6415ms)
+✔ four sound switches expose their states, preserve disabled preferences, and support reduced motion (49.3161ms)
+✔ engine: folded player shows, hides and shows again each card on its own; others never get a hidden card (2.74ms)
+✔ engine: winner without showdown can show / hide / show again (0.3694ms)
+✔ engine: two cards in one request are one event (one revision); a repeat changes nothing (0.4771ms)
+✔ engine: running hand, showdown winner and all-in cards cannot be hidden; the mucked loser and the legacy reveal can (2.1009ms)
+✔ engine: mucked showdown loser shows, hides and shows again each card; the review keeps what was shown (0.7651ms)
+✔ engine: checkpoints keep the table state; an older checkpoint shows every shown card (0.7924ms)
+✔ room: setShownCards is advertised, own cards only, settled hand only; spectators see the table state (287.6018ms)
+✔ room: fast show / hide sequences are applied in order; reconnect and spectators get the final state (16.1103ms)
+✔ room: rate cap and a late request for the previous hand (407.5289ms)
+✔ room: revealCards from an older client and setShownCards from a newer one agree (both directions) (141.1275ms)
+(node:52284) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-review/latest/apps/mobile/src/services/soundEvents.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ street-ending CHECK: the whole flop appears on receipt as one 360ms unit while CHECK and one flop sound play (1.9436ms)
+✔ one hole cue, 240ms, followed by one turn and one river card at 360ms, all shown on receipt (0.1523ms)
+✔ muted: identical card timing without any audio; restore shows the table statically (0.225ms)
+✔ slow seek never starts a late card sound; the card itself is already shown (0.2068ms)
+✔ rapid CHECKs before the turn: the turn card is shown on receipt and only the newest action is heard (0.3803ms)
+✔ rapid CHECK/CALL/RAISE/ALL-IN snapshots retain event identity and never double all-in (0.1508ms)
+✔ out-of-order hands do not reset or replay presentation state (0.0894ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1038.4371

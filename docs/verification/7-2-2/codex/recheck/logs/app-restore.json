@@ -1,0 +1,273 @@
+[
+  {
+    "kind": "midjoin-and-app-reload",
+    "first": {
+      "audio": {
+        "created": 16,
+        "live": 16,
+        "loads": 16,
+        "errors": 0,
+        "firstCreatedAtMs": 181.3,
+        "readyMs": {
+          "n": 16,
+          "max": 236.7
+        },
+        "plays": 1,
+        "playing": 1,
+        "playedUnloaded": 0,
+        "playToPlayingMs": [
+          77.8
+        ],
+        "wsToPlayMs": [
+          32.8
+        ],
+        "sounds": [
+          "bet-user.wav"
+        ],
+        "firstPlay": {
+          "src": "bet-user.wav",
+          "sinceWsMs": 32.8,
+          "playingMs": 77.8,
+          "loaded": true
+        }
+      },
+      "attempts": [
+        {
+          "src": "deal-user.wav",
+          "at": 192
+        },
+        {
+          "src": "turn.wav",
+          "at": 202
+        },
+        {
+          "src": "check-user.wav",
+          "at": 202.5
+        },
+        {
+          "src": "bet-user.wav",
+          "at": 204.70000000298023
+        },
+        {
+          "src": "bet-user.wav",
+          "at": 205.70000000298023
+        },
+        {
+          "src": "raise-user.wav",
+          "at": 226.80000001192093
+        },
+        {
+          "src": "cards-fold.wav",
+          "at": 237.6000000089407
+        },
+        {
+          "src": "allin-user.wav",
+          "at": 284.40000000596046
+        },
+        {
+          "src": "warning.wav",
+          "at": 299
+        },
+        {
+          "src": "deal-user.wav",
+          "at": 309.70000000298023
+        },
+        {
+          "src": "deal-user.wav",
+          "at": 393.30000001192093
+        },
+        {
+          "src": "deal-user.wav",
+          "at": 402.5
+        },
+        {
+          "src": "deal-user.wav",
+          "at": 406.70000000298023
+        },
+        {
+          "src": "pot-collect.wav",
+          "at": 411.1000000089407
+        },
+        {
+          "src": "win.wav",
+          "at": 415.6000000089407
+        },
+        {
+          "src": "shuffle-user.wav",
+          "at": 419.90000000596046
+        }
+      ],
+      "timers": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "prep": [
+        {
+          "kind": "request",
+          "before": 0,
+          "at": 191.30000001192093
+        },
+        {
+          "kind": "request-return",
+          "after": 0,
+          "at": 191.30000001192093
+        },
+        {
+          "kind": "fallback",
+          "before": 7,
+          "at": 273.5
+        },
+        {
+          "kind": "fallback-return",
+          "after": 7,
+          "at": 273.5
+        }
+      ],
+      "cancel": null,
+      "errorMark": null
+    },
+    "restored": {
+      "audio": {
+        "created": 16,
+        "live": 16,
+        "loads": 16,
+        "errors": 0,
+        "firstCreatedAtMs": 120.1,
+        "readyMs": {
+          "n": 16,
+          "max": 129
+        },
+        "plays": 3,
+        "playing": 1,
+        "playedUnloaded": 1,
+        "playToPlayingMs": [
+          41.3
+        ],
+        "wsToPlayMs": [
+          30.4,
+          17,
+          17.2
+        ],
+        "sounds": [
+          "bet-user.wav",
+          "check-user.wav",
+          "deal-user.wav"
+        ],
+        "firstPlay": {
+          "src": "bet-user.wav",
+          "sinceWsMs": 30.4,
+          "playingMs": 41.3,
+          "loaded": false
+        }
+      },
+      "attempts": [
+        {
+          "src": "deal-user.wav",
+          "at": 145.09999999403954
+        },
+        {
+          "src": "turn.wav",
+          "at": 145.09999999403954
+        },
+        {
+          "src": "check-user.wav",
+          "at": 149.5
+        },
+        {
+          "src": "bet-user.wav",
+          "at": 151.79999999701977
+        },
+        {
+          "src": "bet-user.wav",
+          "at": 192
+        },
+        {
+          "src": "raise-user.wav",
+          "at": 201.8999999910593
+        },
+        {
+          "src": "cards-fold.wav",
+          "at": 239.8999999910593
+        },
+        {
+          "src": "allin-user.wav",
+          "at": 244.29999999701977
+        },
+        {
+          "src": "warning.wav",
+          "at": 249.5
+        },
+        {
+          "src": "deal-user.wav",
+          "at": 253.69999998807907
+        },
+        {
+          "src": "deal-user.wav",
+          "at": 258.5
+        },
+        {
+          "src": "deal-user.wav",
+          "at": 263.3999999910593
+        },
+        {
+          "src": "deal-user.wav",
+          "at": 267.79999999701977
+        },
+        {
+          "src": "pot-collect.wav",
+          "at": 273.69999998807907
+        },
+        {
+          "src": "win.wav",
+          "at": 278.8999999910593
+        },
+        {
+          "src": "shuffle-user.wav",
+          "at": 283.59999999403954
+        }
+      ],
+      "timers": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 3
+      },
+      "prep": [
+        {
+          "kind": "fallback",
+          "before": 0,
+          "at": 144.8999999910593
+        },
+        {
+          "kind": "fallback-return",
+          "after": 2,
+          "at": 145.09999999403954
+        }
+      ],
+      "cancel": null,
+      "errorMark": null
+    },
+    "actions": {
+      "actionLatencyMs": [
+        37,
+        15.9,
+        16.3,
+        16.7
+      ],
+      "handsSeen": 2
+    },
+    "errors": []
+  }
+]

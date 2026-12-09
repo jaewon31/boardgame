@@ -1,0 +1,336 @@
+[
+  {
+    "version": "head",
+    "label": "fast",
+    "loadMs": 300,
+    "lobbyWait": 0,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 1115.4000000059605,
+        "afterRelease": false,
+        "delayMs": 0.6000000089406967
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "boundary480",
+    "loadMs": 480,
+    "lobbyWait": 0,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 1114.5999999940395,
+        "afterRelease": false,
+        "delayMs": 0.5999999940395355
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "over510",
+    "loadMs": 510,
+    "lobbyWait": 0,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 1104.5,
+        "afterRelease": false,
+        "delayMs": 0.5
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "slow800",
+    "loadMs": 800,
+    "lobbyWait": 0,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 1115.2999999970198,
+        "afterRelease": false,
+        "delayMs": 0.5999999940395355
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "prepared800",
+    "loadMs": 800,
+    "lobbyWait": 950,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 2052.5,
+        "afterRelease": false,
+        "delayMs": 0.5999999940395355
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "persistent-create-failure",
+    "loadMs": 0,
+    "lobbyWait": 0,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 1108.4000000059605,
+        "afterRelease": false,
+        "delayMs": 0.5
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "head",
+    "label": "account-lifecycle",
+    "states": [
+      {
+        "change": {
+          "accountId": "A"
+        },
+        "created": 16,
+        "live": 16
+      },
+      {
+        "change": {
+          "accountId": "B",
+          "inRoom": false,
+          "connected": false
+        },
+        "created": 16,
+        "live": 16
+      },
+      {
+        "change": {
+          "accountId": "B",
+          "inRoom": true,
+          "connected": true
+        },
+        "created": 16,
+        "live": 16
+      },
+      {
+        "change": {
+          "accountId": null,
+          "inRoom": false,
+          "connected": false
+        },
+        "created": 16,
+        "live": 16
+      }
+    ]
+  },
+  {
+    "version": "head",
+    "label": "logout-during-load",
+    "created": 16,
+    "live": 16,
+    "plays": []
+  },
+  {
+    "version": "latest",
+    "label": "fast",
+    "loadMs": 300,
+    "lobbyWait": 0,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 1400.9000000059605,
+        "afterRelease": false,
+        "delayMs": 290.20000000298023
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "latest",
+    "label": "boundary480",
+    "loadMs": 480,
+    "lobbyWait": 0,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 1596,
+        "afterRelease": false,
+        "delayMs": 481.90000000596046
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "latest",
+    "label": "over510",
+    "loadMs": 510,
+    "lobbyWait": 0,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 1604,
+        "afterRelease": false,
+        "delayMs": 498
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "latest",
+    "label": "slow800",
+    "loadMs": 800,
+    "lobbyWait": 0,
+    "created": 16,
+    "plays": [],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "latest",
+    "label": "prepared800",
+    "loadMs": 800,
+    "lobbyWait": 950,
+    "created": 16,
+    "plays": [
+      {
+        "source": "deal-user.wav",
+        "at": 2045.4000000059605,
+        "afterRelease": false,
+        "delayMs": 0.6000000089406967
+      }
+    ],
+    "live": 16,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": []
+  },
+  {
+    "version": "latest",
+    "label": "persistent-create-failure",
+    "loadMs": 0,
+    "lobbyWait": 0,
+    "created": 0,
+    "plays": [],
+    "live": 0,
+    "afterUnmount": {
+      "live": 0,
+      "listeners": 0
+    },
+    "errors": [
+      "injected create failure"
+    ]
+  },
+  {
+    "version": "latest",
+    "label": "account-lifecycle",
+    "states": [
+      {
+        "change": {
+          "accountId": "A"
+        },
+        "created": 16,
+        "live": 16
+      },
+      {
+        "change": {
+          "accountId": "B",
+          "inRoom": false,
+          "connected": false
+        },
+        "created": 16,
+        "live": 0
+      },
+      {
+        "change": {
+          "accountId": "B",
+          "inRoom": true,
+          "connected": true
+        },
+        "created": 32,
+        "live": 16
+      },
+      {
+        "change": {
+          "accountId": null,
+          "inRoom": false,
+          "connected": false
+        },
+        "created": 32,
+        "live": 0
+      }
+    ]
+  },
+  {
+    "version": "latest",
+    "label": "logout-during-load",
+    "created": 16,
+    "live": 0,
+    "plays": []
+  }
+]

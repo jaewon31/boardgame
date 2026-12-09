@@ -1,0 +1,505 @@
+(node:19940) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-review/latest/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ audio hook loads per-event settings and master mute cancels deferred native play (100.8063ms)
+✖ background and reconnect suppress catch-up cues and cancel pending preview (20.888ms)
+✖ independent event gains persist and apply through the Expo adapter (15.5164ms)
+✖ batched background/foreground events do not leave playback disabled (13.2292ms)
+✖ every preview resolves the expected independent player and asset, including replay after STATE_ENDED (15.2438ms)
+✖ preview is latest-selection-wins and game/connection changes cannot cancel an open audition (11.4017ms)
+✖ real winning hand sends pot and victory through the hook once (44.6563ms)
+✖ real-game CHECK and CALL use the same correct assets as previews without card fallback (10.5518ms)
+✖ saved master and per-event levels are retained with bounded player compensation (9.6356ms)
+✖ rapid alternating CHECK/CALL plays each action on its own state and never queues a backlog (9.9211ms)
+✖ duplicate CHECK snapshots do not overlap and a rapid distinct CHECK restarts the same player (7.948ms)
+✖ rapid CHECK previews cancel stale seek without double-starting the same voice (9.4289ms)
+✖ game sound preference gates playback independently of master and survives reload with legacy gains (7.6458ms)
+(node:30796) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-review/latest/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 7-2-2 outside a room (login, home, friends): no sound player is created and no timer runs (72.5698ms)
+✖ 7-2-2 entering a room prepares the 16 players once, in the historical order and assets; re-entry reuses them; logout releases them (21.3826ms)
+✖ 7-2-2 the first hand right after entering the room still plays its deal sound while the players are loading (14.3655ms)
+✖ 7-2-2 a shown hand counts as being in a room even without the room flag (12.2356ms)
+✖ 7-2-2 a sound requested outside a room (preview) creates exactly its own player and plays it (11.9413ms)
+✖ 7-2-2 muted at entry creates nothing; switching the sound on prepares the players and the next cue plays (13.3742ms)
+✖ 7-2-2 muting while the players load keeps them (no churn) and plays nothing until unmuted (15.7827ms)
+✖ 7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running (10.4451ms)
+✖ 7-2-2 a player that fails to be created is retried and the sound still plays (10.2585ms)
+✖ 7-2-2 in a game the 16 ms tick runs only while a sound is queued or playing, and comes back for the next one (9.6846ms)
+✖ 7-2-2 unmount while a sound plays and the tick runs leaves no timer, player or listener (8.9259ms)
+✔ 7-2-2 scheduler: no timer while idle; one timer however many cues arrive; stops when done; restarts (0.5112ms)
+✔ 7-2-2 scheduler: result order and the 400 ms yield keep their timing with the self-driven tick (4.0126ms)
+✔ 7-2-2 scheduler: a cue waiting for an unloaded player keeps the tick until it plays or goes stale (1.0043ms)
+✔ 7-2-2 scheduler: the shuffle fade still updates every tick and the window end stops the timer (1.1439ms)
+✔ 7-2-2 scheduler without a timer (manual tick, existing callers) never starts one (0.1225ms)
+{"event":"game_audio","phase":"play_requested","sound":"deal"}
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"play_requested","sound":"deal"}
+{"event":"game_audio","phase":"play_requested","sound":"myTurn"}
+{"event":"game_audio","phase":"cancelled","sound":"deal"}
+{"event":"game_audio","phase":"cancelled","sound":"myTurn"}
+(node:38476) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Documents/ChatGPT/%EC%95%B1/audio-722-review/latest/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FT-BUG-029 audio hook without a hand: no re-render over 10 s and no timer at all (7-2-2: no idle playback tick) (100.0672ms)
+✖ FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, and the clock causes no re-render (20.4509ms)
+✔ FT-BUG-029 background pauses the audio clock; the foreground restarts it without catch-up sounds (14.7675ms)
+✔ FT-BUG-029 disconnected with a hand shown: repeated restores do not re-render (16.1535ms)
+✔ FT-BUG-029 CardPresentation.restore of the state already shown emits nothing; a real change still emits (0.2729ms)
+✔ FT-BUG-029 display clock: a countdown re-renders once per displayed second, exactly when it changes (4.3093ms)
+✔ FT-BUG-029 display clock: background redraws nothing; the foreground shows the current value at once (3.639ms)
+✔ FT-BUG-029 display clock: values that do not depend on the time never re-render (2.8315ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 13
+ℹ fail 24
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 453.9393
+
+✖ failing tests:
+
+test at apps\mobile\test\audio-hook.test.cjs:54:1
+✖ audio hook loads per-event settings and master mute cancels deferred native play (100.8063ms)
+  TypeError: release is not a function
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:58:26)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at apps\mobile\test\audio-hook.test.cjs:62:1
+✖ background and reconnect suppress catch-up cues and cancel pending preview (20.888ms)
+  TypeError: release is not a function
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:71:110)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps\mobile\test\audio-hook.test.cjs:75:1
+✖ independent event gains persist and apply through the Expo adapter (15.5164ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(Math.abs(h.players[2].volume-0.225)<1e-9)
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:77:50)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-hook.test.cjs:82:1
+✖ batched background/foreground events do not leave playback disabled (13.2292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:85:44)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-hook.test.cjs:88:1
+✖ every preview resolves the expected independent player and asset, including replay after STATE_ENDED (15.2438ms)
+  AssertionError [ERR_ASSERTION]: deal
+
+  0 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:93:51)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-hook.test.cjs:99:1
+✖ preview is latest-selection-wins and game/connection changes cannot cancel an open audition (11.4017ms)
+  TypeError: release is not a function
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:103:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps\mobile\test\audio-hook.test.cjs:109:1
+✖ real winning hand sends pot and victory through the hook once (44.6563ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:113:77)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-hook.test.cjs:118:1
+✖ real-game CHECK and CALL use the same correct assets as previews without card fallback (10.5518ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      0,
+  -   1,
+      0,
+      0,
+      0,
+      0,
+      0,
+  ...
+      0,
+  +   0,
+      1,
+      0,
+  +   0,
+  +   1,
+  +   0
+    ]
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:127:30)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 1, 0, 0, 1,
+      0
+    ],
+    expected: [
+      0, 1, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 1, 0
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-hook.test.cjs:133:1
+✖ saved master and per-event levels are retained with bounded player compensation (9.6356ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(Math.abs(h.players[1].volume-.18)<1e-9)
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:136:51)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-hook.test.cjs:141:1
+✖ rapid alternating CHECK/CALL plays each action on its own state and never queues a backlog (9.9211ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      0,
+  -   2,
+  -   2,
+      0,
+      0,
+      0,
+      0,
+      0,
+  ...
+      0,
+  +   0,
+  +   0,
+      1,
+      0,
+  +   0,
+  +   1,
+  +   0,
+  +   0,
+  +   0,
+  +   1,
+  +   0,
+  +   0,
+  +   0,
+  +   1,
+  +   0,
+  +   0,
+  +   0,
+  +   1,
+  +   0
+    ]
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:151:38)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 1,
+      0, 0, 1, 0, 0, 0, 1, 0, 0,
+      0, 1, 0, 0, 0, 1, 0
+    ],
+    expected: [
+      0, 2, 2, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 1, 0
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-hook.test.cjs:158:1
+✖ duplicate CHECK snapshots do not overlap and a rapid distinct CHECK restarts the same player (7.948ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:164:48)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-hook.test.cjs:172:1
+✖ rapid CHECK previews cancel stale seek without double-starting the same voice (9.4289ms)
+  TypeError: release is not a function
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:176:26)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps\mobile\test\audio-hook.test.cjs:183:1
+✖ game sound preference gates playback independently of master and survives reload with legacy gains (7.6458ms)
+  TypeError: finishSeek is not a function
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-hook.test.cjs:191:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps\mobile\test\audio-init.test.cjs:131:1
+✖ 7-2-2 entering a room prepares the 16 players once, in the historical order and assets; re-entry reuses them; logout releases them (21.3826ms)
+  AssertionError [ERR_ASSERTION]: kept after leaving (re-creating would load every asset again)
+
+  36 !== 16
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:148:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 36,
+    expected: 16,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:169:1
+✖ 7-2-2 the first hand right after entering the room still plays its deal sound while the players are loading (14.3655ms)
+  AssertionError [ERR_ASSERTION]: played once loaded (within the cue's existing wait limit)
+
+  0 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:180:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:189:1
+✖ 7-2-2 a shown hand counts as being in a room even without the room flag (12.2356ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:198:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:202:1
+✖ 7-2-2 a sound requested outside a room (preview) creates exactly its own player and plays it (11.9413ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  3 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:207:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:217:1
+✖ 7-2-2 muted at entry creates nothing; switching the sound on prepares the players and the next cue plays (13.3742ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:232:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:237:1
+✖ 7-2-2 muting while the players load keeps them (no churn) and plays nothing until unmuted (15.7827ms)
+  AssertionError [ERR_ASSERTION]: mute on/off never re-creates players
+
+  96 !== 16
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:250:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 96,
+    expected: 16,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:261:1
+✖ 7-2-2 leaving the room or logging out while players load or a sound is starting: nothing stale plays, nothing is left running (10.4451ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  17 !== 16
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:270:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 17,
+    expected: 16,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:318:1
+✖ 7-2-2 a player that fails to be created is retried and the sound still plays (10.2585ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  18 !== 16
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:326:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 18,
+    expected: 16,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:333:1
+✖ 7-2-2 in a game the 16 ms tick runs only while a sound is queued or playing, and comes back for the next one (9.6846ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   16,
+      250
+    ]
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:345:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 16, 250 ],
+    expected: [ 250 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\audio-init.test.cjs:368:1
+✖ 7-2-2 unmount while a sound plays and the tick runs leaves no timer, player or listener (8.9259ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  4 !== 0
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\audio-init.test.cjs:377:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps\mobile\test\render-clock.test.cjs:126:1
+✖ FT-BUG-029 the turn warning still plays at 5 s left with no new snapshot, and the clock causes no re-render (20.4509ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (C:\Users\<user>\Documents\ChatGPT\앱\audio-722-review\latest\apps\mobile\test\render-clock.test.cjs:132:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

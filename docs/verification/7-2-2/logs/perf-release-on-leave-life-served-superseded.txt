@@ -1,0 +1,559 @@
+{
+ "navigation": {
+  "homeAtStart": {
+   "intervals": [
+    10000
+   ],
+   "timeouts": 0,
+   "framesPending": 0,
+   "audioLive": 0,
+   "audioCreated": 0
+  },
+  "friends x10": {
+   "intervals": [
+    10000
+   ],
+   "timeouts": 0,
+   "framesPending": 0,
+   "audioLive": 0,
+   "audioCreated": 0,
+   "audioServedSoFar": {
+    "requests": 0,
+    "notModified": 0,
+    "bytes": 0,
+    "files": {}
+   }
+  },
+  "room create/leave x5": {
+   "inRoom": [
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 32
+    },
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 48
+    },
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 64
+    },
+    {
+     "intervals": [
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 80
+    }
+   ],
+   "after": {
+    "intervals": [
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0,
+    "audioLive": 0,
+    "audioCreated": 80
+   },
+   "audioServedSoFar": {
+    "requests": 80,
+    "notModified": 0,
+    "bytes": 6252200,
+    "files": {
+     "deal-user.wav": 25,
+     "check-user.wav": 5,
+     "bet-user.wav": 10,
+     "raise-user.wav": 5,
+     "cards-fold.wav": 5,
+     "pot-collect.wav": 5,
+     "win.wav": 5,
+     "turn.wav": 5,
+     "warning.wav": 5,
+     "shuffle-user.wav": 5,
+     "allin-user.wav": 5
+    }
+   }
+  },
+  "game join/leave x5 (6 players)": {
+   "inGame": [
+    {
+     "intervals": [
+      16,
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 3,
+     "audioLive": 16,
+     "audioCreated": 96
+    },
+    {
+     "intervals": [
+      16,
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 1,
+     "audioLive": 16,
+     "audioCreated": 112
+    },
+    {
+     "intervals": [
+      16,
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 1,
+     "audioLive": 16,
+     "audioCreated": 128
+    },
+    {
+     "intervals": [
+      16,
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 8,
+     "audioLive": 16,
+     "audioCreated": 144
+    },
+    {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 160
+    }
+   ],
+   "after": {
+    "intervals": [
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0,
+    "audioLive": 0,
+    "audioCreated": 160
+   },
+   "audioServedSoFar": {
+    "requests": 160,
+    "notModified": 0,
+    "bytes": 12504400,
+    "files": {
+     "deal-user.wav": 50,
+     "check-user.wav": 10,
+     "bet-user.wav": 20,
+     "raise-user.wav": 10,
+     "cards-fold.wav": 10,
+     "pot-collect.wav": 10,
+     "win.wav": 10,
+     "turn.wav": 10,
+     "warning.wav": 10,
+     "shuffle-user.wav": 10,
+     "allin-user.wav": 10
+    }
+   }
+  },
+  "game mute on/off x5": {
+   "states": [
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    },
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    },
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    },
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    },
+    {
+     "checked": "false",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    },
+    {
+     "checked": "true",
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 176
+    }
+   ],
+   "inGameAfter": {
+    "intervals": [
+     250,
+     250,
+     5000,
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0,
+    "audioLive": 16,
+    "audioCreated": 176
+   },
+   "after": {
+    "intervals": [
+     10000
+    ],
+    "timeouts": 0,
+    "framesPending": 0,
+    "audioLive": 0,
+    "audioCreated": 176
+   },
+   "audioServedSoFar": {
+    "requests": 176,
+    "notModified": 0,
+    "bytes": 13754840,
+    "files": {
+     "deal-user.wav": 55,
+     "check-user.wav": 11,
+     "bet-user.wav": 22,
+     "raise-user.wav": 11,
+     "cards-fold.wav": 11,
+     "pot-collect.wav": 11,
+     "win.wav": 11,
+     "turn.wav": 11,
+     "warning.wav": 11,
+     "shuffle-user.wav": 11,
+     "allin-user.wav": 11
+    }
+   }
+  },
+  "heapMB": [
+   7.88,
+   11.21
+  ],
+  "pageErrors": []
+ },
+ "background": {
+  "hiddenSeconds": 10.04,
+  "rendersWhileHidden": {
+   "Screens": 2,
+   "GameScreen": 2,
+   "TurnActions": 2,
+   "ActionBar": 2,
+   "PokerTable": 2,
+   "PhysicalTable": 2,
+   "Seat": 10,
+   "Community": 2,
+   "Hero": 2
+  },
+  "commitsWhileHidden": 3,
+  "intervalTicksWhileHidden": {
+   "250": 40,
+   "5000": 2,
+   "10000": 1
+  },
+  "scriptMsWhileHidden": 16,
+  "shownBefore": 119,
+  "expectedAfter": 109,
+  "shownOnReturn": {
+   "immediately": 118,
+   "settled": 108,
+   "settledAfterMs": 10.7
+  },
+  "timersAfterReturn": {
+   "intervals": [
+    250,
+    250,
+    10000
+   ],
+   "timeouts": 1,
+   "framesPending": 40,
+   "audioLive": 16,
+   "audioCreated": 16
+  },
+  "pageErrors": [],
+  "cycles": [
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   },
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   },
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   },
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   },
+   {
+    "hidden": {
+     "intervals": [
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    },
+    "visible": {
+     "intervals": [
+      250,
+      250,
+      5000,
+      10000
+     ],
+     "timeouts": 0,
+     "framesPending": 0,
+     "audioLive": 16,
+     "audioCreated": 16
+    }
+   }
+  ],
+  "playsAfterCycles": 4
+ },
+ "unmount": {
+  "available": true,
+  "intervals": [],
+  "timeouts": 0,
+  "framesPending": 0,
+  "audioLive": 0,
+  "audioCreated": 16
+ }
+}
+saved .qa-web\perf-7-2-2\after-life-served-2026-12-08T07-09-34-378Z.json

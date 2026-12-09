@@ -1,0 +1,157 @@
+[
+  {
+    label: 'not-started',
+    immediate: {
+      created: 0,
+      live: 0,
+      attempts: 0,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    later: {
+      created: 0,
+      live: 0,
+      attempts: 0,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    unmounted: {
+      created: 0,
+      live: 0,
+      attempts: 0,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    errors: []
+  },
+  {
+    label: 'start-and-end-same-commit',
+    immediate: {
+      created: 0,
+      live: 0,
+      attempts: 0,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    later: {
+      created: 0,
+      live: 0,
+      attempts: 0,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    unmounted: {
+      created: 0,
+      live: 0,
+      attempts: 0,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    errors: []
+  },
+  {
+    label: 'A-end-B-start-same-commit',
+    immediate: {
+      created: 6,
+      live: 6,
+      attempts: 6,
+      plays: 0,
+      preparing: true,
+      request: 2,
+      entering: true
+    },
+    later: {
+      created: 16,
+      live: 16,
+      attempts: 16,
+      plays: 0,
+      preparing: false,
+      request: 2,
+      entering: true
+    },
+    unmounted: {
+      created: 16,
+      live: 0,
+      attempts: 16,
+      plays: 1,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    errors: []
+  },
+  {
+    label: 'room-takes-over',
+    immediate: {
+      created: 7,
+      live: 7,
+      attempts: 7,
+      plays: 0,
+      preparing: true,
+      request: 0,
+      entering: false
+    },
+    later: {
+      created: 16,
+      live: 16,
+      attempts: 16,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    unmounted: {
+      created: 16,
+      live: 0,
+      attempts: 16,
+      plays: 1,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    errors: []
+  },
+  {
+    label: 'account-switch-pending',
+    immediate: {
+      created: 0,
+      live: 0,
+      attempts: 0,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    later: {
+      created: 0,
+      live: 0,
+      attempts: 0,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    unmounted: {
+      created: 0,
+      live: 0,
+      attempts: 0,
+      plays: 0,
+      preparing: false,
+      request: 0,
+      entering: false
+    },
+    errors: []
+  }
+]
