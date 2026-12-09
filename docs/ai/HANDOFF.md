@@ -46,7 +46,7 @@
 | 저장소 | `https://github.com/jaewon31/boardgame` · 작업본 `C:\Users\jwseo\Desktop\boardgame` |
 | 작업 브랜치 | `feature/seat-management` (신규 브랜치 생성·전환은 사용자 승인) |
 | 마지막 GitHub 백업 | 2026-12-09 7-2-3 마감 커밋 `perf: reduce repetitive diagnostic logging`(부모 1eff37c)과 후속 CI 기록 문서 커밋을 feature/seat-management에 push(배포 없음). 이전: 2026-12-09 7-2-2 마감 커밋 `perf: defer audio initialization and suspend idle scheduler`(부모 cc40c81)을 feature/seat-management에 push(배포 없음). 이전: 2026-12-08 7-2-1 마감 커밋 `perf: reduce unnecessary client rendering and clock updates`(부모 1ea3831)을 feature/seat-management에 push(배포 없음). 이전: 7-1 후속 마감 025a047과 후속 문서 커밋을 feature/seat-management에 push(Railway 트리거 0·PR 배포 꺼짐, Cloudflare Preview Idle 확인 후). 이전: 7-1-1 마감 6b1c80a(백업 전 원격 48a84f6); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
-| 최신 로컬 커밋 | 7-2-3 후속 CI 기록 문서 커밋(문서만) → `perf: reduce repetitive diagnostic logging`(7-2-3 마감, 부모 1eff37c `docs: record 7-2-2 CI verification`) → 이전: `docs: record 7-2-2 CI verification`(문서만, 부모 79249e0 `perf: defer audio initialization and suspend idle scheduler`, Actions 두 workflow PASS) → 79249e0의 부모 cc40c81 `perf: reduce unnecessary client rendering and clock updates`, 그 부모 1ea3831 `docs: record feature branch CI verification`, 그 부모 025a047 `test: stabilize regression checks and enable feature branch CI`, 그 부모 6b1c80a). 해시는 git log -1 |
+| 최신 로컬 커밋 | `docs: record 7-2-3 CI verification`(문서만) → d518e03 `perf: reduce repetitive diagnostic logging`(7-2-3 마감, Actions 두 workflow PASS, 부모 1eff37c `docs: record 7-2-2 CI verification`) → 이전: `docs: record 7-2-2 CI verification`(문서만, 부모 79249e0 `perf: defer audio initialization and suspend idle scheduler`, Actions 두 workflow PASS) → 79249e0의 부모 cc40c81 `perf: reduce unnecessary client rendering and clock updates`, 그 부모 1ea3831 `docs: record feature branch CI verification`, 그 부모 025a047 `test: stabilize regression checks and enable feature branch CI`, 그 부모 6b1c80a). 해시는 git log -1 |
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
@@ -133,9 +133,10 @@
 ```
 
 ### 2026-12-09 KST · Claude Code · 마감(7-2-3 FT-BUG-031 최종 승인)
-- 브랜치/HEAD: `feature/seat-management` / 부모 `1eff37c` → 커밋 `perf: reduce repetitive diagnostic logging`(7-2-3 구현·테스트·측정 도구·문서·검증 자료 `docs/verification/7-2-3/` 포함, 해시는 git log) → 후속 CI 기록 문서 커밋. `.agents/`·007 보존(커밋 제외)
+- 브랜치/HEAD: `feature/seat-management` / 부모 `1eff37c` → 커밋 `d518e03` `perf: reduce repetitive diagnostic logging`(7-2-3 구현·테스트·측정 도구·문서·검증 자료 `docs/verification/7-2-3/` 포함, 해시는 git log) → 후속 CI 기록 문서 커밋. `.agents/`·007 보존(커밋 제외)
 - 한 일: Codex 최종 집중 재검증(`Documents/ChatGPT/앱/verification-723-r3/REPORT.txt`, CONDITIONAL PASS, R2-01·02 PASS) 확인. 사용자 최종 정책·잔존 조건 승인에 따라 FT-BUG-031 VERIFIED, R71-12 완료. README 2절 요약 표의 폐지된 `untracked` 설명 정정, `causes`·`suppressed`·디버그 집계 의미를 코드 기준으로 15절에 기록, 최종 정책 [decisions.md](../decisions.md) 기록. Codex r1~r3 보고서·독립 테스트·스크립트·로그·App 결과를 `docs/verification/7-2-3/codex/`에 보존(사용자 이름 마스킹, 격리 사본·HEAD tar·manifest·node_modules 제외). 7-3·7-5 후속 [실기기 체크리스트 11절](../seat-playtest-checklist.md#11-연결-장애-진단-로그-7-2-3-후속-실) 등록, heartbeat 절차에 기본 모드 stale 줄 안내 추가
-- 실행한 테스트: 마감 단계 로컬 재실행 없음(지시대로 재사용). Codex 최종 검증 시점 파일 해시 1,120개 대조 변경 0(제품·테스트 코드 미변경 확인), 커밋 전 `git diff --check`. GitHub Actions는 push 후 확인(결과는 testing.md·체크리스트 기록)
+- 실행한 테스트: 마감 단계 로컬 재실행 없음(지시대로 재사용). Codex 최종 검증 시점 파일 해시 1,120개 대조 변경 0(제품·테스트 코드 미변경 확인), 커밋 전 `git diff --check`
+- CI 결과(후속 문서 커밋 `docs: record 7-2-3 CI verification`): GitHub Actions(`d518e03`): Check project PASS(run 48296773992 — TypeScript·서버 561/561·모바일 225/225·Expo export(dist·dist-web)·Pages 릴리스 검증) · Verify server image PASS(run 48296774276). 실제 배포 미발생(Railway 운영·테스트 저장소 트리거 0·마지막 배포 변화 없음(운영 2026-11-23 `e230511`), Cloudflare Pages는 `d518e03` Preview 기록 Idle·빌드 미실행, Production `deploy/web-staging` `e230511` 유지)
 - 미실행·미검증: iOS·Android·Safari·설치형 PWA 장애 진단, 실제 DNS/TLS 연쇄, 운영 Railway 수집량·비용, 배터리·발열(7-3·7-5). CPU 개선 미확인
 - 승인 범위: 커밋·feature/seat-management push, CI 기록 문서 커밋·push. main 병합·Railway·Cloudflare 배포 없음. 7-2-4는 별도 승인 전 미착수
 

@@ -1615,3 +1615,5 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
   - 실기기·실제 DNS/TLS·운영 수집량·배터리 미검증, CPU 개선 미확인.
   - 후속: [실기기 체크리스트 11절](seat-playtest-checklist.md#11-연결-장애-진단-로그-7-2-3-후속-실).
 - Codex 3라운드 자료: [`verification/7-2-3/codex/`](verification/7-2-3/codex/).
+
+**CI(커밋 후, 2026-12-09):** GitHub Actions(`d518e03`): Check project PASS(run 48296773992 — TypeScript·서버 561/561·모바일 225/225·Expo export(dist·dist-web)·Pages 릴리스 검증) · Verify server image PASS(run 48296774276). 실제 배포 미발생(Railway 운영·테스트 저장소 트리거 0·마지막 배포 변화 없음(운영 2026-11-23 `e230511`), Cloudflare Pages는 `d518e03` Preview 기록 Idle·빌드 미실행, Production `deploy/web-staging` `e230511` 유지).
