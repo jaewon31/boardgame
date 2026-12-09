@@ -1,0 +1,961 @@
+{
+  "client": [
+    {
+      "label": "codex-A1",
+      "scenario": "game6-active",
+      "seconds": 15.15,
+      "calls": 158,
+      "characters": 16719,
+      "callsPerMinute": 625.7425742574258,
+      "scriptMs": 733,
+      "cpuPercent": 8.91,
+      "acceptedActions": 46,
+      "completedHands": 2,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {
+        "client_token_wait_started": {
+          "n": 11,
+          "chars": 3259,
+          "method": "info"
+        },
+        "client_request_sent": {
+          "n": 8,
+          "chars": 2376,
+          "method": "info"
+        },
+        "game_audio:play_requested": {
+          "n": 64,
+          "chars": 4076,
+          "method": "info"
+        },
+        "game_audio:cancelled": {
+          "n": 47,
+          "chars": 2720,
+          "method": "info"
+        },
+        "game_audio:finished": {
+          "n": 16,
+          "chars": 960,
+          "method": "info"
+        },
+        "client_heartbeat_tick": {
+          "n": 3,
+          "chars": 910,
+          "method": "info"
+        },
+        "client_ping_queued": {
+          "n": 3,
+          "chars": 774,
+          "method": "info"
+        },
+        "client_ping_sent": {
+          "n": 3,
+          "chars": 858,
+          "method": "info"
+        },
+        "client_pong": {
+          "n": 3,
+          "chars": 786,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-A1-2026-12-09T03-41-57-810Z.json"
+    },
+    {
+      "label": "codex-A1",
+      "scenario": "disconnected6",
+      "seconds": 15.03,
+      "calls": 90,
+      "characters": 16593,
+      "callsPerMinute": 359.28143712574854,
+      "scriptMs": 114,
+      "cpuPercent": 1.15,
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {
+        "client_connect": {
+          "n": 15,
+          "chars": 2399,
+          "method": "info"
+        },
+        "client_socket_error": {
+          "n": 15,
+          "chars": 2819,
+          "method": "info"
+        },
+        "client_close": {
+          "n": 15,
+          "chars": 3299,
+          "method": "info"
+        },
+        "client_connection_lost": {
+          "n": 15,
+          "chars": 3127,
+          "method": "info"
+        },
+        "client_cleanup": {
+          "n": 15,
+          "chars": 2444,
+          "method": "info"
+        },
+        "client_retry_scheduled": {
+          "n": 15,
+          "chars": 2505,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-A1-2026-12-09T03-41-57-810Z.json"
+    },
+    {
+      "label": "codex-A2",
+      "scenario": "game6-active",
+      "seconds": 15.11,
+      "calls": 156,
+      "characters": 16592,
+      "callsPerMinute": 619.4573130377233,
+      "scriptMs": 641,
+      "cpuPercent": 7.31,
+      "acceptedActions": 46,
+      "completedHands": 2,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {
+        "client_token_wait_started": {
+          "n": 11,
+          "chars": 3259,
+          "method": "info"
+        },
+        "client_request_sent": {
+          "n": 8,
+          "chars": 2376,
+          "method": "info"
+        },
+        "game_audio:play_requested": {
+          "n": 63,
+          "chars": 4011,
+          "method": "info"
+        },
+        "game_audio:cancelled": {
+          "n": 47,
+          "chars": 2720,
+          "method": "info"
+        },
+        "game_audio:finished": {
+          "n": 15,
+          "chars": 898,
+          "method": "info"
+        },
+        "client_heartbeat_tick": {
+          "n": 3,
+          "chars": 910,
+          "method": "info"
+        },
+        "client_ping_queued": {
+          "n": 3,
+          "chars": 774,
+          "method": "info"
+        },
+        "client_ping_sent": {
+          "n": 3,
+          "chars": 858,
+          "method": "info"
+        },
+        "client_pong": {
+          "n": 3,
+          "chars": 786,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-A2-2026-12-09T03-43-54-537Z.json"
+    },
+    {
+      "label": "codex-A2",
+      "scenario": "disconnected6",
+      "seconds": 15.03,
+      "calls": 90,
+      "characters": 16593,
+      "callsPerMinute": 359.28143712574854,
+      "scriptMs": 134,
+      "cpuPercent": 1.25,
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {
+        "client_connect": {
+          "n": 15,
+          "chars": 2399,
+          "method": "info"
+        },
+        "client_socket_error": {
+          "n": 15,
+          "chars": 2819,
+          "method": "info"
+        },
+        "client_close": {
+          "n": 15,
+          "chars": 3299,
+          "method": "info"
+        },
+        "client_connection_lost": {
+          "n": 15,
+          "chars": 3127,
+          "method": "info"
+        },
+        "client_cleanup": {
+          "n": 15,
+          "chars": 2444,
+          "method": "info"
+        },
+        "client_retry_scheduled": {
+          "n": 15,
+          "chars": 2505,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-A2-2026-12-09T03-43-54-537Z.json"
+    },
+    {
+      "label": "codex-B1",
+      "scenario": "game6-active",
+      "seconds": 15.09,
+      "calls": 0,
+      "characters": 0,
+      "callsPerMinute": 0,
+      "scriptMs": 721,
+      "cpuPercent": 8.9,
+      "acceptedActions": 46,
+      "completedHands": 2,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {},
+      "source": "client-codex-B1-2026-12-09T03-42-36-642Z.json"
+    },
+    {
+      "label": "codex-B1",
+      "scenario": "disconnected6",
+      "seconds": 15.03,
+      "calls": 9,
+      "characters": 1672,
+      "callsPerMinute": 35.92814371257485,
+      "scriptMs": 209,
+      "cpuPercent": 1.82,
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {
+        "client_connect": {
+          "n": 2,
+          "chars": 319,
+          "method": "info"
+        },
+        "client_socket_error": {
+          "n": 2,
+          "chars": 375,
+          "method": "warn"
+        },
+        "client_close": {
+          "n": 2,
+          "chars": 439,
+          "method": "info"
+        },
+        "client_connection_lost": {
+          "n": 1,
+          "chars": 209,
+          "method": "warn"
+        },
+        "client_cleanup": {
+          "n": 1,
+          "chars": 163,
+          "method": "info"
+        },
+        "client_retry_scheduled": {
+          "n": 1,
+          "chars": 167,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-B1-2026-12-09T03-42-36-642Z.json"
+    },
+    {
+      "label": "codex-B2",
+      "scenario": "game6-active",
+      "seconds": 15.12,
+      "calls": 0,
+      "characters": 0,
+      "callsPerMinute": 0,
+      "scriptMs": 640,
+      "cpuPercent": 7.26,
+      "acceptedActions": 46,
+      "completedHands": 2,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {},
+      "source": "client-codex-B2-2026-12-09T03-43-15-891Z.json"
+    },
+    {
+      "label": "codex-B2",
+      "scenario": "disconnected6",
+      "seconds": 15.03,
+      "calls": 9,
+      "characters": 1671,
+      "callsPerMinute": 35.92814371257485,
+      "scriptMs": 128,
+      "cpuPercent": 1.86,
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {
+        "client_connect": {
+          "n": 2,
+          "chars": 319,
+          "method": "info"
+        },
+        "client_socket_error": {
+          "n": 2,
+          "chars": 375,
+          "method": "warn"
+        },
+        "client_close": {
+          "n": 2,
+          "chars": 439,
+          "method": "info"
+        },
+        "client_connection_lost": {
+          "n": 1,
+          "chars": 208,
+          "method": "warn"
+        },
+        "client_cleanup": {
+          "n": 1,
+          "chars": 163,
+          "method": "info"
+        },
+        "client_retry_scheduled": {
+          "n": 1,
+          "chars": 167,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-B2-2026-12-09T03-43-15-891Z.json"
+    },
+    {
+      "label": "codex-both",
+      "scenario": "game6-active",
+      "seconds": 15.04,
+      "calls": 463,
+      "characters": 73008,
+      "callsPerMinute": 1847.0744680851064,
+      "scriptMs": 645,
+      "cpuPercent": 7.43,
+      "acceptedActions": 46,
+      "completedHands": 2,
+      "restoreCalls": {
+        "n": 1,
+        "chars": 152,
+        "method": "info"
+      },
+      "pageErrors": [],
+      "events": {
+        "client_token_wait_started": {
+          "n": 11,
+          "chars": 3270,
+          "method": "info"
+        },
+        "client_request_sent": {
+          "n": 8,
+          "chars": 2384,
+          "method": "info"
+        },
+        "client_room_received": {
+          "n": 47,
+          "chars": 9785,
+          "method": "info"
+        },
+        "client_presentation_update": {
+          "n": 47,
+          "chars": 8544,
+          "method": "info"
+        },
+        "client_audio_queued": {
+          "n": 65,
+          "chars": 10740,
+          "method": "info"
+        },
+        "client_audio_started": {
+          "n": 63,
+          "chars": 11481,
+          "method": "info"
+        },
+        "game_audio:play_requested": {
+          "n": 63,
+          "chars": 4011,
+          "method": "info"
+        },
+        "game_audio:cancelled": {
+          "n": 47,
+          "chars": 2720,
+          "method": "info"
+        },
+        "client_audio_finished": {
+          "n": 62,
+          "chars": 12610,
+          "method": "info"
+        },
+        "client_new_street": {
+          "n": 8,
+          "chars": 1170,
+          "method": "info"
+        },
+        "client_card_reveal": {
+          "n": 7,
+          "chars": 1082,
+          "method": "info"
+        },
+        "client_board_frame": {
+          "n": 7,
+          "chars": 821,
+          "method": "info"
+        },
+        "game_audio:finished": {
+          "n": 15,
+          "chars": 898,
+          "method": "info"
+        },
+        "client_heartbeat_tick": {
+          "n": 3,
+          "chars": 913,
+          "method": "info"
+        },
+        "client_ping_queued": {
+          "n": 3,
+          "chars": 777,
+          "method": "info"
+        },
+        "client_ping_sent": {
+          "n": 3,
+          "chars": 861,
+          "method": "info"
+        },
+        "client_pong": {
+          "n": 3,
+          "chars": 789,
+          "method": "info"
+        },
+        "client_board_restore": {
+          "n": 1,
+          "chars": 152,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-both-2026-12-09T03-46-21-705Z.json"
+    },
+    {
+      "label": "codex-debug",
+      "scenario": "game6-active",
+      "seconds": 15.11,
+      "calls": 158,
+      "characters": 16750,
+      "callsPerMinute": 627.3990734612839,
+      "scriptMs": 657,
+      "cpuPercent": 7.56,
+      "acceptedActions": 46,
+      "completedHands": 2,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {
+        "client_token_wait_started": {
+          "n": 11,
+          "chars": 3270,
+          "method": "info"
+        },
+        "client_request_sent": {
+          "n": 8,
+          "chars": 2384,
+          "method": "info"
+        },
+        "game_audio:play_requested": {
+          "n": 64,
+          "chars": 4076,
+          "method": "info"
+        },
+        "game_audio:cancelled": {
+          "n": 47,
+          "chars": 2720,
+          "method": "info"
+        },
+        "game_audio:finished": {
+          "n": 16,
+          "chars": 960,
+          "method": "info"
+        },
+        "client_heartbeat_tick": {
+          "n": 3,
+          "chars": 913,
+          "method": "info"
+        },
+        "client_ping_queued": {
+          "n": 3,
+          "chars": 777,
+          "method": "info"
+        },
+        "client_ping_sent": {
+          "n": 3,
+          "chars": 861,
+          "method": "info"
+        },
+        "client_pong": {
+          "n": 3,
+          "chars": 789,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-debug-2026-12-09T03-44-33-188Z.json"
+    },
+    {
+      "label": "codex-debug",
+      "scenario": "disconnected6",
+      "seconds": 15.02,
+      "calls": 84,
+      "characters": 15492,
+      "callsPerMinute": 335.5525965379494,
+      "scriptMs": 108,
+      "cpuPercent": 1.07,
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {
+        "client_connect": {
+          "n": 14,
+          "chars": 2240,
+          "method": "info"
+        },
+        "client_socket_error": {
+          "n": 14,
+          "chars": 2632,
+          "method": "warn"
+        },
+        "client_close": {
+          "n": 14,
+          "chars": 3080,
+          "method": "info"
+        },
+        "client_connection_lost": {
+          "n": 14,
+          "chars": 2920,
+          "method": "warn"
+        },
+        "client_cleanup": {
+          "n": 14,
+          "chars": 2282,
+          "method": "info"
+        },
+        "client_retry_scheduled": {
+          "n": 14,
+          "chars": 2338,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-debug-2026-12-09T03-44-33-188Z.json"
+    },
+    {
+      "label": "codex-timing-after",
+      "scenario": "disconnected6",
+      "seconds": 30.03,
+      "calls": 21,
+      "characters": 3885,
+      "callsPerMinute": 41.95804195804195,
+      "scriptMs": 325,
+      "cpuPercent": 1.44,
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "restoreCalls": 0,
+      "pageErrors": [],
+      "events": {
+        "client_connect": {
+          "n": 4,
+          "chars": 639,
+          "method": "info"
+        },
+        "client_socket_error": {
+          "n": 4,
+          "chars": 751,
+          "method": "warn"
+        },
+        "client_close": {
+          "n": 4,
+          "chars": 879,
+          "method": "info"
+        },
+        "client_connection_lost": {
+          "n": 3,
+          "chars": 626,
+          "method": "warn"
+        },
+        "client_cleanup": {
+          "n": 3,
+          "chars": 489,
+          "method": "info"
+        },
+        "client_retry_scheduled": {
+          "n": 3,
+          "chars": 501,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-timing-after-2026-12-09T03-45-46-737Z.json"
+    },
+    {
+      "label": "codex-timing-before",
+      "scenario": "disconnected6",
+      "seconds": 30.02,
+      "calls": 300,
+      "characters": 51700,
+      "callsPerMinute": 599.6002664890074,
+      "scriptMs": 357,
+      "cpuPercent": 1.55,
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "restoreCalls": {
+        "n": 120,
+        "chars": 18502,
+        "method": "info"
+      },
+      "pageErrors": [],
+      "events": {
+        "client_connect": {
+          "n": 30,
+          "chars": 4799,
+          "method": "info"
+        },
+        "client_socket_error": {
+          "n": 30,
+          "chars": 5639,
+          "method": "info"
+        },
+        "client_close": {
+          "n": 30,
+          "chars": 6599,
+          "method": "info"
+        },
+        "client_connection_lost": {
+          "n": 30,
+          "chars": 6262,
+          "method": "info"
+        },
+        "client_cleanup": {
+          "n": 30,
+          "chars": 4889,
+          "method": "info"
+        },
+        "client_retry_scheduled": {
+          "n": 30,
+          "chars": 5010,
+          "method": "info"
+        },
+        "client_board_restore": {
+          "n": 120,
+          "chars": 18502,
+          "method": "info"
+        }
+      },
+      "source": "client-codex-timing-before-2026-12-09T03-45-11-838Z.json"
+    }
+  ],
+  "server": [
+    {
+      "version": "before",
+      "scene": "game6-active",
+      "seconds": 20,
+      "lines": 300,
+      "bytes": 99280,
+      "cpuPercent": 0.8597919131611766,
+      "acceptedActions": 55,
+      "completedHands": 2,
+      "perMinute": {
+        "lines": 900,
+        "bytes": 297840
+      },
+      "perAction": {
+        "lines": 5.454545454545454,
+        "bytes": 1805.090909090909
+      }
+    },
+    {
+      "version": "after",
+      "scene": "game6-active",
+      "seconds": 20,
+      "lines": 3,
+      "bytes": 659,
+      "cpuPercent": 1.5591484554795552,
+      "acceptedActions": 55,
+      "completedHands": 2,
+      "perMinute": {
+        "lines": 9,
+        "bytes": 1977
+      },
+      "perAction": {
+        "lines": 0.05454545454545454,
+        "bytes": 11.981818181818182
+      }
+    },
+    {
+      "version": "after",
+      "scene": "game6-active",
+      "seconds": 20,
+      "lines": 3,
+      "bytes": 659,
+      "cpuPercent": 1.9542885119528957,
+      "acceptedActions": 55,
+      "completedHands": 2,
+      "perMinute": {
+        "lines": 9,
+        "bytes": 1977
+      },
+      "perAction": {
+        "lines": 0.05454545454545454,
+        "bytes": 11.981818181818182
+      }
+    },
+    {
+      "version": "before",
+      "scene": "game6-active",
+      "seconds": 20,
+      "lines": 300,
+      "bytes": 99280,
+      "cpuPercent": 0.9394755800338473,
+      "acceptedActions": 55,
+      "completedHands": 2,
+      "perMinute": {
+        "lines": 900,
+        "bytes": 297840
+      },
+      "perAction": {
+        "lines": 5.454545454545454,
+        "bytes": 1805.090909090909
+      }
+    },
+    {
+      "version": "before",
+      "scene": "game10-active",
+      "seconds": 20,
+      "lines": 399,
+      "bytes": 131962,
+      "cpuPercent": 1.4896635222519115,
+      "acceptedActions": 59,
+      "completedHands": 1,
+      "perMinute": {
+        "lines": 1197,
+        "bytes": 395886
+      },
+      "perAction": {
+        "lines": 6.762711864406779,
+        "bytes": 2236.64406779661
+      }
+    },
+    {
+      "version": "after",
+      "scene": "game10-active",
+      "seconds": 20,
+      "lines": 2,
+      "bytes": 435,
+      "cpuPercent": 1.324439265525958,
+      "acceptedActions": 59,
+      "completedHands": 1,
+      "perMinute": {
+        "lines": 6,
+        "bytes": 1305
+      },
+      "perAction": {
+        "lines": 0.03389830508474576,
+        "bytes": 7.372881355932203
+      }
+    },
+    {
+      "version": "after",
+      "scene": "game10-active",
+      "seconds": 20,
+      "lines": 2,
+      "bytes": 435,
+      "cpuPercent": 1.2492565923870023,
+      "acceptedActions": 59,
+      "completedHands": 1,
+      "perMinute": {
+        "lines": 6,
+        "bytes": 1305
+      },
+      "perAction": {
+        "lines": 0.03389830508474576,
+        "bytes": 7.372881355932203
+      }
+    },
+    {
+      "version": "before",
+      "scene": "game10-active",
+      "seconds": 20,
+      "lines": 399,
+      "bytes": 131962,
+      "cpuPercent": 1.484255601288286,
+      "acceptedActions": 59,
+      "completedHands": 1,
+      "perMinute": {
+        "lines": 1197,
+        "bytes": 395886
+      },
+      "perAction": {
+        "lines": 6.762711864406779,
+        "bytes": 2236.64406779661
+      }
+    },
+    {
+      "version": "before",
+      "scene": "multiroom",
+      "seconds": 20,
+      "lines": 1487,
+      "bytes": 492266,
+      "cpuPercent": 2.573341661433123,
+      "acceptedActions": 271,
+      "completedHands": 13,
+      "perMinute": {
+        "lines": 4461,
+        "bytes": 1476798
+      },
+      "perAction": {
+        "lines": 5.487084870848708,
+        "bytes": 1816.479704797048
+      }
+    },
+    {
+      "version": "after",
+      "scene": "multiroom",
+      "seconds": 20,
+      "lines": 14,
+      "bytes": 3156,
+      "cpuPercent": 3.7496374663015706,
+      "acceptedActions": 271,
+      "completedHands": 13,
+      "perMinute": {
+        "lines": 42,
+        "bytes": 9468
+      },
+      "perAction": {
+        "lines": 0.05166051660516605,
+        "bytes": 11.645756457564575
+      }
+    },
+    {
+      "version": "after",
+      "scene": "multiroom",
+      "seconds": 20,
+      "lines": 14,
+      "bytes": 3156,
+      "cpuPercent": 3.1179116072159285,
+      "acceptedActions": 272,
+      "completedHands": 13,
+      "perMinute": {
+        "lines": 42,
+        "bytes": 9468
+      },
+      "perAction": {
+        "lines": 0.051470588235294115,
+        "bytes": 11.602941176470589
+      }
+    },
+    {
+      "version": "before",
+      "scene": "multiroom",
+      "seconds": 20,
+      "lines": 1487,
+      "bytes": 492266,
+      "cpuPercent": 3.6748646914820595,
+      "acceptedActions": 271,
+      "completedHands": 13,
+      "perMinute": {
+        "lines": 4461,
+        "bytes": 1476798
+      },
+      "perAction": {
+        "lines": 5.487084870848708,
+        "bytes": 1816.479704797048
+      }
+    },
+    {
+      "version": "before",
+      "scene": "reconnect6",
+      "seconds": 20,
+      "lines": 303,
+      "bytes": 99466,
+      "cpuPercent": 1.089357300979568,
+      "acceptedActions": 54,
+      "completedHands": 2,
+      "perMinute": {
+        "lines": 909,
+        "bytes": 298398
+      },
+      "perAction": {
+        "lines": 5.611111111111111,
+        "bytes": 1841.962962962963
+      }
+    },
+    {
+      "version": "after",
+      "scene": "reconnect6",
+      "seconds": 20,
+      "lines": 11,
+      "bytes": 2716,
+      "cpuPercent": 1.089916468801831,
+      "acceptedActions": 55,
+      "completedHands": 2,
+      "perMinute": {
+        "lines": 33,
+        "bytes": 8148
+      },
+      "perAction": {
+        "lines": 0.2,
+        "bytes": 49.38181818181818
+      }
+    },
+    {
+      "version": "after",
+      "scene": "reconnect6",
+      "seconds": 20,
+      "lines": 11,
+      "bytes": 2716,
+      "cpuPercent": 1.1698793620401862,
+      "acceptedActions": 55,
+      "completedHands": 2,
+      "perMinute": {
+        "lines": 33,
+        "bytes": 8148
+      },
+      "perAction": {
+        "lines": 0.2,
+        "bytes": 49.38181818181818
+      }
+    },
+    {
+      "version": "before",
+      "scene": "reconnect6",
+      "seconds": 20,
+      "lines": 306,
+      "bytes": 100467,
+      "cpuPercent": 0.8645965273845307,
+      "acceptedActions": 55,
+      "completedHands": 2,
+      "perMinute": {
+        "lines": 918,
+        "bytes": 301401
+      },
+      "perAction": {
+        "lines": 5.5636363636363635,
+        "bytes": 1826.6727272727273
+      }
+    }
+  ]
+}

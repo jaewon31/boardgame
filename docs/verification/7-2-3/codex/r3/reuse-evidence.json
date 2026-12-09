@@ -1,0 +1,11 @@
+{
+  "server": {
+    "passRows": 561,
+    "summary": "# tests 561\n# suites 0\n# pass 561\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 43720.8814\nexit=0\n"
+  },
+  "mobile": {
+    "passRows": 225,
+    "summary": "ℹ tests 225\nℹ suites 0\nℹ pass 225\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 23235.598\nexit=0\n"
+  },
+  "claudeMutations": "R2-M1-first-cause-output-removed   DETECTED pass=25 fail=8 ✖ C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10 (0.6993ms)\nR2-M2-storage-full-suppresses-warn DETECTED pass=31 fail=2 ✖ R2-01 after more distinct causes than the old 16-slot table, the first TLS warning is still logged at once (0.7491ms)\nR2-M3-stale-event-enters-cause-set DETECTED pass=32 fail=1 ✖ R2-02 stale error and close after cancel → refresh do not consume the live socket's first error and close (1.1417ms)\nR2-M4-cause-state-kept-after-outage DETECTED pass=31 fail=2 ✖ C02 many unnormalized close codes share one \"other\" slot: state stays fixed, output stays at the attempt rule (0.9635ms)\ndetected 4/4\n"
+}

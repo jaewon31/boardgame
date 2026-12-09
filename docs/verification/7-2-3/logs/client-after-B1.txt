@@ -1,0 +1,9 @@
+home               x1 30.01s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.03% script=0ms heap=9.34MB timers=[10000]/0/0 logs=0(0.0K) actions=0 hands=0
+lobby              x1 30.02s Screens=0 Game=0 Table=0 Seat=0 commits=0 cpu=0.06% script=1ms heap=9.16MB timers=[5000,10000]/0/0 nav=17.8ms logs=0(0.0K) actions=0 hands=0
+game6-static       x1 30.02s Screens=0 Game=30 Table=30 Seat=150 commits=30 cpu=1.05% script=209ms heap=12.31MB timers=[250,250,5000,10000]/0/0 logs=0(0.0K) actions=0 hands=0
+game6-active       x1 30.08s Screens=128 Game=149 Table=134 Seat=670 commits=1206 cpu=7.38% script=1310ms heap=13.03MB timers=[16,250,250,5000,10000]/0/0 act=[35.3,15.4,13.2,12.7,34.8,12.8] logs=0(0.0K) actions=94 hands=4
+game10-active      x1 30.09s Screens=118 Game=130 Table=121 Seat=1089 commits=848 cpu=8.08% script=1479ms heap=13.81MB timers=[16,250,250,5000,10000]/0/1 act=[48.8,16.6,17.3,15,40.3,18.2] logs=0(0.0K) actions=95 hands=2
+spectator6-active  x1 30.03s Screens=101 Game=105 Table=105 Seat=630 commits=1044 cpu=5.52% script=989ms heap=12.63MB timers=[16,250,250,5000,10000]/0/0 logs=0(0.0K) actions=82 hands=3
+reconnect6         x1 30.15s Screens=133 Game=154 Table=139 Seat=695 commits=1358 cpu=7.87% script=1390ms heap=13.18MB timers=[250,250,10000]/1/48 act=[37,12.9,13.2,12.7,30.5,13] logs=22(5.2K) actions=94 hands=4
+disconnected6      x1 30.03s Screens=32 Game=41 Table=41 Seat=205 commits=44 cpu=1.31% script=285ms heap=12.4MB timers=[250,250,10000]/1/0 logs=21(3.8K) actions=0 hands=0
+saved .qa-web\logs-723\client-after-B1-2026-12-09T02-46-24-673Z.json

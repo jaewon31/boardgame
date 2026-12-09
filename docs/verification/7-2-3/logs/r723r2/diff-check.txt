@@ -1,0 +1,5 @@
+warning: in the working copy of 'apps/mobile/src/services/RoomClient.ts', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'apps/server/test/connection-diagnostics.test.ts', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'packages/shared/src/connectionDiagnostics.ts', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'scripts/measure-client-render.cjs', LF will be replaced by CRLF the next time Git touches it
+exit=0

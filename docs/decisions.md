@@ -624,3 +624,27 @@ FT-UI-020 사용자 최종 승인. 자동 검증 근거는 testing.md의 6-5-2 �
   - 생성 실패 back-off 최대 30초 허용. 오디오 실패로 게임 화면·게임 진행이 중단되어서는 안 된다.
   - 승인한 잔존 위험: 사전 준비 없는 콜드 로딩에서 첫 효과음 생략 가능(R722-02는 사전 준비로 개선했으나 모든 플랫폼에서 해결된 것은 아님), back-off 중 일부 효과음 생략 가능, iOS Safari 자동재생·iOS/Android·PWA·네이티브 실기기 재생 미검증. 후속 확인은 [실기기 체크리스트 10절](seat-playtest-checklist.md#10-효과음오디오-7-2-2-후속-실)(7-5). 누락이 잦거나 복구 지연이 실제 플레이에 영향을 주면 추가 개선 대상으로 등록한다.
   - 검증 범위: Windows·로컬 Chrome·실제 React 로딩 모형·집중 회귀 검사. 근거 [testing.md 7-2-2 최종 요약](testing.md#7-2-2-최종-검증-요약마감-2026-12-09-ft-bug-030-verified).
+
+## 2026-12-09 — 7-2-3 진단 로그 수준 정책 (FT-BUG-031, 2026-12-09 사용자 승인)
+
+- 지시(7-2-3): debug = 상세 개발 진단(기본 비활성), info = 주요 상태 전환·운영 진단, warn = 이상·복구 가능 오류, error = 실제 장애·무결성 오류. 대형 로깅 라이브러리·원격 제어·설정 UI·공개 디버그 기능 추가 금지.
+- 구현안(Claude Code. 아래 하위 항목은 라운드별 기록이며, 최종 정책은 맨 아래 "최종 승인" 항목이 기준):
+  - 재활성화: 서버 `DEBUG_LOG=1`(기본 꺼짐), 앱 빌드 `EXPO_PUBLIC_DEBUG_LOG=1` 또는 웹 localStorage `friends-table.diagnostics.debug`=1 후 새로고침(기존 game-timing 스위치와 같은 방식, 그 기기의 console에만 영향, 비밀 아님). 기존 `GAME_TIMING_LOG`·`SEAT_EVENT_LOG`는 그대로.
+  - debug: 정상 요청·heartbeat 단위 줄(서버 `ws_message_enqueued`·`ws_request_started`·`ws_auth_completed`·`ws_app_ping_received`·`ws_app_pong_sent`·`ws_transport_ping`·`ws_transport_pong`, 클라이언트 heartbeat·ping·pong·전송·토큰 대기, 효과음 재생 trace).
+  - 정상 작업이라도 1초(`DIAGNOSTIC_SLOW_MS`) 이상 걸리면 기본에서도 warn.
+  - 기존 정책과 다른 점: 2026-11 heartbeat 조사([multiplayer-heartbeat-followup.md](multiplayer-heartbeat-followup.md))에서 항상 켜 두었던 ping 상관 체인이 기본 꺼짐으로 바뀐다. 7-3 분석에는 스위치를 켠다(운영 Railway 변수 설정은 별도 승인). `ws_transport_timeout`·`ws_terminate`·`ws_auth_rejected`·`ws_auth_unavailable`·rate limit 거부·클라이언트 연결 손실·timeout·소켓 오류의 `level`은 info → warn.
+  - 반복 억제: 한 연결 장애 안의 재시도는 1~3번째·10번째마다만 출력, 종료 시 `client_retry_summary` 1회(시도·생략 수). 실제 장애·무결성·정산·`room_error`·저장 실패 로그는 줄이지 않는다.
+  - R723-C 보완(Codex 독립 검증 FAIL 후): 장애는 모든 최종 경로(복구·취소·방 없음·인증 만료/거절·세션 대체·최종 거절·소켓 생성 예외·재시도 포기·dispose)에서 정확히 1회 끝나고 바로 초기화되며 `outcome`으로 구분한다(정상 종료 info, 실패·거절·대체 warn). 장애 안에서 처음 나온 원인(정규화된 event·reason·failureCategory·close code·level)은 기본 모드에서도 즉시 기록하고 같은 원인 반복만 억제한다(장애당 고정 16칸 — R2에서 아래 분류 비트셋으로 대체). `suppressed`는 생략된 로그 줄 수다. 기존 오류 예외 문자열의 민감정보 정제는 FT-BUG-032(7-3)로 분리.
+  - R723-R2 재보완(Codex 2차 검증 FAIL 후): 원인은 크기를 정한 표가 아니라 **유한 원인 분류의 고정 비트**로 판별한다(이벤트별 정규화 값 목록 + 목록마다 "그 밖" 칸 하나, × 수준). 입력이 무엇이든 칸이 늘거나 서로 밀어내지 않으므로 저장 공간 때문에 새 WARN·ERROR가 생략되지 않는다. 원인 목록을 늘릴 때는 RoomClient의 분류 목록에 값을 추가한다(빠져도 "그 밖" 칸으로 모일 뿐 생략되지 않는다). 오래된 소켓의 진단은 현재 장애의 집계·첫 원인 판별에 쓰지 않는다(디버그에서 `stale: true`로 추적). 요약의 `untracked`는 폐지.
+- 이유: 정상 상태 반복 로그가 서버 출력의 97~99%(멀티룸 분당 4,486줄)였고, 실제 장애 로그가 그 속에 묻혔다. CPU 비용은 작았다(한 줄 약 2.5µs). 근거 [testing.md 7-2-3](testing.md#2026-12-09-7-2-3-ft-bug-031-진단-로그-최적화-claude-code).
+- **최종 승인(2026-12-09 사용자, Codex 최종 CONDITIONAL PASS 후 · FT-BUG-031 VERIFIED):**
+  - DEBUG 기본 꺼짐, 필요할 때 서버·앱 debug opt-in. 꺼진 debug 로그는 객체 생성·직렬화가 없다.
+  - 정상 반복 로그는 억제한다. 장애 중 재시도는 1~3번째·10번째마다 상세 출력하고, 새 정규화 원인·수준은 처음 나올 때 출력한다.
+  - 원인은 고정 taxonomy 기반 1,052비트로 관리한다. 오래된 소켓 이벤트는 현재 장애 집계에서 제외한다.
+  - 최종 종료마다 요약을 1회 쓰고 집계를 초기화한다. `untracked`는 폐지했다. `causes`·`suppressed`는 기본 모드 집계이며, 디버그에서는 0이다.
+  - 필수 장애·정산·인증·네트워크 진단 정보를 유지하고, 신규 로그의 민감정보를 보호한다. 게임·네트워크·인증·오디오 정책은 바꾸지 않는다.
+  - 승인된 잔존 조건:
+    - C03: 정상 protocol 불변성 기준으로 제품 무수정 수용. 인위적 입력 FAIL은 보존하며, 악성·손상 snapshot은 검증하지 않았다.
+    - C04: FT-BUG-032 P2 BACKLOG, 7-3에서 검토. 기존 raw exception 위험은 미해결이며, 운영 유출이 확인된 것은 아니다.
+    - 미검증: 실기기(iOS·Android·Safari·설치형 PWA)·실제 DNS/TLS 연쇄, 운영 Railway 수집량·비용, 배터리·발열. CPU 개선은 확인되지 않았다.
+  - 상세 [검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09).

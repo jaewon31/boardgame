@@ -1,0 +1,59 @@
+[
+ {
+  "id": "R2-M1-first-cause-output-removed",
+  "why": "a new important cause is suppressed like a repeat (attempt rule only)",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 25,
+  "fail": 8,
+  "detected": true,
+  "failed": [
+   "✖ C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10 (0.6993ms)",
+   "✖ C02 a join timeout during suppression is logged once (timeout and its connection loss), repeats suppressed (0.3378ms)",
+   "✖ C02 a new close code (different cause) is logged at once; severity is part of the cause (0.3008ms)",
+   "✖ C02 cause state resets per outage: a cause seen before is new again in the next outage (0.3672ms)"
+  ]
+ },
+ {
+  "id": "R2-M2-storage-full-suppresses-warn",
+  "why": "a 16-cause cap is put back: once 16 causes are seen, a new WARN is treated as a repeat",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 31,
+  "fail": 2,
+  "detected": true,
+  "failed": [
+   "✖ R2-01 after more distinct causes than the old 16-slot table, the first TLS warning is still logged at once (0.7491ms)",
+   "✖ R2-01 after the same saturation, the first join timeout (warn) and its connection loss are logged (0.6515ms)"
+  ]
+ },
+ {
+  "id": "R2-M3-stale-event-enters-cause-set",
+  "why": "stale-socket lines are tracked as current causes (no stale exclusion)",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 32,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ R2-02 stale error and close after cancel → refresh do not consume the live socket's first error and close (1.1417ms)"
+  ]
+ },
+ {
+  "id": "R2-M4-cause-state-kept-after-outage",
+  "why": "the cause bitset survives the end of an outage (next outage reuses it)",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 31,
+  "fail": 2,
+  "detected": true,
+  "failed": [
+   "✖ C02 many unnormalized close codes share one \"other\" slot: state stays fixed, output stays at the attempt rule (0.9635ms)",
+   "✖ C02 cause state resets per outage: a cause seen before is new again in the next outage (0.4808ms)"
+  ]
+ }
+]

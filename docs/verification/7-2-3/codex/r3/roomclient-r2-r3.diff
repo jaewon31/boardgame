@@ -1,0 +1,111 @@
+diff --git a/verification-723-r2/after/apps/mobile/src/services/RoomClient.ts b/verification-723-r3/after/apps/mobile/src/services/RoomClient.ts
+index 8563b38..7383c8c 100644
+--- a/verification-723-r2/after/apps/mobile/src/services/RoomClient.ts
++++ b/verification-723-r3/after/apps/mobile/src/services/RoomClient.ts
+@@ -56,20 +56,53 @@ export interface ClientConnectionDiagnostic {
+   pongAgeMs?: number; pingQueuedAgeMs?: number; pingSentAgeMs?: number; readyState?: number;
+   appState?: 'active' | 'background' | 'inactive' | 'unknown'; timerLagMs?: number;
+   stale?: boolean; wasClean?: boolean; request?: string; delayMs?: number; accountRef?: string;
+-  attempts?: number; suppressed?: number; durationMs?: number; outcome?: string; causes?: number; untracked?: number;
++  attempts?: number; suppressed?: number; durationMs?: number; outcome?: string; causes?: number;
+ }
+ /**
+  * 7-2-3: during one outage (first connection loss until it ends: rejoined, given up, or stopped by a terminal path —
+  * cancel, no room, rejection, replacement, dispose) every retry repeats the same lines. Attempts 1-3 and every 10th are
+- * logged in full; otherwise a line is logged only the first time its cause (event, reason, failure category, close code,
+- * level) appears in the outage, and repeats are counted. `client_retry_summary` reports the outage once at its end
+- * (`suppressed` = log lines not written, not retries). With debug logs on, every line is logged.
++ * logged in full; otherwise a line is logged only the first time its cause appears in the outage, and repeats are
++ * counted. A cause is one slot of the fixed taxonomy below (event, normalized reason / failure category / close code
++ * class, level), so every cause has its own slot and none can be crowded out. Lines of a stale socket (an earlier
++ * generation) never touch the outage: they are logged only on the attempt rule and are not counted.
++ * `client_retry_summary` reports the outage once at its end (`suppressed` = current-socket log lines not written, not
++ * retries; `causes` = distinct causes seen). With debug logs on, every line is logged and nothing is tracked.
+  */
+ const RETRY_EVENTS = new Set(['client_connect', 'client_open', 'client_server_connection', 'client_socket_error', 'client_close',
+   'client_connection_lost', 'client_cleanup', 'client_retry_scheduled', 'client_timeout']);
+ const RETRY_LOGGED_FIRST = 3, RETRY_LOGGED_EVERY = 10;
+-/** Distinct causes remembered per outage (fixed; when full, further new causes fall back to the attempt rule and are counted). */
+-const OUTAGE_CAUSES_MAX = 16;
++/*
++ * Outage cause taxonomy (R723-R2-01). Values come from the fixed producers: transportFailure categories, safeCloseReason
++ * values, the reasons RoomClient passes, and the close codes the lobby and browsers use. Anything else falls into the
++ * list's "other" slot (index = length), so arbitrary codes or peer text cannot add slots. Size: 5 lifecycle + 8 socket
++ * error + 15 timeout + 15 connection loss + 10 code classes x 22 close details = 263 causes x 4 levels = 1052 bits.
++ */
++const CAUSE_LEVELS = ['debug', 'info', 'warn', 'error'];
++const CAUSE_LIFECYCLE = ['client_connect', 'client_open', 'client_server_connection', 'client_cleanup', 'client_retry_scheduled'];
++const CAUSE_FAILURES = ['timeout', 'dns', 'tls', 'refused', 'reset', 'closed', 'unknown'];
++const CAUSE_REASONS = ['remote_close', 'join_timeout', 'server_retryable_error', 'auth_or_send_failed', 'send_failed', 'socket_not_open',
++  'leave_timeout', 'settings_timeout', 'ping_send_timeout', 'pong_timeout', 'retry_requested', 'connection_lost', 'new_attempt', 'reset'];
++const CAUSE_CLOSE_REASONS = ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests',
++  'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced'];
++const CAUSE_CLOSE_CODES = [1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003];
++const slot = (list: readonly unknown[], value: unknown) => { const i = list.indexOf(value); return i < 0 ? list.length : i; };
++const CLOSE_DETAILS = CAUSE_CLOSE_REASONS.length + 1 + CAUSE_FAILURES.length + 1;
++const CAUSE_BASE_ERROR = CAUSE_LIFECYCLE.length, CAUSE_BASE_TIMEOUT = CAUSE_BASE_ERROR + CAUSE_FAILURES.length + 1,
++  CAUSE_BASE_LOST = CAUSE_BASE_TIMEOUT + CAUSE_REASONS.length + 1, CAUSE_BASE_CLOSE = CAUSE_BASE_LOST + CAUSE_REASONS.length + 1,
++  CAUSE_COUNT = CAUSE_BASE_CLOSE + (CAUSE_CLOSE_CODES.length + 1) * CLOSE_DETAILS;
++/** Words of the per-outage cause bitset (fixed: one bit per cause and level). */
++export const OUTAGE_CAUSE_WORDS = Math.ceil(CAUSE_COUNT * CAUSE_LEVELS.length / 32);
++/** The taxonomy slot of a retry line; total (every input maps into [0, CAUSE_COUNT x levels)). */
++export function outageCause(event: string, detail: Partial<ClientConnectionDiagnostic>, level: string): number {
++  let cause: number;
++  if (event === 'client_socket_error') cause = CAUSE_BASE_ERROR + slot(CAUSE_FAILURES, detail.failureCategory);
++  else if (event === 'client_timeout') cause = CAUSE_BASE_TIMEOUT + slot(CAUSE_REASONS, detail.reason);
++  else if (event === 'client_connection_lost') cause = CAUSE_BASE_LOST + slot(CAUSE_REASONS, detail.reason);
++  else if (event === 'client_close') cause = CAUSE_BASE_CLOSE + slot(CAUSE_CLOSE_CODES, detail.code) * CLOSE_DETAILS
++    + (detail.failureCategory === undefined ? slot(CAUSE_CLOSE_REASONS, detail.reason) : CAUSE_CLOSE_REASONS.length + 1 + slot(CAUSE_FAILURES, detail.failureCategory));
++  else cause = Math.min(slot(CAUSE_LIFECYCLE, event), CAUSE_LIFECYCLE.length - 1);
++  return cause * CAUSE_LEVELS.length + Math.min(slot(CAUSE_LEVELS, level), CAUSE_LEVELS.length - 1);
++}
+ /** Disconnect reasons that end an outage, with the summary outcome; retry-internal reasons (new_attempt, connection_lost) do not. */
+ const TERMINAL_DISCONNECT: Record<string, string> = { cancel: 'cancelled', no_room: 'no_room', left: 'left', account_replaced: 'account_replaced', session_replaced: 'session_replaced', dispose: 'disposed' };
+ const OUTAGE_INFO = new Set(['recovered', 'cancelled', 'disposed', 'left', 'no_room']);
+@@ -93,26 +126,29 @@ export class RoomClient {
+     try {
+       const outage = this.outage;
+       if (outage && !this.debug && RETRY_EVENTS.has(event)) {
+-        // Normalized fields only (fixed event names and reasons, allowlisted close reason, failure category, code, level).
+-        const cause = `${event}|${detail.reason ?? ''}|${detail.failureCategory ?? ''}|${detail.code ?? ''}|${level}`;
+-        let fresh = false;
+-        if (!outage.causes.includes(cause)) { if (outage.causes.length < OUTAGE_CAUSES_MAX) { outage.causes.push(cause); fresh = true; } else outage.untracked++; }
+         const routine = outage.attempts <= RETRY_LOGGED_FIRST || outage.attempts % RETRY_LOGGED_EVERY === 0;
+-        if (!routine && !fresh) { outage.suppressed++; return; }
++        if (detail.stale) { if (!routine) return; } // an earlier socket: read the attempt rule, change nothing
++        else {
++          // Normalized fields only (fixed taxonomy slot; never message text).
++          const bit = outageCause(event, detail, level), word = bit >>> 5, mask = 1 << (bit & 31);
++          const fresh = (outage.seen[word] & mask) === 0;
++          if (fresh) { outage.seen[word] |= mask; outage.causes++; }
++          if (!routine && !fresh) { outage.suppressed++; return; }
++        }
+       }
+       this.logger(logRecord({event, clientId: this.diagnosticId, generation: this.generation, ...(this.socket ? this.contexts.get(this.socket) : {}), ...detail}, level));
+     }
+     catch { /* Logging must not affect reconnect or cleanup. */ }
+   }
+-  /** Current outage (bounded: counters, a start time and at most OUTAGE_CAUSES_MAX short cause keys; cleared when it ends). */
+-  private outage: { attempts: number; suppressed: number; untracked: number; startedAt: number; causes: string[] } | null = null;
++  /** Current outage (fixed size: counters, a start time and the OUTAGE_CAUSE_WORDS cause bitset; cleared when it ends). */
++  private outage: { attempts: number; suppressed: number; startedAt: number; causes: number; seen: Uint32Array } | null = null;
+   /** Ends the current outage once (later calls do nothing); the state is cleared before the summary is written. */
+   private endOutage(outcome: string) {
+     const outage = this.outage;
+     if (!outage) return;
+     this.outage = null;
+     this.diagnostic('client_retry_summary', { attempts: outage.attempts, suppressed: outage.suppressed, durationMs: Date.now() - outage.startedAt, outcome,
+-      causes: outage.causes.length, untracked: outage.untracked || undefined }, OUTAGE_INFO.has(outcome) ? 'info' : 'warn');
++      causes: outage.causes }, OUTAGE_INFO.has(outcome) ? 'info' : 'warn');
+   }
+   private logger: (entry: ClientConnectionDiagnostic) => void;
+   private debug: boolean;
+@@ -672,7 +708,7 @@ export class RoomClient {
+
+   private connectionLost(reason = 'retry_requested') {
+     if (this.outage) this.outage.attempts++;
+-    else this.outage = { attempts: 1, suppressed: 0, untracked: 0, startedAt: Date.now(), causes: [] };
++    else this.outage = { attempts: 1, suppressed: 0, startedAt: Date.now(), causes: 0, seen: new Uint32Array(OUTAGE_CAUSE_WORDS) };
+     this.diagnostic('client_connection_lost', {
+       reason, readyState: this.socket?.readyState, pongAgeMs: Date.now() - this.lastPong,
+       pingId: this.pendingPing ?? undefined,

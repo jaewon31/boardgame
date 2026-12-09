@@ -1,0 +1,596 @@
+{
+  "label": "after-B1",
+  "started": "2026-12-09T02:46:24.673Z",
+  "browser": "158.0.8127.108",
+  "node": "v24.19.0",
+  "platform": "win32 x64",
+  "build": "production React (esbuild, not minified)",
+  "viewport": "390x844",
+  "seconds": 30,
+  "reps": 1,
+  "missingCounters": [],
+  "runs": [
+    {
+      "scenario": "home",
+      "screen": "home",
+      "throttle": 1,
+      "seconds": 30.01,
+      "renders": {},
+      "commits": 0,
+      "commitMs": 0,
+      "cpuPercent": 0.03,
+      "scriptMs": 0,
+      "heapBeforeMB": 9.31,
+      "heapAfterMB": 9.34,
+      "listeners": [
+        223,
+        223
+      ],
+      "nodes": [
+        113,
+        113
+      ],
+      "intervalTicks": {
+        "10000": 3
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "logs": {
+        "calls": 0,
+        "chars": 0,
+        "byMethod": {},
+        "byEvent": {},
+        "dropped": 0
+      },
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "lobby",
+      "screen": "waiting room (host, seated)",
+      "throttle": 1,
+      "navigationLatencyMs": 17.8,
+      "seconds": 30.02,
+      "renders": {},
+      "commits": 0,
+      "commitMs": 0,
+      "cpuPercent": 0.06,
+      "scriptMs": 1,
+      "heapBeforeMB": 9.12,
+      "heapAfterMB": 9.16,
+      "listeners": [
+        666,
+        666
+      ],
+      "nodes": [
+        296,
+        296
+      ],
+      "intervalTicks": {
+        "5000": 6,
+        "10000": 3
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "logs": {
+        "calls": 0,
+        "chars": 0,
+        "byMethod": {},
+        "byEvent": {},
+        "dropped": 0
+      },
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game6-static",
+      "screen": "6-player game (waiting: A's turn, nobody acts)",
+      "throttle": 1,
+      "seconds": 30.02,
+      "renders": {
+        "GameScreen": 30,
+        "TurnActions": 30,
+        "ActionBar": 30,
+        "PokerTable": 30,
+        "PhysicalTable": 30,
+        "Seat": 150,
+        "Community": 30,
+        "Hero": 30
+      },
+      "commits": 30,
+      "commitMs": 0,
+      "cpuPercent": 1.05,
+      "scriptMs": 209,
+      "heapBeforeMB": 11.78,
+      "heapAfterMB": 12.31,
+      "listeners": [
+        919,
+        919
+      ],
+      "nodes": [
+        811,
+        811
+      ],
+      "intervalTicks": {
+        "250": 240,
+        "5000": 6,
+        "10000": 3
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "logs": {
+        "calls": 0,
+        "chars": 0,
+        "byMethod": {},
+        "byEvent": {},
+        "dropped": 0
+      },
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game6-active",
+      "screen": "6-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 1,
+      "seconds": 30.08,
+      "renders": {
+        "Screens": 128,
+        "GameScreen": 149,
+        "TurnActions": 127,
+        "ActionBar": 127,
+        "PokerTable": 134,
+        "PhysicalTable": 134,
+        "Seat": 670,
+        "Community": 134,
+        "Hero": 134
+      },
+      "commits": 1206,
+      "commitMs": 0,
+      "cpuPercent": 7.38,
+      "scriptMs": 1310,
+      "heapBeforeMB": 11.74,
+      "heapAfterMB": 13.03,
+      "listeners": [
+        891,
+        945
+      ],
+      "nodes": [
+        804,
+        732
+      ],
+      "intervalTicks": {
+        "16": 1810,
+        "250": 240,
+        "5000": 6,
+        "10000": 3
+      },
+      "rafCalls": 6669,
+      "timeoutsSet": 147,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "actionLatencyMs": [
+        35.3,
+        15.4,
+        13.2,
+        12.7,
+        34.8,
+        12.8,
+        13.5,
+        14.9,
+        27,
+        14.6,
+        13.2,
+        13.2,
+        22.4,
+        16.9,
+        15.5,
+        16.3
+      ],
+      "handsSeen": 4,
+      "logs": {
+        "calls": 0,
+        "chars": 0,
+        "byMethod": {},
+        "byEvent": {},
+        "dropped": 0
+      },
+      "acceptedActions": 94,
+      "completedHands": 4,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "game10-active",
+      "screen": "10-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 1,
+      "seconds": 30.09,
+      "renders": {
+        "Screens": 118,
+        "GameScreen": 130,
+        "TurnActions": 117,
+        "ActionBar": 117,
+        "PokerTable": 121,
+        "PhysicalTable": 121,
+        "Seat": 1089,
+        "Community": 121,
+        "Hero": 121
+      },
+      "commits": 848,
+      "commitMs": 0,
+      "cpuPercent": 8.08,
+      "scriptMs": 1479,
+      "heapBeforeMB": 12.78,
+      "heapAfterMB": 13.81,
+      "listeners": [
+        939,
+        974
+      ],
+      "nodes": [
+        1185,
+        914
+      ],
+      "intervalTicks": {
+        "16": 1775,
+        "250": 240,
+        "5000": 6,
+        "10000": 3
+      },
+      "rafCalls": 5070,
+      "timeoutsSet": 93,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 1
+      },
+      "actionLatencyMs": [
+        48.8,
+        16.6,
+        17.3,
+        15,
+        40.3,
+        18.2,
+        18,
+        18,
+        42.7,
+        18.1
+      ],
+      "handsSeen": 3,
+      "logs": {
+        "calls": 0,
+        "chars": 0,
+        "byMethod": {},
+        "byEvent": {},
+        "dropped": 0
+      },
+      "acceptedActions": 95,
+      "completedHands": 2,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "spectator6-active",
+      "screen": "spectator, 6 seated bots (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 1,
+      "seconds": 30.03,
+      "renders": {
+        "Screens": 101,
+        "GameScreen": 105,
+        "PokerTable": 105,
+        "PhysicalTable": 105,
+        "Seat": 630,
+        "Community": 105
+      },
+      "commits": 1044,
+      "commitMs": 0,
+      "cpuPercent": 5.52,
+      "scriptMs": 989,
+      "heapBeforeMB": 11.8,
+      "heapAfterMB": 12.63,
+      "listeners": [
+        883,
+        915
+      ],
+      "nodes": [
+        653,
+        667
+      ],
+      "intervalTicks": {
+        "16": 1795,
+        "250": 240,
+        "5000": 6,
+        "10000": 3
+      },
+      "rafCalls": 4484,
+      "timeoutsSet": 0,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "logs": {
+        "calls": 0,
+        "chars": 0,
+        "byMethod": {},
+        "byEvent": {},
+        "dropped": 0
+      },
+      "acceptedActions": 82,
+      "completedHands": 3,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "reconnect6",
+      "screen": "6-player game, A's socket closed every 10 s (resume)",
+      "throttle": 1,
+      "seconds": 30.15,
+      "renders": {
+        "Screens": 133,
+        "GameScreen": 154,
+        "TurnActions": 130,
+        "ActionBar": 130,
+        "PokerTable": 139,
+        "PhysicalTable": 139,
+        "Seat": 695,
+        "Community": 139,
+        "Hero": 139
+      },
+      "commits": 1358,
+      "commitMs": 0,
+      "cpuPercent": 7.87,
+      "scriptMs": 1390,
+      "heapBeforeMB": 11.76,
+      "heapAfterMB": 13.18,
+      "listeners": [
+        919,
+        1143
+      ],
+      "nodes": [
+        801,
+        722
+      ],
+      "intervalTicks": {
+        "16": 1667,
+        "250": 240,
+        "5000": 4,
+        "10000": 3
+      },
+      "rafCalls": 14027,
+      "timeoutsSet": 152,
+      "timersAtEnd": {
+        "intervals": [
+          250,
+          250,
+          10000
+        ],
+        "timeouts": 1,
+        "framesPending": 48
+      },
+      "actionLatencyMs": [
+        37,
+        12.9,
+        13.2,
+        12.7,
+        30.5,
+        13,
+        13.8,
+        12.9,
+        27.5,
+        16.1,
+        13.7,
+        15.1,
+        23,
+        15.6,
+        15.3,
+        14.6
+      ],
+      "handsSeen": 4,
+      "logs": {
+        "calls": 22,
+        "chars": 5317,
+        "byMethod": {
+          "info": 19,
+          "warn": 3
+        },
+        "byEvent": {
+          "client_close": {
+            "n": 3,
+            "chars": 882,
+            "method": "info"
+          },
+          "client_connection_lost": {
+            "n": 3,
+            "chars": 933,
+            "method": "warn"
+          },
+          "client_cleanup": {
+            "n": 3,
+            "chars": 798,
+            "method": "info"
+          },
+          "client_retry_scheduled": {
+            "n": 3,
+            "chars": 498,
+            "method": "info"
+          },
+          "client_connect": {
+            "n": 2,
+            "chars": 318,
+            "method": "info"
+          },
+          "client_open": {
+            "n": 2,
+            "chars": 258,
+            "method": "info"
+          },
+          "client_server_connection": {
+            "n": 2,
+            "chars": 518,
+            "method": "info"
+          },
+          "client_joined": {
+            "n": 2,
+            "chars": 474,
+            "method": "info"
+          },
+          "client_retry_summary": {
+            "n": 2,
+            "chars": 638,
+            "method": "info"
+          }
+        },
+        "dropped": 0
+      },
+      "acceptedActions": 94,
+      "completedHands": 4,
+      "socketDrops": 3,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "disconnected6",
+      "screen": "6-player game on screen, server unreachable (client retries; 250 ms restore)",
+      "throttle": 1,
+      "seconds": 30.03,
+      "renders": {
+        "Screens": 32,
+        "GameScreen": 41,
+        "TurnActions": 41,
+        "ActionBar": 41,
+        "PokerTable": 41,
+        "PhysicalTable": 41,
+        "Seat": 205,
+        "Community": 41,
+        "Hero": 41
+      },
+      "commits": 44,
+      "commitMs": 0,
+      "cpuPercent": 1.31,
+      "scriptMs": 285,
+      "heapBeforeMB": 11.96,
+      "heapAfterMB": 12.4,
+      "listeners": [
+        957,
+        1073
+      ],
+      "nodes": [
+        809,
+        809
+      ],
+      "intervalTicks": {
+        "250": 240,
+        "10000": 3
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 87,
+      "timersAtEnd": {
+        "intervals": [
+          250,
+          250,
+          10000
+        ],
+        "timeouts": 1,
+        "framesPending": 0
+      },
+      "logs": {
+        "calls": 21,
+        "chars": 3885,
+        "byMethod": {
+          "info": 14,
+          "warn": 7
+        },
+        "byEvent": {
+          "client_connect": {
+            "n": 4,
+            "chars": 639,
+            "method": "info"
+          },
+          "client_socket_error": {
+            "n": 4,
+            "chars": 751,
+            "method": "warn"
+          },
+          "client_close": {
+            "n": 4,
+            "chars": 879,
+            "method": "info"
+          },
+          "client_connection_lost": {
+            "n": 3,
+            "chars": 626,
+            "method": "warn"
+          },
+          "client_cleanup": {
+            "n": 3,
+            "chars": 489,
+            "method": "info"
+          },
+          "client_retry_scheduled": {
+            "n": 3,
+            "chars": 501,
+            "method": "info"
+          }
+        },
+        "dropped": 0
+      },
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    }
+  ],
+  "src": ".",
+  "logStorage": []
+}

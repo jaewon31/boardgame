@@ -1,0 +1,51 @@
+[
+  {
+    "id": "C1-gate",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept"
+    ]
+  },
+  {
+    "id": "C2-serialization",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - audio trace: per-cue lines only with debug; a playback error is always one warn"
+    ]
+  },
+  {
+    "id": "C3-dedupe",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - client_board_restore: an identical repeated restore is reported once; the restore itself always runs"
+    ]
+  },
+  {
+    "id": "C4-reset",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - independent outage: exact suppressed event count, recovery reset, dispose idempotence"
+    ]
+  },
+  {
+    "id": "C5-error",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 10 - a legacy balance above the table limit is never cut: starts are refused with the real reason, without retry loops",
+      "not ok 11 - a next-hand failure in room A is contained: room B keeps playing, no chips move, no retry loop, recovery on change"
+    ]
+  },
+  {
+    "id": "C6-secret",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept"
+    ]
+  }
+]

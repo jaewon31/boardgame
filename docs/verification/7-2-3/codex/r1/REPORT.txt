@@ -1,0 +1,146 @@
+Table Mate 7-2-3 진단 로그 최적화 — Codex 독립 검증
+검증일: 2026-12-09 (Asia/Seoul)
+최종 판정: FAIL — 재시도 진단의 장애 수명과 원인 변경 보존에 신규 결함.
+
+기준 및 격리
+원본: C:\Users\<user>\Desktop\boardgame
+브랜치: feature/seat-management
+HEAD: 1eff37cb159081b223e4f6656fdf1197697f9be4
+대상: 이 HEAD + 시작 시점 전체 미커밋/미추적 7-2-3 구현.
+before/: git archive HEAD. after/: 원본 파일 복사. 제품 수정은 하지 않았고 검증 전용 테스트만 추가했다.
+설치 의존성만 원본 node_modules에 연결해 읽었다. @boardgame/shared 런타임 해석은 설치된 workspace 링크를 통해 최신 원본으로 연결된다. before가 사용하는 기존 export의 구현은 동일하고 추가된 타입/상수는 before가 사용하지 않는다. 이 제한은 Claude 측정과 같다.
+원본의 .env.local, 운영 DB, 인증값을 복사하거나 사용하지 않았다. 실제 서버 엔트리 검사도 가짜 인증 설정, 격리 SQLite, fetch 차단을 사용했다.
+AGENTS.md, HANDOFF, PROJECT_STATUS, DEVELOPMENT_CHECKLIST, testing.md, 개발 절차 및 docs/verification/7-2-3 근거를 검토했다. 원본 문서 갱신 금지라는 사용자 지시를 우선했다.
+
+1. 로그 레벨 및 활성화 — PASS (재시도 WARN 억제 결함은 3절)
+서버 기본/DEBUG_LOG=1, 클라이언트 기본/EXPO_PUBLIC_DEBUG_LOG=1/localStorage=1의 exact opt-in 확인.
+0, 빈 값, true, yes, 공백 포함 1은 false. localStorage getter가 예외를 내도 false로 정상 반환하고 env=1이면 storage 없이 true.
+신규 원격 제어·권한 부여·사용자 UI는 없다. 클라이언트 스위치는 모듈 로딩 시 읽으며 변경 후 reload가 필요하다.
+기존 game-timing 스위치는 별개다. DEBUG로 연결 상세 로그를 복원하고 timing은 카드/오디오 시각 진단을 추가한다.
+서버 WARN은 JSON level=warn이나 기본 sink는 console.info를 유지한다. 클라이언트는 console.warn으로 라우팅한다.
+기존 문서의 event/connectionId 필터는 유지된다. 상세 heartbeat 상관 분석에는 이제 양쪽 DEBUG opt-in이 필요하다.
+
+2. 비활성 로그 계산 비용 — PASS (대표 호출 경로)
+서버 요청/transport heartbeat, RoomClient 송신/ping/pong/tick 호출부에 gate가 있다. logger 내부에서 출력만 막는 형태가 아니다.
+독립 argument-probe.cjs는 ws_message_enqueued 및 client_ping_queued 인자에 호출 계수 + 예외를 삽입했다. 기본 모드 실제 요청/heartbeat 테스트 2/2 PASS, 인자 평가 0.
+기존 신규 검사와 독립 검사에서 비활성 오디오 trace JSON.stringify=0, 정상 debug 로그=0.
+roomReceived의 문자열 길이 계산은 timing.enabled 안으로 이동했다. CardPresentation observer가 없으면 중복 키 문자열도 만들지 않는다.
+느린 요청/왕복을 WARN으로 판단하는 Date.now/차이 계산은 남아 있다. 이는 비활성 DEBUG 전용 계산이 아니라 기본 운영 진단에 필요하다. 네트워크 송신 JSON 직렬화 및 게임 checkpoint 직렬화도 제품 처리에 필요하므로 제거 대상이 아니다.
+오디오 scheduler의 trace 함수 호출 자체는 남지만 객체·직렬화는 생략된다. 새 상시 타이머·배열/snapshot 축적은 없다.
+
+3. 반복 로그 및 장애 수명 — FAIL
+R723-C01 [P2, 신규]: 종료 경로에서 outage를 종료하지 않아 요약 누락 및 카운터 재사용.
+파일: apps/mobile/src/services/RoomClient.ts
+함수/행: endOutage 95–101, cancel 286, noRoom 528, error 처리 623–633, onclose 641–647, connectionLost 653.
+재현: 정상 joined → 5회 연결 실패(각 1초 재시도) → cancel. 즉시 client_retry_summary는 0건(기대 1건).
+AUTH_REQUIRED, SESSION_EXPIRED, noRoom, close 4003, close 4001로 종료해도 각각 요약 0건. 6개 종료 assertion 모두 실패.
+cancel → refresh → 첫 연결 실패는 이전 attempts=5가 남아 6번째로 집계되고 client_connection_lost가 억제된다(독립 assertion 실패).
+dispose까지 기다리면 종료 원인이 disposed로 잘못 귀속될 수 있고 duration에도 취소 후 유휴 시간이 포함된다. 다음 joined는 별개 시도를 이전 outage의 recovered로 합산할 수 있다.
+영향: 제품 재시도 자체를 멈추거나 변경하지는 않지만 장애 횟수·기간·종료 원인과 새로운 장애 첫 경고가 틀린다.
+권장 수정: 취소/방 없음/최종 거절/대체 종료/초기 연결 예외 등 모든 terminal 경로에서 idempotent 종료 helper 호출. 재시도 내부 disconnect는 유지. 결과값을 취소·거절·복구·만료로 구분하고 종료 직후 새 장애 카운터 초기화를 검증한다.
+
+R723-C02 [P2, 신규]: 원인·심각도 변화까지 횟수 기반 억제에 묶임.
+파일: RoomClient.ts RETRY_EVENTS 66–68, diagnostic 83–91.
+재현: 5회 원격 close 후 다음 socket에서 certificate expired 오류를 전달. failureCategory=tls인 client_socket_error가 0건. 같은 조건에서 8초 join_timeout도 기록되지 않는다. 독립 assertion 2개 실패.
+요약에는 attempts/suppressed/duration/outcome만 있고 생략된 원인이 없다. 10번째 상세 시도 전에 종료되면 새 원인이 영구히 사라질 수 있다.
+권장 수정: 정규화된 event/reason/failureCategory/close code/level 변경의 첫 이벤트는 기본 모드에서도 기록. 같은 원인의 반복만 제한하고 bounded 최근 원인 상태 또는 작은 고정 집계를 유지한다. 재시도 횟수/시간/요청은 변경하지 않는다.
+
+정상 집계: 25회 실패 시 26개 socket이 생성돼 실제 재시도는 모두 실행됨. connection_lost 1·2·3·10·20 총 5건, 생략 이벤트 99건, recovered 요약 1건. 여기서 suppressed는 생략된 '로그 이벤트 수'이며 생략된 시도 수가 아니다.
+성공 후 다음 장애 attempts=1, 반복 dispose의 중복 요약 없음, retryWindow 만료 gave_up WARN 확인. 계정 변경/unmount는 useRoom cleanup의 dispose 경로로 종료된다. 로그 집계 상태는 고정 크기 객체 1개로 메모리 무제한 누적은 없다. 다만 C01 경로에서는 오래 살아남는다.
+방 나가기는 오프라인에서 실제 leave 요청을 보내지 않고 refresh하는 기존 정책이다. 이 동작은 변경되지 않았다. noRoom/최종 거절은 C01 보완 필요.
+
+4. client_board_restore — 대표 정상 조건 PASS / 키 충돌 보완 후보
+121회 동일 snapshot restore에서 보고 1회, 반복 120회 억제. 실제 state 복원/animation clear 및 FT-BUG-029 no-rerender assertion 유지.
+revision 증가, boardCount 변화, 새 hand, null을 통한 방 전환은 새 보고. prepare는 마지막 보고 키를 초기화하므로 정상 연결 복귀 후 새 복원은 다시 보고된다.
+R723-C03 [P3, 신규 경계조건]: cardPresentation.ts:35 키는 handId:revision:boardCount이며 실제 카드 내용/room/account/복원 사건 ID는 포함하지 않는다.
+동일 hand/revision/길이에서 카드 값만 바꾼 snapshot을 복원하면 보고가 1회뿐(기대 2회 assertion 실패). 제품 카드 상태 처리 자체는 기존과 동일하다.
+현재 정상 서버에서는 카드 변경에 revision 증가가 동반되는 전제이므로, 정상 게임에서 실재하는 회귀로 확정하지 않았다. 별도 방/계정의 동일 hand ID 또는 prepare 없이 이어진 별개 복원도 같은 한계가 있다.
+권장: revision 불변성을 명시·검증하거나 복원 episode 경계에서 키를 초기화. 필요하면 출력하지 않는 내부 카드 fingerprint를 사용하되 민감 카드 문자열을 로그에 넣지 않는다.
+실제 App 30초 timing 검사에서 client_board_restore 반복 120→0, 전체 console 300→21 재현. 최초 유효 보고는 위 단위 검사에서 1회 확인하며, App 표본은 초기 준비 후 구간이라 이 최초 보고를 포함하지 않는다. performance-summary.json 및 client-timing-*.log 참조. 제품에는 억제 횟수를 출력하는 별도 counter가 없다.
+
+5. 필수 장애 로그 보존 — 서버 PASS / 클라이언트 원인 변화 FAIL
+HEAD diff에서 room_error/quarantine, 정산 확정/복구, checkpoint 저장, SQLite, chip audit, persistence_failed, stats_persistence_failed 경로는 변경되지 않았다. 필드 errorName/errorMessage/errorAt/roomRef/handRef 보존.
+직접 chip-limits, settlement-commit, settlement-faults, quarantine-leave 및 heartbeat/connection 진단 테스트 PASS. 필수 room_error를 삭제한 독립 C5 mutant는 assertion 2개로 검출.
+transport timeout/terminate, auth rejection/unavailable, rate-limit WARN을 실제 로컬 WS 검사로 확인. 상세 정상 이벤트만 debug화.
+실제 index.ts는 HEAD/최신 × DEBUG 0/1 네 조합에서 server_started 및 durable=true, SIGTERM 정상 종료 확인. 서버 종료 시 항상 별도 server_shutdown JSON을 출력하는 구현은 HEAD에도 없으며 이번 변경이 삭제한 로그가 아니다.
+FT-BUG-030 생성 실패 묶음별 경고/복구 경로는 무변경이고 관련 집중 검사 PASS. 오디오 재생 오류는 기본 모드 WARN 유지.
+
+6. 로그 예외 격리 — 신규 경로 대표 검사 PASS
+실제 로컬 lobby에서 console.info 예외 및 ws_* JSON 직렬화 예외를 동시에 주입해 방 생성·착석·startHand·checkpoint save·pong 정상 확인.
+기존 진단 sink 예외와 RoomClient logger 예외 검사 PASS. CardPresentation observer가 매번 던져도 state 복원 정상.
+AudioScheduler에 새 audioTraceLogger를 연결해 기본/DEBUG 각각 console.info/warn이 던져도 재생과 실패 처리·정리가 정상이며 busy=false 확인.
+localStorage 접근 예외는 초기화에 전파되지 않는다. 신규 재귀 로그/타이머 루프 없음.
+모든 기존 console 호출이 전역적으로 안전하다는 뜻은 아니다. index.ts metrics, 기존 persistence 실패의 console.error 등 직접 출력 경로까지 새 보호 계층이 생긴 것은 아니며 이번 diff에서 신규 예외 전파 회귀는 확인되지 않았다.
+
+7. 민감정보 보호 — 정상/인증/잘못된 입력 경로 PASS, 기존 예외문자열 위험 잔존
+가짜 JWT/refresh/Authorization/OTP/email/nickname/비공개 카드/보드/덱/payload/snapshot marker를 사용했다. 실제 인증값/사용자 데이터 미사용.
+기본/DEBUG 로컬 서버의 정상 입장, malformed payload, 인증 callback 예외, 인증 거절 출력에서 marker 없음. 기존 클라이언트 테스트의 token/room code 제외 및 close reason redaction 유지.
+R723-C04 [기존 위험, 신규 회귀 아님]: room_error.errorMessage에 fake JWT를 포함한 예외를 주입하면 marker가 출력된다. useGameAudio create_failed의 describeError도 가짜 JWT/email을 포함한 native 예외 메시지를 출력한다.
+동일 독립 probe를 HEAD에서 실행해 두 경로 모두 재현(2/2). 이는 오류 객체가 해당 문자열을 담을 경우의 노출 가능성으로, 실제 운영 인증값이 현재 그 경로로 유입된다는 증거는 아니다.
+권장: 허용된 오류 code/name 중심으로 기록하고 message/stack의 외부 문자열을 정제. FT-BUG-027의 오류 원인·위치·방/핸드 상관 필드는 보존한다. '모든 오류 경로 민감정보 보호 PASS'로 단정하면 안 된다.
+
+8. 대표 성능 비교 — 로그량 개선 확인, CPU 개선 미확인
+Node v24.19.0 / Windows / 로컬 메모리 lobby / 가짜 인증 / 실제 stdout pipe. 서버 4장면 × ABBA × 20초, 버전별 2표본. 전체 Claude ABBA 장면은 반복하지 않았다.
+                  로그 줄/분         KiB/분           줄/액션       액션/분      완료 핸드/분
+6인 진행          900 → 9            290.9 → 1.9      5.45 → .05    165 → 165    6 → 6
+10인 진행         1197 → 6           386.6 → 1.3      6.76 → .03    177 → 177    3 → 3
+5방×6인           4461 → 42          1442.2 → 9.2     5.49 → .05    813 → 815    39 → 39
+연결 끊김/복구     914 → 33           292.9 → 8.0      5.59 → .20    164 → 165    6 → 6
+경계에 걸리는 액션 1개 차이 외 처리량 유지. 정상 진행 로그 감소 약 99~99.5%, 재접속 약 96.4%.
+DEBUG 서버 6인 15초: 876줄/분, 38승인 액션, 2완료 핸드, 상세 체인 복원. DEBUG 검사에 변경 전과 같은 줄 수를 강제하지 않았다.
+서버 CPU % before→after: 6인 .90→1.76, 10인 1.49→1.29, 멀티룸 3.12→3.43, 재접속 .98→1.13. 6인 표본은 오히려 증가했다. 짧은 표본·저부하·Windows CPU 양자화 및 시스템 변동이 있어 개선 또는 유의미한 회귀로 확정하지 않는다. ELU 및 p99는 유사했다. 'CPU 개선' 주장을 뒷받침하지 않는다.
+클라이언트는 실제 App.tsx production React/esbuild + headless Chrome, 로컬 봇 서버, 기본 비교는 ABBA 버전별 2표본(6인 진행/장애 지속). 추가 DEBUG/timing/both 조합. 수치는 performance-summary.json과 client-*.log에 보존한다.
+6인 진행 약 15초: before 158/156회, 16,719/16,592문자 → after 0/0회·0문자. 액션 46/46, 완료 핸드 2/2로 동일. 액션당 출력 약 3.43/3.39→0. CPU before 8.91/7.31% → after 8.90/7.26%, script 733/641→721/640ms. 의미 있는 CPU 개선 증거 없음.
+장애 지속 약 15초: before 90/90회 → after 9/9회. CPU 1.15/1.25→1.82/1.86%, script 114/134→209/128ms. 이 표본도 CPU 개선을 보여주지 않는다. clock 위상·런별 렌더 횟수가 달라 인과적 회귀로 단정하지 않는다. A1 실행 중 짧은 독립 fixture 재검사도 있었으므로 특히 CPU는 참고값이다.
+DEBUG 6인 158회/15초와 장애 84회/15초로 상세 로그 복원. timing+DEBUG 6인 463회/15초. 모든 최종 App 측정 pageErrors=[] 및 액션·핸드 처리 유지.
+클라이언트 console 집계는 문자열 배열 수집 + CDP 활성 방식이다. 단위 테스트의 가짜 sink 및 서버 실제 pipe 바이트와 동일한 환경이 아니다. console 바이트는 문자열 환산값이지 운영 수집 바이트가 아니다. Expo export 산출물 자체를 이 측정에 사용하지 않았다.
+실기기 배터리·발열·운영 로그 수집 비용 개선은 측정하지 않았다.
+
+9. 기존 게임 및 네트워크 정책 — 대표 범위 PASS
+제품 diff는 진단 gate/수준/집계/보고 억제와 startup switch 필드로 한정된다. 게임 rules, auth, request payload, WebSocket heartbeat/retry timeout 상수, 재접속 전송, 정산/checkpoint/quarantine 정책 변경 없음.
+기존 수정 테스트 2건은 debugLog opt-in을 추가하고 level=info 일괄 assertion을 event별 정확한 수준으로 바꿨다. 상관 ID·개인정보·메시지·타임스탬프 assertion 삭제/약화 없음.
+측정 도구 변경은 제품 코드와 분리돼 있다. 기존 UI 요소 변경/신규 중복 UI 없음.
+
+10. FT-BUG-027/029/030 — 기존 VERIFIED 상태 유지, 대표 회귀 미검출
+027: 방 장애 격리·정산·quarantine 집중 검사 PASS, 오류 필드 무변경.
+029: render-clock/cardPresentation 집중 검사 PASS, 동일 restore의 state 객체/리렌더 억제 유지.
+030: audio-init/audio-hook/check-audio 및 scheduler 집중 검사 PASS, 초기화/백오프/실패·복구/cleanup 정책 무변경.
+원본 문서 상태는 수정하지 않았다. 이번 검증은 과거 실기기 미검증을 해소하지 않는다.
+
+11. 직접 실행 / 재사용 / 독립 결함 주입
+직접 TypeScript PASS (검증 전용 테스트 추가 전 제품 사본 기준), git diff --check PASS.
+직접 서버 집중 147/147: diagnostic-log-level, connection-diagnostics, diagnostic-observability, heartbeat-diagnostics, reconnect-turn, cardPresentation, audioScheduler, chip-limits, quarantine-leave, settlement-commit, settlement-faults.
+직접 모바일 집중 51/51: audio-init, audio-hook, check-audio, render-clock, card-animation. 합계 198/198.
+독립 최종 검사 23개: 13 PASS / 10 assertion FAIL. FAIL 7개는 C01, 2개는 C02, 1개는 C03 경계조건. legacy marker 재현 성공은 '위험을 검출한 검사 PASS'이며 민감정보 보호 PASS를 뜻하지 않는다.
+별도 비활성 인자 예외 probe 2/2, HEAD legacy 보안 probe 2/2, 실제 서버 entry 4조합 PASS.
+독립 mutant 6/6 검출: C1 DEBUG gate 제거, C2 비활성 직렬화, C3 restore 반복 억제 제거, C4 장애 reset 제거, C5 필수 room_error 삭제, C6 fake token 로그 출력. 모두 ERR_ASSERTION 확인. 구문 오류나 timeout을 검출 성공으로 세지 않았다. 원본/after 제품 소스가 아닌 .qa-web/codex-mutations 아래 각 사본에서 실행했다.
+Claude 기존 12/12와 합산하지 않는다. mutation-results.json은 Codex 6개, 원본 docs/verification/7-2-3/results/mutation-results.json은 Claude 12개다.
+재사용: 보존 E2E seat/game/betting/social 완료 로그 확인. Expo web export 완료 로그 확인.
+서버 528/528·모바일 225/225·check-web-release PASS는 testing.md/README 기록은 있지만 해당 전체 실행의 원시 테스트 로그/별도 release-check 완료 로그를 7-2-3 보존 폴더에서 찾지 못했다. 문서상 보고 결과로만 재사용하며 독립 직접 PASS와 구분한다. 전체 suite/engine 심층/Expo export는 다시 실행하지 않았다.
+초기 독립 테스트 작성 중 fixture의 startHand.previousHandId 누락, nickname 길이, 토큰 덮어쓰기 및 mock setter 누락을 수정했다. 최종 판정에는 independent-final.log만 사용한다. 최초 브라우저 번들은 sandbox의 junction 읽기 제한으로 실패했고 승인된 격리 로컬 실행에서 재시도했다. 제품 오류로 계산하지 않았다.
+
+12. 신규 결함 및 후속 개선
+수정 필요: C01 장애 종료/초기화 누락, C02 새 원인·심각도 최초 경고 억제.
+후보: C03 동일 revision/길이 카드 변경 또는 복원 사건 키 충돌. 정상 protocol 불변성 검증 후 필요 범위 결정.
+기존 위험: C04 raw error.message/stack 보존의 민감정보 가능성. 별도 안전한 오류 분류 개선 검토.
+로그량 개선 자체는 확인되지만 C01/C02가 요청된 필수 진단 보존 조건을 위반하므로 CONDITIONAL PASS로 완화하지 않는다. FT-BUG-031 VERIFIED 승격은 하지 않는다.
+권장 재검증: 위 두 수정 후 독립 실패 9건, 기존 diagnostic 14건, heartbeat/reconnect, cancel/noRoom/auth replacement/재입장 수명 검사와 대표 장애 App 장면만 집중 실행. 네트워크 정책을 건드리지 않으면 전체 성능 ABBA 반복은 불필요하다.
+
+13. 실기기/운영 미검증
+iOS/Android 네이티브, Safari, 설치 PWA, 실제 background throttling, 오디오 자동재생, 장시간 운영 장애, Railway 수집/검색/보존량과 비용은 미검증.
+운영 서버·DB·Railway 환경변수·Supabase·Cloudflare 접근/변경 없음. commit/push/배포/7-2-4 착수 없음.
+
+14. 원본 및 Git 보존
+시작 시 1,081개 tracked/untracked 파일 SHA-256 수집(.agents 및 007 SQL 포함). preservation-check.json에서 변경 0, Git status 동일, HEAD 동일 확인.
+제품 원본 파일·문서·.agents·007 SQL·브랜치 및 staging 내용을 변경하지 않았다. after/before는 Git worktree가 아닌 일반 격리 복사본이다.
+검증 결과·재현 테스트·일부 fake DB/측정 산출물은 이 verification-723 폴더에만 존재한다.
+
+핵심 근거 파일
+- independent-final.log / head-security-final.log: 최종 독립 assertion 및 HEAD 비교
+- focused-server.log / focused-mobile.log / typecheck.log
+- mutation-results.json / C1~C6-*.log / argument-probe.log
+- server-summary.txt / server-performance.log / server-debug.log
+- client-A1.log, client-B1.log, client-B2.log, client-A2.log, client-debug.log, client-timing-before.log, client-timing-after.log, client-both.log
+- after/.qa-web/logs-723/*codex*.json: 실제 측정 원시 집계
+- preservation-check.json / original-manifest.json / original-status.txt
+- after/apps/server/test/codex-independent.test.ts, codex-security-isolation.test.ts 및 after/apps/mobile/test/codex-audio.test.cjs

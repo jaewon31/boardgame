@@ -1,0 +1,92 @@
+[
+ {
+  "id": "C1-terminal-reset-removed",
+  "why": "terminal disconnects (cancel, noRoom, 4001/4003, dispose) no longer end the outage",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 17,
+  "fail": 10,
+  "detected": true,
+  "failed": [
+   "✖ C01 terminal cancel: one summary, right outcome and duration, no later retries (3.4119ms)",
+   "✖ C01 terminal leave without a room (cancel): one summary, right outcome and duration, no later retries (0.5238ms)",
+   "✖ C01 terminal noRoom: one summary, right outcome and duration, no later retries (0.3566ms)",
+   "✖ C01 terminal close 4003: one summary, right outcome and duration, no later retries (0.3343ms)"
+  ]
+ },
+ {
+  "id": "C1b-rejection-reset-removed",
+  "why": "final rejection / AUTH_REQUIRED / SESSION_EXPIRED no longer end the outage",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 23,
+  "fail": 4,
+  "detected": true,
+  "failed": [
+   "✖ C01 terminal AUTH_REQUIRED: one summary, right outcome and duration, no later retries (0.7598ms)",
+   "✖ C01 terminal SESSION_EXPIRED: one summary, right outcome and duration, no later retries (0.3843ms)",
+   "✖ C01 terminal final rejection: one summary, right outcome and duration, no later retries (0.3747ms)",
+   "✖ C04 fake JWT/email/token markers in close reasons, socket errors and rejections never reach outage logs (0.7175ms)"
+  ]
+ },
+ {
+  "id": "C2-new-cause-exception-removed",
+  "why": "a new cause is suppressed like a repeat (count rule only)",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 22,
+  "fail": 5,
+  "detected": true,
+  "failed": [
+   "✖ C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10 (0.7195ms)",
+   "✖ C02 a join timeout during suppression is logged once (timeout and its connection loss), repeats suppressed (0.3087ms)",
+   "✖ C02 a new close code (different cause) is logged at once; severity is part of the cause (0.2986ms)",
+   "✖ C02 cause state resets per outage: a cause seen before is new again in the next outage (0.3466ms)"
+  ]
+ },
+ {
+  "id": "C3-previous-counters-reused",
+  "why": "the ended outage stays current, so the next outage continues its counters",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 9,
+  "fail": 18,
+  "detected": true,
+  "failed": [
+   "✖ C01 terminal cancel: one summary, right outcome and duration, no later retries (3.7991ms)",
+   "✖ C01 terminal leave without a room (cancel): one summary, right outcome and duration, no later retries (0.5678ms)",
+   "✖ C01 terminal AUTH_REQUIRED: one summary, right outcome and duration, no later retries (0.7683ms)",
+   "✖ C01 terminal SESSION_EXPIRED: one summary, right outcome and duration, no later retries (0.5262ms)"
+  ]
+ },
+ {
+  "id": "C4-stale-socket-ends-new-outage",
+  "why": "an old socket's close is handled as current (no generation guard)",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 26,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ C01 race: a stale socket (before cancel / before refresh) cannot start, count or end an outage (1.5905ms)"
+  ]
+ },
+ {
+  "id": "C5-cause-table-unbounded",
+  "why": "the per-outage cause table grows without limit",
+  "tests": [
+   "test/diagnostic-outage-lifecycle.test.ts"
+  ],
+  "pass": 26,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ C02 many distinct causes: the cause table stays bounded (16); overflow falls back to the attempt rule and is counted (3.4233ms)"
+  ]
+ }
+]

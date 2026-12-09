@@ -2,8 +2,8 @@ import { monitorEventLoopDelay } from 'node:perf_hooks';
 import type { AccountResult } from './FriendStatsStore.ts';
 import { saveReview, reviewFor } from './holdem/review.ts';
 import type { SavedReview } from './holdem/review.ts';
-import { DEFAULT_SETTINGS, exactNetChips, netChipsWire, validRoomSettings, safeCloseReason, logRecord, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from '@boardgame/shared';
-import type { RoomSettings, DailyResult, Card, ChatMessage } from '@boardgame/shared';
+import { DEFAULT_SETTINGS, exactNetChips, netChipsWire, validRoomSettings, safeCloseReason, logRecord, DIAGNOSTIC_SLOW_MS, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from '@boardgame/shared';
+import type { RoomSettings, DailyResult, Card, ChatMessage, LogLevel } from '@boardgame/shared';
 import { CHAT_MAX_LENGTH, CHAT_PAGE_SIZE, EMOTE_IDS, REACTION_COOLDOWN_MS, THROW_IDS } from '@boardgame/shared';
 import { clientIp } from './network.ts';
 import { allowedOrigin } from './origins.ts';
@@ -191,6 +191,12 @@ export interface ConnectionDiagnostic {
 interface LobbyOptions {
   allowedOrigins?: readonly string[];
   diagnostic?: (entry: ConnectionDiagnostic) => void;
+  /**
+   * 7-2-3: emit the debug-level connection diagnostics (every request, app ping/pong, transport ping/pong). Default off:
+   * those lines describe normal operation and were most of the server's log volume. Slow requests, auth and
+   * transport round trips (>= DIAGNOSTIC_SLOW_MS) and all failures are logged regardless.
+   */
+  debugLog?: boolean;
   /** Opt-in game progression timing sink (GAME_TIMING_LOG=1). Absent = disabled. */
   gameTiming?: GameTimingSink;
   recordHand?: (id:string,players:AccountResult[])=>void;
@@ -381,6 +387,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   const alive = new WeakSet<WebSocket>();
   let stopping = false;
   const serverId = randomUUID();
+  const debugLog = options.debugLog === true;
   const loopDelay = monitorEventLoopDelay({resolution: 20});
   loopDelay.enable();
   const loopMetrics = setInterval(() => {
@@ -463,18 +470,21 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       runoutPhase: state?.runoutPhase, recipients, persistMs: elapsed(startedAt, persistedAt), sendMs: elapsed(persistedAt, finishedAt), maxBufferedBytes });
     lastBroadcast.set(room, { handId, street: state?.street, boardCount: state?.boardCount ?? 0 });
   }
-  function diagnostic(socket: WebSocket, event: string, detail: Partial<ConnectionDiagnostic> = {}) {
-    // Only fixed events, numeric metadata and hashed identities; never payloads or tokens.
+  /**
+   * Only fixed events, numeric metadata and hashed identities; never payloads or tokens.
+   * Debug-level events are guarded at the call site (`if (debugLog)`) so nothing is built when they are off.
+   */
+  function diagnostic(socket: WebSocket, event: string, detail: Partial<ConnectionDiagnostic> = {}, level: LogLevel = 'info') {
     try { (options.diagnostic ?? (entry => console.info(JSON.stringify(entry))))(logRecord({
       event, serverId, ...connections.get(socket), ...detail,
-    })); } catch { /* Diagnostics must never change connection lifecycle. */ }
+    }, level)); } catch { /* Diagnostics must never change connection lifecycle. */ }
   }
   function closeSocket(socket: WebSocket, code: number, reason: string) {
     diagnostic(socket, 'ws_close_requested', {code, reason: safeCloseReason(reason)});
     socket.close(code, reason);
   }
   function terminateSocket(socket: WebSocket, reason: string) {
-    diagnostic(socket, 'ws_terminate', {reason}); socket.terminate();
+    diagnostic(socket, 'ws_terminate', {reason}, reason === 'server_shutdown' ? 'info' : 'warn'); socket.terminate();
   }
   function replaceSocket(old: WebSocket | undefined, next: WebSocket, code: number, reason: string) {
     if (!old) return;
@@ -1155,14 +1165,16 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     }, 15_000);
     authTimeout.unref();
     const fail = (code: ErrorCode, message: string, requestId?: string) => {
-      diagnostic(socket, 'ws_request_rejected', {reason: code});
+      diagnostic(socket, 'ws_request_rejected', {reason: code}, code === 'RATE_LIMITED' ? 'warn' : 'info');
       send(socket, { type: 'error', code, message, requestId, recoverable: !!membership && code !== 'RATE_LIMITED' });
     };
 
     socket.on('pong', () => {
       alive.add(socket);
       const timing = transportTiming.get(socket)!;
-      diagnostic(socket, 'ws_transport_pong', {transportRttMs: timing.pingAt === undefined ? undefined : Date.now() - timing.pingAt});
+      const transportRttMs = timing.pingAt === undefined ? undefined : Date.now() - timing.pingAt;
+      const slowPong = (transportRttMs ?? 0) >= DIAGNOSTIC_SLOW_MS;
+      if (debugLog || slowPong) diagnostic(socket, 'ws_transport_pong', {transportRttMs}, slowPong ? 'warn' : 'debug');
       timing.pongAt = Date.now();
     });
     let queued=0;let requests=Promise.resolve();
@@ -1170,7 +1182,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     socket.on('message',(data,isBinary)=>{
       if(++queued>30){closeSocket(socket, 1008, 'Too many pending requests');return;}
       const receivedAt=Date.now(), sequence=++receiveSequence, receivedMono=timing.enabled?timing.now():0;
-      diagnostic(socket, 'ws_message_enqueued', {receiveSequence: sequence, queueDepth: queued});
+      if (debugLog) diagnostic(socket, 'ws_message_enqueued', {receiveSequence: sequence, queueDepth: queued}, 'debug');
       requests=requests.then(()=>handle(data,isBinary,receivedAt,sequence,receivedMono)).catch(()=>closeSocket(socket, 1011, 'Request failed')).finally(()=>{queued--;});
     });
     async function handle(data:import('ws').RawData,isBinary:boolean,receivedAt:number,sequence:number,receivedMono=0) {
@@ -1185,9 +1197,10 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       const input = isBinary ? null : parseMessage(data.toString());
       if (!input) { fail('INVALID_REQUEST', '닉네임·초대 코드 또는 방 설정의 허용 범위를 확인해 주세요.'); return; }
 
-      diagnostic(socket, 'ws_request_started', {command: input.type, receiveSequence: sequence, queueDepth: queued, queueWaitMs: Date.now() - receivedAt,
-        pingId: input.type === 'ping' ? input.id : undefined});
-      if (input.type === 'ping') diagnostic(socket, 'ws_app_ping_received', {pingId: input.id, receiveSequence: sequence, queueWaitMs: Date.now() - receivedAt});
+      const queueWaitMs = Date.now() - receivedAt;
+      if (debugLog || queueWaitMs >= DIAGNOSTIC_SLOW_MS) diagnostic(socket, 'ws_request_started', {command: input.type, receiveSequence: sequence, queueDepth: queued, queueWaitMs,
+        pingId: input.type === 'ping' ? input.id : undefined}, queueWaitMs >= DIAGNOSTIC_SLOW_MS ? 'warn' : 'debug');
+      if (debugLog && input.type === 'ping') diagnostic(socket, 'ws_app_ping_received', {pingId: input.id, receiveSequence: sequence, queueWaitMs}, 'debug');
       const authStarted = Date.now();
       // Timing trace: connection ref + per-socket receive sequence (no payload, no identity).
       const traceId = timing.enabled ? `${connections.get(socket)?.connectionId.slice(0, 8) ?? 'conn'}.${sequence}` : '';
@@ -1207,12 +1220,13 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         const authMonoStart = traced ? timing.now() : 0;
         if (traced) timing.emit('game_auth_started', { trace: traceId, command: input.type });
         try { const identity=await options.authorize(typeof token==='string'?token:'');accountId=typeof identity==='string'?identity:identity?.accountId;loginId=typeof identity==='string'?identity:identity?.sessionId; }
-        catch { if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'unavailable', authMs: authMono }); requestDone('auth_unavailable'); } diagnostic(socket, 'ws_auth_unavailable', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs: Date.now() - authStarted}); send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership});if(!membership)closeSocket(socket, 1013, 'Authentication unavailable');return; }
+        catch { if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'unavailable', authMs: authMono }); requestDone('auth_unavailable'); } diagnostic(socket, 'ws_auth_unavailable', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs: Date.now() - authStarted}, 'warn'); send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership});if(!membership)closeSocket(socket, 1013, 'Authentication unavailable');return; }
         if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: accountId ? 'verified' : 'no_account', authMs: authMono }); }
-        diagnostic(socket, 'ws_auth_completed', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs: Date.now() - authStarted});
+        const authMs = Date.now() - authStarted;
+        if (debugLog || authMs >= DIAGNOSTIC_SLOW_MS) diagnostic(socket, 'ws_auth_completed', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs}, authMs >= DIAGNOSTIC_SLOW_MS ? 'warn' : 'debug');
         if(stopping || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket)) { requestDone('stale_socket'); return; }
         if(!accountId || (membership && (membership.member.accountId!==accountId || membership.member.loginId!==loginId))) {
-          diagnostic(socket, 'ws_auth_rejected', {command: input.type});
+          diagnostic(socket, 'ws_auth_rejected', {command: input.type}, 'warn');
           send(socket,{type:'error',code:'AUTH_REQUIRED',message:'다른 기기에서 로그인했거나 로그인이 만료됐어요. 다시 로그인해 주세요.',recoverable:false});
           if(membership){const {room,member}=membership;membership=undefined;member.socket=undefined;remove(room,member);}
           requestDone('auth_rejected'); closeSocket(socket, 4003, 'Account session expired');return;
@@ -1226,7 +1240,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       }
       if (input.type === 'ping') {
         if (!membership) { requestDone('no_membership'); fail('SESSION_EXPIRED', '방에 다시 입장해 주세요.'); return; }
-        diagnostic(socket, 'ws_app_pong_sent', {pingId: input.id, authMs: Date.now() - authStarted});
+        if (debugLog) diagnostic(socket, 'ws_app_pong_sent', {pingId: input.id, authMs: Date.now() - authStarted}, 'debug');
         send(socket, { type: 'pong', id: input.id });
         requestDone('pong');
         return;
@@ -1584,10 +1598,10 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
 
   const heartbeat = setInterval(() => {
     for (const socket of wss.clients) {
-      if (!alive.has(socket)) { diagnostic(socket, 'ws_transport_timeout', {pongAgeMs: Date.now() - transportTiming.get(socket)!.pongAt}); terminateSocket(socket, 'heartbeat_timeout'); continue; }
+      if (!alive.has(socket)) { diagnostic(socket, 'ws_transport_timeout', {pongAgeMs: Date.now() - transportTiming.get(socket)!.pongAt}, 'warn'); terminateSocket(socket, 'heartbeat_timeout'); continue; }
       alive.delete(socket);
       transportTiming.get(socket)!.pingAt = Date.now();
-      diagnostic(socket, 'ws_transport_ping');
+      if (debugLog) diagnostic(socket, 'ws_transport_ping', {}, 'debug');
       socket.ping();
     }
   }, options.heartbeatMs ?? 15_000);

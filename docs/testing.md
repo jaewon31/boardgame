@@ -1510,3 +1510,108 @@ R722-02는 "사전 준비 개선 + 잔존 위험 승인"이며 모든 플랫폼�
 Codex는 서버 514·모바일 225·결함 23종·전체 ABBA·로딩 모형 전체·E2E·export를 최종 라운드에서 재실행하지 않고 해당 구현의 해시 동일성을 확인해 이전 결과를 재사용했다. Claude 측정 비교표는 [compare.md](verification/7-2-2/compare.md)(장면별 2회, 1차 구현 기준)이며 Codex ABBA(15초 구간)와 측정 조건이 달라 합치지 않는다.
 
 **CI(커밋 후, 2026-12-09):** GitHub Actions(`79249e0`): Check project PASS(run 48195322229 — TypeScript·서버 514/514·모바일 225/225·Expo export(dist·dist-web)·Pages 릴리스 검증) · Verify server image PASS(run 48195323115). 실제 배포 미발생(Railway 운영·테스트 저장소 트리거 0·마지막 배포 변화 없음, Cloudflare Pages는 Preview 기록 Idle·빌드 미실행, Production `deploy/web-staging` `e230511` 유지).
+
+## 2026-12-09 7-2-3 FT-BUG-031 진단 로그 최적화 (Claude Code)
+
+상태 **IMPLEMENTED**(Codex 독립 검증·사용자 승인 대기, VERIFIED 아님). 기준 HEAD `1eff37c`. 측정 조건·원본·이벤트 분류 전체: [검증 자료](verification/7-2-3/README.md). 7-1 사전 조사 R71-12 원문은 저장소에 없어 지시서 기술과 코드로 조사했다.
+
+### 변경
+
+- 수준 정책: debug(상세 개발 진단, 기본 꺼짐) · info(상태 전환·운영) · warn(이상·복구 가능) · error(장애·무결성). 공통 `LogLevel`·`DIAGNOSTIC_SLOW_MS`(1초) — `packages/shared/src/connectionDiagnostics.ts`. 새 로깅 라이브러리 없음.
+- 서버: 요청 단위·heartbeat `ws_*` 7종을 debug로(`DEBUG_LOG=1`로 복원, `config.ts`·`lobby.ts` 호출부 가드). 1초 이상 큐 대기·인증·transport 왕복은 기본에서도 warn. `ws_transport_timeout`·`ws_terminate`·`ws_auth_rejected`·`ws_auth_unavailable`·rate limit 거부는 warn. `server_started`에 진단 스위치 상태(이름·켜짐 여부만) 추가. 정산·`room_error`·저장 실패·seat 이벤트·서버 timing은 변경 없음.
+- 클라이언트: `services/diagnosticsLog.ts`(`EXPO_PUBLIC_DEBUG_LOG=1` 또는 웹 localStorage `friends-table.diagnostics.debug`=1, 기존 game-timing 스위치와 같은 방식). `RoomClient` heartbeat·전송·pong 6종 debug(늦은 타이머·pong·전송 대기 ≥1초는 warn), 이상 이벤트 warn(console.warn), 한 장애 안 재시도는 1~3번째·10번째마다만 출력하고 종료 시 `client_retry_summary` 1회. 오디오 trace는 debug, 재생 오류만 warn. FT-BUG-030 생성 실패·복구 로그 정책 유지. `client_board_restore`(timing 옵트인)는 같은 손·revision·보드 반복 보고 1회(복원 처리는 매번 실행). `gameTiming.roomReceived`는 켜졌을 때만 호출.
+
+### 결과 (로컬, ABBA·버전별 2표본)
+
+| 장면 | 서버 줄/분 (45초) | 클라이언트 console/분 (30초) |
+| --- | --- | --- |
+| 홈 | – | 0 → 0 |
+| 대기실 | 405 → 4 | 60 → 0 |
+| 6인 정적 | 412 → 4 | 60 → 0 |
+| 6인 진행 | 895 → 11 (액션당 5.60 → 0.07) | 644 → 0 (액션당 3.44 → 0) |
+| 10인 진행 | 1,201 → 8 (6.93 → 0.05) | 565 → 0 |
+| 관전자 | 1,173 → 11 | 468 → 0 |
+| 정상 재접속 | 927 → 53 (연결 수명 줄 유지) | 637 → 44 |
+| 장애 지속(서버 도달 불가) | – | 360 → 42 |
+| 멀티룸 5방 | 4,486 → 37 (KB/분 1,449 → 8.2) | – |
+
+- 처리량(수락 액션·완료 핸드)은 버전 간 같다. `DEBUG_LOG=1`·클라이언트 디버그 스위치를 켜면 변경 전과 같은 줄 수가 돌아온다.
+- timing 옵트인 + 끊김: `client_board_restore` 30초 120 → 0(반복분).
+- **CPU·event loop·script 시간은 의미 있는 차이가 없다**(표본 간 흔들림 안). 한 줄 비용 약 2.5µs(서버 pipe 출력 기준)라 로그 양 감소가 CPU로는 거의 나타나지 않는다. 효과는 로그 양(저장·수집·검색 부담)이며, 실제 모바일 배터리·전력 개선으로 해석하지 않는다.
+
+### 회귀·검증 (Claude 실행)
+
+TypeScript 통과 · 서버 **528/528**(신규 `diagnostic-log-level.test.ts` 14) · 모바일 **225/225** · Expo web export + `check-web-release` 통과 · E2E `test-seat-e2e`·`test-game-e2e`·`test-betting-e2e`(34)·`test-social-e2e`(65) 통과 · `git diff --check` 통과 · 고의 결함 주입 **12/12 검출**(수준 검사 제거 2·비활성 직렬화 강제 2·반복 억제 제거 2·필수 warn/error 로그 제거 2·rate limit 수준 하향·가짜 토큰/방 코드 출력 2·logger 예외 전파). 기존 테스트 2건은 debug 체인 단정을 유지한 채 `debugLog: true`로 켜고, "기본 출력 전부 info" 단정은 이벤트별 정확한 수준 단정으로 바꿨다(삭제 없음). 정산 오류 처리 경로를 바꾸지 않아 엔진 2,000핸드·정산 재시작 심층 검증·디자인 전수 검사는 생략했다.
+
+### 측정 도구 (7-2-6 재사용)
+
+`scripts/measure-server-logs.cjs`(신규: 실제 lobby·운영 sink·자식 stdout pipe·봇 부하, `--summarize`), `scripts/measure-client-render.cjs --logs`·`--logs-compare`·`--src`(console 호출 집계, 재접속·장애 장면). 실행 예는 [검증 자료 12절](verification/7-2-3/README.md#12-7-2-6-재사용).
+
+### 남은 위험·미검증
+
+7-3 heartbeat 상관 분석은 이제 `DEBUG_LOG=1`·클라이언트 디버그 스위치가 필요(운영 Railway 변수 설정은 별도 승인). 장애 중 4번째 이후 재시도 개별 줄은 10번째마다만 기본 출력. 일부 이벤트의 `level` info → warn으로 Railway 표시 변경. 실기기·운영 Railway 로그 수집량 미측정.
+
+### 7-2-3 보완 R723-C01~C04 (2026-12-09, Codex 독립 검증 FAIL 후, Claude Code)
+
+Codex 독립 검증: FAIL(신규 23건 중 10건 실패 — C01 7·C02 2·C03 1, 기존 집중 198/198·독립 결함 6/6 PASS). 상태는 **IMPLEMENTED** 유지(Codex 재검증·사용자 승인 대기). 상세·원시 로그: [검증 자료 13절](verification/7-2-3/README.md#13-r723-c01c04-보완-codex-독립-검증-fail-후-2026-12-09).
+
+- **C01 수정:** 모든 최종 종료 경로가 장애를 정확히 1회 끝낸다(`disconnect`의 최종 사유 + 비복구 오류·소켓 생성 예외). outcome: recovered·cancelled·no_room·left·disposed(info), gave_up·auth_required·session_expired·rejected·account_replaced·session_replaced·connect_failed(warn). 상태를 먼저 비우고 종료 시각으로 기간 측정. 재시도 내부 끊김은 종료가 아니며, 오래된 소켓은 기존 generation 검사로 걸러진다. 네트워크·재시도·heartbeat·인증 정책 무변경.
+- **C02 수정:** 1~3번째·10번째마다 규칙에 더해 장애 안에서 처음 나온 원인(`event|reason|failureCategory|close code|level`, 정규화 값만)은 기본 모드에서도 즉시 기록. 장애당 고정 16칸(퇴출 없음, 넘치면 `untracked` 집계), 장애 종료 시 초기화. `suppressed`는 생략된 **로그 줄 수**(재시도 수 아님).
+- **C03 검토(제품 무변경):** 핸드 ID `randomUUID`, 보드는 덧붙이기만, 보드 변경 전이마다 revision 증가 → `handId:revision:boardCount` 키는 정상 protocol에서 충돌하지 않음. 300핸드 무작위 진행·체크포인트 왕복 불변성 테스트와 방·계정·재연결 경계 테스트 추가. Codex의 "같은 revision에서 카드만 변경" 입력은 불변성 위반 입력이라 1회 보고로 남음(의도).
+- **C04 등록:** `room_error.errorMessage`·오디오 `create_failed` 예외 문자열 노출 가능성(HEAD에서도 재현, 이번 회귀 아님) → FT-BUG-032(7-3 검토). 신규 로그에는 가짜 marker 미출력(테스트).
+
+| 검사(Claude 직접) | 결과 |
+| --- | --- |
+| TypeScript | 통과 |
+| 신규 `diagnostic-outage-lifecycle.test.ts` | 27/27 |
+| 집중 9파일(진단·heartbeat·reconnect·mobile-client·cardPresentation·audioScheduler) | 121/121 |
+| Codex `codex-independent.test.ts`(임시 실행) | 14/15(C03 경계 1건 의도) |
+| 서버 전체 / 모바일 전체 | **555/555** / **225/225** |
+| Expo web export + `check-web-release` · `git diff --check` | 통과 · 통과 |
+| 고의 결함 R723-C 6종 · 기존 12종 재실행 | **6/6** · **12/12**(기대 실패로만 검출 인정) |
+| 실제 App 장애 수명(`--outage-lifecycle`, 기본·디버그) | 취소 cancelled 5,027ms(유휴 제외)·새 장애 1부터·cause 변경 join_timeout 첫 발생 기록·반복 생략·recovered 1회, 재시도 소켓 기본=디버그(6·6·17), 연결 중 기본 0줄, pageerror 0 |
+| 로그량 1회 표본 | 6인 진행 0·재접속 44/분·장애 42/분(보완 전과 동일) |
+
+재사용(이번 미실행): E2E 4종·서버/클라이언트 ABBA(보완은 장애 중 클라이언트 로그 판별·종료만 변경). 첫 보고 528/225는 원시 로그 미보존 — 이번 555/225 원시 결과를 `verification/7-2-3/logs/r723c/`에 보존.
+
+### 7-2-3 C02 재보완 R723-R2-01·02 (2026-12-09, Codex 2차 검증 FAIL 후, Claude Code)
+
+Codex 2차 검증: FAIL(C01 PASS, C02 결함 2건, C03 정상 protocol 범위 수용·인위적 입력 1건 FAIL 유지, C04 BACKLOG 확인). 상태는 **IMPLEMENTED** 유지(Codex 재검증·사용자 승인 대기). 상세·원시 로그: [검증 자료 14절](verification/7-2-3/README.md#14-r723-r2-0102-c02-재보완-codex-2차-검증-fail-후-2026-12-09).
+
+- **R2-01 수정:** 16칸 문자열 원인표 → 유한 원인 분류마다 고정 비트 1개(263원인 × 수준 4 = 1,052비트, `Uint32Array(33)`, 장애마다 새로 만듦). 목록 밖 값(임의 close code·모르는 사유·분류)은 목록별 "그 밖" 칸 하나로 모여 칸이 늘지 않고 서로 밀어내지 않으므로, 저장 공간 때문에 새 WARN·ERROR가 생략되는 일이 없다. 출력 규칙(1~3·10번째마다·새 원인 즉시·디버그 전부) 유지. 요약 `causes` = 서로 다른 원인 수, `untracked` 폐지(측정 스크립트 참조 제거), `suppressed` = 생략된 현재 소켓 로그 줄 수.
+- **R2-02 수정:** 장애 중 오래된 소켓(`stale: true`)의 줄은 현재 장애의 attempts·suppressed·causes·기간·outcome을 바꾸지 않는다. 기본 모드는 시도 규칙에 해당할 때만 출력(생략해도 세지 않음), 디버그는 전부. generation 검사·재시도·heartbeat·인증·종료 정책 무변경.
+- **C03 문서 정정:** 계정 변경 시 "새 훅 인스턴스"가 아니라 같은 `useGameAudio`·`CardPresentation`이 유지되고 `roomStateForAccount`의 null 마스킹 경계에서 복원 상태가 초기화된다(테스트 주석·단정 정정). 카드 로직 무변경, Codex 인위적 입력 검사는 여전히 FAIL.
+- **C04:** FT-BUG-032 BACKLOG 유지. 새 원인 판별·요약에 가짜 marker 미출력(기본·디버그).
+
+| 검사(Claude 직접) | 결과 |
+| --- | --- |
+| TypeScript · `git diff --check` | 통과 · 통과 |
+| `diagnostic-outage-lifecycle.test.ts` | 33/33(R2 신규 6) |
+| 집중 서버 7파일 · 모바일 2파일 | 101/101 · 15/15 |
+| Codex R2 probe(내부 구조 사전 조건만 조정, diff 보존) · 1차 독립 · R2 카드·훅 | 9/9(+1 건너뜀: `untracked` 폐지) · 14/15(C03 인위적 입력 FAIL 유지) · 5/5·1/1 |
+| 서버 전체 / 모바일 전체 | **561/561** / **225/225** |
+| 고의 결함 R2 4종 · R723-C 5종 · 기존 12종 | **4/4** · **5/5** · **12/12**(기대 assertion 실패로만 검출) |
+| 실제 App 장애 수명(기본·디버그, 2회) | 취소 cancelled·새 장애 1부터·원인 변경 join_timeout 첫 발생 기록·반복 생략·recovered, 요약 각 1회, 재시도 소켓 기본=디버그(6·6·17, 1회차 B 디버그 7은 취소 시각 경계 타이밍), 연결 중 0줄, pageerror 0 |
+| 정상 6인 진행 20초 | console 0줄, 액션 64, 핸드 2, pageerror 0 |
+
+재사용(이번 미실행): Expo web export·`check-web-release`, E2E 4종, 전체 ABBA. 포화·stale 경합은 모의 native/브라우저 이벤트 단위 검사이며 실기기 DNS·TLS 연쇄 장애는 미검증.
+
+### 7-2-3 최종 검증 요약·마감 (2026-12-09, FT-BUG-031 VERIFIED)
+
+Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자 최종 승인으로 FT-BUG-031 **VERIFIED**, R71-12 진단 로그 최적화 완료. 최종 정책·잔존 조건·라운드별 결과는 [검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09)이 기준이다. 위 R723-C·R2 절은 라운드별 기록이며, 그 시점의 정책(16칸 원인표·`untracked`)을 포함한다.
+
+| 주체·라운드 | 결과(합산하지 않음) |
+| --- | --- |
+| Claude R2(직접) | 서버 561/561 · 모바일 225/225 · `diagnostic-outage-lifecycle` 33/33 · 결함 R2 4/4 · 실제 App 장애 수명 PASS · 정상 6인 20초 console 0, pageerror 0, 승인 액션 64, 완료 핸드 2 |
+| Codex 1차(r1) | FAIL — 독립 신규 23건 중 10건 실패(C01 7·C02 2·C03 1) |
+| Codex 2차(r2) | FAIL — C01 PASS, C02 결함 2건(R2-01·02), probe 3건 실패 |
+| Codex 최종(r3, 직접) | R2-01·02 PASS(기존 실패 3건 해소), 1,052 비트 인덱스·전체 word 경계 PASS, stale 격리 PASS, C01 PASS, heartbeat/reconnect 26/26, 독립 결함 4/4, 실제 App 장애 수명·정상 6인 PASS. 이전 독립 14/15(C03 인위적 입력 FAIL 보존) |
+| Codex 최종(r3, 재사용) | Claude 서버 561·모바일 225·결함 4/4·App 결과를 보존 로그로 확인(독립 수치에 미합산) |
+
+- 마감 단계에서는 로컬 재실행이 없었다. Codex 최종 시점의 파일 해시(1,120개)와 대조해 변경 0을 확인했고, 커밋 전에 `git diff --check`만 실행했다. GitHub Actions 결과는 push 후 기록한다.
+- 잔존 조건:
+  - C03 인위적 입력 FAIL 보존(정상 protocol 기준 수용).
+  - C04 FT-BUG-032 BACKLOG(7-3).
+  - 실기기·실제 DNS/TLS·운영 수집량·배터리 미검증, CPU 개선 미확인.
+  - 후속: [실기기 체크리스트 11절](seat-playtest-checklist.md#11-연결-장애-진단-로그-7-2-3-후속-실).
+- Codex 3라운드 자료: [`verification/7-2-3/codex/`](verification/7-2-3/codex/).

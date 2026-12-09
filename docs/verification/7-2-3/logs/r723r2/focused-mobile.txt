@@ -1,0 +1,28 @@
+(node:22000) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ audio hook loads per-event settings and master mute cancels deferred native play (91.9048ms)
+✔ background and reconnect suppress catch-up cues and cancel pending preview (18.907ms)
+✔ independent event gains persist and apply through the Expo adapter (13.4509ms)
+✔ batched background/foreground events do not leave playback disabled (12.1228ms)
+✔ every preview resolves the expected independent player and asset, including replay after STATE_ENDED (10.58ms)
+✔ preview is latest-selection-wins and game/connection changes cannot cancel an open audition (15.9152ms)
+✔ real winning hand sends pot and victory through the hook once (36.7305ms)
+✔ real-game CHECK and CALL use the same correct assets as previews without card fallback (10.6088ms)
+✔ saved master and per-event levels are retained with bounded player compensation (9.6817ms)
+✔ rapid alternating CHECK/CALL plays each action on its own state and never queues a backlog (9.2291ms)
+✔ duplicate CHECK snapshots do not overlap and a rapid distinct CHECK restarts the same player (11.1714ms)
+✔ rapid CHECK previews cancel stale seek without double-starting the same voice (8.4828ms)
+✔ game sound preference gates playback independently of master and survives reload with legacy gains (17.6503ms)
+✔ rendered table gives all players identical hole motion and hides pending board faces (77.8819ms)
+✔ PlayingCard runs 360/540ms motion, static restore does not animate, reduced motion stays static (12.9513ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 433.9722
+exit=0

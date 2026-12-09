@@ -1,0 +1,77 @@
+Table Mate 7-2-3 — R723-R2-01·02 최종 집중 재검증
+검증일: 2026-12-09 KST / Codex 독립 검증
+대상: C:\Users\<user>\Desktop\boardgame, feature/seat-management, HEAD 1eff37cb159081b223e4f6656fdf1197697f9be4 + 최신 미커밋 재보완본
+
+판정: CONDITIONAL PASS
+R2-01 PASS / R2-02 PASS. 이번 해결 대상의 제품 결함 재현은 해소됐다. 조건은 C03 정상 protocol 범위의 수용, C04 기존 raw exception 위험의 BACKLOG 유지, 문서의 오래된 요약 필드 설명 정리다. 실기기·운영 검증 완료를 의미하지 않는다. FT-BUG-031 상태는 IMPLEMENTED로 보존한다.
+
+1. R2-01 비트셋 — PASS
+고정 taxonomy 263종 × debug/info/warn/error 4수준의 모든 1,052개 조합을 독립 생성했다. outageCause 반환값을 정렬한 결과가 정확히 0..1051이며 충돌·범위 초과가 없다. 각 조합을 실제 diagnostic에 넣어 최초 로그 1회·causes 증가 1·반복 로그 생략 1을 검증했다. 31/32, 63/64를 포함한 모든 word 경계와 최종 bit1051을 포함한다. 마지막 word[32]=0x0fffffff, causes=1052, suppressed=1052.
+Uint32Array(33)의 데이터 영역 byteLength=132 확인. 객체·ArrayBuffer 헤더·outage 객체·숫자 필드까지 합친 실제 힙 크기를 132바이트라고 주장하지 않는다.
+외부 임의 close code 1,000종 및 가변 사유는 하나의 기타 슬롯으로 수렴. transportFailure 7분류, safeCloseReason 허용11+empty/redacted, 내부 사유 생산자를 대조했다. 현재 지원 원인이 저장 범위에서 빠지지 않는다. raw 문자열을 상태에 저장하지 않으며 새 Map/Set/무제한 배열/상시 타이머를 도입하지 않았다. 고정 상수 배열은 모듈 단위이며 장애마다 seen만 새로 생성된다.
+1,052 조합은 내부 taxonomy의 구조적 전수 검사다. 실제 client_close는 1006에서만 failureCategory를 공급하며 모든 코드×detail×수준 조합이 정상 네트워크에서 발생한다는 뜻이 아니다. 미지원 event/level의 fallback도 범위를 제한하지만 지원 taxonomy 유일성 판단에는 포함하지 않았다.
+
+2. 기존 포화 실패 재실행 — PASS
+전회 codex-r2-probes.test.ts의 이벤트열과 출력 assertion을 유지했다. 폐지된 causes.length===16 선행조건만 제거하고 logger 초기화 검사는 비트 확인으로 변경했다. prepare.cjs에 변환 내용을 보존한다.
+- 실제 지원 native category 이벤트열 → 첫 TLS WARN 1회, attempts14, summary causes17.
+- 서버 close 조합 → 첫 join_timeout WARN 1회, summary causes17. 이 fixture는 구조적 보조 검사이며 pending/rate-limit을 포함한 전체 이벤트열의 정상 단일 장애 도달 가능성까지 입증하지 않는다.
+- 이전 소켓 onerror → 현재 소켓 첫 unknown WARN: 1회 보존.
+동일 원인·수준의 반복은 causes를 늘리지 않는다. 원인이나 수준이 다르면 최초 발생 로그가 살아 있다. 기존 lifecycle 검사에서 1~3 및 매10번째 정책, 교대 원인 300회 상한, DEBUG 상세 복원 모두 통과했다.
+
+3. R2-02 stale/live 격리 — PASS
+cancel → refresh → 새 장애5회 실패 → old onerror → old onclose → live onerror → live onclose를 기본/DEBUG 양쪽에서 독립 실행했다. stale 전후 outage 전체 JSON(attempts, suppressed, startedAt, causes, seen)와 summary 목록이 동일하고 bitset 객체도 동일했다. 현재 socket의 최초 WARN 및 close 진단 각각1회. 오래된 이벤트가 종료하거나 최초 출력 면제를 소모하지 않는다.
+복구 후 두 번째 summary recovered, attempts6, duration6000ms. DEBUG에서는 stale도 출력하되 causes=0/suppressed=0이며 상태를 추적하지 않는다.
+전회 사본 대비 RoomClient diff는 taxonomy·진단 필터·요약 필드·outage 구조 변경에 한정된다. onerror/onclose generation guard, 실제 send/connect 요청, retry 간격, heartbeat, 인증 및 종료 정책은 변경되지 않았다. heartbeat/reconnect 집중26/26도 직접 통과했다.
+
+4. C01 및 요약 필드 — PASS 유지
+cancel 후 새 장애, 복구, 인증 만료, dispose, logger 예외, 중복 종료를 기존 lifecycle 및 독립 검사로 확인했다. 종료당 요약1회, 종료 전에 outage=null, 새 장애 attempts1 및 새 bitset, 이전 TLS bit 미설정, 취소 후 유휴30초 제외를 확인했다.
+causes는 기본 모드에서 현재 장애의 RETRY_EVENTS 정규화 원인·수준 조합 수다. 재시도 횟수나 임의 raw 오류 종류 수가 아니다. DEBUG는 모든 줄을 출력하고 집계하지 않으므로 causes=0, suppressed=0. README 14절의 '디버그는 ... 추적하지 않는다' 및 코드 주석과 일치한다.
+suppressed는 실제 생략된 현재 장애 로그 이벤트 수다. stale 생략은 포함하지 않는다. untracked는 제품 인터페이스·summary·측정 도구에서 삭제됐으며 제품 src 및 scripts 검색에서 참조0. 기존 untracked 전용 probe는 SKIP/N/A 1건으로 기록하고 PASS에 합산하지 않았다.
+문서 잔존 불일치(수정하지 않음): docs/verification/7-2-3/README.md:42 요약 표는 여전히 untracked를 현행 필드처럼 나열한다. 14절:247의 폐지 설명과 충돌한다. 마감 문서 정리 후보이며 제품 필드 호환 실패는 아니다. 외부/미제공 분석 스크립트의 호환성은 확인 범위 밖이다.
+
+5. C03 및 C04 유지
+C03: 전회 snapshot 대비 cardPresentation/useRoom/useGameAudio 및 서버 게임·checkpoint 제품 코드 해시 동일. 정상 protocol의 UUID handId·append-only board·revision 갱신 불변성에 따른 수용 유지. 기존 lifecycle 내300핸드 불변성 검사는 이번에도 통과. 전회 독립 runout/river/squeeze/checkpoint/hook 검사는 변경 영향이 없어 재사용했다.
+계정 변경 설명은 같은 훅 인스턴스에서 roomStateForAccount가 이전 room을 null로 가리는 경계로 정정됐다(README:183,256 및 테스트 주석). 인위적 동일 handId/revision/boardCount에서 카드만 바꾼 독립 검사는 이번에도 FAIL(expected2, actual1). 이를 PASS로 바꾸지 않았고 정상 protocol 외 경계 입력으로 분리했다.
+C04: FT-BUG-032 P2 BACKLOG 유지. room_error.errorMessage/errorAt 및 audio create_failed raw exception 위험은 미해결. 실제 운영 인증값 유출 증거라는 표현은 없다. 7-3 검토 예정, FT-BUG-027 진단 정보 보존 및 DEBUG에서도 민감정보 보호 요구가 체크리스트에 있다. 새 원인/요약 fake JWT/email/token 검사 기본·DEBUG 모두 통과했다.
+
+6. 직접 실행 검사
+- npm run typecheck: PASS (최종 독립 테스트 추가 후 재확인).
+- focused.log: 62건 중61 PASS /0 FAIL /1 SKIP(N/A). lifecycle33 + diagnostic-log-level14 + 이전 R2 probe10(9PASS/1SKIP) + 신규 독립5.
+- heartbeat-reconnect.log:26/26 PASS.
+- prior-independent.log:14/15 PASS, C03 인위적 입력1건 FAIL 보존. 과거 C01/C02 실패9건은 통과.
+- git diff --check: exit0.
+첫 준비 명령의 상대경로 오타로 prepare 실행이 한 번 실패했으나 올바른 ../prepare.cjs로 수정해 전부 재실행했다. 준비 실패를 검사 결과로 계산하지 않았다.
+
+7. 독립 결함 주입 — 4/4 검출
+after/.qa-web/codex-r3-mutants 아래 별도 사본에서만 주입했다.
+- M1 bit>>>5를 >>>6으로 변경: exhaustive 실제 word/비트 assertion 실패.
+- M2 최초 원인 출력 예외 제거: exhaustive 최초 로그 assertion 실패.
+- M3 stale 분기 무력화: stale 전체 상태 불변 assertion 실패.
+- M4 endOutage 초기화 제거: fresh bitset/종료 상태 assertion 실패.
+각각 exit1, ERR_ASSERTION, 의도한 테스트 not ok 1건을 확인했다. 구문 오류·실행 실패를 검출로 세지 않았다. mutation-results.json 및 R3-M*.log 보존.
+
+8. 재사용 증거
+Claude logs/r723r2/server-full-results.txt: ok561줄 및 tests561/pass561/fail0/exit0. 전체 출력에서 결과행을 보존한 파일이라는 한계 포함.
+mobile-full.txt: PASS225줄 및 tests225/pass225/fail0/exit0. reuse-evidence.json에 직접 확인 결과 보존.
+Claude mutation-723r2.txt의4/4 및 기존 실제 App 기본/DEBUG 장애 수명, 정상6인20.07초 로그0/액션64/핸드2 보존 로그 확인. Claude 결과를 독립 실행 횟수에 합산하지 않았다.
+전체 서버·모바일 suite, 전체 ABBA, Expo export, 전수 E2E, 정산·오디오 심층 검사는 이번 변경 영향이 없어 반복하지 않았다. 이전 성공 결과를 최신 전체 재실행이라고 표현하지 않는다.
+
+9. 원본 보존 및 제한
+원본 tracked/untracked 1,120개 파일 SHA256, Git status, branch/HEAD 비교. .agents/ 및007 SQL 포함. 원본 코드·문서 수정0. FT-BUG-031 IMPLEMENTED 및 FT-BUG-032 BACKLOG, FT-BUG-027/029/030 VERIFIED 유지. commit/push/배포/운영 서버·DB 접근/7-2-4·7-3 착수 없음.
+실기기 native 이벤트·실제 TLS/DNS 장애 연쇄·운영 수집·장시간 반복 수명은 미검증. 로컬 Chrome App 및 모의 이벤트 결과로 이를 대체하지 않는다.
+
+10. 대표 실제 App 직접 실행 — PASS
+기존 measure-client-render.cjs --logs --outage-lifecycle 1회(도구가 기본·DEBUG 각1회 수행), --logs --only game6-active --reps 1 --seconds 20 1회. 실제 App.tsx·로컬 production lobby·headless Chrome, 외부 운영 통신 없음. app-checks.json의 결과 assertion PASS.
+장애 phase별 기본/DEBUG 소켓 생성 수:6/6,6/6,17/17,0/0. 로그 줄:27/38,30/40,31/119,0/20. 상세 DEBUG 복원 및 기본 반복 억제 유지.
+기본 summary: cancelled attempts5 duration5017ms suppressed9 causes6 / no_room attempts4 duration4050ms suppressed4 causes8 / recovered attempts17 duration41159ms suppressed77 causes10. 각1회, 모두 info. 취소 후 유휴4초는 기간에서 제외. 새 join_timeout 기본1회/DEBUG3회 출력. DEBUG summary causes0/suppressed0 확인.
+이전 실행 recovered suppressed79 → 현재77은 stale 이벤트를 현재 장애 생략 집계에서 제외한 의미 변경에 부합한다. App checker의 이전 고정79 assertion은 양수 확인으로 바꾸고, stale 불변성은 별도 독립 테스트의 전체 상태 assertion으로 검증했다.
+양쪽 pageErrors=[], timersBefore intervals[10000] → timersAfter[5000,10000], timeout0, framesPending0. 추가5000은 정상 heartbeat다. 신규 진단 상시 타이머는 코드 diff에 없고 대표 수명 뒤 누적되지 않았다.
+정상6인 20.1초: console0, 승인 액션64, 완료 핸드2, pageErrors=[]. 기존 정상 게임 로그0 효과 유지. CPU 비교/승인 조건으로 확대하지 않았다.
+
+증거 위치
+focused.log / heartbeat-reconnect.log / prior-independent.log / typecheck-final.log / diff-check.log
+after/apps/server/test/codex-r3.test.ts / codex-r2-probes.test.ts / codex-independent.test.ts
+prepare.cjs / mutate.cjs / mutation-results.json / R3-M*.log
+app-lifecycle.log / app-normal.log / app-checks.json / app-checks.log
+after/.qa-web/logs-723/client-codex-r3-*.json
+roomclient-r2-r3.diff / reuse-evidence.json / original-manifest.json / original-status.txt / preservation-check.json

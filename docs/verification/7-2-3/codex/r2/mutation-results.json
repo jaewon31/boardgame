@@ -1,0 +1,34 @@
+[
+  {
+    "id": "R2-M1-terminal",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - C01 terminal cancel: one summary, right outcome and duration, no later retries"
+    ]
+  },
+  {
+    "id": "R2-M2-first-cause",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10"
+    ]
+  },
+  {
+    "id": "R2-M3-reuse",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - C01 cancel → refresh: the next outage starts at attempt 1 (first loss visible) with its own duration"
+    ]
+  },
+  {
+    "id": "R2-M4-stale",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - C01 race: a stale socket (before cancel / before refresh) cannot start, count or end an outage"
+    ]
+  }
+]

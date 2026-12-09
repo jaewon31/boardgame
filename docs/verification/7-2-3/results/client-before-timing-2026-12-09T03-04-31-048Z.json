@@ -1,0 +1,286 @@
+{
+  "label": "before-timing",
+  "started": "2026-12-09T03:04:31.048Z",
+  "browser": "158.0.8127.108",
+  "node": "v24.19.0",
+  "platform": "win32 x64",
+  "build": "production React (esbuild, not minified)",
+  "viewport": "390x844",
+  "seconds": 30,
+  "reps": 1,
+  "missingCounters": [],
+  "runs": [
+    {
+      "scenario": "game6-active",
+      "screen": "6-player game (bots act after 300 ms, A checks/calls; reveals and settlements included)",
+      "throttle": 1,
+      "seconds": 30.02,
+      "renders": {
+        "Screens": 129,
+        "GameScreen": 149,
+        "TurnActions": 127,
+        "ActionBar": 127,
+        "PokerTable": 134,
+        "PhysicalTable": 134,
+        "Seat": 670,
+        "Community": 134,
+        "Hero": 134
+      },
+      "commits": 1208,
+      "commitMs": 0,
+      "cpuPercent": 7.55,
+      "scriptMs": 1340,
+      "heapBeforeMB": 11.78,
+      "heapAfterMB": 13.34,
+      "listeners": [
+        891,
+        945
+      ],
+      "nodes": [
+        816,
+        720
+      ],
+      "intervalTicks": {
+        "16": 1811,
+        "250": 240,
+        "5000": 6,
+        "10000": 3
+      },
+      "rafCalls": 6901,
+      "timeoutsSet": 147,
+      "timersAtEnd": {
+        "intervals": [
+          16,
+          250,
+          250,
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "actionLatencyMs": [
+        36.3,
+        14.3,
+        13.2,
+        14.7,
+        30.7,
+        15.7,
+        14.7,
+        14.1,
+        30.2,
+        14.1,
+        16.9,
+        13.5,
+        24.3,
+        16.4,
+        16.2,
+        15.6
+      ],
+      "handsSeen": 4,
+      "logs": {
+        "calls": 955,
+        "chars": 150241,
+        "byMethod": {
+          "info": 955
+        },
+        "byEvent": {
+          "client_token_wait_started": {
+            "n": 22,
+            "chars": 6518,
+            "method": "info"
+          },
+          "client_request_sent": {
+            "n": 16,
+            "chars": 4752,
+            "method": "info"
+          },
+          "client_room_received": {
+            "n": 97,
+            "chars": 20183,
+            "method": "info"
+          },
+          "client_presentation_update": {
+            "n": 97,
+            "chars": 17672,
+            "method": "info"
+          },
+          "client_audio_queued": {
+            "n": 132,
+            "chars": 21816,
+            "method": "info"
+          },
+          "client_audio_started": {
+            "n": 130,
+            "chars": 23759,
+            "method": "info"
+          },
+          "game_audio:play_requested": {
+            "n": 130,
+            "chars": 8269,
+            "method": "info"
+          },
+          "game_audio:cancelled": {
+            "n": 96,
+            "chars": 5556,
+            "method": "info"
+          },
+          "client_audio_finished": {
+            "n": 129,
+            "chars": 26227,
+            "method": "info"
+          },
+          "client_new_street": {
+            "n": 16,
+            "chars": 2340,
+            "method": "info"
+          },
+          "client_card_reveal": {
+            "n": 15,
+            "chars": 2294,
+            "method": "info"
+          },
+          "client_board_frame": {
+            "n": 15,
+            "chars": 1773,
+            "method": "info"
+          },
+          "game_audio:finished": {
+            "n": 33,
+            "chars": 1972,
+            "method": "info"
+          },
+          "client_heartbeat_tick": {
+            "n": 6,
+            "chars": 1818,
+            "method": "info"
+          },
+          "client_ping_queued": {
+            "n": 6,
+            "chars": 1548,
+            "method": "info"
+          },
+          "client_ping_sent": {
+            "n": 6,
+            "chars": 1716,
+            "method": "info"
+          },
+          "client_pong": {
+            "n": 6,
+            "chars": 1572,
+            "method": "info"
+          },
+          "client_board_restore": {
+            "n": 3,
+            "chars": 456,
+            "method": "info"
+          }
+        },
+        "dropped": 0
+      },
+      "acceptedActions": 94,
+      "completedHands": 4,
+      "pageErrors": [],
+      "rep": 1
+    },
+    {
+      "scenario": "disconnected6",
+      "screen": "6-player game on screen, server unreachable (client retries; 250 ms restore)",
+      "throttle": 1,
+      "seconds": 30.03,
+      "renders": {
+        "Screens": 32,
+        "GameScreen": 45,
+        "TurnActions": 45,
+        "ActionBar": 45,
+        "PokerTable": 45,
+        "PhysicalTable": 45,
+        "Seat": 225,
+        "Community": 45,
+        "Hero": 45
+      },
+      "commits": 48,
+      "commitMs": 0,
+      "cpuPercent": 1.38,
+      "scriptMs": 311,
+      "heapBeforeMB": 11.98,
+      "heapAfterMB": 12.52,
+      "listeners": [
+        957,
+        1073
+      ],
+      "nodes": [
+        806,
+        806
+      ],
+      "intervalTicks": {
+        "250": 240,
+        "10000": 3
+      },
+      "rafCalls": 0,
+      "timeoutsSet": 87,
+      "timersAtEnd": {
+        "intervals": [
+          250,
+          250,
+          10000
+        ],
+        "timeouts": 1,
+        "framesPending": 0
+      },
+      "logs": {
+        "calls": 300,
+        "chars": 51706,
+        "byMethod": {
+          "info": 300
+        },
+        "byEvent": {
+          "client_connect": {
+            "n": 30,
+            "chars": 4799,
+            "method": "info"
+          },
+          "client_socket_error": {
+            "n": 30,
+            "chars": 5639,
+            "method": "info"
+          },
+          "client_close": {
+            "n": 30,
+            "chars": 6599,
+            "method": "info"
+          },
+          "client_connection_lost": {
+            "n": 30,
+            "chars": 6262,
+            "method": "info"
+          },
+          "client_cleanup": {
+            "n": 30,
+            "chars": 4889,
+            "method": "info"
+          },
+          "client_retry_scheduled": {
+            "n": 30,
+            "chars": 5010,
+            "method": "info"
+          },
+          "client_board_restore": {
+            "n": 120,
+            "chars": 18508,
+            "method": "info"
+          }
+        },
+        "dropped": 0
+      },
+      "acceptedActions": 0,
+      "completedHands": 0,
+      "pageErrors": [],
+      "rep": 1
+    }
+  ],
+  "src": ".qa-web\\logs-723\\head",
+  "logStorage": [
+    "friends-table.diagnostics.game-timing=1"
+  ]
+}

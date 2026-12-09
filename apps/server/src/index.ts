@@ -27,7 +27,8 @@ const lobby = attachLobby(server, { ...config, authorize, recordHand:(id,players
   seatEvents: config.seatEventLog ? entry => (entry.level === 'error' ? console.error : console.info)(JSON.stringify(entry)) : undefined });
 server.listen(config.port, config.host, () => {
   ready = true;
-  console.log(JSON.stringify(logRecord({event:'server_started', port:config.port, durable:!!store})));
+  // 7-2-3: which opt-in diagnostics are on (names of switches only, no values).
+  console.log(JSON.stringify(logRecord({event:'server_started', port:config.port, durable:!!store, debugLog:config.debugLog, gameTimingLog:config.gameTimingLog, seatEventLog:config.seatEventLog})));
 });
 server.on('error', () => { console.error(JSON.stringify(logRecord({event:'server_error'}, 'error'))); shutdown(1); });
 const metrics = setInterval(() => console.log(JSON.stringify(logRecord({event:'server_stats', ...lobby.stats(), memoryBytes:process.memoryUsage().rss}))),60000);

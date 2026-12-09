@@ -1,0 +1,5 @@
+lobby6         after   lines/min=405 KB/min=129.6 cpu=0.28% elu=0.17% loop mean/p99/max=15.5/16.5/18.8ms actions=0 hands=0 lines/action=-
+game6-active   after   lines/min=892 KB/min=288.6 cpu=1.28% elu=1.19% loop mean/p99/max=15.5/16.4/21.0ms actions=120 hands=5 lines/action=5.58
+game10-active  after   lines/min=1201 KB/min=388.5 cpu=1.95% elu=1.49% loop mean/p99/max=15.5/16.4/22.8ms actions=130 hands=3 lines/action=6.93
+multiroom      after   lines/min=4483 KB/min=1452.3 cpu=3.54% elu=4.63% loop mean/p99/max=15.5/16.6/21.6ms actions=603 hands=25 lines/action=5.58
+saved .qa-web\logs-723\server-debug-2026-12-09T03-03-19-134Z.json

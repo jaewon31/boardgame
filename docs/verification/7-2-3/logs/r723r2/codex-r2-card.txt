@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: R2 C03 every normal check/call street and checkpoint preserves board per key
+ok 1 - R2 C03 every normal check/call street and checkpoint preserves board per key
+  ---
+  duration_ms: 4.8246
+  type: 'test'
+  ...
+# Subtest: R2 C03 all-in squeeze reveal preserves board per key for all viewers and restore
+ok 2 - R2 C03 all-in squeeze reveal preserves board per key for all viewers and restore
+  ---
+  duration_ms: 1.8234
+  type: 'test'
+  ...
+# Subtest: R2 C03 all-in squeeze timeout preserves board per key for all viewers and restore
+ok 3 - R2 C03 all-in squeeze timeout preserves board per key for all viewers and restore
+  ---
+  duration_ms: 1.6137
+  type: 'test'
+  ...
+# Subtest: R2 C03 all-in squeeze depart preserves board per key for all viewers and restore
+ok 4 - R2 C03 all-in squeeze depart preserves board per key for all viewers and restore
+  ---
+  duration_ms: 1.3919
+  type: 'test'
+  ...
+# Subtest: R2 C03 all-in squeeze disconnect preserves board per key for all viewers and restore
+ok 5 - R2 C03 all-in squeeze disconnect preserves board per key for all viewers and restore
+  ---
+  duration_ms: 1.1513
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.3981

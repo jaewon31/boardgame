@@ -1,0 +1,126 @@
+{
+  "status": "PASS",
+  "lifecycle": [
+    {
+      "debug": false,
+      "sockets": [
+        6,
+        6,
+        17,
+        0
+      ],
+      "lines": [
+        27,
+        30,
+        31,
+        0
+      ],
+      "summaries": [
+        {
+          "method": "info",
+          "event": "client_retry_summary",
+          "level": "info",
+          "attempts": 5,
+          "suppressed": 9,
+          "durationMs": 5017,
+          "outcome": "cancelled",
+          "causes": 6
+        },
+        {
+          "method": "info",
+          "event": "client_retry_summary",
+          "level": "info",
+          "attempts": 4,
+          "suppressed": 4,
+          "durationMs": 4050,
+          "outcome": "no_room",
+          "causes": 8
+        },
+        {
+          "method": "info",
+          "event": "client_retry_summary",
+          "level": "info",
+          "attempts": 17,
+          "suppressed": 77,
+          "durationMs": 41159,
+          "outcome": "recovered",
+          "causes": 10
+        }
+      ],
+      "timersAfter": {
+        "intervals": [
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "pageErrors": []
+    },
+    {
+      "debug": true,
+      "sockets": [
+        6,
+        6,
+        17,
+        0
+      ],
+      "lines": [
+        38,
+        40,
+        119,
+        20
+      ],
+      "summaries": [
+        {
+          "method": "info",
+          "event": "client_retry_summary",
+          "level": "info",
+          "attempts": 5,
+          "suppressed": 0,
+          "durationMs": 5014,
+          "outcome": "cancelled",
+          "causes": 0
+        },
+        {
+          "method": "info",
+          "event": "client_retry_summary",
+          "level": "info",
+          "attempts": 4,
+          "suppressed": 0,
+          "durationMs": 4032,
+          "outcome": "no_room",
+          "causes": 0
+        },
+        {
+          "method": "info",
+          "event": "client_retry_summary",
+          "level": "info",
+          "attempts": 17,
+          "suppressed": 0,
+          "durationMs": 41202,
+          "outcome": "recovered",
+          "causes": 0
+        }
+      ],
+      "timersAfter": {
+        "intervals": [
+          5000,
+          10000
+        ],
+        "timeouts": 0,
+        "framesPending": 0
+      },
+      "pageErrors": []
+    }
+  ],
+  "normal": [
+    {
+      "seconds": 20.1,
+      "calls": 0,
+      "acceptedActions": 64,
+      "completedHands": 2,
+      "pageErrors": []
+    }
+  ]
+}

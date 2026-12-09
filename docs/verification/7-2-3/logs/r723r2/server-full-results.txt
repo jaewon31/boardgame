@@ -1,0 +1,570 @@
+ok 1 - encrypted adapter chunks sessions, serializes updates and preserves previous session on failure
+ok 2 - first launch and configuration failures cannot bypass account setup; active rooms are not interrupted by entry screen
+ok 3 - restored accounts enter home only after profile and session validation; nickname completion is explicit
+ok 4 - latest Auth login wins; refresh, logout, replay and another user cannot revive the old session
+ok 5 - repair migration preserves data and anonymous access (missing session migration: false)
+ok 6 - repair migration preserves data and anonymous access (missing session migration: true)
+ok 7 - two installations use separate auth storage and pending requests; relaunch preserves each UUID
+ok 8 - server accepts anonymous verified UUID and rejects forged, revoked and unavailable sessions
+ok 9 - all migrations preserve existing profiles and enforce anonymous UUID ownership, friendship consent and current sessions
+ok 10 - fresh launch creates once even during concurrent mounts and reuses persisted session
+ok 11 - existing anonymous and permanent accounts retain exact UUID and tokens
+ok 12 - restore errors never create a replacement account and retry is possible
+ok 13 - lost session of a known account fails closed instead of silently abandoning its records
+ok 14 - disabled anonymous provider and missing session propagate without a retry loop
+ok 15 - same event is played once, including re-enable and repeated snapshots
+ok 16 - action, card, result and notice lanes never block each other; result yields briefly to the final action
+ok 17 - mute/background/reconnect cancellation prevents pending seek from starting and serializes same voice
+ok 18 - stale completion cannot end a newer playback
+ok 19 - unloaded audio waits briefly, expired bursts drop and muted events are not replayed
+ok 20 - seek rejection releases lane and reports a safe error; no raw error is forwarded
+ok 21 - independent gains apply at actual play and update without restarting
+ok 22 - missing native completion eventually releases lane without keeping pending sounds
+ok 23 - Android STATE_ENDED direct isLoaded=false still allows replay from loaded currentStatus
+ok 24 - an unavailable high-priority player must not block another ready sound
+ok 25 - victory survives a previous effect plus pot collection in the same result update
+ok 26 - asynchronous native volume setter must not cancel playback using its old getter value
+ok 27 - shuffle can finish beyond five seconds, but its missing callback remains bounded
+ok 28 - server window bounds shuffle, seeks to elapsed position and fades without a loop
+ok 29 - hole sound uses pitch-corrected 1.5 speed while board sound keeps original pitch and speed
+ok 30 - rapid actions never accumulate: each newer action stops the older one and nothing replays later
+ok 31 - an action cue waiting for an unavailable voice is replaced by a newer action and dropped as stale
+ok 32 - result order: pot, then victory, then shuffle; actions cannot cut result sounds
+ok 33 - FT-UI-026 flip: a new flip restarts the one still playing (one voice, no stacking) and never stops other sounds
+ok 34 - auth failures distinguish network, anonymous signup and configuration failures
+ok 35 - diagnostics never expose arbitrary error fields and stay silent in production
+ok 36 - missing RPC/table is a schema deployment failure without raw error disclosure
+ok 37 - preflop: 2x/3x/4x of the big blind, then of the current raise; totals are what the engine records
+ok 38 - postflop: no bet → 1/3, 1/2, pot (BET); facing a bet → 2x/3x/4x of that bet (RAISE)
+ok 39 - pot presets on a bigger pot, and presets clamped to all-in for a short stack
+ok 40 - short all-in that is not a full raise does not reopen raising; side pots settle and chips are conserved
+ok 41 - a full raise reopens raising for players who already acted; min re-raise follows the last full raise
+ok 42 - each new street resets preset family despite earlier bets; both display units use identical legal totals
+ok 43 - facing a bet: totals are multiples of the street bet (existing contribution included, never added on top) and stay within the maximum
+ok 44 - preflop shortcuts use the configured blind and respect a prior raise
+ok 45 - one request, one host screen: the seat request carries the buy-in; approval seats and grants once
+ok 46 - rejected or cancelled seat requests never grant the attached buy-in
+ok 47 - the buy-in is checked before anything changes: over the limit, a pending rebuy or a full table leave no request and no chips
+ok 48 - host seat + buy-in is immediate; an invalid host buy-in leaves the host unseated
+ok 49 - re-seat with kept chips, with or without more; approval mid-hand adds chips but deals only from the next hand
+ok 50 - re-seat with the kept chips only: no buy-in on the request, no chips granted
+ok 51 - a buy-in is decided only through its seat request and is dropped when the requester leaves
+ok 52 - a pending seat + buy-in survives a restart and is still granted once; an orphaned buy-in is dropped
+ok 53 - capacity 2: any physical seat, approvals bounded, spectators admitted
+ok 54 - capacity 3: any physical seat, approvals bounded, spectators admitted
+ok 55 - capacity 4: any physical seat, approvals bounded, spectators admitted
+ok 56 - capacity 5: any physical seat, approvals bounded, spectators admitted
+ok 57 - capacity 6: any physical seat, approvals bounded, spectators admitted
+ok 58 - capacity 7: any physical seat, approvals bounded, spectators admitted
+ok 59 - capacity 8: any physical seat, approvals bounded, spectators admitted
+ok 60 - capacity 9: any physical seat, approvals bounded, spectators admitted
+ok 61 - capacity 10: any physical seat, approvals bounded, spectators admitted
+ok 62 - default six; malformed capacities rejected without creating rooms
+ok 63 - last capacity slot is reserved once; cancel/reject releases it and host cannot bypass
+ok 64 - 20 members including offline seats: reject 21st, reconnect full room once, keep rebuy
+ok 65 - legacy fixed six SQLite checkpoint preserves seat IDs, dealer, hand, pending approvals and balances
+ok 66 - ten-seat checkpoint preserves sparse seat 9 and requests across recovery
+ok 67 - fixed checkpoint duplicate seats/requests do not yield duplicate assignments
+ok 68 - 10-player hand dealer 0: blinds, turn order, private cards and chip conservation
+ok 69 - 10-player hand dealer 1: blinds, turn order, private cards and chip conservation
+ok 70 - 10-player hand dealer 2: blinds, turn order, private cards and chip conservation
+ok 71 - 10-player hand dealer 3: blinds, turn order, private cards and chip conservation
+ok 72 - 10-player hand dealer 4: blinds, turn order, private cards and chip conservation
+ok 73 - 10-player hand dealer 5: blinds, turn order, private cards and chip conservation
+ok 74 - 10-player hand dealer 6: blinds, turn order, private cards and chip conservation
+ok 75 - 10-player hand dealer 7: blinds, turn order, private cards and chip conservation
+ok 76 - 10-player hand dealer 8: blinds, turn order, private cards and chip conservation
+ok 77 - 10-player hand dealer 9: blinds, turn order, private cards and chip conservation
+ok 78 - 10-way unequal all-ins create multiple side pots, restore mid-hand, settle exactly once
+ok 79 - 10 seated members rotate dealer and blinds through all ten physical positions over ten hands
+ok 80 - invalid duplicate membership checkpoint is rejected without rewriting stored data
+ok 81 - engine: folded player shows, hides and shows again each card on its own; others never get a hidden card
+ok 82 - engine: winner without showdown can show / hide / show again
+ok 83 - engine: two cards in one request are one event (one revision); a repeat changes nothing
+ok 84 - engine: running hand, showdown winner and all-in cards cannot be hidden; the mucked loser and the legacy reveal can
+ok 85 - engine: mucked showdown loser shows, hides and shows again each card; the review keeps what was shown
+ok 86 - engine: checkpoints keep the table state; an older checkpoint shows every shown card
+ok 87 - room: setShownCards is advertised, own cards only, settled hand only; spectators see the table state
+ok 88 - room: fast show / hide sequences are applied in order; reconnect and spectators get the final state
+ok 89 - room: rate cap and a late request for the previous hand
+ok 90 - room: revealCards from an older client and setShownCards from a newer one agree (both directions)
+ok 91 - street-ending CHECK: the whole flop appears on receipt as one 360ms unit while CHECK and one flop sound play
+ok 92 - one hole cue, 240ms, followed by one turn and one river card at 360ms, all shown on receipt
+ok 93 - muted: identical card timing without any audio; restore shows the table statically
+ok 94 - slow seek never starts a late card sound; the card itself is already shown
+ok 95 - rapid CHECKs before the turn: the turn card is shown on receipt and only the newest action is heard
+ok 96 - rapid CHECK/CALL/RAISE/ALL-IN snapshots retain event identity and never double all-in
+ok 97 - out-of-order hands do not reset or replay presentation state
+ok 98 - engine: stacks across the old 1,000,000 boundary up to the table limit are dealt; beyond it is refused
+ok 99 - engine: big-stack multi all-in with dead money splits pots with exact odd chips
+ok 100 - engine: an uncalled big all-in is returned exactly and a win can pass 1,000,000
+ok 101 - engine fuzz: 400 random big-stack hands conserve chips and keep every amount a safe integer
+ok 102 - grant check: table total (with the running pot) and cumulative paid-in limits, boundary exact
+ok 103 - R71-01: a host rebuy past 1,000,000 no longer blocks a manual start or ends the process at the automatic next hand
+ok 104 - a win settles past 1,000,000 exactly and the next hand starts on its own
+ok 105 - big stacks survive a checkpoint and restart exactly, and the next hand starts after reconnecting
+ok 106 - new chips stop exactly at the table limit: requests, approvals, host grants and joins are refused unchanged
+ok 107 - a legacy balance above the table limit is never cut: starts are refused with the real reason, without retry loops
+ok 108 - a next-hand failure in room A is contained: room B keeps playing, no chips move, no retry loop, recovery on change
+ok 109 - a storage failure during the automatic next hand still stops the server (fatal policy unchanged)
+ok 110 - starting chip setting: 999,999 and 1,000,000 are valid, 1,000,001 is refused; other limits unchanged
+ok 111 - the server refuses 1,000,001 starting chips at room creation and in settings changes, and accepts 1,000,000
+ok 112 - ten seated players each get 1,000,000 starting chips and play hands with exact chip totals
+ok 113 - R711-02 repro: two host grants of 100 in the same hand 100 below the paid-in limit — only the first passes, nothing changes on refusal
+ok 114 - R711-02: member requests and approvals count the held grant; a change between request and approval is checked again
+ok 115 - R711-02 through the server: same-hand host grants and a held grant restored from a checkpoint stop exactly at the limit
+ok 116 - client timing is disabled by default and records nothing
+ok 117 - room receipt, new street, card reveal and audio share handRef/revision and monotonic receipt deltas
+ok 118 - timing observers that throw never change card presentation or playback
+ok 119 - RoomClient reports room receipt for joined and room messages only when enabled
+ok 120 - duplicate room copies keep the first receipt; joined and a new hand start a new baseline
+ok 121 - a flop is shown on receipt while CHECK still plays; a newer action replaces the CHECK
+ok 122 - restore (reconnect / background) frames carry the restored revision
+ok 123 - without an observer, presentation returns the original cue objects (disabled path unchanged)
+ok 124 - Railway default stdout has a display body and correlates wire IDs, auth timing and heartbeat termination
+ok 125 - JSON event-only output has no Railway display body; normalized records preserve fields
+ok 126 - native failure classification cannot disclose the original URL or error text
+ok 127 - release configuration rejects insecure endpoints and missing persistence
+ok 128 - only the trusted proxy can supply the client IP; spoofed leading hops are ignored
+ok 129 - all hand phases survive serialization with private cards, deck order and payouts intact
+ok 130 - SQLite restart restores the same room, seat, private hand and legal action; late join enters next hand
+ok 131 - failed persistence closes the lobby before acknowledging a newly created room
+ok 132 - room settings and once-only daily results survive SQLite restart and chip resets
+ok 133 - SQLite restart preserves settings revision and does not renew expired checkpoint seats
+ok 134 - server: DEBUG_LOG off by default; on with DEBUG_LOG=1
+ok 135 - server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept
+ok 136 - server default: a slow auth and rate-limit violations are still logged (warn)
+ok 137 - server debugLog: the full ping/pong and request chain is restored at level debug
+ok 138 - server: a throwing diagnostic sink never stops requests, pongs or the game
+ok 139 - client default: on-time heartbeat, ping, pong and sends are not logged (nothing built); late ones are (warn)
+ok 140 - client debug: the full heartbeat chain is logged at level debug
+ok 141 - client outage: attempts 1-3 and every 10th logged in full, the rest counted; one summary when it ends
+ok 142 - client outage with debug: every attempt is logged
+ok 143 - client: a throwing logger never stops reconnecting
+ok 144 - client_board_restore: an identical repeated restore is reported once; the restore itself always runs
+ok 145 - client_board_restore: without an observer nothing is reported (disabled path)
+ok 146 - audio trace: per-cue lines only with debug; a playback error is always one warn
+ok 147 - client console method follows the entry level
+ok 148 - enqueue logs distinguish receipt from blocked auth/queue without exposing payload
+ok 149 - event loop diagnostics are bounded numeric values and stop with lobby
+ok 150 - app state logs whitelist input and delayed JS tick does not alter heartbeat policy
+ok 151 - C01 terminal cancel: one summary, right outcome and duration, no later retries
+ok 152 - C01 terminal leave without a room (cancel): one summary, right outcome and duration, no later retries
+ok 153 - C01 terminal AUTH_REQUIRED: one summary, right outcome and duration, no later retries
+ok 154 - C01 terminal SESSION_EXPIRED: one summary, right outcome and duration, no later retries
+ok 155 - C01 terminal final rejection: one summary, right outcome and duration, no later retries
+ok 156 - C01 terminal noRoom: one summary, right outcome and duration, no later retries
+ok 157 - C01 terminal close 4003: one summary, right outcome and duration, no later retries
+ok 158 - C01 terminal close 4001: one summary, right outcome and duration, no later retries
+ok 159 - C01 terminal dispose (account change / unmount): one summary, right outcome and duration, no later retries
+ok 160 - C01 retry window exhausted: gave_up once (warn); a later explicit retry is a new outage from attempt 1
+ok 161 - C01 no saved session: the first failure gives up at once with one summary
+ok 162 - C01 initial connection exception during an outage ends it (connect_failed)
+ok 163 - C01 cancel → refresh: the next outage starts at attempt 1 (first loss visible) with its own duration
+ok 164 - C01 recovered then a new outage: counters restart; dispose ends it once
+ok 165 - C01 race: a stale socket (before cancel / before refresh) cannot start, count or end an outage
+ok 166 - C01 a throwing summary write still clears the outage
+ok 167 - C01 retries and sockets are identical with and without debug (logging changes no network behaviour)
+ok 168 - C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10
+ok 169 - C02 a join timeout during suppression is logged once (timeout and its connection loss), repeats suppressed
+ok 170 - C02 a new close code (different cause) is logged at once; severity is part of the cause
+ok 171 - C02 alternating causes do not count as new each time; output stays at the attempt rule
+ok 172 - C02 many unnormalized close codes share one "other" slot: state stays fixed, output stays at the attempt rule
+ok 173 - C02 cause state resets per outage: a cause seen before is new again in the next outage
+ok 174 - C02 debug restores every line (nothing suppressed)
+ok 175 - R2-01 after more distinct causes than the old 16-slot table, the first TLS warning is still logged at once
+ok 176 - R2-01 after the same saturation, the first join timeout (warn) and its connection loss are logged
+ok 177 - R2-01 every known cause has its own slot and every input maps inside the fixed bitset
+ok 178 - R2-01 long outage with alternating and many causes: output follows the attempt rule plus one line per new cause
+ok 179 - R2-02 stale error and close after cancel → refresh do not consume the live socket's first error and close
+ok 180 - R2-02 debug still logs stale lines (separately marked) and suppresses nothing
+ok 181 - C03 restore reports: repeat once; revision, new hand, room change (null) and reconnect (prepare) report again
+ok 182 - C03 protocol invariant: within a hand the board only grows and every board change has a new revision (dedupe key is sound)
+ok 183 - C04 fake JWT/email/token markers in close reasons, socket errors and rejections never reach outage logs
+ok 184 - comparison HTTP + real permission SQL: all three accepted edges, revocation, deletion, spoofing and fail closed
+ok 185 - RPC catalog, JWT identity, direct-call session enforcement and preserved RLS with migrations 001–006
+ok 186 - real authorizer forwards same user token; RPC failures never read SQLite and alternate HTTP paths cannot bypass checks
+ok 187 - shared-hand statistics survive restart, accept an identical replay and refuse a different one; split and multiway pots count explicitly
+ok 188 - statistics HTTP requires current login and accepted friendship; errors never appear as zero results
+ok 189 - account quotas are independent behind one proxy; sessions, tokens and IPs cannot reset an account quota
+ok 190 - anonymous requests are limited separately; rotating invalid tokens and spoofed headers cannot bypass an untrusted peer quota
+ok 191 - trusted proxy uses rightmost untrusted hop, separating anonymous clients and ignoring forged leading hops
+ok 192 - missing, malformed, oversized and array forwarding headers fall back to the proxy peer
+ok 193 - proxy trust defaults to none
+ok 194 - account and anonymous windows reset at 60 seconds, and rejected requests do not extend them
+ok 195 - anonymous storage is bounded, does not evict active quotas, and reclaims expired entries
+ok 196 - authentication outages consume only anonymous quota and never permit statistics access
+ok 197 - concurrent requests cannot exceed the account quota
+ok 198 - friend RPCs enforce consent, private profiles, no spoofing, idempotency and both-side removal
+ok 199 - best five: all nine categories preserve the server ranking and highlight score
+ok 200 - best five uses zero, one or two hole cards; board play, wheel and kicker ties
+ok 201 - server pot decomposition: multi-sidepots, folded contributors, unmatched and abandoned layers
+ok 202 - public pot details match actual settlement and conserve chips across 2..10 unequal all-ins
+ok 203 - partial all-in keeps betting, private opponents and equity unavailable
+ok 204 - all-in river completion remains eligible, ordinary showdown and fold win do not
+ok 205 - checkpoint version stays one; pre-feature checkpoints restore new display metadata without new private exposure
+ok 206 - board play joint winners use five board cards and preserve split/odd chip settlement
+ok 207 - game timing is off by default and GAME_TIMING_LOG=1 is the only switch
+ok 208 - timing logs follow one action through auth, apply, street change and broadcast without secrets
+ok 209 - enabling timing does not change the messages players receive
+ok 210 - a throwing timing sink never breaks game progression
+ok 211 - roomRef is a per-process HMAC, not a reversible hash of the invite code
+ok 212 - timer lifecycle: every scheduled timer ends fired, cancelled (with reason) or still pending
+ok 213 - early exits close their trace: auth rejection and ping without membership
+ok 214 - enabling timing does not change the disconnect/turn-timeout path
+ok 215 - reconnecting within the grace cancels the scheduled check/fold; seat, chips and hand stay as they were
+ok 216 - default grace is 2 s: no action before it, then fold when a bet is faced
+ok 217 - after the grace a disconnected player who may check is checked, not folded
+ok 218 - a turn reaching a recently disconnected player waits only for the rest of the grace; a long-gone player is played at once
+ok 219 - another device of the same account returning within the grace cancels the automatic action
+ok 220 - close and reconnect racing: the reconnect wins in either order, duplicate closes do nothing, and an executed fold is not undone
+ok 221 - restart during the grace: no timer carried over, nothing auto-played in the recovery window, unreturned players played after it
+ok 222 - restart: a player who returns inside the recovery window plays normally
+ok 223 - default limit is the starting chips; a request above the limit is refused by the server
+ok 224 - host sets the limit in room settings: validated, saved, kept across restart; a limit-only change keeps everyone’s chips
+ok 225 - starting chips / blinds still reset stacks as before, and a client without maxRebuy keeps the room limit
+ok 226 - lowering the limit drops waiting requests above it (with a reason); requests within it stay
+ok 227 - a limit-only change keeps balances of players who left (kept balance still restorable)
+ok 228 - host rebuy: granted at once without approval, never listed for others, same limit applies
+ok 229 - host rebuy during a hand the host is in: held, then added once after the hand
+ok 230 - duplicate host request (resend, same id) grants once; a reconnect resend grants nothing; player resend makes one request
+ok 231 - a player who leaves mid-hand keeps nickname, hand seat, fold state and bets in the hand view until it ends
+ok 232 - all-in then leave: still eligible, seat and status kept, chips conserved through settlement
+ok 233 - disconnect and stand-up mid-hand keep the member and its seat; hand seats survive a restart
+ok 234 - a paused JS timer probes the OPEN socket before declaring heartbeat failure
+ok 235 - a missing pong is bounded and local loss precedes a stale abnormal close
+ok 236 - token acquisition stalled before ping send has a bounded, distinguishable failure
+ok 237 - pong response budget starts at actual send after token acquisition
+ok 238 - wire connection IDs are validated, carried to stale close, and never taken from arbitrary strings
+ok 239 - heartbeat preserves pending replacement close 4001 in transport state 2
+ok 240 - heartbeat preserves pending replacement close 4003 in transport state 2
+ok 241 - heartbeat preserves pending replacement close 4001 in transport state 3
+ok 242 - heartbeat preserves pending replacement close 4003 in transport state 3
+ok 243 - a transport that never delivers close still has bounded recovery
+ok 244 - pending ordinary close 1000 immediately schedules only one recovery
+ok 245 - pending ordinary close 1006 immediately schedules only one recovery
+ok 246 - pending ordinary close 1011 immediately schedules only one recovery
+ok 247 - pending ordinary close 1013 immediately schedules only one recovery
+ok 248 - foreground on OPEN transport reconciles once and ignores the old replacement close
+ok 249 - showdown losers stay secret until their own reveal; winners show automatically
+ok 250 - folded hands and fold wins cannot reveal; a new hand starts with private cards
+ok 251 - all hand categories, wheel, kickers, seven-card best hand and suit-independent ties
+ok 252 - heads-up order, blind option, private cards, all streets and chip conservation
+ok 253 - fold win returns unmatched chips without exposing opponent cards
+ok 254 - short all-in does not reopen betting; cumulative full raise does
+ok 255 - different all-in stacks create main/side pots and refund unmatched excess
+ok 256 - shared board splits pot; odd chip starts left of dealer
+ok 257 - short blind runs out, timeout folds/checks, and departure preserves other turn clock
+ok 258 - 500 varied hands never create chips, reveal hidden cards or get stuck
+ok 259 - server exposes health and rejects unknown routes
+ok 260 - installed and Expo invitation links roundtrip; unrelated URLs cannot redirect the game endpoint
+ok 261 - room setting boundaries and custom blind minimum raises survive restoration
+ok 262 - web invitations contain only room codes and never accept credential/query redirects
+ok 263 - application heartbeat requires membership and does not change room state
+ok 264 - only the authenticated loser can reveal and the reveal survives reconnection
+ok 265 - real sockets enforce game ownership, private cards, stale actions, resume, next hand and reset
+ok 266 - server deadline ends an unattended hand and permits a new game
+ok 267 - two friends join the same private room; leave transfers host and never leaks tokens
+ok 268 - rooms are isolated and unknown invite codes do not expose a room
+ok 269 - server validates names and games and disallows duplicate names and repeated joins
+ok 270 - twenty room members enforced including disconnected reserved members
+ok 271 - only a valid private session token can reclaim the same seat
+ok 272 - replacing a live session does not disconnect the replacement seat
+ok 273 - expired disconnected host is removed and host transfers to remaining friend
+ok 274 - last departure deletes room and released capacity can create a new room
+ok 275 - malformed JSON, binary messages and excessive requests are rejected
+ok 276 - automatic rounds preserve chips, rotate dealer, and cannot be skipped by the host
+ok 277 - countdown retains its server deadline across disconnect and overdue reconnect
+ok 278 - one remaining player cancels the countdown and reset cannot leave a stray timer
+ok 279 - a busted all-in player is already public and is not dealt another hand
+ok 280 - real sockets receive paced streets and keep the river private across session replacement
+ok 281 - host settings control every hand, late entry and reset; results count finished hands once
+ok 282 - malformed settings cannot create or change a room
+ok 283 - verified account cannot occupy two seats; revoked sessions cannot act or reclaim another account seat
+ok 284 - new login retires the previous account seat without waiting for reconnect expiry
+ok 285 - server records completed hands once using original seated account identity including departures
+ok 286 - currentRoom discovers only verified account membership and survives lost local token
+ok 287 - settings persist before acknowledgement, broadcast to peers and reject participant/invalid edits
+ok 288 - settings persistence failure never acknowledges or overwrites durable settings
+ok 289 - host reconnect retains seat, host and latest settings
+ok 290 - guest reconnect retains seat, host and latest settings
+ok 291 - zero connected sockets keep reserved members until grace expires; zero members closes room
+ok 292 - expired membership does not report a still occupied room as closed
+ok 293 - settings/start race (settings first) uses authoritative revision and game phase
+ok 294 - settings/start race (start first) uses authoritative revision and game phase
+ok 295 - stale settings draft and versionless older client cannot overwrite latest configuration
+ok 296 - in-game disconnect preserves the seat until grace expiry; a confirmed disconnect on turn is checked or folded after 2 s
+ok 297 - default next hand window is five seconds, shared by peers and reconnect snapshots
+ok 298 - unresponsive OPEN socket is replaced and the same seat resumes
+ok 299 - wrong heartbeat IDs do not conceal a dead session; offline leave preserves membership
+ok 300 - FT-BUG-028 matching heartbeat replies keep one connection: no reconnect while pongs answer
+ok 301 - game commands carry hand version and recoverable errors keep membership
+ok 302 - mobile client accepts server membership, ignores duplicate entry and receives live updates
+ok 303 - mobile client resumes with private token after dropped transport
+ok 304 - expired resume returns to entry screen with useful error
+ok 305 - leaving during reconnect preserves the seat until explicit online leave
+ok 306 - account token refresh is sent on heartbeat and leave; leaving waits for the authenticated send
+ok 307 - account lookup restores without local token; preflight avoids create and duplicate clicks
+ok 308 - authenticated relaunch ignores missing storage and reconciles deleted rooms
+ok 309 - leave retains membership until server acknowledgement and ignores repeated clicks
+ok 310 - settings rejection retains authoritative values; success waits for server acknowledgement
+ok 311 - stale preflight race recovers ALREADY_JOINED without a second create
+ok 312 - authenticated reconnect rechecks server membership after transport loss
+ok 313 - room phase separates failed lookup, checking, confirmed absence and same-account snapshots
+ok 314 - failed account lookup never reports NO_ROOM; bounded retries and explicit retry recover
+ok 315 - refreshes during one lookup are coalesced; late replaced socket responses are ignored
+ok 316 - disposed account client cannot send a delayed authentication result
+ok 317 - only authoritative noRoom distinguishes room closure from membership expiry
+ok 318 - settings acknowledgement must match pending request and cannot roll back newer settings
+ok 319 - settings timeout reconciles server result instead of accepting a late acknowledgement
+ok 320 - distinct anonymous UUIDs on one IP coexist, play, reconnect independently and leave
+ok 321 - same account/session reproduces 4001 replacement but foreground must not take the seat back
+ok 322 - authenticated reload and browser resume restore private cards, chips and turn without any saved room token
+ok 323 - simultaneous independent creates never share a room or overwrite membership
+ok 324 - new login replaces only its own account with 4003 and takes the membership over; automatic foreground stays stopped
+ok 325 - diagnostics correlate identities and redact tokens, raw UUIDs and arbitrary close reasons
+ok 326 - stale close callback after reconnect cannot revoke the new socket or schedule a retry
+ok 327 - heads-up blinds are pending, no premature refund, both players remain eligible to act
+ok 328 - ordinary raise/call with folded blind displays one main pot, never a phantom sidepot
+ok 329 - players who can still act retain eligibility above currently committed amounts
+ok 330 - runout excludes confirmed return from header and uses the same main/side totals as settlement
+ok 331 - multiple all-in caps, folded contributions and same-eligibility adjacent layers merge for display only
+ok 332 - joint winner pot numbers and odd chips preserve current engine behavior despite display merging
+ok 333 - reserve, replace (fold ⇄ call are exclusive), cancel; only the owner sees its reservation
+ok 334 - unconditional call: a later raise is called; preflop owner on turn acts at once and only once
+ok 335 - short stack: the reserved call becomes an all-in call; nothing owed: it checks
+ok 336 - a reservation wins over the disconnect auto check/fold and survives a reconnect
+ok 337 - old hand ids, folded or all-in players are refused; reservations never carry into the next hand
+ok 338 - turn race: a reservation that arrives on the owner's turn runs once; a late cancel is a no-op; duplicates do nothing more
+ok 339 - restart: a saved reservation of the running hand is restored and still runs once
+ok 340 - pure rules: fold stays fold, call checks when nothing is owed, invalid owners are pruned, a failing act is not retried
+ok 341 - automatic predecessor rechecks connected caller before auto-fold
+ok 342 - automatic predecessor rechecks disconnected caller before auto-fold
+ok 343 - timeout predecessor drains consecutive CALL reservations exactly once, old timer cannot play next actor
+ok 344 - new actor reservation wins during disconnect grace; without a reservation the full grace remains
+ok 345 - delayed previous-street reserve and cancel are refused without altering current reservation
+ok 346 - duplicate executed request never re-arms; duplicate cancellation never removes a newer reservation; restart keeps IDs
+ok 347 - buy-in counts as paid-in; an applied rebuy raises paid-in and stack together, so net stays put
+ok 348 - during a hand the ranking keeps the last hand-end values; it moves only when the hand ends
+ok 349 - a rebuy approved mid-hand changes neither paid-in nor net until it is applied after the hand
+ok 350 - standing up, sitting again, leaving and rejoining never reset the result
+ok 351 - a chip reset starts a new game: paid-in restarts at the buy-in and everyone is back to zero
+ok 352 - paid-in survives a restart; a checkpoint from before this field shows "unknown" instead of a guess
+ok 353 - invalid saved paid-in values are dropped, not trusted
+ok 354 - R711-R2-02 everyone leaves a stopped room: no statistics, no chip change, the saved state survives and the restart settles it once
+ok 355 - R711-R2-02 disconnects, seat holds and membership expiry never remove members of a stopped room; another room is unaffected
+ok 356 - R711-R2-02 a member of a stopped room cannot enter another room (that would retire the membership); others can
+ok 357 - R711-R2-03 in a room: a hand whose rollback failed stops that room with its last saved state; another room plays on
+ok 358 - Codex repro at the real 5 s / 8 s: rabbit → stand up → re-seat keeps the hand end + 8 s (not now + 5 s)
+ok 359 - rabbit wait survives disconnect/reconnect and a host change; repeated requests never pass 8 s
+ok 360 - first request while no next hand is scheduled sets the hand end + 8 s; returning later follows the old policy
+ok 361 - without rabbit: a shortage and return before the base wait keeps the hand end + 5 s
+ok 362 - request → host sees requester, current chips, amount and expected balance → approve adds once
+ok 363 - reject keeps chips; cancel removes the request; one pending request per player; host-only decisions
+ok 364 - amount must be a positive integer within the limit; client chip fields are ignored
+ok 365 - approval during a hand waits for that hand to end; pot and settlement untouched; next hand uses the new balance
+ok 366 - approval during a hand for someone not in it (spectator) applies immediately
+ok 367 - seated rebuy, stand-up, unseated rebuy and re-seat with or without extra chips
+ok 368 - busted player: rebuy approved, dealt in from the next hand
+ok 369 - seat approval, rebuy, stand-up and a disconnect in the same hand settle cleanly at the boundary
+ok 370 - pending grants (player and host) and requests survive a restart and are applied once after the restored hand
+ok 371 - leaving with an approved-but-unapplied grant keeps it for the same account
+ok 372 - rebuy module: removed before anything else, so a decision applies once
+ok 373 - same account on another device (new session) gets seat and chips back without approval; the old login is closed
+ok 374 - another device can also come back through the invite code while the first device is offline
+ok 375 - messages from the replaced session arriving late cannot change the game
+ok 376 - a confirmed disconnect folds at once when facing a bet, checks when it may, and plays only on its own turn
+ok 377 - a connected but silent player is not folded early (network delay is not a disconnect)
+ok 378 - after reconnecting, the player acts normally from the next turn
+ok 379 - side pot with a disconnected player: auto-fold keeps pots and payouts exact
+ok 380 - membership grace running out mid-hand waits for the hand to end instead of folding the player
+ok 381 - RECONNECT_MS below three minutes is raised to 180000 so the seat hold is never shorter
+ok 382 - production-like grace of 180000: seat hold is the full three minutes
+ok 383 - restart: restored offline players are not auto-folded during the recovery window, and the hold is not extended
+ok 384 - legacy revealCards by the mucked loser is recorded as voluntary; the showdown winner stays a game reveal
+ok 385 - mixed: one card with showCard, then the legacy whole-hand reveal → both voluntary, no double count
+ok 386 - all-in exposure is a game reveal, never voluntary
+ok 387 - older checkpoint of a settled hand: reveal sources stay unknown; new reveals after restore are exact
+ok 388 - older checkpoint of an unfinished hand: nothing voluntary can exist yet, so sources are known
+ok 389 - server: legacy revealCards request is saved as voluntary and survives a restart
+ok 390 - first detail answer lost with the connection: after reconnect it is requested once more and loads
+ok 391 - revision changes while reconnecting: the retry fetches the new revision
+ok 392 - lost answer, panel closed before the reconnect: nothing is requested; reopening fetches it
+ok 393 - repeated drops: one retry per reconnect, never more, then it loads
+ok 394 - another hand selected while reconnecting: only that hand is fetched
+ok 395 - no answer at all: the request times out, the panel can retry, a late answer is ignored
+ok 396 - room move and a new game session invalidate earlier requests and their answers
+ok 397 - cached copy, update succeeds: the newer revision replaces it; no failure state
+ok 398 - cached copy, update answer lost: after the timeout the old copy stays and a retry is offered; the retry loads the latest
+ok 399 - retry in flight while the revision changes again: the older answer does not clear the failure; the newest does
+ok 400 - failed update, panel closed and reopened: the failure stays until success; reopening retries once
+ok 401 - update in flight, connection lost: after the reconnect the latest revision is fetched once and the failure clears
+ok 402 - failure set, reconnect retry lost again: the failure is kept (not cleared until the latest arrives)
+ok 403 - valid cache reopened: no request at all
+ok 404 - rejection of an earlier request for a trimmed hand: the selected hand keeps its cache and gets no failure
+ok 405 - rejection of the request for the hand still selected is a real failure (not hidden)
+ok 406 - after a rejection of an earlier request, a real failure of the selected hand is still retryable
+ok 407 - rejection of an earlier request does not end a newer request in flight
+ok 408 - lazy clients get only the review index; legacy clients keep full reviews; details are per viewer and checked
+ok 409 - voluntary show: the index revision changes, details carry the source, and it survives the next hand (FT-BUG-015)
+ok 410 - client cache: one request per hand revision, re-open sends nothing, a show refreshes once, room change drops the cache
+ok 411 - older checkpoints: reviews without the new fields still list and open (source unknown)
+ok 412 - transport: with 10 saved reviews, a game action no longer grows with review details (4/6/10/20 recipients)
+ok 413 - review records final fold, separates own cards, and survives checkpoint restore
+ok 414 - all-in review contains only public board progression and all chip outcomes sum to zero
+ok 415 - all-in runout keeps each street visible and never settles before the river is public
+ok 416 - turn loser, not eventual loser, alone receives the private river; wrong callers cannot reveal it
+ok 417 - timeout and disconnection reveal the river once and do not skip or duplicate cards
+ok 418 - tied turn hands run out automatically with no squeeze owner
+ok 419 - multiway side pots keep their payouts and choose one turn trailer clockwise from dealer
+ok 420 - normal betting never sends a private river and keeps each street actionable
+ok 421 - all-in call opens both hands before flop, survives restore and remains public in review
+ok 422 - side-pot betting keeps hands private until river betting ends
+ok 423 - uncalled all-in and folded participants stay private
+ok 424 - FT-BUG-017 the private river check ignores ids that contain the card text and fails on any real leak
+ok 425 - each seat event is logged once with hashed refs only
+ok 426 - logs never contain nicknames, room codes, account or session ids, tokens or cards
+ok 427 - chip audit stays exact through joins, leaves, rejoins, rebuys (held, immediate, host), stand-ups and resets
+ok 428 - chip audit reports a surplus (e.g. a grant applied twice) and a shortfall as errors
+ok 429 - rate limit per room: excess info entries are counted and reported once; errors always pass; no sink costs nothing
+ok 430 - an older checkpoint without an audit baseline sets it at the first settled hand
+ok 431 - within the hold the same account gets its seat and chips back without host approval; default hold is 3 minutes
+ok 432 - after the hold expires (no hand) the seat is released, the member stays as a spectator with the same chips and must be approved to sit again
+ok 433 - hold expiring mid-hand keeps the seat until the hand ends, then releases it with the settled balance
+ok 434 - reconnecting after the hold expired mid-hand does not cancel the release
+ok 435 - voluntary stand-up: immediate when not in a hand, otherwise after the hand; next hand deals only seated players
+ok 436 - standing up outside a hand releases at once; the host re-sits directly, others need approval
+ok 437 - balance survives leaving the room and is restored once for the same account only
+ok 438 - a chip reset or settings change invalidates kept balances of absent accounts
+ok 439 - another account cannot reclaim a held seat by token or by currentRoom
+ok 440 - server restart keeps held seats (not renewed), stand-up state and kept balances
+ok 441 - a pending stand-up survives a restart mid-hand and still waits for that hand to end
+ok 442 - seat module: stand-up and release never change a balance
+ok 443 - the host also starts unseated and sits instantly on a chosen seat; joiners need approval and everyone sees the request
+ok 444 - host approval assigns the seat on the server and the seated pair can play
+ok 445 - rejection releases the reservation and the notice survives a refresh (resume)
+ok 446 - duplicate requests, occupied seats, invalid seats and chip amounts on seat requests are refused
+ok 447 - simultaneous requests for one seat leave exactly one pending request
+ok 448 - requests persist while the host is offline and survive both sides refreshing
+ok 449 - leaving withdraws the pending request and frees the reserved seat
+ok 450 - a seat approved during a hand joins from the next hand, not the current one
+ok 451 - checkpoint keeps nullable seats and pending requests across restart
+ok 452 - legacy auto-seat checkpoints map onto fixed seats without changing clockwise order or dealer rotation
+ok 453 - authenticated reload restores a pending request; a second login of the same account cannot hold a second seat
+ok 454 - seat decisions are independent of chips: no path in seating changes a balance
+ok 455 - app relaunch resumes saved membership; dispose preserves it and explicit leave deletes it
+ok 456 - cancelled async restore cannot reopen a socket or reclaim a departed seat
+ok 457 - expired saved session is removed instead of being retried on every launch
+ok 458 - R711-R2-01 crash at hand_settled: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 459 - R711-R2-01 crash at review_saved: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 460 - R711-R2-01 crash at rebuys_applied: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 461 - R711-R2-01 crash at checkpoint_saving: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 462 - R711-R2-01 crash at checkpoint_saved: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 463 - R711-R2-01 crash at before_stats: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 464 - R711-R2-01 crash at stats_recorded: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 465 - R711-R2-01 crash at before_send: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 466 - R711-R2-01 exception at hand_settled: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 467 - R711-R2-01 exception at review_saved: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 468 - R711-R2-01 exception at rebuys_applied: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 469 - R711-R2-01 exception at checkpoint_saving: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 470 - R711-R2-01 exception at checkpoint_saved: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 471 - R711-R2-01 exception at before_stats: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 472 - R711-R2-01 exception at stats_recorded: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 473 - R711-R2-01 exception at before_send: balances, payouts, review, today's results and statistics stay one result after a restart and a different action
+ok 474 - R711-R2-01 restart recovery itself fails (crash, then exception): the owed result is recorded once, identically
+ok 475 - R711-R2-01 a different result already recorded for the hand stops that room instead of being ignored
+ok 476 - R711-R2-01 a statistics storage failure still stops the server once (onFatal); the saved settlement is final and recorded once after the restart
+ok 477 - R711-R2-01 Codex reproduction with a real process: killed right after the statistics write, restarted, a different action is refused and every copy agrees
+ok 478 - R711-R3-01 Codex reproduction: the restart copy fails at before_stats, its retry fails right after the first daily row; nothing partial is saved and the next start records A=-10 / B=+10 once
+ok 479 - R711-R3-01 copy failing at daily_row \#1: a later retry in the same process records once; repeated failures then a clean restart also record once
+ok 480 - R711-R3-01 copy failing at daily_row \#2: a later retry in the same process records once; repeated failures then a clean restart also record once
+ok 481 - R711-R3-01 copy failing at daily_computed: a later retry in the same process records once; repeated failures then a clean restart also record once
+ok 482 - R711-R3-01 copy failing at before_stats: a later retry in the same process records once; repeated failures then a clean restart also record once
+ok 483 - R711-R3-01 copy failing at stats_recorded: a later retry in the same process records once; repeated failures then a clean restart also record once
+ok 484 - R711-R3-01 copy failing at before_commit: a later retry in the same process records once; repeated failures then a clean restart also record once
+ok 485 - R711-R3-01 three players, the copy failing at the first, middle and last row: the stopped room keeps its saved state through other rooms' saves, and the restart counts every row once
+ok 486 - R4 existing today's results stay untouched when the copy fails at daily_row \#2; the retry adds the hand once beyond the safe-integer range
+ok 487 - R4 existing today's results stay untouched when the copy fails at daily_computed; the retry adds the hand once beyond the safe-integer range
+ok 488 - R4 existing today's results stay untouched when the copy fails at before_commit; the retry adds the hand once beyond the safe-integer range
+ok 489 - R4 the final checkpoint save failing after the statistics write stops the server once (onFatal), sends nothing and keeps the result owed; the restart completes it once
+ok 490 - R4 a different recorded result met on the reconnect path stops the room before any room snapshot is sent; other rooms play
+ok 491 - R4 a hand integrity failure met on the reconnect path stops the room before any room snapshot is sent; other rooms play
+ok 492 - engine: a settlement failing at evaluate leaves the hand exactly as it was, then settles once
+ok 493 - engine: a settlement failing at pots leaves the hand exactly as it was, then settles once
+ok 494 - engine: a settlement failing at payouts leaves the hand exactly as it was, then settles once
+ok 495 - engine: a settlement failing at commit leaves the hand exactly as it was, then settles once
+ok 496 - engine: an operation that would create or lose chips is refused and rolled back
+ok 497 - R711-R2-03 a snapshot that cannot be taken fails the operation without changes, and the next operation is still protected
+ok 498 - R711-R2-03 a failing chip total during preparation fails without changes, and the next operation is still protected
+ok 499 - R711-R2-03 a rollback that itself fails is never a normal recovery: the hand refuses every further change
+ok 500 - R711-01 repro: a settlement failure in the run-out timer is a recoverable error; the unpaid hand is never saved as complete
+ok 501 - class B at hand_settled: the room stops with its last saved state (pre-operation); other rooms play; a restart settles exactly once
+ok 502 - class B at stats_recorded: the room stops with its last saved state (the saved settlement); other rooms play; a restart settles exactly once
+ok 503 - class B at rebuys_applied: the room stops with its last saved state (pre-operation); other rooms play; a restart settles exactly once
+ok 504 - class A at the next hand: the room is unchanged, no retry loop, other rooms play, recovery on a real change
+ok 505 - timer path turn_timeout: an exception is contained to the room and no chip moves
+ok 506 - timer path offline_grace: an exception is contained to the room and no chip moves
+ok 507 - timer path seat_hold: an exception is contained to the room and no chip moves
+ok 508 - timer path membership_expiry: an exception is contained to the room and no chip moves
+ok 509 - timer path restart_recovery: an exception is contained to the room and no chip moves
+ok 510 - a failure that repeats after a restart is tried once per start: no loop, no crash, chips intact
+ok 511 - client: joins and loads only the latest chat page, pages back, keeps live messages; throttles to 2/s
+ok 512 - client: a new game session drops the chat; reactions are deduplicated and the client cooldown matches the server
+ok 513 - client: the end of the game session (new game) clears the chat it holds
+ok 514 - client: 0 messages missed while offline are recovered page by page, never skipped
+ok 515 - client: 1 messages missed while offline are recovered page by page, never skipped
+ok 516 - client: 30 messages missed while offline are recovered page by page, never skipped
+ok 517 - client: 31 messages missed while offline are recovered page by page, never skipped
+ok 518 - client: 120 messages missed while offline are recovered page by page, never skipped
+ok 519 - client: a cache that already reached seq 1 still pages a later gap; another room never mixes in
+ok 520 - chat: sanitised text, sender from the server session, no spoofing; HTML is kept as plain text
+ok 521 - chat: players and spectators talk during a hand; sender identity cannot be forged; no checkpoint write
+ok 522 - chat: more than 100 messages are kept; pages of 30; reconnect and late joiners page back; hand end keeps chat
+ok 523 - chat: 2 per second per user (third refused, connection stays) and rooms are isolated
+ok 524 - chat: the game session end (new game) and room removal delete the chat
+ok 525 - reactions: emotes and throws reach everyone with server seats; 3 s shared cooldown; game untouched
+ok 526 - reactions: a target that left or changed seats is handled; reconnect never replays past reactions
+ok 527 - rabbit: only after settlement, before a full board; cards follow the real deck; only the requester sees them
+ok 528 - rabbit: a full board (river dealt) is refused; a stale hand id is refused
+ok 529 - rabbit: the first request extends the wait once to 8 s after the hand ended; later requests use the rest; then refused
+ok 530 - rabbit: with no next hand scheduled, requests end 8 s after the hand ended
+ok 531 - show cards: one card, then the other; others never get the hidden card; review keeps it; no extra wait
+ok 532 - show cards: next hand resets the table and refuses a request for the previous hand
+ok 533 - show cards / rabbit at the engine: showdown cards cannot be shown again; river dealt = no rabbit
+ok 534 - review: structured actions (amount, stack, pot, call needed), blinds and starting stacks; hidden cards stay hidden
+ok 535 - review: timeout and leaving are marked; an all-in is recorded as all-in
+ok 536 - review: older saved reviews and hand checkpoints without the new fields still restore
+ok 537 - audio suppresses initial/resumed state, duplicate and out-of-order snapshots
+ok 538 - each public action is selected without parsing user-controlled lastEvent
+ok 539 - street-ending action, board and turn are independent; payouts and warning are once only
+ok 540 - older servers do not produce guessed actions; previous hands cannot replay
+ok 541 - real engine reports call/check/bet/raise/fold without changing checkpoint schema
+ok 542 - all-in call, opening all-in, raising all-in, timeout and departure classify by accepted action
+ok 543 - shuffle plays once between observed result and next hand, never on reconnect
+ok 544 - all-in metadata overrides ordinary chip sound including stack-exhausting calls
+ok 545 - shuffle stays silent without a next hand, after a late update, and on an initial result snapshot
+ok 546 - a state that skips streets announces only the latest street, never stale ones
+ok 547 - FT-UI-026 card show / hide: one flip per server event however close, pair = one, no sound on restore / duplicate / showdown
+ok 548 - production entry point rejects each missing or empty authentication variable
+ok 549 - production entry point serves health before and after restart with the same temporary databases
+ok 550 - R711-03 repro: 91,000 hands of +/-99,999,999,999 add up exactly (Codex reproduction failed with ERR_OUT_OF_RANGE)
+ok 551 - lifetime totals: the safe integer boundary stays a number, one past it becomes exact text, both signs
+ok 552 - lifetime totals beyond SQLite's 64-bit SUM are still exact (partial sums of at most 1,000 rows)
+ok 553 - R711-R2-04 negative, zero and positive rowids: each partial sum covers at most 1,000 rows, totals stay exact
+ok 554 - wire form helpers: exact both ways, malformed text is ignored
+ok 555 - today's results add exactly past the safe integer range (positive and negative), survive a restart and show the exact text
+ok 556 - statistics database schema is unchanged (stats.sqlite)
+ok 557 - checkpoint database schema is unchanged (boardgame.sqlite)
+ok 558 - a saved checkpoint keeps format version 1 and its hand checkpoint version 1
+ok 559 - origin configuration rejects globs, null, paths and insecure production values
+ok 560 - HTTP preflight is bounded and never replaces API authentication; error responses include CORS
+ok 561 - WS rejects bad origins before application handling; permitted/native sockets still need a valid token
+# tests 561
+# suites 0
+# pass 561
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43720.8814
+exit=0

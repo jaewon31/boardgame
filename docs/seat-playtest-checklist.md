@@ -106,6 +106,19 @@
 
 판정: 첫 효과음 누락이 잦거나 생성 실패 복구 지연이 실제 플레이에 영향을 주면 새 ID로 추가 개선 대상을 등록한다([체크리스트](DEVELOPMENT_CHECKLIST.md) FT-BUG-030 후속).
 
+## 11. 연결 장애 진단 로그 (7-2-3 후속) `[실]`
+
+2026-12-09 등록. FT-BUG-031(7-2-3) 장애 진단 로그 정책(재시도 1~3·10번째마다 출력, 새 원인 즉시, 장애 요약 1회, stale 줄 미집계)은 Windows·로컬 Chrome·모의 native 이벤트로만 검증했다([검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09)). 앱 debug 켜는 방법·Railway 대조 절차는 [heartbeat 후속](multiplayer-heartbeat-followup.md) 3~5번을 재사용한다. **전 항목 미실행.** 7-3(실제 네트워크)·7-5(실기기)에서 확인한다.
+
+1. [ ] **실제 네트워크 장애·복구**(Wi-Fi 끊기·비행기 모드·셀룰러 전환): `client_connection_lost`→재시도→`client_joined`, `client_retry_summary` 1회(`recovered`, attempts·durationMs가 실제와 맞는지) `[실]`
+2. [ ] **취소·포기 종료**: 장애 중 연결 취소와 재시도 창 만료에서 요약 outcome(`cancelled`·`gave_up`)과 이후 추가 요약 없음 `[실]`
+3. [ ] **실제 TLS/DNS 오류 분류**: 잘못된 인증서·DNS 실패·연결 거부 환경에서 `client_socket_error`/`client_close`의 `failureCategory`(tls·dns·refused 등)가 실제 원인과 맞는지, 기기별 오류 문구가 `unknown`으로 떨어지는 비율 기록 `[실]`
+4. [ ] **실기기 stale 이벤트**: 백그라운드 복귀·네트워크 전환 뒤 늦게 도착하는 이전 소켓의 close/error가 `stale: true`로 표시되고 현재 장애를 끝내거나 첫 원인 출력을 막지 않는지(앱 debug 켜고 비교) `[실]`
+5. [ ] **기본 모드 로그량**: 정상 게임 중 진단 로그 0줄, 장애 중 줄 수가 재시도 규칙 범위인지(iOS Safari·Android logcat·설치형 PWA) `[실]`
+6. [ ] **heartbeat 상관 분석**(7-3): 서버 `DEBUG_LOG=1`(운영 Railway 변수 설정은 별도 승인)·앱 debug를 켜고 pingId·connectionId로 대조 `[실]`
+
+판정: 분류 오류·요약 누락·stale 오판이 있으면 새 ID로 등록한다. 오류 문자열 민감정보 정제는 FT-BUG-032(7-3)에서 다룬다.
+
 ## 테스트 후
 
 - [ ] 테스트 Railway `/data` 백업(방 0개일 때, [좌석 관리](seat-management.md) 12.3절), 로그 내보내기 또는 시각 범위 기록

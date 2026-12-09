@@ -8,10 +8,11 @@ import { createAppServer } from '../src/http.ts';
 import { RoomClient, type ClientConnectionDiagnostic } from '../../mobile/src/services/RoomClient.ts';
 async function until(fn:()=>boolean){const end=Date.now()+3000;while(!fn()){if(Date.now()>end)throw Error('Wait failed');await new Promise(r=>setTimeout(r,5));}}
 
+// 7-2-3: per-request receipt/auth lines are debug-level (DEBUG_LOG=1 → debugLog), so this correlation test opts in.
 test('enqueue logs distinguish receipt from blocked auth/queue without exposing payload',async t=>{
   const entries:ConnectionDiagnostic[]=[];let unblock!:()=>void, calls=0;
   const server=createAppServer();
-  const lobby=attachLobby(server,{diagnostic:e=>entries.push(e),authorize:async()=>{
+  const lobby=attachLobby(server,{debugLog:true,diagnostic:e=>entries.push(e),authorize:async()=>{
     if(++calls===2)await new Promise<void>(r=>{unblock=r;});
     return {accountId:'PRIVATE_UUID',sessionId:'PRIVATE_SESSION'};
   }});

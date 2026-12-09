@@ -1,0 +1,79 @@
+TAP version 13
+# (node:1792) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to \\\\?\\C:\\Users\\<user>\\Desktop\\boardgame\\apps\\mobile\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R2 C02 reachable native categories fill 16 slots; first subsequent TLS WARN must survive
+ok 1 - R2 C02 reachable native categories fill 16 slots; first subsequent TLS WARN must survive
+  ---
+  duration_ms: 14.3984
+  type: 'test'
+  ...
+# {"attempts":14,"causes":16}
+# {"tlsLogged":1,"summary":{"event":"client_retry_summary","clientId":1,"generation":29,"attempts":14,"suppressed":53,"durationMs":14000,"outcome":"cancelled","causes":17,"message":"client_retry_summary","level":"info","timestamp":"1970-01-01T00:00:14.000Z"}}
+# Subtest: R2 C02 synthetic server close combinations fill table and hide join-timeout warning
+ok 2 - R2 C02 synthetic server close combinations fill table and hide join-timeout warning
+  ---
+  duration_ms: 0.6057
+  type: 'test'
+  ...
+# {"attempts":12,"causes":15}
+# {"timeoutLogged":1,"summary":{"event":"client_retry_summary","clientId":2,"generation":26,"attempts":13,"suppressed":50,"durationMs":20000,"outcome":"cancelled","causes":17,"message":"client_retry_summary","level":"info","timestamp":"1970-01-01T00:00:20.000Z"}}
+# Subtest: R2 C02 untracked counts event occurrences, including repeats and routine outputs
+ok 3 - R2 C02 untracked counts event occurrences, including repeats and routine outputs # SKIP
+  ---
+  duration_ms: 0.0626
+  type: 'test'
+  ...
+# Subtest: R2 C02 DEBUG emits every new and repeated cause even beyond the default cap
+ok 4 - R2 C02 DEBUG emits every new and repeated cause even beyond the default cap
+  ---
+  duration_ms: 1.1782
+  type: 'test'
+  ...
+# Subtest: R2 stale old-socket error must not suppress first live-socket error in a new outage
+ok 5 - R2 stale old-socket error must not suppress first live-socket error in a new outage
+  ---
+  duration_ms: 0.5307
+  type: 'test'
+  ...
+# [{"event":"client_socket_error","clientId":4,"generation":15,"serverId":"11111111-1111-4111-8111-111111111111","connectionId":"22222222-2222-4222-8222-222222222222","stale":false,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"1970-01-01T00:00:06.000Z"}]
+# Subtest: R2 C01 actual left acknowledgment ends outstanding outage once and preserves idle boundary
+ok 6 - R2 C01 actual left acknowledgment ends outstanding outage once and preserves idle boundary
+  ---
+  duration_ms: 0.4107
+  type: 'test'
+  ...
+# Subtest: R2 C01 summary logger exception clears attempts and cause table before next outage
+ok 7 - R2 C01 summary logger exception clears attempts and cause table before next outage
+  ---
+  duration_ms: 0.8343
+  type: 'test'
+  ...
+# Subtest: R2 C04 new diagnostics protect fake markers debug=false
+ok 8 - R2 C04 new diagnostics protect fake markers debug=false
+  ---
+  duration_ms: 0.38
+  type: 'test'
+  ...
+# Subtest: R2 C04 new diagnostics protect fake markers debug=true
+ok 9 - R2 C04 new diagnostics protect fake markers debug=true
+  ---
+  duration_ms: 0.4245
+  type: 'test'
+  ...
+# Subtest: R2 C01 public leave preserves connected request and offline refresh policy
+ok 10 - R2 C01 public leave preserves connected request and offline refresh policy
+  ---
+  duration_ms: 0.5639
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 124.3297

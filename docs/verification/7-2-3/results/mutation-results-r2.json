@@ -1,0 +1,161 @@
+[
+ {
+  "id": "M1-level-check-removed",
+  "why": "server debug event emitted without the level check",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept (339.7938ms)"
+  ]
+ },
+ {
+  "id": "M2-client-level-check-removed",
+  "why": "client heartbeat chain logged without the level check",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ client default: on-time heartbeat, ping, pong and sends are not logged (nothing built); late ones are (warn) (2.6258ms)"
+  ]
+ },
+ {
+  "id": "M3-disabled-serialization-server",
+  "why": "disabled debug entry serialized before the check",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept (340.1406ms)"
+  ]
+ },
+ {
+  "id": "M4-disabled-serialization-audio",
+  "why": "audio trace line serialized even when debug is off",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ audio trace: per-cue lines only with debug; a playback error is always one warn (0.5906ms)"
+  ]
+ },
+ {
+  "id": "M5-outage-suppression-removed",
+  "why": "every retry of an outage logged in full",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ client outage: attempts 1-3 and every 10th logged in full, the rest counted; one summary when it ends (1.685ms)"
+  ]
+ },
+ {
+  "id": "M6-restore-dedupe-removed",
+  "why": "client_board_restore reported on every identical restore (R71-12)",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ client_board_restore: an identical repeated restore is reported once; the restore itself always runs (0.787ms)"
+  ]
+ },
+ {
+  "id": "M7-transport-timeout-log-removed",
+  "why": "required heartbeat timeout warning removed",
+  "tests": [
+   "test/diagnostic-log-level.test.ts",
+   "test/connection-diagnostics.test.ts"
+  ],
+  "pass": 15,
+  "fail": 2,
+  "detected": true,
+  "failed": [
+   "✖ Railway default stdout has a display body and correlates wire IDs, auth timing and heartbeat termination (153.2323ms)",
+   "✖ server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept (355.7624ms)"
+  ]
+ },
+ {
+  "id": "M8-room-error-log-removed",
+  "why": "required room_error (FT-BUG-027 fault isolation) log removed",
+  "tests": [
+   "test/chip-limits.test.ts"
+  ],
+  "pass": 16,
+  "fail": 2,
+  "detected": true,
+  "failed": [
+   "✖ a legacy balance above the table limit is never cut: starts are refused with the real reason, without retry loops (459.2402ms)",
+   "✖ a next-hand failure in room A is contained: room B keeps playing, no chips move, no retry loop, recovery on change (463.9067ms)"
+  ]
+ },
+ {
+  "id": "M9-rate-limit-not-warn",
+  "why": "rate limit violation downgraded to info",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ server default: a slow auth and rate-limit violations are still logged (warn) (1564.2539ms)"
+  ]
+ },
+ {
+  "id": "M10-fake-secret-server",
+  "why": "access token (fake) written to a server log",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept (339.7187ms)"
+  ]
+ },
+ {
+  "id": "M11-fake-secret-client",
+  "why": "room token and code (fake) written to a client log",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ client default: on-time heartbeat, ping, pong and sends are not logged (nothing built); late ones are (warn) (4.4225ms)"
+  ]
+ },
+ {
+  "id": "M12-logger-failure-propagates",
+  "why": "a throwing client logger escapes into reconnect",
+  "tests": [
+   "test/diagnostic-log-level.test.ts"
+  ],
+  "pass": 13,
+  "fail": 1,
+  "detected": true,
+  "failed": [
+   "✖ client: a throwing logger never stops reconnecting (0.3494ms)"
+  ]
+ }
+]

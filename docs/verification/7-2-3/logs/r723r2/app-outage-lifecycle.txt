@@ -1,0 +1,329 @@
+{
+ "debug": false,
+ "phases": {
+  "B-create-outage-cancel-recheck": {
+   "seconds": 11.1,
+   "socketsCreated": 6,
+   "lines": 27,
+   "byEvent": {
+    "client_connect": 5,
+    "client_socket_error": 4,
+    "client_close": 5,
+    "client_connection_lost": 3,
+    "client_cleanup": 4,
+    "client_retry_scheduled": 3,
+    "client_retry_summary": 1,
+    "client_open": 1,
+    "client_server_connection": 1
+   },
+   "connectionLost": [
+    "remote_close",
+    "remote_close",
+    "remote_close"
+   ],
+   "newCauses": [],
+   "debugLines": 0,
+   "summaries": [
+    {
+     "method": "info",
+     "event": "client_retry_summary",
+     "level": "info",
+     "attempts": 5,
+     "suppressed": 9,
+     "durationMs": 4955,
+     "outcome": "cancelled",
+     "causes": 6
+    }
+   ],
+   "cancelButton": true,
+   "recheckButton": true
+  },
+  "C-new-outage-create-then-room": {
+   "seconds": 5.8,
+   "socketsCreated": 6,
+   "lines": 30,
+   "byEvent": {
+    "client_connect": 5,
+    "client_socket_error": 4,
+    "client_close": 5,
+    "client_connection_lost": 3,
+    "client_cleanup": 4,
+    "client_retry_scheduled": 3,
+    "client_open": 2,
+    "client_server_connection": 2,
+    "client_retry_summary": 1,
+    "client_joined": 1
+   },
+   "connectionLost": [
+    "remote_close",
+    "remote_close",
+    "remote_close"
+   ],
+   "newCauses": [],
+   "debugLines": 0,
+   "summaries": [
+    {
+     "method": "info",
+     "event": "client_retry_summary",
+     "level": "info",
+     "attempts": 4,
+     "suppressed": 4,
+     "durationMs": 4028,
+     "outcome": "no_room",
+     "causes": 8
+    }
+   ],
+   "roomCreated": true
+  },
+  "A-lobby-long-outage-cause-change-recovered": {
+   "seconds": 42.2,
+   "socketsCreated": 17,
+   "lines": 31,
+   "byEvent": {
+    "client_close": 5,
+    "client_connection_lost": 5,
+    "client_cleanup": 4,
+    "client_retry_scheduled": 4,
+    "client_connect": 4,
+    "client_socket_error": 4,
+    "client_open": 1,
+    "client_server_connection": 1,
+    "client_timeout": 1,
+    "client_joined": 1,
+    "client_retry_summary": 1
+   },
+   "connectionLost": [
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "join_timeout"
+   ],
+   "newCauses": [
+    "client_timeout:join_timeout",
+    "client_connection_lost:join_timeout"
+   ],
+   "debugLines": 0,
+   "summaries": [
+    {
+     "method": "info",
+     "event": "client_retry_summary",
+     "level": "info",
+     "attempts": 17,
+     "suppressed": 77,
+     "durationMs": 41162,
+     "outcome": "recovered",
+     "causes": 10
+    }
+   ],
+   "recovered": true
+  },
+  "D-connected-20s": {
+   "seconds": 20,
+   "socketsCreated": 0,
+   "lines": 0,
+   "byEvent": {},
+   "connectionLost": [],
+   "newCauses": [],
+   "debugLines": 0,
+   "summaries": []
+  }
+ },
+ "timersBefore": {
+  "intervals": [
+   10000
+  ],
+  "timeouts": 0,
+  "framesPending": 0
+ },
+ "timersAfter": {
+  "intervals": [
+   5000,
+   10000
+  ],
+  "timeouts": 0,
+  "framesPending": 0
+ },
+ "pageErrors": []
+}
+{
+ "debug": true,
+ "phases": {
+  "B-create-outage-cancel-recheck": {
+   "seconds": 11.1,
+   "socketsCreated": 7,
+   "lines": 44,
+   "byEvent": {
+    "client_connect": 7,
+    "client_socket_error": 6,
+    "client_close": 7,
+    "client_connection_lost": 6,
+    "client_cleanup": 7,
+    "client_retry_scheduled": 6,
+    "client_retry_summary": 1,
+    "client_open": 1,
+    "client_token_wait_started": 1,
+    "client_request_sent": 1,
+    "client_server_connection": 1
+   },
+   "connectionLost": [
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close"
+   ],
+   "newCauses": [],
+   "debugLines": 0,
+   "summaries": [
+    {
+     "method": "info",
+     "event": "client_retry_summary",
+     "level": "info",
+     "attempts": 6,
+     "suppressed": 0,
+     "durationMs": 5026,
+     "outcome": "cancelled",
+     "causes": 0
+    }
+   ],
+   "cancelButton": true,
+   "recheckButton": true
+  },
+  "C-new-outage-create-then-room": {
+   "seconds": 5.8,
+   "socketsCreated": 6,
+   "lines": 40,
+   "byEvent": {
+    "client_connect": 6,
+    "client_socket_error": 4,
+    "client_close": 5,
+    "client_connection_lost": 4,
+    "client_cleanup": 5,
+    "client_retry_scheduled": 4,
+    "client_open": 2,
+    "client_token_wait_started": 3,
+    "client_request_sent": 3,
+    "client_server_connection": 2,
+    "client_retry_summary": 1,
+    "client_joined": 1
+   },
+   "connectionLost": [
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close"
+   ],
+   "newCauses": [],
+   "debugLines": 0,
+   "summaries": [
+    {
+     "method": "info",
+     "event": "client_retry_summary",
+     "level": "info",
+     "attempts": 4,
+     "suppressed": 0,
+     "durationMs": 4031,
+     "outcome": "no_room",
+     "causes": 0
+    }
+   ],
+   "roomCreated": true
+  },
+  "A-lobby-long-outage-cause-change-recovered": {
+   "seconds": 42.3,
+   "socketsCreated": 17,
+   "lines": 119,
+   "byEvent": {
+    "client_close": 17,
+    "client_connection_lost": 17,
+    "client_cleanup": 17,
+    "client_retry_scheduled": 17,
+    "client_connect": 17,
+    "client_socket_error": 13,
+    "client_open": 4,
+    "client_token_wait_started": 4,
+    "client_request_sent": 4,
+    "client_server_connection": 4,
+    "client_timeout": 3,
+    "client_joined": 1,
+    "client_retry_summary": 1
+   },
+   "connectionLost": [
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "remote_close",
+    "join_timeout",
+    "join_timeout",
+    "join_timeout"
+   ],
+   "newCauses": [
+    "client_timeout:join_timeout",
+    "client_connection_lost:join_timeout",
+    "client_timeout:join_timeout",
+    "client_connection_lost:join_timeout",
+    "client_timeout:join_timeout",
+    "client_connection_lost:join_timeout"
+   ],
+   "debugLines": 0,
+   "summaries": [
+    {
+     "method": "info",
+     "event": "client_retry_summary",
+     "level": "info",
+     "attempts": 17,
+     "suppressed": 0,
+     "durationMs": 41156,
+     "outcome": "recovered",
+     "causes": 0
+    }
+   ],
+   "recovered": true
+  },
+  "D-connected-20s": {
+   "seconds": 20,
+   "socketsCreated": 0,
+   "lines": 20,
+   "byEvent": {
+    "client_heartbeat_tick": 4,
+    "client_ping_queued": 4,
+    "client_token_wait_started": 4,
+    "client_ping_sent": 4,
+    "client_pong": 4
+   },
+   "connectionLost": [],
+   "newCauses": [],
+   "debugLines": 16,
+   "summaries": []
+  }
+ },
+ "timersBefore": {
+  "intervals": [
+   10000
+  ],
+  "timeouts": 0,
+  "framesPending": 0
+ },
+ "timersAfter": {
+  "intervals": [
+   5000,
+   10000
+  ],
+  "timeouts": 0,
+  "framesPending": 0
+ },
+ "pageErrors": []
+}
+saved .qa-web\logs-723\client-r723r2-outage-2026-12-09T11-29-53-473Z.json

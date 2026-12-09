@@ -1,0 +1,387 @@
+(node:31876) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/audioScheduler.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ same event is played once, including re-enable and repeated snapshots (1.4822ms)
+✔ action, card, result and notice lanes never block each other; result yields briefly to the final action (0.3092ms)
+✔ mute/background/reconnect cancellation prevents pending seek from starting and serializes same voice (0.1884ms)
+✔ stale completion cannot end a newer playback (0.2359ms)
+✔ unloaded audio waits briefly, expired bursts drop and muted events are not replayed (0.3044ms)
+✔ seek rejection releases lane and reports a safe error; no raw error is forwarded (0.4168ms)
+✔ independent gains apply at actual play and update without restarting (0.253ms)
+✔ missing native completion eventually releases lane without keeping pending sounds (0.1258ms)
+✔ Android STATE_ENDED direct isLoaded=false still allows replay from loaded currentStatus (0.1573ms)
+✔ an unavailable high-priority player must not block another ready sound (0.1583ms)
+✔ victory survives a previous effect plus pot collection in the same result update (0.1525ms)
+✔ asynchronous native volume setter must not cancel playback using its old getter value (0.1727ms)
+✔ shuffle can finish beyond five seconds, but its missing callback remains bounded (0.1487ms)
+✔ server window bounds shuffle, seeks to elapsed position and fades without a loop (0.2013ms)
+✔ hole sound uses pitch-corrected 1.5 speed while board sound keeps original pitch and speed (0.1524ms)
+✔ rapid actions never accumulate: each newer action stops the older one and nothing replays later (0.3041ms)
+✔ an action cue waiting for an unavailable voice is replaced by a newer action and dropped as stale (0.2114ms)
+✔ result order: pot, then victory, then shuffle; actions cannot cut result sounds (0.1656ms)
+✔ FT-UI-026 flip: a new flip restarts the one still playing (one voice, no stacking) and never stops other sounds (0.2173ms)
+(node:39572) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/soundEvents.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ street-ending CHECK: the whole flop appears on receipt as one 360ms unit while CHECK and one flop sound play (1.7147ms)
+✔ one hole cue, 240ms, followed by one turn and one river card at 360ms, all shown on receipt (0.1663ms)
+✔ muted: identical card timing without any audio; restore shows the table statically (0.246ms)
+✔ slow seek never starts a late card sound; the card itself is already shown (0.2142ms)
+✔ rapid CHECKs before the turn: the turn card is shown on receipt and only the newest action is heard (0.4353ms)
+✔ rapid CHECK/CALL/RAISE/ALL-IN snapshots retain event identity and never double all-in (0.1921ms)
+✔ out-of-order hands do not reset or replay presentation state (0.1357ms)
+✔ Railway default stdout has a display body and correlates wire IDs, auth timing and heartbeat termination (143.4359ms)
+✔ JSON event-only output has no Railway display body; normalized records preserve fields (0.4914ms)
+✔ native failure classification cannot disclose the original URL or error text (0.6686ms)
+{"event":"ws_close","serverId":"87b920c9-5b5d-4628-beb4-0e9848351ad4","connectionId":"5787a964-213f-4945-a505-fa4f138d0a7f","code":1006,"reason":"empty","durationMs":69,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-09T04:04:34.636Z"}
+{"event":"ws_cleanup","serverId":"87b920c9-5b5d-4628-beb4-0e9848351ad4","connectionId":"5787a964-213f-4945-a505-fa4f138d0a7f","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-09T04:04:34.636Z"}
+{"event":"ws_close","serverId":"87b920c9-5b5d-4628-beb4-0e9848351ad4","connectionId":"af8863d3-759b-4b1f-8cfa-257568acae9d","accountRef":"83788faabfe355fe","sessionRef":"69f191f0bee0d046","code":1006,"reason":"empty","durationMs":128,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-09T04:04:34.636Z"}
+{"event":"ws_cleanup","serverId":"87b920c9-5b5d-4628-beb4-0e9848351ad4","connectionId":"af8863d3-759b-4b1f-8cfa-257568acae9d","accountRef":"83788faabfe355fe","sessionRef":"69f191f0bee0d046","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-09T04:04:34.636Z"}
+(node:12308) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ server: DEBUG_LOG off by default; on with DEBUG_LOG=1 (0.8813ms)
+✔ server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept (345.8437ms)
+✔ server default: a slow auth and rate-limit violations are still logged (warn) (1562.4314ms)
+✔ server debugLog: the full ping/pong and request chain is restored at level debug (62.3099ms)
+{"event":"ws_close","serverId":"3f376a58-97f0-4080-b725-f3286c08768b","connectionId":"f7eb5f23-2e6d-496d-a324-966fdbcbdfde","accountRef":"f35d1aa91cdbcf39","sessionRef":"dc7d65c32629c317","code":1006,"reason":"empty","durationMs":62,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-09T04:04:36.474Z"}
+{"event":"ws_cleanup","serverId":"3f376a58-97f0-4080-b725-f3286c08768b","connectionId":"f7eb5f23-2e6d-496d-a324-966fdbcbdfde","accountRef":"f35d1aa91cdbcf39","sessionRef":"dc7d65c32629c317","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-09T04:04:36.474Z"}
+✔ server: a throwing diagnostic sink never stops requests, pongs or the game (30.4458ms)
+✔ client default: on-time heartbeat, ping, pong and sends are not logged (nothing built); late ones are (warn) (1.8669ms)
+✔ client debug: the full heartbeat chain is logged at level debug (0.5062ms)
+✔ client outage: attempts 1-3 and every 10th logged in full, the rest counted; one summary when it ends (1.1018ms)
+✔ client outage with debug: every attempt is logged (0.5543ms)
+✔ client: a throwing logger never stops reconnecting (0.6937ms)
+✔ client_board_restore: an identical repeated restore is reported once; the restore itself always runs (0.3575ms)
+✔ client_board_restore: without an observer nothing is reported (disabled path) (0.0666ms)
+✔ audio trace: per-cue lines only with debug; a playback error is always one warn (0.221ms)
+✔ client console method follows the entry level (0.0418ms)
+(node:33860) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ enqueue logs distinguish receipt from blocked auth/queue without exposing payload (79.8625ms)
+✔ event loop diagnostics are bounded numeric values and stop with lobby (1.3231ms)
+✔ app state logs whitelist input and delayed JS tick does not alter heartbeat policy (1.6755ms)
+(node:38604) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ C01 terminal cancel: one summary, right outcome and duration, no later retries (3.3805ms)
+✔ C01 terminal leave without a room (cancel): one summary, right outcome and duration, no later retries (0.4961ms)
+✔ C01 terminal AUTH_REQUIRED: one summary, right outcome and duration, no later retries (0.3413ms)
+✔ C01 terminal SESSION_EXPIRED: one summary, right outcome and duration, no later retries (0.333ms)
+✔ C01 terminal final rejection: one summary, right outcome and duration, no later retries (0.3819ms)
+✔ C01 terminal noRoom: one summary, right outcome and duration, no later retries (0.3467ms)
+✔ C01 terminal close 4003: one summary, right outcome and duration, no later retries (0.3009ms)
+✔ C01 terminal close 4001: one summary, right outcome and duration, no later retries (0.2777ms)
+✔ C01 terminal dispose (account change / unmount): one summary, right outcome and duration, no later retries (0.269ms)
+✔ C01 retry window exhausted: gave_up once (warn); a later explicit retry is a new outage from attempt 1 (0.4568ms)
+✔ C01 no saved session: the first failure gives up at once with one summary (0.9129ms)
+✔ C01 initial connection exception during an outage ends it (connect_failed) (0.2606ms)
+✔ C01 cancel → refresh: the next outage starts at attempt 1 (first loss visible) with its own duration (0.2458ms)
+✔ C01 recovered then a new outage: counters restart; dispose ends it once (0.6853ms)
+✔ C01 race: a stale socket (before cancel / before refresh) cannot start, count or end an outage (0.373ms)
+✔ C01 a throwing summary write still clears the outage (0.2976ms)
+✔ C01 retries and sockets are identical with and without debug (logging changes no network behaviour) (0.739ms)
+✔ C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10 (0.3569ms)
+✔ C02 a join timeout during suppression is logged once (timeout and its connection loss), repeats suppressed (0.3305ms)
+✔ C02 a new close code (different cause) is logged at once; severity is part of the cause (0.2898ms)
+✔ C02 alternating causes do not count as new each time; output stays at the attempt rule (1.0306ms)
+✔ C02 many distinct causes: the cause table stays bounded (16); overflow falls back to the attempt rule and is counted (0.6628ms)
+✔ C02 cause state resets per outage: a cause seen before is new again in the next outage (0.2967ms)
+✔ C02 debug restores every line (nothing suppressed) (0.4824ms)
+✔ C03 restore reports: repeat once; revision, new hand, room change (null) and reconnect (prepare) report again (0.3412ms)
+✔ C03 protocol invariant: within a hand the board only grows and every board change has a new revision (dedupe key is sound) (239.6498ms)
+✔ C04 fake JWT/email/token markers in close reasons, socket errors and rejections never reach outage logs (0.8174ms)
+(node:21096) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a paused JS timer probes the OPEN socket before declaring heartbeat failure (16.9718ms)
+✔ a missing pong is bounded and local loss precedes a stale abnormal close (1.0951ms)
+✔ token acquisition stalled before ping send has a bounded, distinguishable failure (0.7624ms)
+✔ pong response budget starts at actual send after token acquisition (1.4519ms)
+✔ wire connection IDs are validated, carried to stale close, and never taken from arbitrary strings (0.748ms)
+✔ heartbeat preserves pending replacement close 4001 in transport state 2 (0.5077ms)
+✔ heartbeat preserves pending replacement close 4003 in transport state 2 (0.4466ms)
+✔ heartbeat preserves pending replacement close 4001 in transport state 3 (0.3086ms)
+✔ heartbeat preserves pending replacement close 4003 in transport state 3 (0.3116ms)
+✔ a transport that never delivers close still has bounded recovery (0.4433ms)
+✔ pending ordinary close 1000 immediately schedules only one recovery (0.3759ms)
+✔ pending ordinary close 1006 immediately schedules only one recovery (0.2786ms)
+✔ pending ordinary close 1011 immediately schedules only one recovery (0.2552ms)
+✔ pending ordinary close 1013 immediately schedules only one recovery (0.2714ms)
+✔ foreground on OPEN transport reconciles once and ignores the old replacement close (0.3135ms)
+(node:36128) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"event":"client_connect","clientId":1,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:34.513Z"}
+{"event":"client_open","clientId":1,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:34.524Z"}
+{"event":"client_joined","clientId":1,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:34.526Z"}
+{"event":"client_timeout","clientId":1,"generation":1,"reason":"pong_timeout","message":"client_timeout","level":"warn","timestamp":"2026-12-09T04:04:34.675Z"}
+{"event":"client_connection_lost","clientId":1,"generation":1,"reason":"pong_timeout","readyState":1,"pongAgeMs":149,"pingId":1,"pingQueuedAgeMs":125,"pingSentAgeMs":125,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:34.675Z"}
+{"event":"client_cleanup","clientId":1,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:34.675Z"}
+{"event":"client_retry_scheduled","clientId":1,"generation":2,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:34.676Z"}
+{"event":"client_close","clientId":1,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:34.677Z"}
+{"event":"client_connect","clientId":1,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:34.691Z"}
+{"event":"client_open","clientId":1,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:34.692Z"}
+{"event":"client_joined","clientId":1,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:34.693Z"}
+{"event":"client_retry_summary","clientId":1,"generation":3,"attempts":1,"suppressed":0,"durationMs":18,"outcome":"recovered","causes":6,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T04:04:34.693Z"}
+{"event":"client_cleanup","clientId":1,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:34.938Z"}
+{"event":"client_connect","clientId":2,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:34.940Z"}
+✔ unresponsive OPEN socket is replaced and the same seat resumes (453.519ms)
+{"event":"client_socket_error","clientId":1,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:34.942Z"}
+{"event":"client_close","clientId":1,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:34.942Z"}
+{"event":"client_open","clientId":2,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:34.942Z"}
+{"event":"client_joined","clientId":2,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:34.943Z"}
+{"event":"client_timeout","clientId":2,"generation":1,"reason":"pong_timeout","message":"client_timeout","level":"warn","timestamp":"2026-12-09T04:04:35.091Z"}
+{"event":"client_connection_lost","clientId":2,"generation":1,"reason":"pong_timeout","readyState":1,"pongAgeMs":149,"pingId":1,"pingQueuedAgeMs":124,"pingSentAgeMs":124,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:35.092Z"}
+{"event":"client_cleanup","clientId":2,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:35.092Z"}
+{"event":"client_retry_scheduled","clientId":2,"generation":2,"delayMs":150,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:35.092Z"}
+{"event":"client_close","clientId":2,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:35.092Z"}
+{"event":"client_connect","clientId":2,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:35.248Z"}
+{"event":"client_open","clientId":2,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:35.249Z"}
+{"event":"client_retry_summary","clientId":2,"generation":3,"attempts":1,"suppressed":0,"durationMs":157,"outcome":"disposed","causes":6,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T04:04:35.249Z"}
+{"event":"client_cleanup","clientId":2,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:35.249Z"}
+{"event":"client_connect","clientId":3,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:35.251Z"}
+✔ wrong heartbeat IDs do not conceal a dead session; offline leave preserves membership (310.9166ms)
+{"event":"client_socket_error","clientId":2,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:35.251Z"}
+{"event":"client_close","clientId":2,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:35.251Z"}
+{"event":"client_open","clientId":3,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:35.252Z"}
+{"event":"client_joined","clientId":3,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:35.253Z"}
+{"event":"client_cleanup","clientId":3,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:35.558Z"}
+{"event":"client_connect","clientId":4,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:35.561Z"}
+✔ FT-BUG-028 matching heartbeat replies keep one connection: no reconnect while pongs answer (308.9208ms)
+{"event":"client_socket_error","clientId":3,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:35.561Z"}
+{"event":"client_close","clientId":3,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:35.562Z"}
+{"event":"client_open","clientId":4,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:35.562Z"}
+{"event":"client_joined","clientId":4,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:35.562Z"}
+{"event":"client_cleanup","clientId":4,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:35.563Z"}
+{"event":"client_connect","clientId":5,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:35.564Z"}
+✔ game commands carry hand version and recoverable errors keep membership (4.3712ms)
+{"event":"client_socket_error","clientId":4,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:35.564Z"}
+{"event":"client_close","clientId":4,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:35.564Z"}
+{"event":"client_open","clientId":5,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:35.565Z"}
+{"event":"client_joined","clientId":5,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:35.565Z"}
+{"event":"client_cleanup","clientId":5,"generation":1,"reason":"left","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:35.565Z"}
+{"event":"client_connect","clientId":6,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:35.567Z"}
+✔ mobile client accepts server membership, ignores duplicate entry and receives live updates (2.6469ms)
+{"event":"client_socket_error","clientId":5,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:35.567Z"}
+{"event":"client_close","clientId":5,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:35.567Z"}
+{"event":"client_open","clientId":6,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:35.568Z"}
+{"event":"client_joined","clientId":6,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:35.568Z"}
+{"event":"client_socket_error","clientId":6,"generation":1,"stale":false,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:35.568Z"}
+{"event":"client_close","clientId":6,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":false,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:35.568Z"}
+{"event":"client_connection_lost","clientId":6,"generation":1,"reason":"remote_close","readyState":3,"pongAgeMs":0,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:35.568Z"}
+{"event":"client_cleanup","clientId":6,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:35.568Z"}
+{"event":"client_retry_scheduled","clientId":6,"generation":2,"delayMs":1000,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:35.568Z"}
+{"event":"client_connect","clientId":6,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:36.581Z"}
+{"event":"client_open","clientId":6,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:36.583Z"}
+{"event":"client_joined","clientId":6,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:36.583Z"}
+{"event":"client_retry_summary","clientId":6,"generation":3,"attempts":1,"suppressed":0,"durationMs":1015,"outcome":"recovered","causes":5,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T04:04:36.583Z"}
+{"event":"client_cleanup","clientId":6,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:36.583Z"}
+{"event":"client_connect","clientId":7,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:36.586Z"}
+✔ mobile client resumes with private token after dropped transport (1018.3955ms)
+{"event":"client_socket_error","clientId":6,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:36.587Z"}
+{"event":"client_close","clientId":6,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:36.587Z"}
+{"event":"client_open","clientId":7,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:36.587Z"}
+{"event":"client_joined","clientId":7,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:36.589Z"}
+{"event":"client_socket_error","clientId":7,"generation":1,"stale":false,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:36.589Z"}
+{"event":"client_close","clientId":7,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":false,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:36.589Z"}
+{"event":"client_connection_lost","clientId":7,"generation":1,"reason":"remote_close","readyState":3,"pongAgeMs":0,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:36.589Z"}
+{"event":"client_cleanup","clientId":7,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:36.589Z"}
+{"event":"client_retry_scheduled","clientId":7,"generation":2,"delayMs":1000,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:36.589Z"}
+{"event":"client_connect","clientId":7,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:37.595Z"}
+{"event":"client_open","clientId":7,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:37.597Z"}
+{"event":"client_retry_summary","clientId":7,"generation":3,"attempts":1,"suppressed":0,"durationMs":1009,"outcome":"session_expired","causes":5,"message":"client_retry_summary","level":"warn","timestamp":"2026-12-09T04:04:37.598Z"}
+{"event":"client_cleanup","clientId":7,"generation":3,"reason":"reset","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:37.598Z"}
+{"event":"client_session_rejected","clientId":7,"generation":4,"reason":"SESSION_EXPIRED","message":"client_session_rejected","level":"warn","timestamp":"2026-12-09T04:04:37.598Z"}
+{"event":"client_connect","clientId":8,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:37.600Z"}
+✔ expired resume returns to entry screen with useful error (1013.8868ms)
+{"event":"client_socket_error","clientId":7,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:37.601Z"}
+{"event":"client_close","clientId":7,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:37.601Z"}
+{"event":"client_open","clientId":8,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:37.602Z"}
+{"event":"client_joined","clientId":8,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:37.602Z"}
+{"event":"client_socket_error","clientId":8,"generation":1,"stale":false,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:37.602Z"}
+{"event":"client_close","clientId":8,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":false,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:37.602Z"}
+{"event":"client_cleanup","clientId":8,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:37.602Z"}
+{"event":"client_retry_scheduled","clientId":8,"generation":2,"delayMs":1000,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:37.602Z"}
+{"event":"client_connection_lost","clientId":8,"generation":1,"reason":"remote_close","readyState":3,"pongAgeMs":0,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:37.602Z"}
+{"event":"client_connect","clientId":8,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.606Z"}
+{"event":"client_open","clientId":8,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.607Z"}
+{"event":"client_joined","clientId":8,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:38.608Z"}
+{"event":"client_retry_summary","clientId":8,"generation":3,"attempts":1,"suppressed":0,"durationMs":1006,"outcome":"recovered","causes":5,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T04:04:38.608Z"}
+{"event":"client_cleanup","clientId":8,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.715Z"}
+{"event":"client_connect","clientId":9,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.718Z"}
+✔ leaving during reconnect preserves the seat until explicit online leave (1117.1624ms)
+{"event":"client_socket_error","clientId":8,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.718Z"}
+{"event":"client_close","clientId":8,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.718Z"}
+{"event":"client_open","clientId":9,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.719Z"}
+{"event":"client_joined","clientId":9,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:38.719Z"}
+{"event":"client_cleanup","clientId":9,"generation":1,"reason":"left","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.763Z"}
+{"event":"client_close","clientId":9,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.763Z"}
+{"event":"client_connect","clientId":10,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.811Z"}
+✔ account token refresh is sent on heartbeat and leave; leaving waits for the authenticated send (93.7825ms)
+{"event":"client_open","clientId":10,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.813Z"}
+{"event":"client_joined","clientId":10,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:38.814Z"}
+{"event":"client_cleanup","clientId":10,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.814Z"}
+{"event":"client_connect","clientId":11,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.815Z"}
+✔ account lookup restores without local token; preflight avoids create and duplicate clicks (5.0146ms)
+{"event":"client_socket_error","clientId":10,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.816Z"}
+{"event":"client_close","clientId":10,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.816Z"}
+{"event":"client_open","clientId":11,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.816Z"}
+{"event":"client_joined","clientId":11,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:38.816Z"}
+{"event":"client_cleanup","clientId":11,"generation":1,"reason":"cancel","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.816Z"}
+{"event":"client_connect","clientId":11,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.817Z"}
+{"event":"client_close","clientId":11,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.817Z"}
+{"event":"client_open","clientId":11,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.817Z"}
+{"event":"client_cleanup","clientId":11,"generation":3,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.818Z"}
+{"event":"client_connect","clientId":12,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.818Z"}
+✔ authenticated relaunch ignores missing storage and reconciles deleted rooms (3.1453ms)
+{"event":"client_socket_error","clientId":11,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.819Z"}
+{"event":"client_close","clientId":11,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.819Z"}
+{"event":"client_open","clientId":12,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.819Z"}
+{"event":"client_joined","clientId":12,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:38.819Z"}
+{"event":"client_cleanup","clientId":12,"generation":1,"reason":"left","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.856Z"}
+{"event":"client_connect","clientId":13,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.857Z"}
+✔ leave retains membership until server acknowledgement and ignores repeated clicks (38.6901ms)
+{"event":"client_socket_error","clientId":12,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.858Z"}
+{"event":"client_close","clientId":12,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.858Z"}
+{"event":"client_open","clientId":13,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.858Z"}
+{"event":"client_joined","clientId":13,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:38.858Z"}
+{"event":"client_cleanup","clientId":13,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.859Z"}
+{"event":"client_connect","clientId":14,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.860Z"}
+✔ settings rejection retains authoritative values; success waits for server acknowledgement (2.9223ms)
+{"event":"client_socket_error","clientId":13,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.860Z"}
+{"event":"client_close","clientId":13,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.860Z"}
+{"event":"client_open","clientId":14,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.861Z"}
+{"event":"client_cleanup","clientId":14,"generation":1,"reason":"new_attempt","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.861Z"}
+{"event":"client_connect","clientId":14,"generation":2,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.861Z"}
+{"event":"client_close","clientId":14,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.862Z"}
+{"event":"client_open","clientId":14,"generation":2,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.862Z"}
+{"event":"client_joined","clientId":14,"generation":2,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:38.862Z"}
+{"event":"client_cleanup","clientId":14,"generation":2,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.862Z"}
+{"event":"client_connect","clientId":15,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.863Z"}
+✔ stale preflight race recovers ALREADY_JOINED without a second create (3.0883ms)
+{"event":"client_socket_error","clientId":14,"generation":2,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.863Z"}
+{"event":"client_close","clientId":14,"generation":2,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.864Z"}
+{"event":"client_open","clientId":15,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.864Z"}
+{"event":"client_joined","clientId":15,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:38.864Z"}
+{"event":"client_socket_error","clientId":15,"generation":1,"stale":false,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.864Z"}
+{"event":"client_close","clientId":15,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":false,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.864Z"}
+{"event":"client_connection_lost","clientId":15,"generation":1,"reason":"remote_close","readyState":3,"pongAgeMs":0,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:38.864Z"}
+{"event":"client_cleanup","clientId":15,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.864Z"}
+{"event":"client_retry_scheduled","clientId":15,"generation":2,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:38.864Z"}
+{"event":"client_connect","clientId":15,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.887Z"}
+{"event":"client_open","clientId":15,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.888Z"}
+{"event":"client_joined","clientId":15,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:38.888Z"}
+{"event":"client_retry_summary","clientId":15,"generation":3,"attempts":1,"suppressed":0,"durationMs":24,"outcome":"recovered","causes":5,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T04:04:38.888Z"}
+{"event":"client_cleanup","clientId":15,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.888Z"}
+{"event":"client_connect","clientId":16,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.890Z"}
+✔ authenticated reconnect rechecks server membership after transport loss (25.469ms)
+✔ room phase separates failed lookup, checking, confirmed absence and same-account snapshots (1.573ms)
+{"event":"client_socket_error","clientId":15,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.891Z"}
+{"event":"client_close","clientId":15,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.891Z"}
+{"event":"client_open","clientId":16,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.891Z"}
+{"event":"client_connection_lost","clientId":16,"generation":1,"reason":"server_retryable_error","readyState":1,"pongAgeMs":1796789078892,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:38.892Z"}
+{"event":"client_cleanup","clientId":16,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.892Z"}
+{"event":"client_retry_scheduled","clientId":16,"generation":2,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:38.892Z"}
+{"event":"client_close","clientId":16,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.892Z"}
+{"event":"client_connect","clientId":16,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.902Z"}
+{"event":"client_connection_lost","clientId":16,"generation":3,"reason":"server_retryable_error","readyState":1,"pongAgeMs":1796789078903,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:38.903Z"}
+{"event":"client_open","clientId":16,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.903Z"}
+{"event":"client_cleanup","clientId":16,"generation":3,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.903Z"}
+{"event":"client_retry_scheduled","clientId":16,"generation":4,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:38.903Z"}
+{"event":"client_close","clientId":16,"generation":3,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.903Z"}
+{"event":"client_connect","clientId":16,"generation":5,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.919Z"}
+{"event":"client_open","clientId":16,"generation":5,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.920Z"}
+{"event":"client_connection_lost","clientId":16,"generation":5,"reason":"server_retryable_error","readyState":1,"pongAgeMs":1796789078920,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:38.920Z"}
+{"event":"client_cleanup","clientId":16,"generation":5,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.920Z"}
+{"event":"client_retry_scheduled","clientId":16,"generation":6,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:38.920Z"}
+{"event":"client_close","clientId":16,"generation":5,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.921Z"}
+{"event":"client_connect","clientId":16,"generation":7,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.935Z"}
+{"event":"client_open","clientId":16,"generation":7,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.935Z"}
+{"event":"client_retry_summary","clientId":16,"generation":10,"attempts":5,"suppressed":8,"durationMs":60,"outcome":"gave_up","causes":6,"message":"client_retry_summary","level":"warn","timestamp":"2026-12-09T04:04:38.952Z"}
+{"event":"client_connect","clientId":16,"generation":11,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.952Z"}
+{"event":"client_close","clientId":16,"generation":9,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.953Z"}
+{"event":"client_open","clientId":16,"generation":11,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.953Z"}
+{"event":"client_cleanup","clientId":16,"generation":11,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.954Z"}
+{"event":"client_connect","clientId":17,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.955Z"}
+✔ failed account lookup never reports NO_ROOM; bounded retries and explicit retry recover (64.5034ms)
+{"event":"client_socket_error","clientId":16,"generation":11,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.956Z"}
+{"event":"client_close","clientId":16,"generation":11,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.956Z"}
+{"event":"client_open","clientId":17,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.956Z"}
+{"event":"client_cleanup","clientId":17,"generation":1,"reason":"cancel","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.966Z"}
+{"event":"client_connect","clientId":17,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.966Z"}
+{"event":"client_close","clientId":17,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.967Z"}
+{"event":"client_open","clientId":17,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.967Z"}
+{"event":"client_cleanup","clientId":17,"generation":3,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.982Z"}
+{"event":"client_connect","clientId":18,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:38.984Z"}
+✔ refreshes during one lookup are coalesced; late replaced socket responses are ignored (28.5235ms)
+{"event":"client_socket_error","clientId":17,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:38.984Z"}
+{"event":"client_close","clientId":17,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.984Z"}
+{"event":"client_open","clientId":18,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:38.985Z"}
+{"event":"client_cleanup","clientId":18,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:38.997Z"}
+{"event":"client_close","clientId":18,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:38.998Z"}
+{"event":"client_connect","clientId":19,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:39.032Z"}
+✔ disposed account client cannot send a delayed authentication result (46.8916ms)
+{"event":"client_open","clientId":19,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:39.033Z"}
+{"event":"client_joined","clientId":19,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:39.033Z"}
+{"event":"client_cleanup","clientId":19,"generation":1,"reason":"cancel","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:39.033Z"}
+{"event":"client_connect","clientId":19,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:39.033Z"}
+{"event":"client_close","clientId":19,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:39.034Z"}
+{"event":"client_open","clientId":19,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:39.035Z"}
+{"event":"client_cleanup","clientId":19,"generation":3,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:39.035Z"}
+{"event":"client_connect","clientId":19,"generation":5,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:39.035Z"}
+{"event":"client_close","clientId":19,"generation":3,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:39.036Z"}
+{"event":"client_open","clientId":19,"generation":5,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:39.036Z"}
+{"event":"client_cleanup","clientId":19,"generation":5,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:39.036Z"}
+{"event":"client_connect","clientId":20,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:39.038Z"}
+✔ only authoritative noRoom distinguishes room closure from membership expiry (6.9916ms)
+{"event":"client_socket_error","clientId":19,"generation":5,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:39.038Z"}
+{"event":"client_close","clientId":19,"generation":5,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:39.038Z"}
+{"event":"client_open","clientId":20,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:39.040Z"}
+{"event":"client_joined","clientId":20,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:39.040Z"}
+{"event":"client_cleanup","clientId":20,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:39.091Z"}
+{"event":"client_connect","clientId":21,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:39.093Z"}
+✔ settings acknowledgement must match pending request and cannot roll back newer settings (54.9487ms)
+{"event":"client_socket_error","clientId":20,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:39.095Z"}
+{"event":"client_close","clientId":20,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:39.095Z"}
+{"event":"client_open","clientId":21,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:39.096Z"}
+{"event":"client_joined","clientId":21,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:39.096Z"}
+{"event":"client_connection_lost","clientId":21,"generation":1,"reason":"settings_timeout","readyState":1,"pongAgeMs":42,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T04:04:39.138Z"}
+{"event":"client_cleanup","clientId":21,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:39.138Z"}
+{"event":"client_retry_scheduled","clientId":21,"generation":2,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T04:04:39.138Z"}
+{"event":"client_close","clientId":21,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:39.138Z"}
+{"event":"client_connect","clientId":21,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T04:04:39.153Z"}
+{"event":"client_open","clientId":21,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T04:04:39.154Z"}
+{"event":"client_joined","clientId":21,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T04:04:39.154Z"}
+{"event":"client_retry_summary","clientId":21,"generation":3,"attempts":1,"suppressed":0,"durationMs":16,"outcome":"recovered","causes":6,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T04:04:39.154Z"}
+{"event":"client_cleanup","clientId":21,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T04:04:39.154Z"}
+✔ settings timeout reconciles server result instead of accepting a late acknowledgement (62.376ms)
+{"event":"client_socket_error","clientId":21,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T04:04:39.154Z"}
+{"event":"client_close","clientId":21,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T04:04:39.155Z"}
+✔ same account on another device (new session) gets seat and chips back without approval; the old login is closed (35.2199ms)
+✔ another device can also come back through the invite code while the first device is offline (8.7419ms)
+✔ messages from the replaced session arriving late cannot change the game (302.4961ms)
+✔ a confirmed disconnect folds at once when facing a bet, checks when it may, and plays only on its own turn (30.9043ms)
+✔ a connected but silent player is not folded early (network delay is not a disconnect) (417.096ms)
+✔ after reconnecting, the player acts normally from the next turn (33.4654ms)
+✔ side pot with a disconnected player: auto-fold keeps pots and payouts exact (106.9857ms)
+✔ membership grace running out mid-hand waits for the hand to end instead of folding the player (266.4073ms)
+✔ RECONNECT_MS below three minutes is raised to 180000 so the seat hold is never shorter (0.592ms)
+✔ production-like grace of 180000: seat hold is the full three minutes (4.0364ms)
+✔ restart: restored offline players are not auto-folded during the recovery window, and the hold is not extended (209.1133ms)
+ℹ tests 121
+ℹ suites 0
+ℹ pass 121
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4861.687

@@ -1,5 +1,12 @@
 // Railway extracts the display body from message, not from event.
-export function logRecord<T extends {event: string}>(entry: T, level: 'info' | 'error' = 'info') {
+/**
+ * 7-2-3 levels: debug = detailed development diagnostics (off unless DEBUG_LOG=1 / EXPO_PUBLIC_DEBUG_LOG=1),
+ * info = state transitions needed in operation, warn = abnormal but recoverable, error = failures and integrity.
+ */
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+/** A normal operation that took at least this long is logged (warn) even when debug logs are off. */
+export const DIAGNOSTIC_SLOW_MS = 1000;
+export function logRecord<T extends {event: string}>(entry: T, level: LogLevel = 'info') {
   return {...entry, message: entry.event, level, timestamp: new Date().toISOString()};
 }
 export function validConnectionId(value: unknown): value is string {

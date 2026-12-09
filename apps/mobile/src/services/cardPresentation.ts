@@ -18,6 +18,8 @@ export class CardPresentation {
   private changed: (state: CardPresentationState) => void;
   private clock: () => number;
   private observe?: CardTimingObserver;
+  /** 7-2-3: last restore reported to the observer (one key; cleared by prepare) so a repeated identical restore logs once. */
+  private restored: string | null = null;
   constructor(changed: (state: CardPresentationState) => void, clock = () => performance.now(), observe?: CardTimingObserver) {
     this.changed = changed; this.clock = clock; this.observe = observe;
   }
@@ -26,8 +28,16 @@ export class CardPresentation {
   }
   restore(hand: HoldemView | null) {
     this.previous = hand;
-    this.report('client_board_restore', { handId: hand?.id ?? null, revision: hand?.revision, kind: 'board', boardCount: hand?.board.length ?? 0, animated: false });
     const handId = hand?.id ?? null, boardCount = hand?.board.length ?? 0, now = this.state;
+    // 7-2-3 (R71-12): the 250 ms clock restores the same snapshot 4 times a second while disconnected; the restore
+    // itself always runs, only an identical report (same hand, revision and board) is not repeated.
+    if (this.observe) {
+      const key = `${handId}:${hand?.revision}:${boardCount}`;
+      if (key !== this.restored) {
+        this.restored = key;
+        this.report('client_board_restore', { handId, revision: hand?.revision, kind: 'board', boardCount, animated: false });
+      }
+    }
     // FT-BUG-029: restoring the state already shown (no motion running) changes nothing, so no new object and no
     // re-render (the 250 ms clock restores repeatedly while disconnected or in the background).
     if (now.handId === handId && now.boardCount === boardCount && !now.hole && now.holePending === undefined && Object.keys(now.board).length === 0) return;
@@ -39,6 +49,7 @@ export class CardPresentation {
     const before = this.previous;
     if (before && hand && (hand.number < before.number || (hand.id === before.id && hand.revision < before.revision))) return [];
     this.previous = hand;
+    this.restored = null;
     if (this.state.handId !== (hand?.id ?? null)) this.restore(hand);
     const now = this.clock();
     let next = this.state;

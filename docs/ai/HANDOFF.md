@@ -2,7 +2,13 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-09) · 7-2-2 마감: FT-BUG-030 VERIFIED(사용자 최종 승인 · Codex 최종 CONDITIONAL PASS, R722-R2-01 PASS · 잔존 위험 승인 · Windows·로컬 Chrome·실제 React 로딩 모형·집중 회귀 검증 범위 · 커밋 `perf: defer audio initialization and suspend idle scheduler` · feature/seat-management push(배포 없음) · 실기기 미검증)** 제품 코드 추가 수정 없음. 실기기 후속은 [실기기 체크리스트 10절](../seat-playtest-checklist.md#10-효과음오디오-7-2-2-후속-실)(7-5, 미실행). Codex 3라운드 자료를 [보존본](../verification/7-2-2/README.md#codex-독립-검증-자료-codex)에 추가. **다음: 7-2-3 진단 로그 최적화 — 착수 대기(사용자 지시 전 미착수).** 9절 첫 기록과 [최종 요약](../testing.md#7-2-2-최종-검증-요약마감-2026-12-09-ft-bug-030-verified)을 먼저 본다.
+**최신 인계 (2026-12-09) · 7-2-3 마감: FT-BUG-031 VERIFIED(사용자 최종 승인 · Codex 최종 CONDITIONAL PASS, R2-01·02 PASS · 잔존 조건 승인 · 커밋 `perf: reduce repetitive diagnostic logging` · feature/seat-management push(배포 없음) · FT-BUG-032 BACKLOG · 7-2-4 승인 대기)** 9절 첫 기록과 [검증 자료 15절](../verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09)·[testing.md 마감](../testing.md#7-2-3-최종-검증-요약마감-2026-12-09-ft-bug-031-verified)을 먼저 본다.
+
+**이전 인계 (2026-12-09) · 7-2-3 R723-R2-01·02 C02 재보완(FT-BUG-031 IMPLEMENTED 유지 · 미커밋 · Codex 재검증 → 사용자 승인 대기 · FT-BUG-032 BACKLOG 유지)** 9절 둘째 기록과 [testing.md R2](../testing.md#7-2-3-c02-재보완-r723-r2-0102-2026-12-09-codex-2차-검증-fail-후-claude-code)·[검증 자료 14절](../verification/7-2-3/README.md#14-r723-r2-0102-c02-재보완-codex-2차-검증-fail-후-2026-12-09)을 먼저 본다.
+
+**이전 인계 (2026-12-09) · 7-2-3 R723-C01~C04 보완(FT-BUG-031 IMPLEMENTED 유지 · 미커밋 · Codex 재검증 → 사용자 승인 대기 · FT-BUG-032 등록)** 9절 셋째 기록과 [testing.md R723-C](../testing.md#7-2-3-보완-r723-c01c04-2026-12-09-codex-독립-검증-fail-후-claude-code)·[testing.md 7-2-3](../testing.md#2026-12-09-7-2-3-ft-bug-031-진단-로그-최적화-claude-code)·[검증 자료](../verification/7-2-3/README.md)를 먼저 본다.
+
+**이전 인계 (2026-12-09) · 7-2-2 마감: FT-BUG-030 VERIFIED(사용자 최종 승인 · Codex 최종 CONDITIONAL PASS, R722-R2-01 PASS · 잔존 위험 승인 · Windows·로컬 Chrome·실제 React 로딩 모형·집중 회귀 검증 범위 · 커밋 `perf: defer audio initialization and suspend idle scheduler` · feature/seat-management push(배포 없음) · 실기기 미검증)** 제품 코드 추가 수정 없음. 실기기 후속은 [실기기 체크리스트 10절](../seat-playtest-checklist.md#10-효과음오디오-7-2-2-후속-실)(7-5, 미실행). Codex 3라운드 자료를 [보존본](../verification/7-2-2/README.md#codex-독립-검증-자료-codex)에 추가. **다음: 7-2-3 진단 로그 최적화 — 착수 대기(사용자 지시 전 미착수).** 9절 첫 기록과 [최종 요약](../testing.md#7-2-2-최종-검증-요약마감-2026-12-09-ft-bug-030-verified)을 먼저 본다.
 
 **이전 인계 (2026-12-08) · 7-2-2 R722-R2-01 보완(Codex 2차 FAIL 후속, FT-BUG-030 IMPLEMENTED 유지 · 미커밋 · Codex 재검증 → 사용자 승인 대기)** 9절 첫 기록과 [testing.md R2](../testing.md#2026-12-08-7-2-2-r722-r2-01-보완-codex-2차-재검증-후속-claude-code)를 먼저 본다.
 
@@ -39,12 +45,12 @@
 | 프로젝트 | **Table Mate / 테이블 메이트** (PLAY · LEARN · IMPROVE). 저장소·패키지·저장 키·초대 URL·PWA 정체성 등 시스템 식별자는 옛 이름(`boardgame`, `friends-table`) 유지 |
 | 저장소 | `https://github.com/jaewon31/boardgame` · 작업본 `C:\Users\jwseo\Desktop\boardgame` |
 | 작업 브랜치 | `feature/seat-management` (신규 브랜치 생성·전환은 사용자 승인) |
-| 마지막 GitHub 백업 | 2026-12-09 7-2-2 마감 커밋 `perf: defer audio initialization and suspend idle scheduler`(부모 cc40c81)을 feature/seat-management에 push(배포 없음). 이전: 2026-12-08 7-2-1 마감 커밋 `perf: reduce unnecessary client rendering and clock updates`(부모 1ea3831)을 feature/seat-management에 push(배포 없음). 이전: 7-1 후속 마감 025a047과 후속 문서 커밋을 feature/seat-management에 push(Railway 트리거 0·PR 배포 꺼짐, Cloudflare Preview Idle 확인 후). 이전: 7-1-1 마감 6b1c80a(백업 전 원격 48a84f6); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
-| 최신 로컬 커밋 | `docs: record 7-2-2 CI verification`(문서만, 부모 79249e0 `perf: defer audio initialization and suspend idle scheduler`, Actions 두 workflow PASS) → 79249e0의 부모 cc40c81 `perf: reduce unnecessary client rendering and clock updates`, 그 부모 1ea3831 `docs: record feature branch CI verification`, 그 부모 025a047 `test: stabilize regression checks and enable feature branch CI`, 그 부모 6b1c80a). 해시는 git log -1 |
+| 마지막 GitHub 백업 | 2026-12-09 7-2-3 마감 커밋 `perf: reduce repetitive diagnostic logging`(부모 1eff37c)과 후속 CI 기록 문서 커밋을 feature/seat-management에 push(배포 없음). 이전: 2026-12-09 7-2-2 마감 커밋 `perf: defer audio initialization and suspend idle scheduler`(부모 cc40c81)을 feature/seat-management에 push(배포 없음). 이전: 2026-12-08 7-2-1 마감 커밋 `perf: reduce unnecessary client rendering and clock updates`(부모 1ea3831)을 feature/seat-management에 push(배포 없음). 이전: 7-1 후속 마감 025a047과 후속 문서 커밋을 feature/seat-management에 push(Railway 트리거 0·PR 배포 꺼짐, Cloudflare Preview Idle 확인 후). 이전: 7-1-1 마감 6b1c80a(백업 전 원격 48a84f6); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
+| 최신 로컬 커밋 | 7-2-3 후속 CI 기록 문서 커밋(문서만) → `perf: reduce repetitive diagnostic logging`(7-2-3 마감, 부모 1eff37c `docs: record 7-2-2 CI verification`) → 이전: `docs: record 7-2-2 CI verification`(문서만, 부모 79249e0 `perf: defer audio initialization and suspend idle scheduler`, Actions 두 workflow PASS) → 79249e0의 부모 cc40c81 `perf: reduce unnecessary client rendering and clock updates`, 그 부모 1ea3831 `docs: record feature branch CI verification`, 그 부모 025a047 `test: stabilize regression checks and enable feature branch CI`, 그 부모 6b1c80a). 해시는 git log -1 |
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | **7-2-3 진단 로그 최적화 착수 대기(사용자 지시 전 미착수).** 7-2-2 FT-BUG-030 VERIFIED(2026-12-09 사용자 최종 승인, 커밋·push 완료, Actions `79249e0` 두 workflow PASS, 배포 없음, 실기기 후속은 seat-playtest-checklist 10절). 7-2-1 FT-BUG-029 VERIFIED(2026-12-08). 7-2-3 진단 로그는 별도 지시 전 미착수. 이전: 7-1 후속 정리 마감(2026-12-08 승인). 7-2 성능 최적화는 별도 지시 전 미착수. 남은 후속: FT-TEST-014, FT-OPS-014 두 SQLite 백업·복원, FT-TEST-015 자정 경계, FT-TEST-016 성능 측정, 검증 스크립트 편입) → 7단계 이후 순서(7-2 렌더·오디오, 7-3 인증, FT-TEST-013 실기기) |
+| 다음 단계 | **7-2-4는 사용자 승인 대기(미착수). 7-3 미착수.** FT-BUG-032 BACKLOG(7-3), 7-2-3 실기기·실제 네트워크 후속 [실기기 체크리스트 11절](../seat-playtest-checklist.md#11-연결-장애-진단-로그-7-2-3-후속-실)(미실행). 완료된 단계: 7-2-3 FT-BUG-031 VERIFIED(2026-12-09 사용자 최종 승인, 커밋 `perf: reduce repetitive diagnostic logging`·push, 배포 없음), 7-2-2 FT-BUG-030 VERIFIED(2026-12-09 사용자 최종 승인, 커밋·push 완료, Actions `79249e0` 두 workflow PASS, 배포 없음, 실기기 후속은 seat-playtest-checklist 10절), 7-2-1 FT-BUG-029 VERIFIED(2026-12-08), 7-1 후속 정리 마감(2026-12-08 승인). 남은 후속: FT-TEST-014, FT-OPS-014 두 SQLite 백업·복원, FT-TEST-015 자정 경계, FT-TEST-016 성능 측정, 검증 스크립트 편입) → 7단계 이후 순서(7-2 렌더·오디오, 7-3 인증, FT-TEST-013 실기기) |
 
 ## 2. 기술 스택·구조·실행
 
@@ -125,6 +131,37 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-09 KST · Claude Code · 마감(7-2-3 FT-BUG-031 최종 승인)
+- 브랜치/HEAD: `feature/seat-management` / 부모 `1eff37c` → 커밋 `perf: reduce repetitive diagnostic logging`(7-2-3 구현·테스트·측정 도구·문서·검증 자료 `docs/verification/7-2-3/` 포함, 해시는 git log) → 후속 CI 기록 문서 커밋. `.agents/`·007 보존(커밋 제외)
+- 한 일: Codex 최종 집중 재검증(`Documents/ChatGPT/앱/verification-723-r3/REPORT.txt`, CONDITIONAL PASS, R2-01·02 PASS) 확인. 사용자 최종 정책·잔존 조건 승인에 따라 FT-BUG-031 VERIFIED, R71-12 완료. README 2절 요약 표의 폐지된 `untracked` 설명 정정, `causes`·`suppressed`·디버그 집계 의미를 코드 기준으로 15절에 기록, 최종 정책 [decisions.md](../decisions.md) 기록. Codex r1~r3 보고서·독립 테스트·스크립트·로그·App 결과를 `docs/verification/7-2-3/codex/`에 보존(사용자 이름 마스킹, 격리 사본·HEAD tar·manifest·node_modules 제외). 7-3·7-5 후속 [실기기 체크리스트 11절](../seat-playtest-checklist.md#11-연결-장애-진단-로그-7-2-3-후속-실) 등록, heartbeat 절차에 기본 모드 stale 줄 안내 추가
+- 실행한 테스트: 마감 단계 로컬 재실행 없음(지시대로 재사용). Codex 최종 검증 시점 파일 해시 1,120개 대조 변경 0(제품·테스트 코드 미변경 확인), 커밋 전 `git diff --check`. GitHub Actions는 push 후 확인(결과는 testing.md·체크리스트 기록)
+- 미실행·미검증: iOS·Android·Safari·설치형 PWA 장애 진단, 실제 DNS/TLS 연쇄, 운영 Railway 수집량·비용, 배터리·발열(7-3·7-5). CPU 개선 미확인
+- 승인 범위: 커밋·feature/seat-management push, CI 기록 문서 커밋·push. main 병합·Railway·Cloudflare 배포 없음. 7-2-4는 별도 승인 전 미착수
+
+### 2026-12-09 KST · Claude Code · 재보완(7-2-3 R723-R2-01·02, Codex 2차 검증 FAIL 후)
+- 브랜치/HEAD/dirty: `feature/seat-management` / `1eff37c` / 미커밋(7-2-3 구현 + R723-C 보완 + R2 재보완). `.agents/`·007 보존(미수정)
+- 한 일: `apps/mobile/src/services/RoomClient.ts` — R2-01 원인 판별을 16칸 문자열 표에서 유한 원인 분류 고정 비트셋(263원인 × 수준 4 = 1,052비트, `Uint32Array(33)`, 목록 밖 값은 "그 밖" 칸)으로 교체, 요약 `untracked` 폐지. R2-02 오래된 소켓(`stale`) 줄은 현재 장애 집계·첫 원인 판별에 쓰지 않음(시도 규칙으로만 출력, 디버그 전부). C01 종료 처리·재시도·heartbeat·인증 무변경. 테스트 `diagnostic-outage-lifecycle.test.ts` R2 6건 추가·16칸 검사 교체·C03 계정 변경 주석 정정. `scripts/measure-client-render.cjs` `untracked` 참조 제거. 결함 주입 `mutations-723r2.cjs` 신규, `mutations-723c.cjs` C5 제거
+- 실행한 테스트와 결과: typecheck 통과 · lifecycle 33/33 · 집중 서버 101/101·모바일 15/15 · 서버 561/561 · 모바일 225/225 · Codex R2 probe 9/9(+1 `untracked` 건너뜀, 내부 구조 사전 조건만 조정·diff 보존) · Codex 1차 독립 14/15(C03 인위적 입력 FAIL 유지) · R2 카드 5/5·훅 1/1 · 결함 R2 4/4·R723-C 5/5·기존 12/12 · 실제 App 장애 수명 기본·디버그 2회 · 6인 진행 0줄 · `git diff --check` 통과. 원시 로그 `docs/verification/7-2-3/logs/r723r2/`
+- 미실행·실패·미검증: Expo export·E2E 4종·전체 ABBA 재사용. 실기기 DNS·TLS 연쇄 장애 미재현(모의 이벤트). FT-BUG-032 미착수(7-3)
+- 검수 요청 사항: ① 원인 분류 목록이 실제 생산자 값을 모두 담는지(빠지면 "그 밖" 칸) ② stale 줄을 기본 모드에서 시도 규칙으로만 출력·미집계하는 정책 ③ `untracked` 폐지·`causes` 의미 ④ Codex probe 조정 diff가 제품 단정을 바꾸지 않았는지
+- 승인 대기: Codex 재검증, 사용자 승인(VERIFIED), 커밋·push(별도)
+
+### 2026-12-09 KST · Claude Code · 보완(7-2-3 R723-C01~C04, Codex 독립 검증 FAIL 후)
+- 브랜치/HEAD/dirty: `feature/seat-management` / `1eff37c` / 미커밋(7-2-3 구현 + 보완). `.agents/`·007 보존(미수정)
+- 한 일: `apps/mobile/src/services/RoomClient.ts` — C01 최종 종료 경로 전부에서 장애 종료(`disconnect` 최종 사유·비복구 오류·소켓 생성 예외), outcome 구분, 멱등·선 초기화. C02 장애 안 첫 원인 즉시 기록(정규화 키, 장애당 16칸, 요약에 `causes`·`untracked`). C03 검토만(제품 무변경). C04 → 체크리스트 FT-BUG-032. 테스트: 신규 `apps/server/test/diagnostic-outage-lifecycle.test.ts`(27). 도구: `scripts/measure-client-render.cjs --outage-lifecycle`(실제 App 장애 수명), `docs/verification/7-2-3/scripts/mutate-723.cjs`(기대 실패 판정 강화·M5 패턴 갱신)·`mutations-723c.cjs`. 문서: 체크리스트·testing·PROJECT_STATUS·decisions·검증 자료 13절
+- 실행한 테스트와 결과: `npm run typecheck` 통과 · 신규 27/27 · 집중 121/121 · 서버 `npm test` 555/555 · 모바일 225/225 · Expo web export + check-web-release 통과 · `git diff --check` 통과 · 결함 R723-C 6/6 + 기존 12/12 · Codex `codex-independent.test.ts` 임시 실행 14/15(C03 경계 1건 의도: 불변성 위반 입력) · 실제 App 장애 수명(기본·디버그) PASS · 로그량 1회 표본 유지. 원시 로그 `docs/verification/7-2-3/logs/r723c/`
+- 미실행·실패·미검증: E2E 4종·전체 ABBA는 재사용(보완은 장애 중 클라이언트 로그만 변경). 실기기·운영 Railway 미검증. FT-BUG-032 미착수(7-3)
+- 검수 요청 사항: ① 최종 종료 경로 누락 여부(특히 `resynchronize`·`leave`·`enter` 재진입) ② 원인 키 정규화가 원문을 담지 않는지 ③ 원인표 16칸·퇴출 없음 정책의 출력 상한 ④ C03 불변성 근거와 테스트 ⑤ `suppressed` 의미(로그 줄 수) 문서 일치
+- 승인 대기: Codex 재검증, 사용자 승인(VERIFIED), 커밋·push(별도)
+
+### 2026-12-09 KST · Claude Code · 구현(7-2-3 FT-BUG-031 진단 로그 최적화)
+- 브랜치/HEAD/dirty: `feature/seat-management` / `1eff37c` / 미커밋 변경(아래). `.agents/`·007 보존(미수정)
+- 한 일: 공통 `LogLevel`·`DIAGNOSTIC_SLOW_MS`(`packages/shared/src/connectionDiagnostics.ts`·`index.ts`), 서버 `config.ts`(`DEBUG_LOG`)·`lobby.ts`(ws_* 7종 debug 가드, 지연 ≥1초·이상 종료 warn)·`index.ts`(`server_started` 스위치 상태)·`.env.example`, 클라이언트 신규 `services/diagnosticsLog.ts`·`RoomClient.ts`(debug 가드·warn·장애 재시도 집계 `client_retry_summary`·timing 호출 가드)·`useGameAudio.ts`(오디오 trace debug)·`cardPresentation.ts`(`client_board_restore` 반복 억제). 테스트: 신규 `apps/server/test/diagnostic-log-level.test.ts`(14), `connection-diagnostics`·`diagnostic-observability` 2건 `debugLog: true`(단정 유지·수준 단정 강화). 측정 도구: 신규 `scripts/measure-server-logs.cjs`, `scripts/measure-client-render.cjs --logs`. 문서: 체크리스트·testing·PROJECT_STATUS·decisions·deployment-workflow·multiplayer-heartbeat-followup·이 문서, 검증 자료 `docs/verification/7-2-3/`
+- 실행한 테스트와 결과: `npm run typecheck` 통과 · `npm test` 528/528 · 모바일 225/225 · Expo web export + check-web-release 통과 · E2E seat·game·betting 34·social 65 통과 · `git diff --check` 통과 · 고의 결함 12/12(`docs/verification/7-2-3/scripts/mutate-723.cjs`, .qa-web 사본) · 로그 측정 서버 7장면·클라이언트 8장면 ABBA
+- 미실행·실패·미검증: 실기기·네이티브·운영 Railway 로그 수집량. 엔진 2,000핸드·정산 재시작 심층·디자인 전수(정산 경로 무변경으로 생략). CPU 개선 없음(로그 양만 감소)
+- 검수 요청 사항: ① 기본 출력에서 빠진 ws_*·client_* debug 이벤트가 7-3 분석에 충분히 복원되는지(스위치) ② 장애 재시도 집계(1~3·10번째마다 + 요약)가 진단 정보를 과도하게 숨기지 않는지 ③ level info→warn 변경의 Railway 영향 ④ 비활성 경로 객체·직렬화 0 ⑤ 측정 도구 왜곡(Playwright CDP console)
+- 승인 대기: Codex 독립 검증, 사용자 승인(VERIFIED), 커밋·push(별도)
 
 ### 2026-12-09 KST · Claude Code · 마감(7-2-2 FT-BUG-030 최종 승인)
 - 브랜치/HEAD: `feature/seat-management` / 부모 `cc40c81` → 커밋 `perf: defer audio initialization and suspend idle scheduler`(해시는 git log -1. 7-2-2 구현·테스트·측정 도구·문서·검증 자료 보존본 `docs/verification/7-2-2/` 포함). `.agents/`·007 보존(커밋 제외)

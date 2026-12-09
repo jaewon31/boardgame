@@ -46,6 +46,21 @@
 //   --audio-delay-ms MS          each WAV response is sent MS ms late (slow network / cold cache)
 // With --audio-fail or --audio-delay-ms the page root is unmounted after the sample and the leftover timers and live
 // audio elements are recorded (result.unmount). Creation attempts and injected failures are in result.audio.
+//
+// --logs (7-2-3 FT-BUG-031 diagnostic log volume; nothing changes without it):
+//   node scripts/measure-client-render.cjs --logs --label before --src .qa-web/logs-723/head [--reps 2] [--seconds 30] [--only ...]
+//   node scripts/measure-client-render.cjs --logs --label after [--log-storage friends-table.diagnostics.game-timing=1] ...
+//   node scripts/measure-client-render.cjs --logs-compare <before.json> <after.json>
+// Every console.log/info/warn/error/debug call of the page is counted (method, characters, event name); the wrapper
+// only pushes the call's string arguments to an array (event names are extracted after the sample, outside the timed
+// window). Playwright keeps the CDP Runtime domain enabled, so each console call is also serialized to the harness:
+// console cost here is higher than in a browser without DevTools attached. Extra scenes: reconnect6 (A's socket is
+// closed every 10 s, the client resumes), disconnected6 (game shown, server unreachable: new sockets fail, the
+// client keeps retrying; the 250 ms clock restores the table). --log-storage KEY=VALUE sets localStorage before load
+// (opt-in diagnostics of the version under test). Accepted actions / completed hands are counted by the host bot
+// (distinct audioAction revisions, hands reaching 'complete'). --src DIR bundles the app (and runs the server) from a
+// source copy (e.g. `git archive HEAD apps packages` inside this repository) for a before/after comparison.
+// Results go to .qa-web/logs-723/client-<label>-<time>.json (local, not committed).
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { parseArgs } = require('node:util');
@@ -62,8 +77,11 @@ const { values: args } = parseArgs({ options: {
   dev: { type: 'boolean', default: false }, profiling: { type: 'boolean', default: false }, compare: { type: 'boolean', default: false }, lifecycle: { type: 'boolean', default: false },
   audio: { type: 'boolean', default: false }, 'audio-compare': { type: 'boolean', default: false },
   'audio-fail': { type: 'string' }, 'audio-delay-ms': { type: 'string' },
+  'outage-lifecycle': { type: 'boolean', default: false },
+  logs: { type: 'boolean', default: false }, 'logs-compare': { type: 'boolean', default: false }, src: { type: 'string' }, 'log-storage': { type: 'string', multiple: true, default: [] },
 }, allowPositionals: true });
-const out = path.join(root, args.audio || args['audio-compare'] ? '.qa-web/perf-7-2-2' : '.qa-web/perf-7-2');
+const SRC = args.src ? path.resolve(root, args.src) : root;
+const out = path.join(root, args.logs || args['logs-compare'] ? '.qa-web/logs-723' : args.audio || args['audio-compare'] ? '.qa-web/perf-7-2-2' : '.qa-web/perf-7-2');
 const AUDIO_DIR = path.join(root, 'apps/mobile/assets/audio');
 
 /** Function components whose renders are counted (missing names are reported, not fatal). */
@@ -91,7 +109,7 @@ export const prepareAccountStorage = async () => {};`,
     serverUrl: `export const getServerUrl = () => 'ws://' + location.host + '/lobby';`,
   };
   const mode = args.dev ? 'development' : 'production';
-  const result = await build({ entryPoints: [path.join(root, 'apps/mobile/test/browser/perf-app-fixture.jsx')], bundle: true, write: false,
+  const result = await build({ entryPoints: [path.join(SRC, 'apps/mobile/test/browser/perf-app-fixture.jsx')], bundle: true, write: false,
     plugins: [{ name: 'local-perf-fixtures', setup(b) {
       b.onResolve({ filter: /\/(authClient|serverUrl)$/ }, a => ({ path: a.path.split('/').pop(), namespace: 'perf-fixture' }));
       b.onLoad({ filter: /.*/, namespace: 'perf-fixture' }, ({ path: p }) => ({ contents: fixtures[p], loader: 'js' }));
@@ -102,7 +120,7 @@ export const prepareAccountStorage = async () => {};`,
     define: { __DEV__: String(args.dev), 'process.env.NODE_ENV': `"${mode}"`, global: 'globalThis' },
     resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.json'],
     alias: { '@react-native/assets-registry/registry': path.join(root, 'node_modules/react-native-web/dist/modules/AssetRegistry/index.js'),
-      'react-native': path.join(root, 'apps/mobile/test/browser/native-web-shim.js'), 'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts'),
+      'react-native': path.join(SRC, 'apps/mobile/test/browser/native-web-shim.js'), 'react-native-svg': path.join(root, 'node_modules/react-native-svg/src/ReactNativeSVG.web.ts'),
       ...(args.profiling ? { 'react-dom/client': path.join(root, 'node_modules/react-dom/profiling.js') } : {}) },
     loader: { '.png': 'dataurl', '.jpg': 'dataurl', '.otf': 'dataurl', '.ttf': 'dataurl', '.woff': 'dataurl', '.woff2': 'dataurl' }, logLevel: 'error' });
   let js = result.outputFiles[0].text;
@@ -119,8 +137,8 @@ export const prepareAccountStorage = async () => {};`,
 const NAMES = 'A B C D E F G H I J K L'.split(' ');
 let LAST_SERVED = null; // --audio: audio requests served by the most recent local server (lifecycle steps report it)
 async function startServer(js, timing) {
-  const { createAppServer } = await import(pathToFileURL(path.join(root, 'apps/server/src/http.ts')).href);
-  const { attachLobby } = await import(pathToFileURL(path.join(root, 'apps/server/src/lobby.ts')).href);
+  const { createAppServer } = await import(pathToFileURL(path.join(SRC, 'apps/server/src/http.ts')).href);
+  const { attachLobby } = await import(pathToFileURL(path.join(SRC, 'apps/server/src/lobby.ts')).href);
   const identities = new Map(NAMES.map((u, i) => [u, { token: 'perf-' + crypto.randomBytes(24).toString('hex'), accountId: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, sessionId: `00000000-0000-4000-9000-${String(i + 1).padStart(12, '0')}` }]));
   const byToken = new Map([...identities.values()].map(v => [v.token, v]));
   const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Table Mate render measurement</title><style>html,body,#root{height:100%;margin:0;display:flex;flex-direction:column;background:#101C18}</style><div id="root"></div><script src="/e2e.js"></script>`;
@@ -155,6 +173,12 @@ async function startServer(js, timing) {
   return { origin, identities, audioServed, close: () => { lobby.close(); server.close(); } };
 }
 
+// --logs: accepted actions (distinct audioAction revisions) and completed hands, seen by the host bot.
+function progressOf(progress, room) {
+  const h = room?.holdem; if (!h || !progress.counting) return;
+  if (h.audioAction) progress.actions.add(h.id + ':' + h.audioAction.revision);
+  if (h.street === 'complete') progress.hands.add(h.id);
+}
 class Bot {
   constructor(srv, name) {
     this.name = name; this.token = srv.identities.get(name).token; this.room = null; this.id = null; this.acting = true; this.acted = new Set();
@@ -163,7 +187,7 @@ class Bot {
     this.socket.on('message', data => {
       const m = JSON.parse(String(data));
       if (m.type === 'joined') this.id = m.playerId;
-      if (m.type === 'joined' || m.type === 'room') { this.room = m.room; this.maybeAct(); }
+      if (m.type === 'joined' || m.type === 'room') { this.room = m.room; this.maybeAct(); if (this.progress) progressOf(this.progress, m.room); }
     });
   }
   send(value) { this.socket.send(JSON.stringify({ ...value, accessToken: this.token })); }
@@ -254,6 +278,45 @@ function instrumentAudio(fail) {
     sounds: a.plays.map(p => p.src),
     firstPlay: a.plays[0] ? { src: a.plays[0].src, sinceWsMs: a.plays[0].sinceWsMs === null ? null : r1(a.plays[0].sinceWsMs), playingMs: a.plays[0].playingMs === null ? null : r1(a.plays[0].playingMs), loaded: a.plays[0].loaded } : null });
 }
+// 7-2-3 (--logs only): console calls (method, text) and the page's WebSockets (reconnect/disconnect scenes).
+function instrumentLogs() {
+  const L = window.__logs = { entries: [], dropped: 0, sockets: [], block: false, hang: false };
+  for (const method of ['log', 'info', 'warn', 'error', 'debug']) {
+    const original = console[method];
+    console[method] = function (...a) {
+      if (L.entries.length < 100000) L.entries.push([method, a]); else L.dropped++;
+      return original.apply(this, a);
+    };
+  }
+  const WS = window.WebSocket;
+  window.WebSocket = class extends WS {
+    constructor(...x) { super(...x); L.sockets.push(this); if (L.block) setTimeout(() => this.close(), 0); else if (L.hang) this.send = () => {}; }
+  };
+  window.__logsMark = () => L.entries.length;
+  // Summarized after the sample (not timed): characters as the console receives them, event name per JSON line.
+  window.__logsSummary = from => {
+    const text = v => typeof v === 'string' ? v : (() => { try { return JSON.stringify(v); } catch { return String(v); } })();
+    const out = { calls: 0, chars: 0, byMethod: {}, byEvent: {}, dropped: L.dropped };
+    for (const [method, a] of L.entries.slice(from)) {
+      const line = a.map(text).join(' ');
+      let event = typeof a[0] === 'string' && !a[0].startsWith('{') ? a[0].split(' ')[0] : '(object)';
+      if (typeof a[0] === 'string' && a[0].startsWith('{')) { try { const e = JSON.parse(a[0]); event = e.event + (e.phase ? ':' + e.phase : ''); } catch { event = '(json?)'; } }
+      out.calls++; out.chars += line.length; out.byMethod[method] = (out.byMethod[method] || 0) + 1;
+      const slot = out.byEvent[event] ??= { n: 0, chars: 0, method }; slot.n++; slot.chars += line.length;
+    }
+    return out;
+  };
+  window.__logsDrop = () => { const open = L.sockets.filter(s => s.readyState === 1); open.forEach(s => s.close()); return open.length; };
+  // R723-C: a 'hanging' server: new sockets open but nothing the client sends arrives (join timeout after 8 s).
+  window.__logsHang = on => { L.hang = on; };
+  window.__logsSockets = () => L.sockets.length;
+  window.__logsEvents = from => L.entries.slice(from).flatMap(([method, a]) => {
+    if (typeof a[0] !== 'string' || !a[0].startsWith('{')) return [];
+    try { const e = JSON.parse(a[0]); return [{ method, event: e.event, level: e.level, reason: e.reason, failureCategory: e.failureCategory, code: e.code,
+      attempts: e.attempts, suppressed: e.suppressed, durationMs: e.durationMs, outcome: e.outcome, causes: e.causes }]; } catch { return []; }
+  });
+  window.__logsBlock = on => { L.block = on; if (on) L.sockets.filter(s => s.readyState <= 1).forEach(s => s.close()); };
+}
 const hasText = text => `() => document.body.innerText.includes(${JSON.stringify(text)})`;
 
 async function openPage(browser, srv, name, extra = {}, urlPath = '/') {
@@ -264,6 +327,11 @@ async function openPage(browser, srv, name, extra = {}, urlPath = '/') {
   await ctx.addInitScript(identity => { window.__friendsTableE2E = identity; }, { accountId: id.accountId, token: id.token, name: '플레이어' + name, friends, ...extra });
   await ctx.addInitScript(instrument);
   if (args.audio) await ctx.addInitScript(instrumentAudio, args['audio-fail'] ?? null);
+  if (args.logs) {
+    await ctx.addInitScript(instrumentLogs);
+    const storage = args['log-storage'].map(kv => kv.split(/=(.*)/s).slice(0, 2));
+    if (storage.length) await ctx.addInitScript(pairs => { for (const [k, v] of pairs) localStorage.setItem(k, v); }, storage);
+  }
   if (extra.muted) await ctx.addInitScript(() => localStorage.setItem('friends-table.settings.v1.table-audio', JSON.stringify({ level: 0.75, muted: true, gameEnabled: true, gains: {} })));
   const page = await ctx.newPage();
   const errors = [];
@@ -330,6 +398,9 @@ for (const [n, spectator, midJoin] of [[2, false], [6, false], [10, false], [6, 
       return p;
     } };
 }
+// 7-2-3 (--logs): normal reconnects and a lasting outage with the table on screen.
+SCENARIOS.reconnect6 = { ...SCENARIOS['game6-active'], screen: '6-player game, A\'s socket closed every 10 s (resume)', logScene: 'reconnect' };
+SCENARIOS.disconnected6 = { ...SCENARIOS['game6-static'], screen: '6-player game on screen, server unreachable (client retries; 250 ms restore)', logScene: 'disconnected' };
 // 7-2-2: the same screens with the saved master sound setting muted.
 for (const base of ['home', 'lobby', 'game6-active']) SCENARIOS[base + '-muted'] = { ...SCENARIOS[base], screen: SCENARIOS[base].screen + ' — master sound muted (saved setting)', muted: true };
 // During an active game sample: A checks/calls on every turn; latency = pointerup → the action buttons disappear or the street changes.
@@ -354,14 +425,24 @@ async function runScenario(browser, name, seconds, throttle) {
   const def = SCENARIOS[name], game = def.game;
   const timing = !game ? { turnMs: 120000, nextHandMs: 600000 } : game.mode === 'static' ? { turnMs: 120000, nextHandMs: 600000 } : { turnMs: 20000, nextHandMs: 1500, runoutMs: 1500 };
   const c = { browser, srv: null, bots: [], extra: def.muted ? { muted: true } : {} };
+  const progress = { counting: false, actions: new Set(), hands: new Set() };
   const { js } = BUNDLE;
   c.srv = await startServer(js, timing);
   let p;
   try {
     p = await def.run(c);
+    if (c.bots[0]) c.bots[0].progress = progress;
     if (throttle > 1) await p.cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
+    if (def.logScene === 'disconnected') await p.page.evaluate(() => window.__logsBlock(true));
     await sleep(3000);
+    const mark = args.logs ? await p.page.evaluate(() => window.__logsMark()) : 0;
+    progress.counting = true;
+    let drops = 0;
+    const dropper = def.logScene === 'reconnect' ? setInterval(() => { drops++; p.page.evaluate(() => window.__logsDrop()).catch(() => {}); }, 10000) : null;
     const result = await sample(p, seconds, game?.mode === 'active' && !game.spectator ? stop => playA(p, stop) : undefined);
+    clearInterval(dropper); progress.counting = false;
+    if (args.logs) Object.assign(result, { logs: await p.page.evaluate(from => window.__logsSummary(from), mark), acceptedActions: progress.actions.size, completedHands: progress.hands.size,
+      ...(def.logScene === 'reconnect' ? { socketDrops: drops } : {}) });
     const audio = args.audio ? { audio: await p.page.evaluate(() => window.__audioSummary()), audioServed: structuredClone(c.srv.audioServed) } : {};
     let unmount;
     if (args.audio && (args['audio-fail'] || args['audio-delay-ms'])) {
@@ -508,20 +589,88 @@ async function lifecycle(browser) {
   return result;
 }
 
+// R723-C (--outage-lifecycle): the real App through (B) an outage while creating a room ended by "연결 취소", idle,
+// the explicit re-check; (C) a new outage while creating (the retry finds no room: ends no_room, existing behaviour), then
+// the room is created normally; (A) a long outage in the
+// waiting room whose cause changes (closed sockets, then a server that accepts but never answers = join timeouts),
+// recovered; (D) 20 s connected. Records retry sockets, logged lines and summaries per phase.
+async function outageLifecycle(browser, debug) {
+  const c = { browser, srv: await startServer(BUNDLE.js, { turnMs: 120000, nextHandMs: 600000 }), bots: [], extra: {} };
+  const result = { debug, phases: {} };
+  let p;
+  try {
+    args['log-storage'] = debug ? ['friends-table.diagnostics.debug=1'] : [];
+    p = await homePage(c);
+    const ev = from => p.page.evaluate(f => window.__logsEvents(f), from), mark = () => p.page.evaluate(() => window.__logsMark());
+    const sockets = () => p.page.evaluate(() => window.__logsSockets()), timers = () => p.page.evaluate(() => window.__perfTimers());
+    const set = (block, hang) => p.page.evaluate(([b, h]) => { window.__logsHang(h); window.__logsBlock(b); }, [block, hang]);
+    const joined = async from => { for (const end = Date.now() + 25000; Date.now() < end; await sleep(200)) if ((await ev(from)).some(e => e.event === 'client_joined')) return true; return false; };
+    const phase = async (name, fn) => {
+      const from = await mark(), s0 = await sockets(), started = Date.now();
+      const extra = await fn(from);
+      const events = await ev(from), count = e => events.filter(x => x.event === e).length;
+      result.phases[name] = { seconds: +((Date.now() - started) / 1000).toFixed(1), socketsCreated: (await sockets()) - s0, lines: events.length,
+        byEvent: events.reduce((o, x) => ({ ...o, [x.event]: (o[x.event] ?? 0) + 1 }), {}),
+        connectionLost: events.filter(x => x.event === 'client_connection_lost').map(x => x.reason),
+        newCauses: events.filter(x => x.event === 'client_timeout' || (x.event === 'client_connection_lost' && x.reason !== 'remote_close')).map(x => x.event + ':' + x.reason),
+        debugLines: count('client_heartbeat_tick') + count('client_ping_queued') + count('client_ping_sent') + count('client_pong'),
+        summaries: events.filter(x => x.event === 'client_retry_summary'), ...extra };
+    };
+    result.timersBefore = await timers();
+    await phase('B-create-outage-cancel-recheck', async () => {
+      await set(true, false);
+      await p.page.getByText('우리 방 만들기').click();
+      await sleep(5000);
+      const cancel = p.page.getByRole('button', { name: '연결 취소', exact: true });
+      const shown = await cancel.count(); if (shown) await cancel.first().click();
+      await sleep(4000);                                  // idle after cancel: not outage time
+      await set(false, false);
+      const recheck = p.page.getByRole('button', { name: '참여 상태 다시 확인', exact: true });
+      const recheckShown = await recheck.count(); if (recheckShown) await recheck.first().click();
+      await sleep(2000);
+      return { cancelButton: shown > 0, recheckButton: recheckShown > 0 };
+    });
+    await phase('C-new-outage-create-then-room', async () => {
+      await set(true, false);
+      await p.page.getByText('우리 방 만들기').click();
+      await sleep(3500); await set(false, false);
+      await sleep(2000);
+      const created = await mark();
+      await p.page.getByText('우리 방 만들기').click();
+      return { roomCreated: await joined(created) };
+    });
+    await phase('A-lobby-long-outage-cause-change-recovered', async from => {
+      await sleep(1000);
+      await set(true, false); await sleep(14000);       // closed sockets
+      await set(false, true); await sleep(19000);       // accepted, never answered: join timeouts
+      const resumedFrom = await mark();
+      await set(false, false);
+      return { recovered: await joined(resumedFrom) };
+    });
+    await phase('D-connected-20s', async () => { await sleep(20000); return {}; });
+    result.timersAfter = await timers();
+    result.pageErrors = p.errors;
+  } finally { await p?.ctx.close().catch(() => {}); c.srv.close(); }
+  return result;
+}
+
 let BUNDLE;
 async function measure() {
   const { chromium } = load('PLAYWRIGHT_PATH', 'playwright');
   BUNDLE = await bundle();
   if (BUNDLE.missing.length) console.warn('render counters not injected (name not found):', BUNDLE.missing.join(', '));
   const AUDIO_SET = ['login', 'home', 'friends', 'stats', 'lobby', 'game6-static', 'game6-active', 'game10-active', 'spectator6-active', 'midjoin6', 'home-muted', 'lobby-muted', 'game6-active-muted'];
-  const names = args.only ? args.only.split(',') : args.audio ? AUDIO_SET : Object.keys(SCENARIOS).filter(n => !n.endsWith('-muted') && !n.startsWith('midjoin'));
-  const throttled = args['no-throttle'] ? [] : (args.audio ? ['home', 'game6-active'] : ['home', 'lobby', 'game6-static', 'game6-active']).filter(n => names.includes(n));
+  const LOG_SET = ['home', 'lobby', 'game6-static', 'game6-active', 'game10-active', 'spectator6-active', 'reconnect6', 'disconnected6'];
+  const names = args.only ? args.only.split(',') : args.logs ? LOG_SET : args.audio ? AUDIO_SET : Object.keys(SCENARIOS).filter(n => !n.endsWith('-muted') && !n.startsWith('midjoin'));
+  const throttled = args['no-throttle'] || args.logs ? [] : (args.audio ? ['home', 'game6-active'] : ['home', 'lobby', 'game6-static', 'game6-active']).filter(n => names.includes(n));
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH, channel: process.env.CHROME_PATH ? undefined : 'chrome',
     args: args.audio ? ['--autoplay-policy=no-user-gesture-required'] : [] });
   const report = { label: args.label, started: new Date().toISOString(), browser: browser.version(), node: process.version, platform: `${process.platform} ${process.arch}`,
     build: args.dev ? 'development (esbuild)' : args.profiling ? 'production + React profiling build (esbuild)' : 'production React (esbuild, not minified)',
-    viewport: '390x844', seconds: Number(args.seconds), reps: Number(args.reps), missingCounters: BUNDLE.missing, runs: [] };
+    viewport: '390x844', seconds: Number(args.seconds), reps: Number(args.reps), missingCounters: BUNDLE.missing, runs: [],
+    ...(args.logs ? { src: path.relative(root, SRC) || '.', logStorage: args['log-storage'] } : {}) };
   try {
+    if (args['outage-lifecycle']) { for (const debug of [false, true]) { const r = await outageLifecycle(browser, debug); (report.outageLifecycle ??= []).push(r); console.log(JSON.stringify(r, null, 1)); } report.reps = 0; }
     if (args.lifecycle) { report.lifecycle = await lifecycle(browser); console.log(JSON.stringify(report.lifecycle, null, 1)); report.reps = 0; }
     for (let rep = 1; rep <= report.reps; rep++) {
       for (const name of names) { const r = await runScenario(browser, name, report.seconds, 1); r.rep = rep; report.runs.push(r); console.log(line(r)); }
@@ -529,13 +678,13 @@ async function measure() {
     }
   } finally { await browser.close(); }
   fs.mkdirSync(out, { recursive: true });
-  const file = path.join(out, `${args.label}-${report.started.replace(/[:.]/g, '-')}.json`);
+  const file = path.join(out, `${args.logs ? 'client-' : ''}${args.label}-${report.started.replace(/[:.]/g, '-')}.json`);
   fs.writeFileSync(file, JSON.stringify(report, null, 2));
   console.log('saved', path.relative(root, file));
 }
 function line(r) {
   const R = r.renders;
-  return `${r.scenario.padEnd(18)} x${r.throttle} ${String(r.seconds).padStart(5)}s Screens=${R.Screens ?? 0} Game=${R.GameScreen ?? 0} Table=${R.PokerTable ?? 0} Seat=${R.Seat ?? 0} commits=${r.commits} cpu=${r.cpuPercent}% script=${r.scriptMs}ms heap=${r.heapAfterMB}MB timers=${JSON.stringify(r.timersAtEnd.intervals)}/${r.timersAtEnd.timeouts}/${r.timersAtEnd.framesPending}${r.navigationLatencyMs !== undefined ? ' nav=' + r.navigationLatencyMs + 'ms' : ''}${r.actionLatencyMs ? ' act=' + JSON.stringify(r.actionLatencyMs.slice(0, 6)) : ''}${r.audio ? ` audio=${r.audio.created}/${r.audio.live} req=${r.audioServed.requests}(${(r.audioServed.bytes/1024).toFixed(0)}KB) tick16=${r.intervalTicks[16] ?? 0} plays=${r.audio.plays} unloaded=${r.audio.playedUnloaded} first=${JSON.stringify(r.audio.firstPlay)}` : ''}${r.audio?.fail ? ` fail=${r.audio.fail} attempts=${r.audio.attempts} injected=${r.audio.injectedFailures} gameShown=${r.gameShown} acts=${r.actionLatencyMs?.length ?? '-'} hands=${r.handsSeen ?? '-'}` : ''}${r.unmount ? ` unmount=${JSON.stringify(r.unmount.intervals)}/${r.unmount.timeouts}/${r.unmount.framesPending} live=${r.unmount.audioLive}` : ''}${r.pageErrors.length ? ' ERR=' + r.pageErrors.length + ' ' + JSON.stringify(r.pageErrors.slice(0, 2)) : ''}`;
+  return `${r.scenario.padEnd(18)} x${r.throttle} ${String(r.seconds).padStart(5)}s Screens=${R.Screens ?? 0} Game=${R.GameScreen ?? 0} Table=${R.PokerTable ?? 0} Seat=${R.Seat ?? 0} commits=${r.commits} cpu=${r.cpuPercent}% script=${r.scriptMs}ms heap=${r.heapAfterMB}MB timers=${JSON.stringify(r.timersAtEnd.intervals)}/${r.timersAtEnd.timeouts}/${r.timersAtEnd.framesPending}${r.navigationLatencyMs !== undefined ? ' nav=' + r.navigationLatencyMs + 'ms' : ''}${r.actionLatencyMs ? ' act=' + JSON.stringify(r.actionLatencyMs.slice(0, 6)) : ''}${r.audio ? ` audio=${r.audio.created}/${r.audio.live} req=${r.audioServed.requests}(${(r.audioServed.bytes/1024).toFixed(0)}KB) tick16=${r.intervalTicks[16] ?? 0} plays=${r.audio.plays} unloaded=${r.audio.playedUnloaded} first=${JSON.stringify(r.audio.firstPlay)}` : ''}${r.audio?.fail ? ` fail=${r.audio.fail} attempts=${r.audio.attempts} injected=${r.audio.injectedFailures} gameShown=${r.gameShown} acts=${r.actionLatencyMs?.length ?? '-'} hands=${r.handsSeen ?? '-'}` : ''}${r.unmount ? ` unmount=${JSON.stringify(r.unmount.intervals)}/${r.unmount.timeouts}/${r.unmount.framesPending} live=${r.unmount.audioLive}` : ''}${r.logs ? ` logs=${r.logs.calls}(${(r.logs.chars / 1024).toFixed(1)}K) actions=${r.acceptedActions} hands=${r.completedHands}` : ''}${r.pageErrors.length ? ' ERR=' + r.pageErrors.length + ' ' + JSON.stringify(r.pageErrors.slice(0, 2)) : ''}`;
 }
 
 // ---- comparison ------------------------------------------------------------------------------------------------
@@ -584,6 +733,23 @@ function audioCompare([before, after]) {
   console.log(lines.join('\n'));
 }
 
-if (args.compare) compare(process.argv.slice(2).filter(a => a.endsWith('.json')));
+// 7-2-3 log comparison: per scenario (mean over runs) console calls/characters per minute, per accepted action and hand.
+function logsCompare(files) {
+  const mean = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN;
+  const lines = ['| scenario | file | n | console calls/min | KB/min | calls/action | calls/hand | CPU % | script ms/min | actions/min | hands/min | top events (calls/min) |', '|' + '---|'.repeat(12)];
+  for (const f of files) {
+    const by = {}; for (const r of JSON.parse(fs.readFileSync(f, 'utf8')).runs) (by[r.scenario] ??= []).push(r);
+    for (const [k, rs] of Object.entries(by)) {
+      const pm = r => 60 / r.seconds, ev = {};
+      for (const r of rs) for (const [e, v] of Object.entries(r.logs.byEvent)) ev[e] = (ev[e] ?? 0) + v.n * pm(r) / rs.length;
+      const top = Object.entries(ev).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([e, n]) => `${e} ${n.toFixed(0)}`).join(', ');
+      const per = (r, d) => d ? r.logs.calls / d : NaN;
+      lines.push(`| ${k} | ${path.basename(f).slice(0, 24)} | ${rs.length} | ${mean(rs.map(r => r.logs.calls * pm(r))).toFixed(1)} | ${mean(rs.map(r => r.logs.chars * pm(r) / 1024)).toFixed(2)} | ${mean(rs.map(r => per(r, r.acceptedActions))).toFixed(2)} | ${mean(rs.map(r => per(r, r.completedHands))).toFixed(1)} | ${mean(rs.map(r => r.cpuPercent)).toFixed(2)} | ${mean(rs.map(r => r.scriptMs * pm(r))).toFixed(0)} | ${mean(rs.map(r => r.acceptedActions * pm(r))).toFixed(0)} | ${mean(rs.map(r => r.completedHands * pm(r))).toFixed(1)} | ${top} |`);
+    }
+  }
+  console.log(lines.join('\n'));
+}
+if (args['logs-compare']) logsCompare(process.argv.slice(2).filter(a => a.endsWith('.json')));
+else if (args.compare) compare(process.argv.slice(2).filter(a => a.endsWith('.json')));
 else if (args['audio-compare']) audioCompare(process.argv.slice(2).filter(a => a.endsWith('.json')));
 else measure().catch(e => { console.error(e); process.exitCode = 1; });

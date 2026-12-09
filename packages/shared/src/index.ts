@@ -189,7 +189,8 @@ export type ClientMessage = EntryRequest
   /** One saved hand review for this viewer; `knownRevision` = the revision already cached. */
   | { type: 'handReview'; handId: string; knownRevision?: number };
 
-export { safeCloseReason, logRecord, validConnectionId, transportFailure } from './connectionDiagnostics.ts';
+export { safeCloseReason, logRecord, validConnectionId, transportFailure, DIAGNOSTIC_SLOW_MS } from './connectionDiagnostics.ts';
+export type { LogLevel } from './connectionDiagnostics.ts';
 
 export type ErrorCode = 'INVALID_REQUEST' | 'ROOM_NOT_FOUND' | 'ROOM_FULL'
   | 'AUTH_REQUIRED' | 'AUTH_UNAVAILABLE' | 'NICKNAME_TAKEN' | 'SESSION_EXPIRED' | 'ALREADY_JOINED' | 'RATE_LIMITED' | 'SERVER_FULL' | 'GAME_ERROR'

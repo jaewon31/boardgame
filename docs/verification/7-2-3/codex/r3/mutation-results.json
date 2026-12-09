@@ -1,0 +1,34 @@
+[
+  {
+    "id": "R3-M1-word",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - R3 exhaustive 1052 indices and actual bit writes including every word boundary"
+    ]
+  },
+  {
+    "id": "R3-M2-first",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - R3 exhaustive 1052 indices and actual bit writes including every word boundary"
+    ]
+  },
+  {
+    "id": "R3-M3-stale",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - R3 stale full state isolated debug=false"
+    ]
+  },
+  {
+    "id": "R3-M4-reset",
+    "exit": 1,
+    "assertionFailure": true,
+    "failedTests": [
+      "not ok 1 - R3 fresh bitset after terminal and duplicate end"
+    ]
+  }
+]

@@ -63,7 +63,7 @@
 ### 5.2 테스트 Railway 배포
 
 - 후보 커밋의 **깨끗한 `git worktree`**에서 테스트 프로젝트 ID를 명시해 `railway up`으로 업로드한다(`.dockerignore`가 `.env*`·`*.sqlite*`·`dist-web`·`.qa-web` 제외). `--new`·`--yes`·`--no-gitignore`는 쓰지 않는다.
-- 테스트 서버 변수(값은 인계 문서/대시보드에서 확인, 문서에 비밀 값 기록 금지): `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT`, `STATE_DB_PATH=/data/boardgame.sqlite`, `STATS_DB_PATH=/data/stats.sqlite`, `RAILWAY_RUN_UID=0`, `WEB_ALLOWED_ORIGINS`(Preview 별칭만), `SUPABASE_URL`·`SUPABASE_PUBLISHABLE_KEY`(**테스트 Supabase 공개 값**), 선택 `GAME_TIMING_LOG=1`. Supabase 변수 없이 배포하면 서버가 시작 시 종료한다.
+- 테스트 서버 변수(값은 인계 문서/대시보드에서 확인, 문서에 비밀 값 기록 금지): `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT`, `STATE_DB_PATH=/data/boardgame.sqlite`, `STATS_DB_PATH=/data/stats.sqlite`, `RAILWAY_RUN_UID=0`, `WEB_ALLOWED_ORIGINS`(Preview 별칭만), `SUPABASE_URL`·`SUPABASE_PUBLISHABLE_KEY`(**테스트 Supabase 공개 값**), 선택 `GAME_TIMING_LOG=1`·`DEBUG_LOG=1`(7-2-3 연결 상세 진단, 진단할 때만 켜고 끝나면 지운다). Supabase 변수 없이 배포하면 서버가 시작 시 종료한다.
 - `WEB_ALLOWED_ORIGINS`에 경로·끝 slash·와일드카드가 있으면 서버가 시작 시 예외로 종료한다.
 
 ### 5.3 Cloudflare Preview 빌드·배포

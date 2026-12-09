@@ -1,0 +1,25 @@
+ M apps/mobile/src/hooks/useGameAudio.ts
+ M apps/mobile/src/services/RoomClient.ts
+ M apps/mobile/src/services/cardPresentation.ts
+ M apps/server/.env.example
+ M apps/server/src/config.ts
+ M apps/server/src/index.ts
+ M apps/server/src/lobby.ts
+ M apps/server/test/connection-diagnostics.test.ts
+ M apps/server/test/diagnostic-observability.test.ts
+ M docs/DEVELOPMENT_CHECKLIST.md
+ M docs/PROJECT_STATUS.md
+ M docs/ai/HANDOFF.md
+ M docs/decisions.md
+ M docs/deployment-workflow.md
+ M docs/multiplayer-heartbeat-followup.md
+ M docs/testing.md
+ M packages/shared/src/connectionDiagnostics.ts
+ M packages/shared/src/index.ts
+ M scripts/measure-client-render.cjs
+?? .agents/
+?? apps/mobile/src/services/diagnosticsLog.ts
+?? apps/server/test/diagnostic-log-level.test.ts
+?? docs/verification/7-2-3/
+?? scripts/measure-server-logs.cjs
+?? supabase/migrations/007_friend_stats_permission.sql

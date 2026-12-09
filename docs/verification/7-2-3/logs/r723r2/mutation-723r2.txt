@@ -1,0 +1,5 @@
+R2-M1-first-cause-output-removed   DETECTED pass=25 fail=8 ✖ C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10 (0.6993ms)
+R2-M2-storage-full-suppresses-warn DETECTED pass=31 fail=2 ✖ R2-01 after more distinct causes than the old 16-slot table, the first TLS warning is still logged at once (0.7491ms)
+R2-M3-stale-event-enters-cause-set DETECTED pass=32 fail=1 ✖ R2-02 stale error and close after cancel → refresh do not consume the live socket's first error and close (1.1417ms)
+R2-M4-cause-state-kept-after-outage DETECTED pass=31 fail=2 ✖ C02 many unnormalized close codes share one "other" slot: state stays fixed, output stays at the attempt rule (0.9635ms)
+detected 4/4

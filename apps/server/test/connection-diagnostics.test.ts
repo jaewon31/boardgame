@@ -11,11 +11,12 @@ async function until(predicate:()=>boolean) {
   const deadline=Date.now()+3000;
   while(!predicate()){if(Date.now()>deadline)throw Error('Diagnostic timeout');await new Promise(r=>setTimeout(r,5));}
 }
+// 7-2-3: the ping/pong chain is debug-level; DEBUG_LOG=1 (debugLog) restores it on the same default stdout sink.
 test('Railway default stdout has a display body and correlates wire IDs, auth timing and heartbeat termination',async t=>{
   const logs:Record<string,unknown>[]=[];
   t.mock.method(console,'info',(line:string)=>{logs.push(JSON.parse(line));});
   const server=createAppServer();
-  const lobby=attachLobby(server,{heartbeatMs:40,authorize:async token=>{
+  const lobby=attachLobby(server,{debugLog:true,heartbeatMs:40,authorize:async token=>{
     await new Promise(r=>setTimeout(r,5));
     return token==='SECRET_AUTH'?{accountId:'PRIVATE_ACCOUNT',sessionId:'PRIVATE_SESSION'}:null;
   }});
@@ -40,7 +41,11 @@ test('Railway default stdout has a display body and correlates wire IDs, auth ti
   assert.equal(healthy.readyState,WebSocket.OPEN);
   assert.ok(logs.some(e=>e.event==='ws_transport_pong'&&e.connectionId===greeting.connectionId));
   assert.ok(logs.some(e=>e.event==='ws_transport_timeout'&&e.connectionId!==greeting.connectionId));
-  assert.ok(logs.every(e=>typeof e.message==='string'&&e.message===e.event&&e.level==='info'&&!Number.isNaN(Date.parse(String(e.timestamp)))));
+  assert.ok(logs.every(e=>typeof e.message==='string'&&e.message===e.event&&!Number.isNaN(Date.parse(String(e.timestamp)))));
+  // 7-2-3 levels (exact per event): normal per-request/heartbeat lines debug, abnormal endings warn, lifecycle info.
+  const debugEvents=new Set(['ws_message_enqueued','ws_request_started','ws_app_ping_received','ws_auth_completed','ws_app_pong_sent','ws_transport_ping','ws_transport_pong']);
+  const warnEvents=new Set(['ws_transport_timeout','ws_terminate']);
+  for(const e of logs)assert.equal(e.level,debugEvents.has(String(e.event))?'debug':warnEvents.has(String(e.event))?'warn':'info',String(e.event));
   const output=JSON.stringify(logs);
   for(const secret of ['SECRET_AUTH','PRIVATE_ACCOUNT','PRIVATE_SESSION','PRIVATE_NAME',messages.find(m=>m.type==='joined')!.token])assert.ok(!output.includes(secret));
 });

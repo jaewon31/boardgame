@@ -1,0 +1,867 @@
+TAP version 13
+# Subtest: Railway default stdout has a display body and correlates wire IDs, auth timing and heartbeat termination
+ok 1 - Railway default stdout has a display body and correlates wire IDs, auth timing and heartbeat termination
+  ---
+  duration_ms: 146.2917
+  type: 'test'
+  ...
+# Subtest: JSON event-only output has no Railway display body; normalized records preserve fields
+ok 2 - JSON event-only output has no Railway display body; normalized records preserve fields
+  ---
+  duration_ms: 0.1817
+  type: 'test'
+  ...
+# Subtest: native failure classification cannot disclose the original URL or error text
+ok 3 - native failure classification cannot disclose the original URL or error text
+  ---
+  duration_ms: 0.2631
+  type: 'test'
+  ...
+# {"event":"ws_close","serverId":"e4fd344c-0400-4b46-8fb5-6f60f98ed1e0","connectionId":"1478a6ba-aa17-4207-bf81-2f8bafdd0ce7","code":1006,"reason":"empty","durationMs":66,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-09T11:27:29.988Z"}
+# {"event":"ws_cleanup","serverId":"e4fd344c-0400-4b46-8fb5-6f60f98ed1e0","connectionId":"1478a6ba-aa17-4207-bf81-2f8bafdd0ce7","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-09T11:27:29.988Z"}
+# {"event":"ws_close","serverId":"e4fd344c-0400-4b46-8fb5-6f60f98ed1e0","connectionId":"00dab8ab-1e63-4eca-b93e-b350259f79d2","accountRef":"83788faabfe355fe","sessionRef":"69f191f0bee0d046","code":1006,"reason":"empty","durationMs":128,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-09T11:27:29.988Z"}
+# {"event":"ws_cleanup","serverId":"e4fd344c-0400-4b46-8fb5-6f60f98ed1e0","connectionId":"00dab8ab-1e63-4eca-b93e-b350259f79d2","accountRef":"83788faabfe355fe","sessionRef":"69f191f0bee0d046","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-09T11:27:29.988Z"}
+# (node:37764) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to \\\\?\\C:\\Users\\<user>\\Desktop\\boardgame\\apps\\mobile\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: server: DEBUG_LOG off by default; on with DEBUG_LOG=1
+ok 4 - server: DEBUG_LOG off by default; on with DEBUG_LOG=1
+  ---
+  duration_ms: 0.9214
+  type: 'test'
+  ...
+# Subtest: server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept
+ok 5 - server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept
+  ---
+  duration_ms: 342.5145
+  type: 'test'
+  ...
+# Subtest: server default: a slow auth and rate-limit violations are still logged (warn)
+ok 6 - server default: a slow auth and rate-limit violations are still logged (warn)
+  ---
+  duration_ms: 1571.1274
+  type: 'test'
+  ...
+# Subtest: server debugLog: the full ping/pong and request chain is restored at level debug
+ok 7 - server debugLog: the full ping/pong and request chain is restored at level debug
+  ---
+  duration_ms: 60.4433
+  type: 'test'
+  ...
+# {"event":"ws_close","serverId":"fd761043-f17f-4281-95cf-e3469a690dd3","connectionId":"d0b89b2e-f80a-419a-b4f5-ece3f54c9d33","accountRef":"f35d1aa91cdbcf39","sessionRef":"dc7d65c32629c317","code":1006,"reason":"empty","durationMs":60,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-09T11:27:31.837Z"}
+# {"event":"ws_cleanup","serverId":"fd761043-f17f-4281-95cf-e3469a690dd3","connectionId":"d0b89b2e-f80a-419a-b4f5-ece3f54c9d33","accountRef":"f35d1aa91cdbcf39","sessionRef":"dc7d65c32629c317","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-09T11:27:31.837Z"}
+# Subtest: server: a throwing diagnostic sink never stops requests, pongs or the game
+ok 8 - server: a throwing diagnostic sink never stops requests, pongs or the game
+  ---
+  duration_ms: 31.3757
+  type: 'test'
+  ...
+# Subtest: client default: on-time heartbeat, ping, pong and sends are not logged (nothing built); late ones are (warn)
+ok 9 - client default: on-time heartbeat, ping, pong and sends are not logged (nothing built); late ones are (warn)
+  ---
+  duration_ms: 2.4571
+  type: 'test'
+  ...
+# Subtest: client debug: the full heartbeat chain is logged at level debug
+ok 10 - client debug: the full heartbeat chain is logged at level debug
+  ---
+  duration_ms: 0.5149
+  type: 'test'
+  ...
+# Subtest: client outage: attempts 1-3 and every 10th logged in full, the rest counted; one summary when it ends
+ok 11 - client outage: attempts 1-3 and every 10th logged in full, the rest counted; one summary when it ends
+  ---
+  duration_ms: 1.2678
+  type: 'test'
+  ...
+# Subtest: client outage with debug: every attempt is logged
+ok 12 - client outage with debug: every attempt is logged
+  ---
+  duration_ms: 0.5903
+  type: 'test'
+  ...
+# Subtest: client: a throwing logger never stops reconnecting
+ok 13 - client: a throwing logger never stops reconnecting
+  ---
+  duration_ms: 0.6958
+  type: 'test'
+  ...
+# Subtest: client_board_restore: an identical repeated restore is reported once; the restore itself always runs
+ok 14 - client_board_restore: an identical repeated restore is reported once; the restore itself always runs
+  ---
+  duration_ms: 0.3594
+  type: 'test'
+  ...
+# Subtest: client_board_restore: without an observer nothing is reported (disabled path)
+ok 15 - client_board_restore: without an observer nothing is reported (disabled path)
+  ---
+  duration_ms: 0.0643
+  type: 'test'
+  ...
+# Subtest: audio trace: per-cue lines only with debug; a playback error is always one warn
+ok 16 - audio trace: per-cue lines only with debug; a playback error is always one warn
+  ---
+  duration_ms: 0.221
+  type: 'test'
+  ...
+# Subtest: client console method follows the entry level
+ok 17 - client console method follows the entry level
+  ---
+  duration_ms: 0.0427
+  type: 'test'
+  ...
+# (node:40932) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to \\\\?\\C:\\Users\\<user>\\Desktop\\boardgame\\apps\\mobile\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: enqueue logs distinguish receipt from blocked auth/queue without exposing payload
+ok 18 - enqueue logs distinguish receipt from blocked auth/queue without exposing payload
+  ---
+  duration_ms: 79.9558
+  type: 'test'
+  ...
+# Subtest: event loop diagnostics are bounded numeric values and stop with lobby
+ok 19 - event loop diagnostics are bounded numeric values and stop with lobby
+  ---
+  duration_ms: 1.1151
+  type: 'test'
+  ...
+# Subtest: app state logs whitelist input and delayed JS tick does not alter heartbeat policy
+ok 20 - app state logs whitelist input and delayed JS tick does not alter heartbeat policy
+  ---
+  duration_ms: 1.3738
+  type: 'test'
+  ...
+# (node:26408) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to \\\\?\\C:\\Users\\<user>\\Desktop\\boardgame\\apps\\mobile\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: C01 terminal cancel: one summary, right outcome and duration, no later retries
+ok 21 - C01 terminal cancel: one summary, right outcome and duration, no later retries
+  ---
+  duration_ms: 4.9739
+  type: 'test'
+  ...
+# Subtest: C01 terminal leave without a room (cancel): one summary, right outcome and duration, no later retries
+ok 22 - C01 terminal leave without a room (cancel): one summary, right outcome and duration, no later retries
+  ---
+  duration_ms: 0.6785
+  type: 'test'
+  ...
+# Subtest: C01 terminal AUTH_REQUIRED: one summary, right outcome and duration, no later retries
+ok 23 - C01 terminal AUTH_REQUIRED: one summary, right outcome and duration, no later retries
+  ---
+  duration_ms: 0.5012
+  type: 'test'
+  ...
+# Subtest: C01 terminal SESSION_EXPIRED: one summary, right outcome and duration, no later retries
+ok 24 - C01 terminal SESSION_EXPIRED: one summary, right outcome and duration, no later retries
+  ---
+  duration_ms: 0.4312
+  type: 'test'
+  ...
+# Subtest: C01 terminal final rejection: one summary, right outcome and duration, no later retries
+ok 25 - C01 terminal final rejection: one summary, right outcome and duration, no later retries
+  ---
+  duration_ms: 0.4339
+  type: 'test'
+  ...
+# Subtest: C01 terminal noRoom: one summary, right outcome and duration, no later retries
+ok 26 - C01 terminal noRoom: one summary, right outcome and duration, no later retries
+  ---
+  duration_ms: 0.3906
+  type: 'test'
+  ...
+# Subtest: C01 terminal close 4003: one summary, right outcome and duration, no later retries
+ok 27 - C01 terminal close 4003: one summary, right outcome and duration, no later retries
+  ---
+  duration_ms: 0.3964
+  type: 'test'
+  ...
+# Subtest: C01 terminal close 4001: one summary, right outcome and duration, no later retries
+ok 28 - C01 terminal close 4001: one summary, right outcome and duration, no later retries
+  ---
+  duration_ms: 0.3055
+  type: 'test'
+  ...
+# Subtest: C01 terminal dispose (account change / unmount): one summary, right outcome and duration, no later retries
+ok 29 - C01 terminal dispose (account change / unmount): one summary, right outcome and duration, no later retries
+  ---
+  duration_ms: 0.3161
+  type: 'test'
+  ...
+# Subtest: C01 retry window exhausted: gave_up once (warn); a later explicit retry is a new outage from attempt 1
+ok 30 - C01 retry window exhausted: gave_up once (warn); a later explicit retry is a new outage from attempt 1
+  ---
+  duration_ms: 0.6168
+  type: 'test'
+  ...
+# Subtest: C01 no saved session: the first failure gives up at once with one summary
+ok 31 - C01 no saved session: the first failure gives up at once with one summary
+  ---
+  duration_ms: 0.315
+  type: 'test'
+  ...
+# Subtest: C01 initial connection exception during an outage ends it (connect_failed)
+ok 32 - C01 initial connection exception during an outage ends it (connect_failed)
+  ---
+  duration_ms: 0.2754
+  type: 'test'
+  ...
+# Subtest: C01 cancel → refresh: the next outage starts at attempt 1 (first loss visible) with its own duration
+ok 33 - C01 cancel → refresh: the next outage starts at attempt 1 (first loss visible) with its own duration
+  ---
+  duration_ms: 0.3141
+  type: 'test'
+  ...
+# Subtest: C01 recovered then a new outage: counters restart; dispose ends it once
+ok 34 - C01 recovered then a new outage: counters restart; dispose ends it once
+  ---
+  duration_ms: 0.8025
+  type: 'test'
+  ...
+# Subtest: C01 race: a stale socket (before cancel / before refresh) cannot start, count or end an outage
+ok 35 - C01 race: a stale socket (before cancel / before refresh) cannot start, count or end an outage
+  ---
+  duration_ms: 0.4143
+  type: 'test'
+  ...
+# Subtest: C01 a throwing summary write still clears the outage
+ok 36 - C01 a throwing summary write still clears the outage
+  ---
+  duration_ms: 0.3662
+  type: 'test'
+  ...
+# Subtest: C01 retries and sockets are identical with and without debug (logging changes no network behaviour)
+ok 37 - C01 retries and sockets are identical with and without debug (logging changes no network behaviour)
+  ---
+  duration_ms: 1.017
+  type: 'test'
+  ...
+# Subtest: C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10
+ok 38 - C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10
+  ---
+  duration_ms: 0.3742
+  type: 'test'
+  ...
+# Subtest: C02 a join timeout during suppression is logged once (timeout and its connection loss), repeats suppressed
+ok 39 - C02 a join timeout during suppression is logged once (timeout and its connection loss), repeats suppressed
+  ---
+  duration_ms: 0.3092
+  type: 'test'
+  ...
+# Subtest: C02 a new close code (different cause) is logged at once; severity is part of the cause
+ok 40 - C02 a new close code (different cause) is logged at once; severity is part of the cause
+  ---
+  duration_ms: 0.2965
+  type: 'test'
+  ...
+# Subtest: C02 alternating causes do not count as new each time; output stays at the attempt rule
+ok 41 - C02 alternating causes do not count as new each time; output stays at the attempt rule
+  ---
+  duration_ms: 1.2244
+  type: 'test'
+  ...
+# Subtest: C02 many unnormalized close codes share one "other" slot: state stays fixed, output stays at the attempt rule
+ok 42 - C02 many unnormalized close codes share one "other" slot: state stays fixed, output stays at the attempt rule
+  ---
+  duration_ms: 0.7642
+  type: 'test'
+  ...
+# Subtest: C02 cause state resets per outage: a cause seen before is new again in the next outage
+ok 43 - C02 cause state resets per outage: a cause seen before is new again in the next outage
+  ---
+  duration_ms: 0.3561
+  type: 'test'
+  ...
+# Subtest: C02 debug restores every line (nothing suppressed)
+ok 44 - C02 debug restores every line (nothing suppressed)
+  ---
+  duration_ms: 0.6146
+  type: 'test'
+  ...
+# Subtest: R2-01 after more distinct causes than the old 16-slot table, the first TLS warning is still logged at once
+ok 45 - R2-01 after more distinct causes than the old 16-slot table, the first TLS warning is still logged at once
+  ---
+  duration_ms: 0.6197
+  type: 'test'
+  ...
+# Subtest: R2-01 after the same saturation, the first join timeout (warn) and its connection loss are logged
+ok 46 - R2-01 after the same saturation, the first join timeout (warn) and its connection loss are logged
+  ---
+  duration_ms: 0.8926
+  type: 'test'
+  ...
+# Subtest: R2-01 every known cause has its own slot and every input maps inside the fixed bitset
+ok 47 - R2-01 every known cause has its own slot and every input maps inside the fixed bitset
+  ---
+  duration_ms: 0.8418
+  type: 'test'
+  ...
+# Subtest: R2-01 long outage with alternating and many causes: output follows the attempt rule plus one line per new cause
+ok 48 - R2-01 long outage with alternating and many causes: output follows the attempt rule plus one line per new cause
+  ---
+  duration_ms: 3.2446
+  type: 'test'
+  ...
+# Subtest: R2-02 stale error and close after cancel → refresh do not consume the live socket's first error and close
+ok 49 - R2-02 stale error and close after cancel → refresh do not consume the live socket's first error and close
+  ---
+  duration_ms: 0.4981
+  type: 'test'
+  ...
+# Subtest: R2-02 debug still logs stale lines (separately marked) and suppresses nothing
+ok 50 - R2-02 debug still logs stale lines (separately marked) and suppresses nothing
+  ---
+  duration_ms: 0.3038
+  type: 'test'
+  ...
+# Subtest: C03 restore reports: repeat once; revision, new hand, room change (null) and reconnect (prepare) report again
+ok 51 - C03 restore reports: repeat once; revision, new hand, room change (null) and reconnect (prepare) report again
+  ---
+  duration_ms: 0.3844
+  type: 'test'
+  ...
+# Subtest: C03 protocol invariant: within a hand the board only grows and every board change has a new revision (dedupe key is sound)
+ok 52 - C03 protocol invariant: within a hand the board only grows and every board change has a new revision (dedupe key is sound)
+  ---
+  duration_ms: 239.107
+  type: 'test'
+  ...
+# Subtest: C04 fake JWT/email/token markers in close reasons, socket errors and rejections never reach outage logs
+ok 53 - C04 fake JWT/email/token markers in close reasons, socket errors and rejections never reach outage logs
+  ---
+  duration_ms: 0.7441
+  type: 'test'
+  ...
+# (node:23480) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to \\\\?\\C:\\Users\\<user>\\Desktop\\boardgame\\apps\\mobile\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a paused JS timer probes the OPEN socket before declaring heartbeat failure
+ok 54 - a paused JS timer probes the OPEN socket before declaring heartbeat failure
+  ---
+  duration_ms: 18.5091
+  type: 'test'
+  ...
+# Subtest: a missing pong is bounded and local loss precedes a stale abnormal close
+ok 55 - a missing pong is bounded and local loss precedes a stale abnormal close
+  ---
+  duration_ms: 1.0977
+  type: 'test'
+  ...
+# Subtest: token acquisition stalled before ping send has a bounded, distinguishable failure
+ok 56 - token acquisition stalled before ping send has a bounded, distinguishable failure
+  ---
+  duration_ms: 1.4804
+  type: 'test'
+  ...
+# Subtest: pong response budget starts at actual send after token acquisition
+ok 57 - pong response budget starts at actual send after token acquisition
+  ---
+  duration_ms: 0.7771
+  type: 'test'
+  ...
+# Subtest: wire connection IDs are validated, carried to stale close, and never taken from arbitrary strings
+ok 58 - wire connection IDs are validated, carried to stale close, and never taken from arbitrary strings
+  ---
+  duration_ms: 0.7596
+  type: 'test'
+  ...
+# Subtest: heartbeat preserves pending replacement close 4001 in transport state 2
+ok 59 - heartbeat preserves pending replacement close 4001 in transport state 2
+  ---
+  duration_ms: 0.482
+  type: 'test'
+  ...
+# Subtest: heartbeat preserves pending replacement close 4003 in transport state 2
+ok 60 - heartbeat preserves pending replacement close 4003 in transport state 2
+  ---
+  duration_ms: 0.3177
+  type: 'test'
+  ...
+# Subtest: heartbeat preserves pending replacement close 4001 in transport state 3
+ok 61 - heartbeat preserves pending replacement close 4001 in transport state 3
+  ---
+  duration_ms: 0.26
+  type: 'test'
+  ...
+# Subtest: heartbeat preserves pending replacement close 4003 in transport state 3
+ok 62 - heartbeat preserves pending replacement close 4003 in transport state 3
+  ---
+  duration_ms: 0.2818
+  type: 'test'
+  ...
+# Subtest: a transport that never delivers close still has bounded recovery
+ok 63 - a transport that never delivers close still has bounded recovery
+  ---
+  duration_ms: 0.5319
+  type: 'test'
+  ...
+# Subtest: pending ordinary close 1000 immediately schedules only one recovery
+ok 64 - pending ordinary close 1000 immediately schedules only one recovery
+  ---
+  duration_ms: 0.3979
+  type: 'test'
+  ...
+# Subtest: pending ordinary close 1006 immediately schedules only one recovery
+ok 65 - pending ordinary close 1006 immediately schedules only one recovery
+  ---
+  duration_ms: 0.3531
+  type: 'test'
+  ...
+# Subtest: pending ordinary close 1011 immediately schedules only one recovery
+ok 66 - pending ordinary close 1011 immediately schedules only one recovery
+  ---
+  duration_ms: 0.2703
+  type: 'test'
+  ...
+# Subtest: pending ordinary close 1013 immediately schedules only one recovery
+ok 67 - pending ordinary close 1013 immediately schedules only one recovery
+  ---
+  duration_ms: 0.3016
+  type: 'test'
+  ...
+# Subtest: foreground on OPEN transport reconciles once and ignores the old replacement close
+ok 68 - foreground on OPEN transport reconciles once and ignores the old replacement close
+  ---
+  duration_ms: 0.2939
+  type: 'test'
+  ...
+# (node:10928) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/<user>/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to \\\\?\\C:\\Users\\<user>\\Desktop\\boardgame\\apps\\mobile\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# {"event":"client_connect","clientId":1,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:29.887Z"}
+# {"event":"client_open","clientId":1,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:29.898Z"}
+# {"event":"client_joined","clientId":1,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:29.900Z"}
+# {"event":"client_timeout","clientId":1,"generation":1,"reason":"pong_timeout","message":"client_timeout","level":"warn","timestamp":"2026-12-09T11:27:30.046Z"}
+# {"event":"client_connection_lost","clientId":1,"generation":1,"reason":"pong_timeout","readyState":1,"pongAgeMs":146,"pingId":1,"pingQueuedAgeMs":125,"pingSentAgeMs":125,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:30.047Z"}
+# {"event":"client_cleanup","clientId":1,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:30.047Z"}
+# {"event":"client_retry_scheduled","clientId":1,"generation":2,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:30.047Z"}
+# {"event":"client_close","clientId":1,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:30.048Z"}
+# {"event":"client_connect","clientId":1,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:30.063Z"}
+# {"event":"client_open","clientId":1,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:30.064Z"}
+# {"event":"client_joined","clientId":1,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:30.064Z"}
+# {"event":"client_retry_summary","clientId":1,"generation":3,"attempts":1,"suppressed":0,"durationMs":18,"outcome":"recovered","causes":5,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T11:27:30.064Z"}
+# {"event":"client_cleanup","clientId":1,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:30.310Z"}
+# {"event":"client_connect","clientId":2,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:30.313Z"}
+# Subtest: unresponsive OPEN socket is replaced and the same seat resumes
+ok 69 - unresponsive OPEN socket is replaced and the same seat resumes
+  ---
+  duration_ms: 451.9253
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":1,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:30.315Z"}
+# {"event":"client_close","clientId":1,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:30.315Z"}
+# {"event":"client_open","clientId":2,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:30.315Z"}
+# {"event":"client_joined","clientId":2,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:30.316Z"}
+# {"event":"client_timeout","clientId":2,"generation":1,"reason":"pong_timeout","message":"client_timeout","level":"warn","timestamp":"2026-12-09T11:27:30.466Z"}
+# {"event":"client_cleanup","clientId":2,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:30.467Z"}
+# {"event":"client_connection_lost","clientId":2,"generation":1,"reason":"pong_timeout","readyState":1,"pongAgeMs":151,"pingId":1,"pingQueuedAgeMs":127,"pingSentAgeMs":127,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:30.467Z"}
+# {"event":"client_retry_scheduled","clientId":2,"generation":2,"delayMs":150,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:30.467Z"}
+# {"event":"client_close","clientId":2,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:30.467Z"}
+# {"event":"client_connect","clientId":2,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:30.623Z"}
+# {"event":"client_open","clientId":2,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:30.624Z"}
+# {"event":"client_retry_summary","clientId":2,"generation":3,"attempts":1,"suppressed":0,"durationMs":158,"outcome":"disposed","causes":5,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T11:27:30.625Z"}
+# {"event":"client_cleanup","clientId":2,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:30.625Z"}
+# {"event":"client_connect","clientId":3,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:30.626Z"}
+# Subtest: wrong heartbeat IDs do not conceal a dead session; offline leave preserves membership
+ok 70 - wrong heartbeat IDs do not conceal a dead session; offline leave preserves membership
+  ---
+  duration_ms: 313.8793
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":2,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:30.627Z"}
+# {"event":"client_close","clientId":2,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:30.627Z"}
+# {"event":"client_open","clientId":3,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:30.628Z"}
+# {"event":"client_joined","clientId":3,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:30.628Z"}
+# {"event":"client_cleanup","clientId":3,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:30.933Z"}
+# {"event":"client_connect","clientId":4,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:30.935Z"}
+# Subtest: FT-BUG-028 matching heartbeat replies keep one connection: no reconnect while pongs answer
+ok 71 - FT-BUG-028 matching heartbeat replies keep one connection: no reconnect while pongs answer
+  ---
+  duration_ms: 308.0884
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":3,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:30.936Z"}
+# {"event":"client_close","clientId":3,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:30.936Z"}
+# {"event":"client_open","clientId":4,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:30.937Z"}
+# {"event":"client_joined","clientId":4,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:30.937Z"}
+# {"event":"client_cleanup","clientId":4,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:30.937Z"}
+# {"event":"client_connect","clientId":5,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:30.938Z"}
+# Subtest: game commands carry hand version and recoverable errors keep membership
+ok 72 - game commands carry hand version and recoverable errors keep membership
+  ---
+  duration_ms: 4.2267
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":4,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:30.939Z"}
+# {"event":"client_close","clientId":4,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:30.939Z"}
+# {"event":"client_open","clientId":5,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:30.940Z"}
+# {"event":"client_joined","clientId":5,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:30.940Z"}
+# {"event":"client_cleanup","clientId":5,"generation":1,"reason":"left","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:30.940Z"}
+# {"event":"client_connect","clientId":6,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:30.941Z"}
+# Subtest: mobile client accepts server membership, ignores duplicate entry and receives live updates
+ok 73 - mobile client accepts server membership, ignores duplicate entry and receives live updates
+  ---
+  duration_ms: 2.6539
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":5,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:30.942Z"}
+# {"event":"client_close","clientId":5,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:30.942Z"}
+# {"event":"client_open","clientId":6,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:30.942Z"}
+# {"event":"client_joined","clientId":6,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:30.942Z"}
+# {"event":"client_socket_error","clientId":6,"generation":1,"stale":false,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:30.943Z"}
+# {"event":"client_close","clientId":6,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":false,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:30.943Z"}
+# {"event":"client_connection_lost","clientId":6,"generation":1,"reason":"remote_close","readyState":3,"pongAgeMs":1,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:30.943Z"}
+# {"event":"client_cleanup","clientId":6,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:30.943Z"}
+# {"event":"client_retry_scheduled","clientId":6,"generation":2,"delayMs":1000,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:30.943Z"}
+# {"event":"client_connect","clientId":6,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:31.959Z"}
+# {"event":"client_open","clientId":6,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:31.960Z"}
+# {"event":"client_joined","clientId":6,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:31.960Z"}
+# {"event":"client_retry_summary","clientId":6,"generation":3,"attempts":1,"suppressed":0,"durationMs":1017,"outcome":"recovered","causes":5,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T11:27:31.960Z"}
+# {"event":"client_cleanup","clientId":6,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:31.960Z"}
+# {"event":"client_connect","clientId":7,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:31.961Z"}
+# Subtest: mobile client resumes with private token after dropped transport
+ok 74 - mobile client resumes with private token after dropped transport
+  ---
+  duration_ms: 1020.0645
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":6,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:31.962Z"}
+# {"event":"client_close","clientId":6,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:31.962Z"}
+# {"event":"client_open","clientId":7,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:31.963Z"}
+# {"event":"client_joined","clientId":7,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:31.964Z"}
+# {"event":"client_socket_error","clientId":7,"generation":1,"stale":false,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:31.964Z"}
+# {"event":"client_connection_lost","clientId":7,"generation":1,"reason":"remote_close","readyState":3,"pongAgeMs":0,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:31.964Z"}
+# {"event":"client_close","clientId":7,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":false,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:31.964Z"}
+# {"event":"client_cleanup","clientId":7,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:31.964Z"}
+# {"event":"client_retry_scheduled","clientId":7,"generation":2,"delayMs":1000,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:31.964Z"}
+# {"event":"client_connect","clientId":7,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:32.970Z"}
+# {"event":"client_open","clientId":7,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:32.973Z"}
+# {"event":"client_retry_summary","clientId":7,"generation":3,"attempts":1,"suppressed":0,"durationMs":1009,"outcome":"session_expired","causes":5,"message":"client_retry_summary","level":"warn","timestamp":"2026-12-09T11:27:32.973Z"}
+# {"event":"client_cleanup","clientId":7,"generation":3,"reason":"reset","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:32.973Z"}
+# {"event":"client_session_rejected","clientId":7,"generation":4,"reason":"SESSION_EXPIRED","message":"client_session_rejected","level":"warn","timestamp":"2026-12-09T11:27:32.973Z"}
+# {"event":"client_connect","clientId":8,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:32.975Z"}
+# Subtest: expired resume returns to entry screen with useful error
+ok 75 - expired resume returns to entry screen with useful error
+  ---
+  duration_ms: 1013.264
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":7,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:32.975Z"}
+# {"event":"client_close","clientId":7,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:32.976Z"}
+# {"event":"client_open","clientId":8,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:32.976Z"}
+# {"event":"client_joined","clientId":8,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:32.976Z"}
+# {"event":"client_close","clientId":8,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":false,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:32.976Z"}
+# {"event":"client_cleanup","clientId":8,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:32.977Z"}
+# {"event":"client_retry_scheduled","clientId":8,"generation":2,"delayMs":1000,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:32.977Z"}
+# {"event":"client_socket_error","clientId":8,"generation":1,"stale":false,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:32.976Z"}
+# {"event":"client_connection_lost","clientId":8,"generation":1,"reason":"remote_close","readyState":3,"pongAgeMs":0,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:32.976Z"}
+# {"event":"client_connect","clientId":8,"generation":3,"request":"resume","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:33.991Z"}
+# {"event":"client_open","clientId":8,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:33.993Z"}
+# {"event":"client_joined","clientId":8,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:33.993Z"}
+# {"event":"client_retry_summary","clientId":8,"generation":3,"attempts":1,"suppressed":0,"durationMs":1017,"outcome":"recovered","causes":5,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T11:27:33.993Z"}
+# {"event":"client_cleanup","clientId":8,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.083Z"}
+# {"event":"client_connect","clientId":9,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.084Z"}
+# Subtest: leaving during reconnect preserves the seat until explicit online leave
+ok 76 - leaving during reconnect preserves the seat until explicit online leave
+  ---
+  duration_ms: 1109.2115
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":8,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.085Z"}
+# {"event":"client_close","clientId":8,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.085Z"}
+# {"event":"client_open","clientId":9,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.085Z"}
+# {"event":"client_joined","clientId":9,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.086Z"}
+# {"event":"client_cleanup","clientId":9,"generation":1,"reason":"left","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.128Z"}
+# {"event":"client_close","clientId":9,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.128Z"}
+# {"event":"client_connect","clientId":10,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.175Z"}
+# Subtest: account token refresh is sent on heartbeat and leave; leaving waits for the authenticated send
+ok 77 - account token refresh is sent on heartbeat and leave; leaving waits for the authenticated send
+  ---
+  duration_ms: 91.0073
+  type: 'test'
+  ...
+# {"event":"client_open","clientId":10,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.177Z"}
+# {"event":"client_joined","clientId":10,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.177Z"}
+# {"event":"client_cleanup","clientId":10,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.177Z"}
+# {"event":"client_connect","clientId":11,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.178Z"}
+# Subtest: account lookup restores without local token; preflight avoids create and duplicate clicks
+ok 78 - account lookup restores without local token; preflight avoids create and duplicate clicks
+  ---
+  duration_ms: 2.9785
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":10,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.178Z"}
+# {"event":"client_close","clientId":10,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.178Z"}
+# {"event":"client_open","clientId":11,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.179Z"}
+# {"event":"client_joined","clientId":11,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.179Z"}
+# {"event":"client_cleanup","clientId":11,"generation":1,"reason":"cancel","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.179Z"}
+# {"event":"client_connect","clientId":11,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.179Z"}
+# {"event":"client_close","clientId":11,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.180Z"}
+# {"event":"client_open","clientId":11,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.180Z"}
+# {"event":"client_cleanup","clientId":11,"generation":3,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.180Z"}
+# {"event":"client_connect","clientId":12,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.181Z"}
+# Subtest: authenticated relaunch ignores missing storage and reconciles deleted rooms
+ok 79 - authenticated relaunch ignores missing storage and reconciles deleted rooms
+  ---
+  duration_ms: 3.2248
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":11,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.181Z"}
+# {"event":"client_close","clientId":11,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.181Z"}
+# {"event":"client_open","clientId":12,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.182Z"}
+# {"event":"client_joined","clientId":12,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.182Z"}
+# {"event":"client_cleanup","clientId":12,"generation":1,"reason":"left","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.220Z"}
+# {"event":"client_connect","clientId":13,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.222Z"}
+# Subtest: leave retains membership until server acknowledgement and ignores repeated clicks
+ok 80 - leave retains membership until server acknowledgement and ignores repeated clicks
+  ---
+  duration_ms: 40.0786
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":12,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.222Z"}
+# {"event":"client_close","clientId":12,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.222Z"}
+# {"event":"client_open","clientId":13,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.223Z"}
+# {"event":"client_joined","clientId":13,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.223Z"}
+# {"event":"client_cleanup","clientId":13,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.224Z"}
+# {"event":"client_connect","clientId":14,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.224Z"}
+# Subtest: settings rejection retains authoritative values; success waits for server acknowledgement
+ok 81 - settings rejection retains authoritative values; success waits for server acknowledgement
+  ---
+  duration_ms: 3.1536
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":13,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.225Z"}
+# {"event":"client_close","clientId":13,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.225Z"}
+# {"event":"client_open","clientId":14,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.225Z"}
+# {"event":"client_cleanup","clientId":14,"generation":1,"reason":"new_attempt","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.226Z"}
+# {"event":"client_connect","clientId":14,"generation":2,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.226Z"}
+# {"event":"client_close","clientId":14,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.226Z"}
+# {"event":"client_open","clientId":14,"generation":2,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.226Z"}
+# {"event":"client_joined","clientId":14,"generation":2,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.227Z"}
+# {"event":"client_cleanup","clientId":14,"generation":2,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.227Z"}
+# {"event":"client_connect","clientId":15,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.227Z"}
+# Subtest: stale preflight race recovers ALREADY_JOINED without a second create
+ok 82 - stale preflight race recovers ALREADY_JOINED without a second create
+  ---
+  duration_ms: 3.06
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":14,"generation":2,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.228Z"}
+# {"event":"client_close","clientId":14,"generation":2,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.228Z"}
+# {"event":"client_open","clientId":15,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.228Z"}
+# {"event":"client_joined","clientId":15,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.228Z"}
+# {"event":"client_socket_error","clientId":15,"generation":1,"stale":false,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.229Z"}
+# {"event":"client_close","clientId":15,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":false,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.229Z"}
+# {"event":"client_connection_lost","clientId":15,"generation":1,"reason":"remote_close","readyState":3,"pongAgeMs":0,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:34.229Z"}
+# {"event":"client_cleanup","clientId":15,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.229Z"}
+# {"event":"client_retry_scheduled","clientId":15,"generation":2,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:34.229Z"}
+# {"event":"client_connect","clientId":15,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.250Z"}
+# {"event":"client_open","clientId":15,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.251Z"}
+# {"event":"client_joined","clientId":15,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.251Z"}
+# {"event":"client_retry_summary","clientId":15,"generation":3,"attempts":1,"suppressed":0,"durationMs":22,"outcome":"recovered","causes":5,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T11:27:34.251Z"}
+# {"event":"client_cleanup","clientId":15,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.251Z"}
+# {"event":"client_connect","clientId":16,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.255Z"}
+# Subtest: authenticated reconnect rechecks server membership after transport loss
+ok 83 - authenticated reconnect rechecks server membership after transport loss
+  ---
+  duration_ms: 24.6768
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":15,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.255Z"}
+# Subtest: room phase separates failed lookup, checking, confirmed absence and same-account snapshots
+ok 84 - room phase separates failed lookup, checking, confirmed absence and same-account snapshots
+  ---
+  duration_ms: 2.3568
+  type: 'test'
+  ...
+# {"event":"client_close","clientId":15,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.255Z"}
+# {"event":"client_open","clientId":16,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.255Z"}
+# {"event":"client_connection_lost","clientId":16,"generation":1,"reason":"server_retryable_error","readyState":1,"pongAgeMs":1796815654256,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:34.256Z"}
+# {"event":"client_cleanup","clientId":16,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.256Z"}
+# {"event":"client_retry_scheduled","clientId":16,"generation":2,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:34.256Z"}
+# {"event":"client_close","clientId":16,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.257Z"}
+# {"event":"client_connect","clientId":16,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.282Z"}
+# {"event":"client_open","clientId":16,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.283Z"}
+# {"event":"client_connection_lost","clientId":16,"generation":3,"reason":"server_retryable_error","readyState":1,"pongAgeMs":1796815654283,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:34.283Z"}
+# {"event":"client_cleanup","clientId":16,"generation":3,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.283Z"}
+# {"event":"client_retry_scheduled","clientId":16,"generation":4,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:34.283Z"}
+# {"event":"client_close","clientId":16,"generation":3,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.283Z"}
+# {"event":"client_connect","clientId":16,"generation":5,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.297Z"}
+# {"event":"client_open","clientId":16,"generation":5,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.298Z"}
+# {"event":"client_connection_lost","clientId":16,"generation":5,"reason":"server_retryable_error","readyState":1,"pongAgeMs":1796815654298,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:34.298Z"}
+# {"event":"client_cleanup","clientId":16,"generation":5,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.298Z"}
+# {"event":"client_retry_scheduled","clientId":16,"generation":6,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:34.298Z"}
+# {"event":"client_close","clientId":16,"generation":5,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.298Z"}
+# {"event":"client_connect","clientId":16,"generation":7,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.313Z"}
+# {"event":"client_open","clientId":16,"generation":7,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.314Z"}
+# {"event":"client_retry_summary","clientId":16,"generation":10,"attempts":5,"suppressed":7,"durationMs":73,"outcome":"gave_up","causes":5,"message":"client_retry_summary","level":"warn","timestamp":"2026-12-09T11:27:34.329Z"}
+# {"event":"client_connect","clientId":16,"generation":11,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.329Z"}
+# {"event":"client_close","clientId":16,"generation":9,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.329Z"}
+# {"event":"client_open","clientId":16,"generation":11,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.330Z"}
+# {"event":"client_cleanup","clientId":16,"generation":11,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.330Z"}
+# {"event":"client_connect","clientId":17,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.331Z"}
+# Subtest: failed account lookup never reports NO_ROOM; bounded retries and explicit retry recover
+ok 85 - failed account lookup never reports NO_ROOM; bounded retries and explicit retry recover
+  ---
+  duration_ms: 75.9777
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":16,"generation":11,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.331Z"}
+# {"event":"client_close","clientId":16,"generation":11,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.331Z"}
+# {"event":"client_open","clientId":17,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.331Z"}
+# {"event":"client_cleanup","clientId":17,"generation":1,"reason":"cancel","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.343Z"}
+# {"event":"client_connect","clientId":17,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.343Z"}
+# {"event":"client_close","clientId":17,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.344Z"}
+# {"event":"client_open","clientId":17,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.344Z"}
+# {"event":"client_cleanup","clientId":17,"generation":3,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.358Z"}
+# {"event":"client_connect","clientId":18,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.360Z"}
+# Subtest: refreshes during one lookup are coalesced; late replaced socket responses are ignored
+ok 86 - refreshes during one lookup are coalesced; late replaced socket responses are ignored
+  ---
+  duration_ms: 28.8038
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":17,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.360Z"}
+# {"event":"client_close","clientId":17,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.360Z"}
+# {"event":"client_open","clientId":18,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.361Z"}
+# {"event":"client_cleanup","clientId":18,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.374Z"}
+# {"event":"client_close","clientId":18,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.374Z"}
+# {"event":"client_connect","clientId":19,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.407Z"}
+# Subtest: disposed account client cannot send a delayed authentication result
+ok 87 - disposed account client cannot send a delayed authentication result
+  ---
+  duration_ms: 46.435
+  type: 'test'
+  ...
+# {"event":"client_open","clientId":19,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.408Z"}
+# {"event":"client_joined","clientId":19,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.409Z"}
+# {"event":"client_cleanup","clientId":19,"generation":1,"reason":"cancel","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.409Z"}
+# {"event":"client_connect","clientId":19,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.409Z"}
+# {"event":"client_close","clientId":19,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.410Z"}
+# {"event":"client_open","clientId":19,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.410Z"}
+# {"event":"client_cleanup","clientId":19,"generation":3,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.410Z"}
+# {"event":"client_connect","clientId":19,"generation":5,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.410Z"}
+# {"event":"client_close","clientId":19,"generation":3,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.411Z"}
+# {"event":"client_open","clientId":19,"generation":5,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.411Z"}
+# {"event":"client_cleanup","clientId":19,"generation":5,"reason":"no_room","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.411Z"}
+# {"event":"client_connect","clientId":20,"generation":1,"request":"create","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.412Z"}
+# Subtest: only authoritative noRoom distinguishes room closure from membership expiry
+ok 88 - only authoritative noRoom distinguishes room closure from membership expiry
+  ---
+  duration_ms: 6.083
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":19,"generation":5,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.412Z"}
+# {"event":"client_close","clientId":19,"generation":5,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.412Z"}
+# {"event":"client_open","clientId":20,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.414Z"}
+# {"event":"client_joined","clientId":20,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.414Z"}
+# {"event":"client_cleanup","clientId":20,"generation":1,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.452Z"}
+# {"event":"client_connect","clientId":21,"generation":1,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.453Z"}
+# Subtest: settings acknowledgement must match pending request and cannot roll back newer settings
+ok 89 - settings acknowledgement must match pending request and cannot roll back newer settings
+  ---
+  duration_ms: 40.6789
+  type: 'test'
+  ...
+# {"event":"client_socket_error","clientId":20,"generation":1,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.454Z"}
+# {"event":"client_close","clientId":20,"generation":1,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.454Z"}
+# {"event":"client_open","clientId":21,"generation":1,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.454Z"}
+# {"event":"client_joined","clientId":21,"generation":1,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.455Z"}
+# {"event":"client_connection_lost","clientId":21,"generation":1,"reason":"settings_timeout","readyState":1,"pongAgeMs":43,"message":"client_connection_lost","level":"warn","timestamp":"2026-12-09T11:27:34.498Z"}
+# {"event":"client_cleanup","clientId":21,"generation":1,"reason":"connection_lost","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.498Z"}
+# {"event":"client_retry_scheduled","clientId":21,"generation":2,"delayMs":10,"message":"client_retry_scheduled","level":"info","timestamp":"2026-12-09T11:27:34.498Z"}
+# {"event":"client_close","clientId":21,"generation":1,"code":1005,"reason":"empty","wasClean":true,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.499Z"}
+# {"event":"client_connect","clientId":21,"generation":3,"request":"currentRoom","message":"client_connect","level":"info","timestamp":"2026-12-09T11:27:34.514Z"}
+# {"event":"client_open","clientId":21,"generation":3,"message":"client_open","level":"info","timestamp":"2026-12-09T11:27:34.515Z"}
+# {"event":"client_joined","clientId":21,"generation":3,"message":"client_joined","level":"info","timestamp":"2026-12-09T11:27:34.515Z"}
+# {"event":"client_retry_summary","clientId":21,"generation":3,"attempts":1,"suppressed":0,"durationMs":17,"outcome":"recovered","causes":5,"message":"client_retry_summary","level":"info","timestamp":"2026-12-09T11:27:34.515Z"}
+# {"event":"client_cleanup","clientId":21,"generation":3,"reason":"dispose","message":"client_cleanup","level":"info","timestamp":"2026-12-09T11:27:34.515Z"}
+# Subtest: settings timeout reconciles server result instead of accepting a late acknowledgement
+# {"event":"client_socket_error","clientId":21,"generation":3,"stale":true,"failureCategory":"unknown","message":"client_socket_error","level":"warn","timestamp":"2026-12-09T11:27:34.516Z"}
+ok 90 - settings timeout reconciles server result instead of accepting a late acknowledgement
+  ---
+  duration_ms: 63.4808
+  type: 'test'
+  ...
+# {"event":"client_close","clientId":21,"generation":3,"code":1006,"reason":"empty","failureCategory":"unknown","wasClean":false,"stale":true,"message":"client_close","level":"info","timestamp":"2026-12-09T11:27:34.516Z"}
+# Subtest: same account on another device (new session) gets seat and chips back without approval; the old login is closed
+ok 91 - same account on another device (new session) gets seat and chips back without approval; the old login is closed
+  ---
+  duration_ms: 30.6754
+  type: 'test'
+  ...
+# Subtest: another device can also come back through the invite code while the first device is offline
+ok 92 - another device can also come back through the invite code while the first device is offline
+  ---
+  duration_ms: 7.5705
+  type: 'test'
+  ...
+# Subtest: messages from the replaced session arriving late cannot change the game
+ok 93 - messages from the replaced session arriving late cannot change the game
+  ---
+  duration_ms: 294.8011
+  type: 'test'
+  ...
+# Subtest: a confirmed disconnect folds at once when facing a bet, checks when it may, and plays only on its own turn
+ok 94 - a confirmed disconnect folds at once when facing a bet, checks when it may, and plays only on its own turn
+  ---
+  duration_ms: 31.0158
+  type: 'test'
+  ...
+# Subtest: a connected but silent player is not folded early (network delay is not a disconnect)
+ok 95 - a connected but silent player is not folded early (network delay is not a disconnect)
+  ---
+  duration_ms: 417.7547
+  type: 'test'
+  ...
+# Subtest: after reconnecting, the player acts normally from the next turn
+ok 96 - after reconnecting, the player acts normally from the next turn
+  ---
+  duration_ms: 34.1508
+  type: 'test'
+  ...
+# Subtest: side pot with a disconnected player: auto-fold keeps pots and payouts exact
+ok 97 - side pot with a disconnected player: auto-fold keeps pots and payouts exact
+  ---
+  duration_ms: 108.4761
+  type: 'test'
+  ...
+# Subtest: membership grace running out mid-hand waits for the hand to end instead of folding the player
+ok 98 - membership grace running out mid-hand waits for the hand to end instead of folding the player
+  ---
+  duration_ms: 265.9727
+  type: 'test'
+  ...
+# Subtest: RECONNECT_MS below three minutes is raised to 180000 so the seat hold is never shorter
+ok 99 - RECONNECT_MS below three minutes is raised to 180000 so the seat hold is never shorter
+  ---
+  duration_ms: 0.4663
+  type: 'test'
+  ...
+# Subtest: production-like grace of 180000: seat hold is the full three minutes
+ok 100 - production-like grace of 180000: seat hold is the full three minutes
+  ---
+  duration_ms: 3.5294
+  type: 'test'
+  ...
+# Subtest: restart: restored offline players are not auto-folded during the recovery window, and the hold is not extended
+ok 101 - restart: restored offline players are not auto-folded during the recovery window, and the hold is not extended
+  ---
+  duration_ms: 213.1105
+  type: 'test'
+  ...
+1..101
+# tests 101
+# suites 0
+# pass 101
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4846.413
+exit=0

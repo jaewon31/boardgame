@@ -70,13 +70,14 @@
 1. 별도 승인 후 서버 수정과 새 preview APK를 함께 적용한다. 기존 사용자 데이터/익명 세션을 보존하고 앱 삭제나 데이터 초기화 없이 동일 서명 APK로 업데이트한다.
 2. 두 에뮬레이터에서 3분 이상 동시에 같은 방에 머물며 한 판 진행한다. Android의 client_account를 비교하고, 각 client_server_connection의 serverId+connectionId를 Railway 로그의 같은 필드와 대조한다. timestamp는 UTC를 기준으로 맞춘다.
 3. Railway에서 message가 정상 표시되는지 먼저 확인한다. 상세/JSON 로그에서 `@connectionId:<해당 임시 ID>`로 소켓 한 개의 흐름을 따라간다. 이전 배포의 빈 텍스트 export만 다시 모아서는 원인을 분리할 수 없다.
+   - **7-2-3 이후(FT-BUG-031):** 아래 4번의 정상 ping/pong·요청 단위 줄은 debug 수준이라 기본 출력되지 않는다. 서버는 `DEBUG_LOG=1`, 앱은 빌드 `EXPO_PUBLIC_DEBUG_LOG=1` 또는 웹 `localStorage['friends-table.diagnostics.debug']='1'` 후 새로고침으로 켠다. 1초 이상 걸린 요청·인증·왕복, 늦은 heartbeat 타이머, 모든 실패·종료는 기본에서도 warn으로 남는다. 상세 [testing.md 7-2-3](testing.md).
 4. 같은 pingId로 `client_ping_queued → client_ping_sent → ws_app_ping_received → ws_app_pong_sent → client_pong`을 비교한다.
    - queued만 있음: 로컬 송신 큐/토큰 조회 대기. ping_send_timeout과 queueWaitMs/tokenWaitMs 확인.
    - sent는 있으나 서버 수신 없음: 네트워크·프록시·실제 송신 또는 서버 수신 이전 구간 확인. native send 반환은 전달 보장이 아니다.
    - 서버 수신 후 응답 없음/느림: ws_auth_unavailable 및 authMs, queueWaitMs 확인.
    - 서버 송신 로그는 있으나 앱 pong 없음: 다운링크/앱 이벤트 처리 지연 확인. 송신 호출 로그 역시 전달 보장은 아니다.
    - ws_transport_timeout: control pong 누락. 앱 수준 ping과 별개로 판독.
-5. `client_connection_lost`와 `client_close` 순서를 비교한다. stale=true close만 보고 서버 축출로 결론내리지 않는다. remote_close + stale=false면 실제 종료 경로와 failureCategory를 확인한다. 오류 범주는 문자열 기반 단서이며 단독으로 네트워크 원인을 입증하지 않는다.
+5. `client_connection_lost`와 `client_close` 순서를 비교한다. stale=true close만 보고 서버 축출로 결론내리지 않는다. 7-2-3 이후 기본 모드에서는 한 장애 안 4번째 이후 재시도의 stale 줄이 10번째마다만 출력되고 장애 요약(`client_retry_summary`의 `suppressed`·`causes`)에도 세지 않으므로, stale/live 순서를 전부 보려면 앱 debug를 켠다([검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09)). remote_close + stale=false면 실제 종료 경로와 failureCategory를 확인한다. 오류 범주는 문자열 기반 단서이며 단독으로 네트워크 원인을 입증하지 않는다.
 6. 한쪽을 백그라운드/일시 정지했다 복귀, 짧은 네트워크 단절 후 복구를 각각 검증한다. 오래 정지되어 서버가 이미 끊은 경우의 정상 재접속과, OPEN으로 남아 새 probe에 응답 가능한 경우를 구분한다. 정상 기기가 함께 종료되지 않는지 확인한다.
 
 이번 작업의 중간 스크립트와 테스트 출력은 `C:\Users\jwseo\Documents\ChatGPT\앱\multiplayer-investigation` 및 작업 폴더의 phase2 로그에만 있다. 배포 산출물로 커밋하지 않았다.

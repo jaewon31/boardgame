@@ -8,6 +8,7 @@ import { CardPresentation } from '../services/cardPresentation';
 import { AudioScheduler } from '../services/audioScheduler';
 import { AudioPlayerPool, FIRST_SOUNDS } from '../services/audioPlayers';
 import { boardFrameTracker, gameTiming, handRef } from '../services/gameTiming';
+import { audioTraceLogger, debugLog } from '../services/diagnosticsLog';
 import { defaultSoundGains, readSoundGains, DEFAULT_MASTER_LEVEL, playerGain, type GameSound } from '../services/soundCatalog';
 
 // User-provided replacements; other effects retain their original assets. One player per sound (lanes play independently).
@@ -111,8 +112,9 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
       return () => sub.remove();
     },
     error: () => setError('효과음을 재생하지 못했어요.'),
-    // Fixed event/sound names only: no hand IDs, cards, accounts or native error text.
-    trace: (phase, sound) => console.info(JSON.stringify({event:'game_audio', phase, sound})),
+    // Fixed event/sound names only: no hand IDs, cards, accounts or native error text. 7-2-3: a playback failure is
+    // always logged (warn); per-cue play/finish/cancel lines are debug (EXPO_PUBLIC_DEBUG_LOG / diagnosticsLog.ts).
+    trace: audioTraceLogger(debugLog),
     // Opt-in timing (gameTiming); absent when disabled so the scheduler skips it entirely.
     timing: gameTiming.enabled ? (event, detail) => gameTiming.record(event, { ...detail,
       sinceReceiptMs: gameTiming.sinceReceipt(typeof detail.handRef === 'string' ? detail.handRef : undefined,

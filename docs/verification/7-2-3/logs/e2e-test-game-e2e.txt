@@ -1,0 +1,108 @@
+{
+ "hands": 7,
+ "browser": {
+  "name": "chromium",
+  "version": "158.0.8127.108"
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "summary": {
+  "sound": {
+   "on": {
+    "stateToReveal": {
+     "n": 40,
+     "p50": 5.5,
+     "p90": 7.1,
+     "max": 9.2
+    },
+    "stateToFrame": {
+     "n": 40,
+     "p50": 13,
+     "p90": 19.5,
+     "max": 20
+    },
+    "revealToRevealSound": {
+     "n": 40,
+     "p50": 7.3,
+     "p90": 13.9,
+     "max": 14.5
+    },
+    "stateToDomCommit": {
+     "n": 40,
+     "p50": 12.2,
+     "p90": 18.4,
+     "max": 19.5
+    },
+    "stateToDomFrame": {
+     "n": 40,
+     "p50": 12.9,
+     "p90": 19.6,
+     "max": 20
+    },
+    "stateToActionSound": {
+     "n": 168,
+     "p50": 7.7,
+     "p90": 19.4,
+     "max": 24.8
+    }
+   },
+   "off": {
+    "stateToReveal": {
+     "n": 36,
+     "p50": 5.3,
+     "p90": 6.6,
+     "max": 8
+    },
+    "stateToFrame": {
+     "n": 36,
+     "p50": 11.5,
+     "p90": 19.2,
+     "max": 21.1
+    },
+    "stateToDomCommit": {
+     "n": 36,
+     "p50": 10.9,
+     "p90": 18.4,
+     "max": 20.6
+    },
+    "stateToDomFrame": {
+     "n": 36,
+     "p50": 11.5,
+     "p90": 19.3,
+     "max": 21.2
+    }
+   }
+  },
+  "actionSounds": {
+   "started": 168,
+   "startedAfterNewerState": 0
+  },
+  "resultOrder": "16/16",
+  "audioOutcomes": {
+   "on:check:superseded": 115,
+   "on:turnReveal:superseded": 12,
+   "on:myTurn:finished": 48,
+   "on:riverReveal:finished": 16,
+   "on:check:interrupted": 12,
+   "on:potCollect:finished": 16,
+   "on:victory:finished": 5,
+   "on:shuffle:window_end": 3,
+   "on:call:superseded": 28,
+   "on:deal:finished": 12,
+   "on:flopReveal:superseded": 8,
+   "on:shuffle:cancelled": 13,
+   "on:raise:superseded": 4,
+   "on:allIn:superseded": 8,
+   "on:allIn:finished": 4,
+   "on:flopReveal:finished": 4,
+   "on:turnReveal:finished": 4
+  },
+  "serverActionToBroadcast": {
+   "n": 88,
+   "p50": 0.8,
+   "p90": 1.1,
+   "max": 2.6
+  }
+ }
+}
+E2E PASSED

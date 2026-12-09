@@ -1,5 +1,7 @@
-import { safeCloseReason, logRecord, validConnectionId, transportFailure } from '@boardgame/shared';
+import { safeCloseReason, logRecord, validConnectionId, transportFailure, DIAGNOSTIC_SLOW_MS } from '@boardgame/shared';
+import type { LogLevel } from '@boardgame/shared';
 import { gameTiming } from './gameTiming.ts';
+import { debugLog, consoleFor } from './diagnosticsLog.ts';
 import type { RoomSettings, ClientMessage, PokerAction, EntryRequest, LobbyRoom, ServerMessage, Card, ChatMessage, ReactionEvent, ReactionId, HandReview } from '@boardgame/shared';
 import { CHAT_MAX_LENGTH, REACTION_COOLDOWN_MS } from '@boardgame/shared';
 /** UUID v4 for idempotent requests (crypto.randomUUID when available, e.g. web; Math.random fallback otherwise). */
@@ -54,7 +56,57 @@ export interface ClientConnectionDiagnostic {
   pongAgeMs?: number; pingQueuedAgeMs?: number; pingSentAgeMs?: number; readyState?: number;
   appState?: 'active' | 'background' | 'inactive' | 'unknown'; timerLagMs?: number;
   stale?: boolean; wasClean?: boolean; request?: string; delayMs?: number; accountRef?: string;
+  attempts?: number; suppressed?: number; durationMs?: number; outcome?: string; causes?: number;
 }
+/**
+ * 7-2-3: during one outage (first connection loss until it ends: rejoined, given up, or stopped by a terminal path —
+ * cancel, no room, rejection, replacement, dispose) every retry repeats the same lines. Attempts 1-3 and every 10th are
+ * logged in full; otherwise a line is logged only the first time its cause appears in the outage, and repeats are
+ * counted. A cause is one slot of the fixed taxonomy below (event, normalized reason / failure category / close code
+ * class, level), so every cause has its own slot and none can be crowded out. Lines of a stale socket (an earlier
+ * generation) never touch the outage: they are logged only on the attempt rule and are not counted.
+ * `client_retry_summary` reports the outage once at its end (`suppressed` = current-socket log lines not written, not
+ * retries; `causes` = distinct causes seen). With debug logs on, every line is logged and nothing is tracked.
+ */
+const RETRY_EVENTS = new Set(['client_connect', 'client_open', 'client_server_connection', 'client_socket_error', 'client_close',
+  'client_connection_lost', 'client_cleanup', 'client_retry_scheduled', 'client_timeout']);
+const RETRY_LOGGED_FIRST = 3, RETRY_LOGGED_EVERY = 10;
+/*
+ * Outage cause taxonomy (R723-R2-01). Values come from the fixed producers: transportFailure categories, safeCloseReason
+ * values, the reasons RoomClient passes, and the close codes the lobby and browsers use. Anything else falls into the
+ * list's "other" slot (index = length), so arbitrary codes or peer text cannot add slots. Size: 5 lifecycle + 8 socket
+ * error + 15 timeout + 15 connection loss + 10 code classes x 22 close details = 263 causes x 4 levels = 1052 bits.
+ */
+const CAUSE_LEVELS = ['debug', 'info', 'warn', 'error'];
+const CAUSE_LIFECYCLE = ['client_connect', 'client_open', 'client_server_connection', 'client_cleanup', 'client_retry_scheduled'];
+const CAUSE_FAILURES = ['timeout', 'dns', 'tls', 'refused', 'reset', 'closed', 'unknown'];
+const CAUSE_REASONS = ['remote_close', 'join_timeout', 'server_retryable_error', 'auth_or_send_failed', 'send_failed', 'socket_not_open',
+  'leave_timeout', 'settings_timeout', 'ping_send_timeout', 'pong_timeout', 'retry_requested', 'connection_lost', 'new_attempt', 'reset'];
+const CAUSE_CLOSE_REASONS = ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests',
+  'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced'];
+const CAUSE_CLOSE_CODES = [1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003];
+const slot = (list: readonly unknown[], value: unknown) => { const i = list.indexOf(value); return i < 0 ? list.length : i; };
+const CLOSE_DETAILS = CAUSE_CLOSE_REASONS.length + 1 + CAUSE_FAILURES.length + 1;
+const CAUSE_BASE_ERROR = CAUSE_LIFECYCLE.length, CAUSE_BASE_TIMEOUT = CAUSE_BASE_ERROR + CAUSE_FAILURES.length + 1,
+  CAUSE_BASE_LOST = CAUSE_BASE_TIMEOUT + CAUSE_REASONS.length + 1, CAUSE_BASE_CLOSE = CAUSE_BASE_LOST + CAUSE_REASONS.length + 1,
+  CAUSE_COUNT = CAUSE_BASE_CLOSE + (CAUSE_CLOSE_CODES.length + 1) * CLOSE_DETAILS;
+/** Words of the per-outage cause bitset (fixed: one bit per cause and level). */
+export const OUTAGE_CAUSE_WORDS = Math.ceil(CAUSE_COUNT * CAUSE_LEVELS.length / 32);
+/** The taxonomy slot of a retry line; total (every input maps into [0, CAUSE_COUNT x levels)). */
+export function outageCause(event: string, detail: Partial<ClientConnectionDiagnostic>, level: string): number {
+  let cause: number;
+  if (event === 'client_socket_error') cause = CAUSE_BASE_ERROR + slot(CAUSE_FAILURES, detail.failureCategory);
+  else if (event === 'client_timeout') cause = CAUSE_BASE_TIMEOUT + slot(CAUSE_REASONS, detail.reason);
+  else if (event === 'client_connection_lost') cause = CAUSE_BASE_LOST + slot(CAUSE_REASONS, detail.reason);
+  else if (event === 'client_close') cause = CAUSE_BASE_CLOSE + slot(CAUSE_CLOSE_CODES, detail.code) * CLOSE_DETAILS
+    + (detail.failureCategory === undefined ? slot(CAUSE_CLOSE_REASONS, detail.reason) : CAUSE_CLOSE_REASONS.length + 1 + slot(CAUSE_FAILURES, detail.failureCategory));
+  else cause = Math.min(slot(CAUSE_LIFECYCLE, event), CAUSE_LIFECYCLE.length - 1);
+  return cause * CAUSE_LEVELS.length + Math.min(slot(CAUSE_LEVELS, level), CAUSE_LEVELS.length - 1);
+}
+/** Disconnect reasons that end an outage, with the summary outcome; retry-internal reasons (new_attempt, connection_lost) do not. */
+const TERMINAL_DISCONNECT: Record<string, string> = { cancel: 'cancelled', no_room: 'no_room', left: 'left', account_replaced: 'account_replaced', session_replaced: 'session_replaced', dispose: 'disposed' };
+const OUTAGE_INFO = new Set(['recovered', 'cancelled', 'disposed', 'left', 'no_room']);
+const RETRY_WARN = new Set(['client_timeout', 'client_connection_lost', 'client_socket_error', 'client_auth_unavailable', 'client_session_rejected']);
 let nextClientId = 0;
 export class RoomClient {
   readonly diagnosticId = ++nextClientId;
@@ -66,11 +118,40 @@ export class RoomClient {
     this.diagnostic('client_app_state', {appState: this.appState, readyState: this.socket?.readyState});
   }
   private contexts = new WeakMap<WebSocket, {generation: number; serverId?: string; connectionId?: string}>();
-  private diagnostic(event: string, detail: Partial<ClientConnectionDiagnostic> = {}) {
-    try { this.logger(logRecord({event, clientId: this.diagnosticId, generation: this.generation, ...(this.socket ? this.contexts.get(this.socket) : {}), ...detail})); }
+  /**
+   * Debug-level events are guarded at the call site (`if (this.debug)`) so nothing is built when they are off.
+   * Fields are fixed: no tokens, room codes, nicknames, cards or payloads.
+   */
+  private diagnostic(event: string, detail: Partial<ClientConnectionDiagnostic> = {}, level: LogLevel = RETRY_WARN.has(event) ? 'warn' : 'info') {
+    try {
+      const outage = this.outage;
+      if (outage && !this.debug && RETRY_EVENTS.has(event)) {
+        const routine = outage.attempts <= RETRY_LOGGED_FIRST || outage.attempts % RETRY_LOGGED_EVERY === 0;
+        if (detail.stale) { if (!routine) return; } // an earlier socket: read the attempt rule, change nothing
+        else {
+          // Normalized fields only (fixed taxonomy slot; never message text).
+          const bit = outageCause(event, detail, level), word = bit >>> 5, mask = 1 << (bit & 31);
+          const fresh = (outage.seen[word] & mask) === 0;
+          if (fresh) { outage.seen[word] |= mask; outage.causes++; }
+          if (!routine && !fresh) { outage.suppressed++; return; }
+        }
+      }
+      this.logger(logRecord({event, clientId: this.diagnosticId, generation: this.generation, ...(this.socket ? this.contexts.get(this.socket) : {}), ...detail}, level));
+    }
     catch { /* Logging must not affect reconnect or cleanup. */ }
   }
+  /** Current outage (fixed size: counters, a start time and the OUTAGE_CAUSE_WORDS cause bitset; cleared when it ends). */
+  private outage: { attempts: number; suppressed: number; startedAt: number; causes: number; seen: Uint32Array } | null = null;
+  /** Ends the current outage once (later calls do nothing); the state is cleared before the summary is written. */
+  private endOutage(outcome: string) {
+    const outage = this.outage;
+    if (!outage) return;
+    this.outage = null;
+    this.diagnostic('client_retry_summary', { attempts: outage.attempts, suppressed: outage.suppressed, durationMs: Date.now() - outage.startedAt, outcome,
+      causes: outage.causes }, OUTAGE_INFO.has(outcome) ? 'info' : 'warn');
+  }
   private logger: (entry: ClientConnectionDiagnostic) => void;
+  private debug: boolean;
   private storage?: SessionStore;
   private disposed = false;
   private commandSequence = 0;
@@ -276,14 +357,18 @@ export class RoomClient {
       const payload = ENTRY_TYPES.has(command.type) ? { ...command, reviewIndex: true } : command;
       socket.send(JSON.stringify(accessToken === undefined ? payload : {...payload, accessToken}));
       if (command.type === 'handReview') this.reviewSent.push(command);
-      if (command.type === 'ping') this.diagnostic('client_ping_sent', {pingId: command.id, tokenWaitMs, queueWaitMs});
-      else this.diagnostic('client_request_sent', {request: command.type, tokenWaitMs, queueWaitMs});
+      // Normal sends are debug; a send that waited for the token or the queue for a long time is logged anyway.
+      const slow = (tokenWaitMs ?? 0) + (queueWaitMs ?? 0) >= DIAGNOSTIC_SLOW_MS;
+      if (this.debug || slow) {
+        if (command.type === 'ping') this.diagnostic('client_ping_sent', {pingId: command.id, tokenWaitMs, queueWaitMs}, slow ? 'warn' : 'debug');
+        else this.diagnostic('client_request_sent', {request: command.type, tokenWaitMs, queueWaitMs}, slow ? 'warn' : 'debug');
+      }
     };
     if (!this.accessToken) { transmit(); return Promise.resolve(); }
     this.sendQueue = this.sendQueue.then(async () => {
       if (generation !== this.generation) return;
       const started = Date.now();
-      this.diagnostic('client_token_wait_started', {request: command.type, pingId: command.type === 'ping' ? command.id : undefined, queueWaitMs: started - queuedAt});
+      if (this.debug) this.diagnostic('client_token_wait_started', {request: command.type, pingId: command.type === 'ping' ? command.id : undefined, queueWaitMs: started - queuedAt}, 'debug');
       const accessToken = await this.accessToken!();
       transmit(accessToken, Date.now() - started, started - queuedAt);
     }).catch(() => {
@@ -313,8 +398,10 @@ export class RoomClient {
   private endpoint: string;
   private notify: (state: RoomState) => void;
 
-  constructor(endpoint: string, notify: (state: RoomState) => void, timing: ConnectionTiming = {}, storage?: SessionStore, logger: (entry: ClientConnectionDiagnostic) => void = entry => console.info(JSON.stringify(entry))) {
+  constructor(endpoint: string, notify: (state: RoomState) => void, timing: ConnectionTiming = {}, storage?: SessionStore,
+    logger: (entry: ClientConnectionDiagnostic) => void = entry => consoleFor((entry as { level?: unknown }).level)(JSON.stringify(entry)), debug = debugLog) {
     this.logger = logger;
+    this.debug = debug;
     this.storage = storage;
     this.timing = { heartbeatMs: timing.heartbeatMs ?? 5000, heartbeatTimeoutMs: timing.heartbeatTimeoutMs ?? 15000, retryMs: timing.retryMs ?? 1000, retryWindowMs: timing.retryWindowMs ?? 300_000, commandTimeoutMs: timing.commandTimeoutMs ?? 8000 };
     this.endpoint = endpoint;
@@ -351,6 +438,9 @@ export class RoomClient {
     this.notify(this.state);
   }
   private disconnect(reason = 'reset') {
+    // A terminal disconnect ends the outage before its cleanup line, so that line and the summary are written in full.
+    const terminal = TERMINAL_DISCONNECT[reason];
+    if (terminal) this.endOutage(terminal);
     if (this.socket) this.diagnostic('client_cleanup', {reason});
     this.generation++;
     this.dropReviewRequests(); // a lost connection takes its unanswered review requests with it
@@ -441,7 +531,7 @@ export class RoomClient {
     }
     this.pendingPing = ++this.pingSequence;
     this.pingQueuedAt = Date.now(); this.pingSentAt = null;
-    this.diagnostic('client_ping_queued', {pingId: this.pendingPing});
+    if (this.debug) this.diagnostic('client_ping_queued', {pingId: this.pendingPing}, 'debug');
     try { this.send(this.socket,{ type: 'ping', id: this.pendingPing }); }
     catch { this.connectionLost('send_failed'); }
   }
@@ -454,6 +544,7 @@ export class RoomClient {
       if (!/^wss?:\/\//.test(this.endpoint)) throw new Error('Invalid WebSocket URL');
       socket = new WebSocket(this.endpoint);
     } catch {
+      this.endOutage('connect_failed');
       this.remember(null);
       this.update({ status: 'error', error: '서버 주소가 올바르지 않아요. 실행 설정을 확인해 주세요.' });
       return;
@@ -499,12 +590,14 @@ export class RoomClient {
         this.finishSettings();
       } else if (message.type === 'pong' && joined) {
         if (message.id === this.pendingPing) {
-          this.diagnostic('client_pong', {pingId: message.id, pingSentAgeMs: this.pingSentAt === null ? undefined : Date.now() - this.pingSentAt});
+          const pingSentAgeMs = this.pingSentAt === null ? undefined : Date.now() - this.pingSentAt;
+          if (this.debug || (pingSentAgeMs ?? 0) >= DIAGNOSTIC_SLOW_MS) this.diagnostic('client_pong', {pingId: message.id, pingSentAgeMs}, (pingSentAgeMs ?? 0) >= DIAGNOSTIC_SLOW_MS ? 'warn' : 'debug');
           this.lastPong = Date.now(); this.pendingPing = null; this.pingQueuedAt = null; this.pingSentAt = null;
         }
       } else if (message.type === 'joined') {
         this.diagnostic('client_joined');
-        gameTiming.roomReceived('joined', message.room.holdem, receivedAt, String(event.data).length, parsedAt - receivedAt);
+        this.endOutage('recovered');
+        if (gameTiming.enabled) gameTiming.roomReceived('joined', message.room.holdem, receivedAt, String(event.data).length, parsedAt - receivedAt);
         clearTimeout(this.timeout);
         joined = true;
         this.lastPong = Date.now();
@@ -514,7 +607,8 @@ export class RoomClient {
           const now = performance.now();
           const timerLagMs = Math.max(0, Math.round(now - this.heartbeatDue));
           this.heartbeatDue = now + this.timing.heartbeatMs;
-          this.diagnostic('client_heartbeat_tick', {timerLagMs, appState: this.appState, readyState: this.socket?.readyState});
+          // A late timer (background, throttled tab, busy device) is logged; an on-time tick is debug.
+          if (this.debug || timerLagMs >= DIAGNOSTIC_SLOW_MS) this.diagnostic('client_heartbeat_tick', {timerLagMs, appState: this.appState, readyState: this.socket?.readyState}, timerLagMs >= DIAGNOSTIC_SLOW_MS ? 'warn' : 'debug');
           this.checkConnection();
         }, this.timing.heartbeatMs);
         this.retryUntil = 0;
@@ -525,7 +619,7 @@ export class RoomClient {
         this.socialFor(message.room, true);
       } else if (message.type === 'room' && joined) {
         if ((message.room.settingsRevision ?? 0) < (this.state.room?.settingsRevision ?? 0)) return;
-        gameTiming.roomReceived('room', message.room.holdem, receivedAt, String(event.data).length, parsedAt - receivedAt);
+        if (gameTiming.enabled) gameTiming.roomReceived('room', message.room.holdem, receivedAt, String(event.data).length, parsedAt - receivedAt);
         this.update({ room: message.room });
         this.reviewsFor(message.room, false);
         this.socialFor(message.room, false);
@@ -585,6 +679,7 @@ export class RoomClient {
         if (message.recoverable && joined) { this.leaving = false; clearTimeout(this.leaveTimer); this.update({ error: message.message }); return; }
         if (message.code === 'ALREADY_JOINED' && this.accessToken) { this.connect(this.currentRoomRequest()); return; }
         if ((this.session || this.accessToken) && (message.code === 'AUTH_UNAVAILABLE' || message.code === 'RATE_LIMITED' || message.code === 'SERVER_FULL')) { this.connectionLost('server_retryable_error'); return; }
+        this.endOutage(message.code === 'AUTH_REQUIRED' ? 'auth_required' : message.code === 'SESSION_EXPIRED' ? 'session_expired' : 'rejected');
         this.disconnect();
         if (message.code === 'AUTH_REQUIRED' || message.code === 'SESSION_EXPIRED') {
           if (message.code === 'AUTH_REQUIRED') this.replaced = true;
@@ -612,6 +707,8 @@ export class RoomClient {
   }
 
   private connectionLost(reason = 'retry_requested') {
+    if (this.outage) this.outage.attempts++;
+    else this.outage = { attempts: 1, suppressed: 0, startedAt: Date.now(), causes: 0, seen: new Uint32Array(OUTAGE_CAUSE_WORDS) };
     this.diagnostic('client_connection_lost', {
       reason, readyState: this.socket?.readyState, pongAgeMs: Date.now() - this.lastPong,
       pingId: this.pendingPing ?? undefined,
@@ -620,11 +717,13 @@ export class RoomClient {
     });
     this.disconnect('connection_lost');
     if (!this.session && !this.accessToken) {
+      this.endOutage('gave_up');
       this.update({ status: 'error', error: '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.' });
       return;
     }
     if (!this.retryUntil) this.retryUntil = Date.now() + this.timing.retryWindowMs;
     if (Date.now() >= this.retryUntil) {
+      this.endOutage('gave_up');
       this.update({ status: 'disconnected', error: '연결을 복구하지 못했어요. 연결 재시도를 눌러 주세요.' });
       return;
     }

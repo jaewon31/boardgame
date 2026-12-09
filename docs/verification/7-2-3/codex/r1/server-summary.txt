@@ -1,0 +1,10 @@
+| scene | version | n | lines/min | KB/min | CPU % | ELU % | loop mean/p99/max ms | actions/min | hands/min | lines/action | lines/hand | top events (lines/min) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| game6-active | before | 2 | 900 | 290.9 | 0.90 | 0.86 | 15.5/16.2/18.6 | 165 | 6.0 | 5.45 | 150.0 | ws_message_enqueued 237, ws_request_started 237, ws_auth_completed 237, ws_app_ping_received 72, ws_app_pong_sent 72 |
+| game6-active | after | 2 | 9 | 1.9 | 1.76 | 0.81 | 15.5/16.3/17.6 | 165 | 6.0 | 0.05 | 1.5 | chip_audit 6, server_event_loop 3 |
+| game10-active | before | 2 | 1197 | 386.6 | 1.49 | 1.11 | 15.5/16.2/20.9 | 177 | 3.0 | 6.76 | 399.0 | ws_message_enqueued 297, ws_request_started 297, ws_auth_completed 297, ws_app_ping_received 120, ws_app_pong_sent 120 |
+| game10-active | after | 2 | 6 | 1.3 | 1.29 | 1.04 | 15.5/16.3/18.4 | 177 | 3.0 | 0.03 | 2.0 | chip_audit 3, server_event_loop 3 |
+| multiroom | before | 2 | 4461 | 1442.2 | 3.12 | 3.22 | 15.5/16.3/18.4 | 813 | 39.0 | 5.49 | 114.4 | ws_message_enqueued 1173, ws_request_started 1173, ws_auth_completed 1173, ws_app_ping_received 360, ws_app_pong_sent 360 |
+| multiroom | after | 2 | 42 | 9.2 | 3.43 | 3.15 | 15.5/16.4/19.0 | 815 | 39.0 | 0.05 | 1.1 | chip_audit 39, server_event_loop 3 |
+| reconnect6 | before | 2 | 914 | 292.9 | 0.98 | 0.94 | 15.5/16.2/17.4 | 164 | 6.0 | 5.59 | 152.3 | ws_message_enqueued 236, ws_request_started 236, ws_auth_completed 236, ws_app_ping_received 69, ws_app_pong_sent 69 |
+| reconnect6 | after | 2 | 33 | 8.0 | 1.13 | 0.93 | 15.5/16.2/17.5 | 165 | 6.0 | 0.20 | 5.5 | chip_audit 6, seat_hold 6, server_event_loop 3, ws_close 3, ws_cleanup 3 |

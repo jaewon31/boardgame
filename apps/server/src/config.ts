@@ -24,5 +24,7 @@ export function serverConfig(env: NodeJS.ProcessEnv) {
     gameTimingLog:env.GAME_TIMING_LOG==='1',
     // Seat/reconnect/rebuy/chip-audit events: low volume (rate-limited per room), on unless SEAT_EVENT_LOG=0.
     seatEventLog:env.SEAT_EVENT_LOG!=='0',
+    // 7-2-3: detailed connection diagnostics (per-request/heartbeat ws_* lines). Off unless DEBUG_LOG=1.
+    debugLog:env.DEBUG_LOG==='1',
   };
 }

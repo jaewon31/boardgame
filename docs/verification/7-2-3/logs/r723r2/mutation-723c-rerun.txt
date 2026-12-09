@@ -1,0 +1,6 @@
+C1-terminal-reset-removed          DETECTED pass=20 fail=13 ✖ C01 terminal cancel: one summary, right outcome and duration, no later retries (3.6015ms)
+C1b-rejection-reset-removed        DETECTED pass=29 fail=4 ✖ C01 terminal AUTH_REQUIRED: one summary, right outcome and duration, no later retries (0.8342ms)
+C2-new-cause-exception-removed     DETECTED pass=25 fail=8 ✖ C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10 (0.7073ms)
+C3-previous-counters-reused        DETECTED pass=15 fail=18 ✖ C01 terminal cancel: one summary, right outcome and duration, no later retries (4.0107ms)
+C4-stale-socket-ends-new-outage    DETECTED pass=31 fail=2 ✖ C01 race: a stale socket (before cancel / before refresh) cannot start, count or end an outage (1.0246ms)
+detected 5/5

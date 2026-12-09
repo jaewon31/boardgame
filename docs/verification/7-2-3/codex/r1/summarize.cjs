@@ -1,0 +1,6 @@
+const fs=require('node:fs'),path=require('node:path');
+const dir=path.join(__dirname,'after/.qa-web/logs-723');
+const rows=[];for(const file of fs.readdirSync(dir).filter(x=>/^client-codex-.*\.json$/.test(x))){const j=JSON.parse(fs.readFileSync(path.join(dir,file)));for(const r of j.runs)rows.push({label:j.label,scenario:r.scenario,seconds:r.seconds,calls:r.logs.calls,characters:r.logs.chars,callsPerMinute:r.logs.calls*60/r.seconds,scriptMs:r.scriptMs,cpuPercent:r.cpuPercent,acceptedActions:r.acceptedActions,completedHands:r.completedHands,restoreCalls:r.logs.byEvent.client_board_restore??0,pageErrors:r.pageErrors,events:r.logs.byEvent,source:file});}
+const server=JSON.parse(fs.readFileSync(path.join(dir,fs.readdirSync(dir).find(x=>/^server-codex-independent-/.test(x)))));
+fs.writeFileSync(path.join(__dirname,'performance-summary.json'),JSON.stringify({client:rows,server:server.runs.map(r=>({version:r.version,scene:r.scene,seconds:r.seconds,lines:r.log.lines,bytes:r.log.bytes,cpuPercent:r.cpuPercent,acceptedActions:r.acceptedActions,completedHands:r.completedHands,perMinute:r.perMinute,perAction:r.perAction}))},null,2));
+console.log(JSON.stringify(rows.map(({events,...r})=>r),null,2));

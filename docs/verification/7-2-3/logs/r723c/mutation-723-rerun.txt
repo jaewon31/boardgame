@@ -1,0 +1,13 @@
+M1-level-check-removed             DETECTED pass=13 fail=1 ✖ server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept (347.3651ms)
+M2-client-level-check-removed      DETECTED pass=13 fail=1 ✖ client default: on-time heartbeat, ping, pong and sends are not logged (nothing built); late ones are (warn) (5.3803ms)
+M3-disabled-serialization-server   DETECTED pass=13 fail=1 ✖ server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept (341.9097ms)
+M4-disabled-serialization-audio    DETECTED pass=13 fail=1 ✖ audio trace: per-cue lines only with debug; a playback error is always one warn (0.5995ms)
+M5-outage-suppression-removed      DETECTED pass=13 fail=1 ✖ client outage: attempts 1-3 and every 10th logged in full, the rest counted; one summary when it ends (1.6254ms)
+M6-restore-dedupe-removed          DETECTED pass=13 fail=1 ✖ client_board_restore: an identical repeated restore is reported once; the restore itself always runs (0.8351ms)
+M7-transport-timeout-log-removed   DETECTED pass=15 fail=2 ✖ Railway default stdout has a display body and correlates wire IDs, auth timing and heartbeat termination (153.3075ms)
+M8-room-error-log-removed          DETECTED pass=16 fail=2 ✖ a legacy balance above the table limit is never cut: starts are refused with the real reason, without retry loops (471.6576ms)
+M9-rate-limit-not-warn             DETECTED pass=13 fail=1 ✖ server default: a slow auth and rate-limit violations are still logged (warn) (1571.4612ms)
+M10-fake-secret-server             DETECTED pass=13 fail=1 ✖ server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept (339.646ms)
+M11-fake-secret-client             DETECTED pass=13 fail=1 ✖ client default: on-time heartbeat, ping, pong and sends are not logged (nothing built); late ones are (warn) (5.4722ms)
+M12-logger-failure-propagates      DETECTED pass=13 fail=1 ✖ client: a throwing logger never stops reconnecting (0.3563ms)
+detected 12/12
