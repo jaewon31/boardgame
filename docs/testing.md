@@ -1508,3 +1508,5 @@ R722-02는 "사전 준비 개선 + 잔존 위험 승인"이며 모든 플랫폼�
 | Codex 최종 | unmount 후 | 플레이어 live 0·interval/timeout 0·rAF 0 |
 
 Codex는 서버 514·모바일 225·결함 23종·전체 ABBA·로딩 모형 전체·E2E·export를 최종 라운드에서 재실행하지 않고 해당 구현의 해시 동일성을 확인해 이전 결과를 재사용했다. Claude 측정 비교표는 [compare.md](verification/7-2-2/compare.md)(장면별 2회, 1차 구현 기준)이며 Codex ABBA(15초 구간)와 측정 조건이 달라 합치지 않는다.
+
+**CI(커밋 후, 2026-12-09):** GitHub Actions(`79249e0`): Check project PASS(run 48195322229 — TypeScript·서버 514/514·모바일 225/225·Expo export(dist·dist-web)·Pages 릴리스 검증) · Verify server image PASS(run 48195323115). 실제 배포 미발생(Railway 운영·테스트 저장소 트리거 0·마지막 배포 변화 없음, Cloudflare Pages는 Preview 기록 Idle·빌드 미실행, Production `deploy/web-staging` `e230511` 유지).
