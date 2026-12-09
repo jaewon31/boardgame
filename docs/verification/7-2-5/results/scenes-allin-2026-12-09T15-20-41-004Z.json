@@ -1,0 +1,5252 @@
+{
+ "kind": "scenes",
+ "label": "allin",
+ "node": "v24.19.0",
+ "platform": "win32 x64",
+ "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+ "cpus": 24,
+ "ramGB": 34,
+ "startedAt": "2026-12-09T15:20:41.005Z",
+ "runs": [
+  {
+   "scene": "st10allin",
+   "sample": 1,
+   "desc": "1 room x 10, everyone all-in preflop, busted players rebuy 100..1000 (uneven stacks -> side pots), every 3rd hand royal board (all split)",
+   "timing": {
+    "turnMs": 20000,
+    "nextHandMs": 2500,
+    "runoutMs": 400
+   },
+   "tick": null,
+   "botDelayMs": 120,
+   "rooms": 1,
+   "seatedPerRoom": 10,
+   "warmedHands": [
+    10
+   ],
+   "lockStepAligned": null,
+   "seconds": 150.238,
+   "progress": {
+    "completedHands": 27,
+    "actsSentByBots": 253,
+    "rejectedByServer": 0
+   },
+   "clientLatencyMs": {
+    "normal": {
+     "n": 253,
+     "mean": 6.189,
+     "p50": 6.27,
+     "p95": 8.039,
+     "p99": 9.137,
+     "max": 10.097,
+     "sum": 1565.919
+    },
+    "settle": {
+     "n": 0
+    }
+   },
+   "clientErrors": {},
+   "rateLimitedBots": [],
+   "parentLoopP99Ms": 16.343,
+   "childStdoutLines": 429,
+   "chipAuditErrorLines": 0,
+   "childStderr": [],
+   "server": {
+    "wallMs": 150239.424,
+    "cpuPercent": 1.956,
+    "loopDelayMs": {
+     "p50": 15.401,
+     "p95": 16.13,
+     "p99": 20.939,
+     "max": 33.178
+    },
+    "rssMaxMB": 124.805,
+    "heapUsedMaxMB": 33.313,
+    "fatal": 0,
+    "ops": {
+     "act": {
+      "n": 253,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 253,
+       "mean": 154708.174,
+       "p50": 152185,
+       "p95": 167511,
+       "p99": 171309,
+       "max": 171751,
+       "sum": 39141168
+      },
+      "segments": {
+       "gameState": {
+        "n": 253,
+        "mean": 1.224,
+        "p50": 1.27,
+        "p95": 1.692,
+        "p99": 2.172,
+        "max": 2.839,
+        "sum": 309.576
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 253,
+        "mean": 0.107,
+        "p50": 0.1,
+        "p95": 0.179,
+        "p99": 0.307,
+        "max": 1.091,
+        "sum": 27.1
+       },
+       "settlementCompute": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 253,
+        "mean": 0.029,
+        "p50": 0.025,
+        "p95": 0.053,
+        "p99": 0.09,
+        "max": 0.211,
+        "sum": 7.396
+       },
+       "reviewSave": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 253,
+        "mean": 0.039,
+        "p50": 0.036,
+        "p95": 0.069,
+        "p99": 0.104,
+        "max": 0.144,
+        "sum": 9.886
+       },
+       "save1:build": {
+        "n": 253,
+        "mean": 0.079,
+        "p50": 0.069,
+        "p95": 0.138,
+        "p99": 0.228,
+        "max": 1.385,
+        "sum": 20.024
+       },
+       "save1:stringify": {
+        "n": 253,
+        "mean": 0.653,
+        "p50": 0.621,
+        "p95": 1.144,
+        "p99": 2.293,
+        "max": 2.906,
+        "sum": 165.331
+       },
+       "save1:sqlite": {
+        "n": 253,
+        "mean": 2.997,
+        "p50": 3.002,
+        "p95": 3.91,
+        "p99": 4.556,
+        "max": 5.248,
+        "sum": 758.154
+       },
+       "save2:build": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 253,
+        "mean": 1.043,
+        "p50": 0.914,
+        "p95": 1.638,
+        "p99": 1.745,
+        "max": 2.049,
+        "sum": 263.819
+       },
+       "total": {
+        "n": 253,
+        "mean": 6.19,
+        "p50": 6.305,
+        "p95": 7.915,
+        "p99": 8.653,
+        "max": 9.694,
+        "sum": 1566.132
+       }
+      }
+     },
+     "runout_step": {
+      "n": 81,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 81,
+       "mean": 155977.086,
+       "p50": 153661,
+       "p95": 168720,
+       "p99": 172633,
+       "max": 172633,
+       "sum": 12634144
+      },
+      "segments": {
+       "gameState": {
+        "n": 81,
+        "mean": 1.409,
+        "p50": 1.43,
+        "p95": 1.883,
+        "p99": 3.636,
+        "max": 3.636,
+        "sum": 114.136
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 81,
+        "mean": 0.142,
+        "p50": 0.131,
+        "p95": 0.234,
+        "p99": 0.366,
+        "max": 0.366,
+        "sum": 11.476
+       },
+       "settlementCompute": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 81,
+        "mean": 0.102,
+        "p50": 0.036,
+        "p95": 0.3,
+        "p99": 0.672,
+        "max": 0.672,
+        "sum": 8.246
+       },
+       "reviewSave": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 81,
+        "mean": 0.04,
+        "p50": 0.041,
+        "p95": 0.057,
+        "p99": 0.09,
+        "max": 0.09,
+        "sum": 3.22
+       },
+       "save1:build": {
+        "n": 81,
+        "mean": 0.093,
+        "p50": 0.087,
+        "p95": 0.218,
+        "p99": 0.258,
+        "max": 0.258,
+        "sum": 7.56
+       },
+       "save1:stringify": {
+        "n": 81,
+        "mean": 0.671,
+        "p50": 0.661,
+        "p95": 0.988,
+        "p99": 2.944,
+        "max": 2.944,
+        "sum": 54.373
+       },
+       "save1:sqlite": {
+        "n": 81,
+        "mean": 3.136,
+        "p50": 3.304,
+        "p95": 3.935,
+        "p99": 4.091,
+        "max": 4.091,
+        "sum": 253.99
+       },
+       "save2:build": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 81,
+        "mean": 1.326,
+        "p50": 1.295,
+        "p95": 1.971,
+        "p99": 2.09,
+        "max": 2.09,
+        "sum": 107.372
+       },
+       "total": {
+        "n": 81,
+        "mean": 6.946,
+        "p50": 7.343,
+        "p95": 8.69,
+        "p99": 9.487,
+        "max": 9.487,
+        "sum": 562.618
+       }
+      }
+     },
+     "revealRiver": {
+      "n": 27,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 156061.889,
+       "p50": 153760,
+       "p95": 168819,
+       "p99": 172656,
+       "max": 172656,
+       "sum": 4213671
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.297,
+        "p50": 1.425,
+        "p95": 1.768,
+        "p99": 1.965,
+        "max": 1.965,
+        "sum": 35.028
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0.123,
+        "p50": 0.125,
+        "p95": 0.212,
+        "p99": 0.252,
+        "max": 0.252,
+        "sum": 3.32
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0.023,
+        "p50": 0.024,
+        "p95": 0.032,
+        "p99": 0.039,
+        "max": 0.039,
+        "sum": 0.619
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.046,
+        "p50": 0.044,
+        "p95": 0.094,
+        "p99": 0.095,
+        "max": 0.095,
+        "sum": 1.245
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.086,
+        "p50": 0.083,
+        "p95": 0.15,
+        "p99": 0.193,
+        "max": 0.193,
+        "sum": 2.327
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.695,
+        "p50": 0.609,
+        "p95": 0.883,
+        "p99": 2.888,
+        "max": 2.888,
+        "sum": 18.772
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 2.729,
+        "p50": 2.592,
+        "p95": 3.88,
+        "p99": 4.12,
+        "max": 4.12,
+        "sum": 73.687
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.285,
+        "p50": 1.08,
+        "p95": 2.23,
+        "p99": 2.733,
+        "max": 2.733,
+        "sum": 34.687
+       },
+       "total": {
+        "n": 27,
+        "mean": 6.305,
+        "p50": 6.213,
+        "p95": 9.131,
+        "p99": 9.281,
+        "max": 9.281,
+        "sum": 170.242
+       }
+      }
+     },
+     "runout_step:settle_showdown": {
+      "n": 27,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "review_events": 1,
+       "checkpoint_for_save": 2
+      },
+      "savesPerOp": 2,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 9.37,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 156113.444,
+       "p50": 153811,
+       "p95": 168871,
+       "p99": 172708,
+       "max": 172708,
+       "sum": 4215063
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.386,
+        "p50": 1.467,
+        "p95": 1.7,
+        "p99": 1.925,
+        "max": 1.925,
+        "sum": 37.413
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0.148,
+        "p50": 0.133,
+        "p95": 0.232,
+        "p99": 0.272,
+        "max": 0.272,
+        "sum": 4.008
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0.616,
+        "p50": 0.645,
+        "p95": 0.963,
+        "p99": 1.047,
+        "max": 1.047,
+        "sum": 16.629
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0.022,
+        "p50": 0.016,
+        "p95": 0.055,
+        "p99": 0.152,
+        "max": 0.152,
+        "sum": 0.599
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0.122,
+        "p50": 0.12,
+        "p95": 0.173,
+        "p99": 0.219,
+        "max": 0.219,
+        "sum": 3.307
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.174,
+        "p50": 0.174,
+        "p95": 0.255,
+        "p99": 0.291,
+        "max": 0.291,
+        "sum": 4.686
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.102,
+        "p50": 0.099,
+        "p95": 0.169,
+        "p99": 0.179,
+        "max": 0.179,
+        "sum": 2.747
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.636,
+        "p50": 0.677,
+        "p95": 0.947,
+        "p99": 1.067,
+        "max": 1.067,
+        "sum": 17.177
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 3.138,
+        "p50": 3.115,
+        "p95": 3.709,
+        "p99": 3.93,
+        "max": 3.93,
+        "sum": 84.717
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0.075,
+        "p50": 0.067,
+        "p95": 0.106,
+        "p99": 0.133,
+        "max": 0.133,
+        "sum": 2.018
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0.457,
+        "p50": 0.385,
+        "p95": 0.647,
+        "p99": 1.089,
+        "max": 1.089,
+        "sum": 12.336
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 1.656,
+        "p50": 1.689,
+        "p95": 1.979,
+        "p99": 2.263,
+        "max": 2.263,
+        "sum": 44.715
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0.21,
+        "p50": 0.189,
+        "p95": 0.338,
+        "p99": 0.363,
+        "max": 0.363,
+        "sum": 5.679
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0.023,
+        "p50": 0.019,
+        "p95": 0.045,
+        "p99": 0.046,
+        "max": 0.046,
+        "sum": 0.614
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 2.595,
+        "p50": 2.275,
+        "p95": 3.173,
+        "p99": 8.622,
+        "max": 8.622,
+        "sum": 70.062
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0.001,
+        "p50": 0.001,
+        "p95": 0.002,
+        "p99": 0.002,
+        "max": 0.002,
+        "sum": 0.034
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.209,
+        "p50": 1.027,
+        "p95": 2.034,
+        "p99": 2.788,
+        "max": 2.788,
+        "sum": 32.655
+       },
+       "total": {
+        "n": 27,
+        "mean": 12.578,
+        "p50": 12.395,
+        "p95": 15.374,
+        "p99": 16.847,
+        "max": 16.847,
+        "sum": 339.614
+       }
+      },
+      "settle": {
+       "n": 27,
+       "potsPerHand": {
+        "n": 27,
+        "mean": 8.37,
+        "p50": 9,
+        "p95": 9,
+        "p99": 9,
+        "max": 9,
+        "sum": 226
+       },
+       "handsWithSidePots": 27,
+       "handsWithSplitPot": 8,
+       "refunds": 24,
+       "allInPlayers": {
+        "n": 27,
+        "mean": 9.259,
+        "p50": 9,
+        "p95": 10,
+        "p99": 10,
+        "max": 10,
+        "sum": 250
+       },
+       "maxStack": 114180,
+       "potTotalMax": 52441
+      }
+     },
+     "next_hand": {
+      "n": 27,
+      "clonesPerOp": {
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 0,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 158078.556,
+       "p50": 155614,
+       "p95": 170006,
+       "p99": 176089,
+       "max": 176089,
+       "sum": 4268121
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.552,
+        "p50": 1.564,
+        "p95": 2.324,
+        "p99": 2.746,
+        "max": 2.746,
+        "sum": 41.916
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.252,
+        "p50": 0.251,
+        "p95": 0.397,
+        "p99": 0.407,
+        "max": 0.407,
+        "sum": 6.812
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.076,
+        "p50": 0.078,
+        "p95": 0.12,
+        "p99": 0.121,
+        "max": 0.121,
+        "sum": 2.06
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.612,
+        "p50": 0.637,
+        "p95": 0.788,
+        "p99": 1.145,
+        "max": 1.145,
+        "sum": 16.532
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 3.343,
+        "p50": 3.335,
+        "p95": 4.118,
+        "p99": 4.196,
+        "max": 4.196,
+        "sum": 90.268
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.033,
+        "p50": 0.911,
+        "p95": 1.589,
+        "p99": 1.71,
+        "max": 1.71,
+        "sum": 27.883
+       },
+       "total": {
+        "n": 27,
+        "mean": 6.883,
+        "p50": 7.039,
+        "p95": 8.32,
+        "p99": 8.628,
+        "max": 8.628,
+        "sum": 185.839
+       }
+      }
+     }
+    },
+    "wait": {
+     "normal": {
+      "serverWindow": {
+       "n": 253,
+       "mean": 5.867,
+       "p50": 5.928,
+       "p95": 7.669,
+       "p99": 8.69,
+       "max": 9.752,
+       "sum": 1484.334
+      },
+      "beforeStart": {
+       "n": 253,
+       "mean": 0.105,
+       "p50": 0.098,
+       "p95": 0.163,
+       "p99": 0.211,
+       "max": 0.22,
+       "sum": 26.488
+      },
+      "otherOps": {
+       "n": 253,
+       "mean": 0,
+       "p50": 0,
+       "p95": 0,
+       "p99": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "otherSettleOps": {
+       "n": 253,
+       "mean": 0,
+       "p50": 0,
+       "p95": 0,
+       "p99": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "settle": {
+      "serverWindow": {
+       "n": 0
+      },
+      "beforeStart": {
+       "n": 0
+      },
+      "otherOps": {
+       "n": 0
+      },
+      "otherSettleOps": {
+       "n": 0
+      }
+     }
+    },
+    "concentration": {
+     "settlements": 27,
+     "otherRoomSettlesWithin500msBefore": {
+      "n": 27,
+      "mean": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "sum": 0
+     },
+     "histogram": {
+      "0": 27
+     }
+    },
+    "clones": {
+     "checkpoint_for_gameState": {
+      "n": 415,
+      "perSec": 2.762,
+      "msTotal": 48.548,
+      "msMean": 0.117,
+      "bytesSampled": {
+       "n": 53,
+       "mean": 4227.491,
+       "p50": 4257,
+       "p95": 5984,
+       "p99": 6511,
+       "max": 6511,
+       "sum": 224057
+      }
+     },
+     "atomic_snapshot": {
+      "n": 388,
+      "perSec": 2.583,
+      "msTotal": 30.745,
+      "msMean": 0.079,
+      "bytesSampled": {
+       "n": 49,
+       "mean": 4090.306,
+       "p50": 4023,
+       "p95": 5593,
+       "p99": 5607,
+       "max": 5607,
+       "sum": 200425
+      }
+     },
+     "checkpoint_for_save": {
+      "n": 703,
+      "perSec": 4.679,
+      "msTotal": 53.615,
+      "msMean": 0.076,
+      "bytesSampled": {
+       "n": 86,
+       "mean": 4919.477,
+       "p50": 5411,
+       "p95": 6511,
+       "p99": 6649,
+       "max": 6649,
+       "sum": 423075
+      }
+     },
+     "review_events": {
+      "n": 27,
+      "perSec": 0.18,
+      "msTotal": 1.274,
+      "msMean": 0.047,
+      "bytesSampled": {
+       "n": 4,
+       "mean": 2567.75,
+       "p50": 2566,
+       "p95": 2791,
+       "p99": 2791,
+       "max": 2791,
+       "sum": 10271
+      }
+     }
+    },
+    "chipTotal": {
+     "n": 776,
+     "msTotal": 1.257,
+     "msMean": 0.002
+    },
+    "viewFor": {
+     "broadcast": {
+      "n": 4150,
+      "msTotal": 58.021,
+      "msMean": 0.014
+     },
+     "review": {
+      "n": 27,
+      "msTotal": 0.98,
+      "msMean": 0.036
+     },
+     "result_build": {
+      "n": 280,
+      "msTotal": 3.807,
+      "msMean": 0.014
+     },
+     "outside_operation": {
+      "n": 2610,
+      "msTotal": 41.762,
+      "msMean": 0.016
+     }
+    },
+    "jsonParse": {
+     "n": 1682,
+     "msTotal": 8.149,
+     "note": "all JSON.parse in the server process (mostly incoming client frames); the gameState comparison parse runs only after a failed operation"
+    },
+    "stringify": {
+     "calls": {
+      "gameState": 415,
+      "checkpoint": 703,
+      "msg:room": 6760,
+      "other": 10,
+      "msg:pong": 300
+     },
+     "msTotal": {
+      "gameState": 480.923,
+      "checkpoint": 465.404,
+      "msg:room": 290.269,
+      "other": 0.075,
+      "msg:pong": 0.739
+     }
+    },
+    "saves": {
+     "n": 703,
+     "totalMs": {
+      "n": 703,
+      "mean": 3.577,
+      "p50": 3.612,
+      "p95": 5.266,
+      "p99": 5.94,
+      "max": 10.577,
+      "sum": 2514.551
+     },
+     "buildMs": {
+      "n": 703,
+      "mean": 0.097,
+      "p50": 0.077,
+      "p95": 0.218,
+      "p99": 0.265,
+      "max": 1.385,
+      "sum": 68.137
+     },
+     "stringifyMs": {
+      "n": 703,
+      "mean": 0.662,
+      "p50": 0.621,
+      "p95": 1.158,
+      "p99": 2.152,
+      "max": 2.944,
+      "sum": 465.404
+     },
+     "sqliteMs": {
+      "n": 703,
+      "mean": 2.818,
+      "p50": 2.843,
+      "p95": 4.058,
+      "p99": 4.539,
+      "max": 9.125,
+      "sum": 1981.01
+     }
+    },
+    "statsTxMs": {
+     "n": 27,
+     "mean": 2.595,
+     "p50": 2.275,
+     "p95": 3.173,
+     "p99": 8.622,
+     "max": 8.622,
+     "sum": 70.062
+    },
+    "acts": {
+     "n": 253,
+     "rejected": 0
+    },
+    "gc": {
+     "n": 109,
+     "ms": 85.085
+    },
+    "gameStateByReviews": {
+     "0": {
+      "n": 16,
+      "bytesMean": 10212,
+      "msMean": 0.227,
+      "playersMean": 10
+     },
+     "1": {
+      "n": 13,
+      "bytesMean": 21075,
+      "msMean": 0.214,
+      "playersMean": 10
+     },
+     "2": {
+      "n": 16,
+      "bytesMean": 32284,
+      "msMean": 0.327,
+      "playersMean": 10
+     },
+     "3": {
+      "n": 16,
+      "bytesMean": 49627,
+      "msMean": 0.485,
+      "playersMean": 10
+     },
+     "4": {
+      "n": 15,
+      "bytesMean": 63600,
+      "msMean": 0.545,
+      "playersMean": 10
+     },
+     "5": {
+      "n": 15,
+      "bytesMean": 76580,
+      "msMean": 0.874,
+      "playersMean": 10
+     },
+     "6": {
+      "n": 15,
+      "bytesMean": 89603,
+      "msMean": 0.887,
+      "playersMean": 10
+     },
+     "7": {
+      "n": 14,
+      "bytesMean": 102153,
+      "msMean": 1.054,
+      "playersMean": 10
+     },
+     "8": {
+      "n": 16,
+      "bytesMean": 114081,
+      "msMean": 0.994,
+      "playersMean": 10
+     },
+     "9": {
+      "n": 16,
+      "bytesMean": 131633,
+      "msMean": 0.875,
+      "playersMean": 10
+     },
+     "10": {
+      "n": 421,
+      "bytesMean": 155200,
+      "msMean": 1.294,
+      "playersMean": 10
+     }
+    }
+   },
+   "assertions": {
+    "settlementsMeasured": 27,
+    "actsAccepted": 253,
+    "fatal": 0,
+    "ok": true
+   }
+  },
+  {
+   "scene": "st10allinbig",
+   "sample": 1,
+   "desc": "as st10allin with startingChips 1,000,000, maxRebuy 1,000,000,000, rebuys 1e8..1e9 (large chip counts, totals ~5e9)",
+   "timing": {
+    "turnMs": 20000,
+    "nextHandMs": 2500,
+    "runoutMs": 400
+   },
+   "tick": null,
+   "botDelayMs": 120,
+   "rooms": 1,
+   "seatedPerRoom": 10,
+   "warmedHands": [
+    10
+   ],
+   "lockStepAligned": null,
+   "seconds": 150.003,
+   "progress": {
+    "completedHands": 27,
+    "actsSentByBots": 253,
+    "rejectedByServer": 0
+   },
+   "clientLatencyMs": {
+    "normal": {
+     "n": 253,
+     "mean": 6.299,
+     "p50": 6.251,
+     "p95": 8.472,
+     "p99": 10.384,
+     "max": 12.911,
+     "sum": 1593.709
+    },
+    "settle": {
+     "n": 0
+    }
+   },
+   "clientErrors": {
+    "REBUY_REQUEST_INVALID": 2
+   },
+   "rateLimitedBots": [],
+   "parentLoopP99Ms": 16.392,
+   "childStdoutLines": 423,
+   "chipAuditErrorLines": 0,
+   "childStderr": [],
+   "server": {
+    "wallMs": 150003.706,
+    "cpuPercent": 2.198,
+    "loopDelayMs": {
+     "p50": 15.466,
+     "p95": 16.13,
+     "p99": 19.841,
+     "max": 32.113
+    },
+    "rssMaxMB": 125.411,
+    "heapUsedMaxMB": 32.675,
+    "fatal": 0,
+    "ops": {
+     "act": {
+      "n": 253,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 253,
+       "mean": 162456.257,
+       "p50": 162229,
+       "p95": 170123,
+       "p99": 173988,
+       "max": 174530,
+       "sum": 41101433
+      },
+      "segments": {
+       "gameState": {
+        "n": 253,
+        "mean": 1.33,
+        "p50": 1.44,
+        "p95": 1.926,
+        "p99": 2.357,
+        "max": 3.262,
+        "sum": 336.46
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 253,
+        "mean": 0.102,
+        "p50": 0.103,
+        "p95": 0.166,
+        "p99": 0.22,
+        "max": 0.264,
+        "sum": 25.859
+       },
+       "settlementCompute": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 253,
+        "mean": 0.031,
+        "p50": 0.027,
+        "p95": 0.053,
+        "p99": 0.074,
+        "max": 0.776,
+        "sum": 7.967
+       },
+       "reviewSave": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 253,
+        "mean": 0.041,
+        "p50": 0.035,
+        "p95": 0.064,
+        "p99": 0.104,
+        "max": 0.962,
+        "sum": 10.376
+       },
+       "save1:build": {
+        "n": 253,
+        "mean": 0.07,
+        "p50": 0.066,
+        "p95": 0.119,
+        "p99": 0.203,
+        "max": 0.843,
+        "sum": 17.613
+       },
+       "save1:stringify": {
+        "n": 253,
+        "mean": 0.634,
+        "p50": 0.682,
+        "p95": 1.167,
+        "p99": 1.971,
+        "max": 2.667,
+        "sum": 160.327
+       },
+       "save1:sqlite": {
+        "n": 253,
+        "mean": 3.026,
+        "p50": 2.989,
+        "p95": 3.937,
+        "p99": 4.796,
+        "max": 5.433,
+        "sum": 765.522
+       },
+       "save2:build": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 253,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 253,
+        "mean": 1.036,
+        "p50": 0.892,
+        "p95": 1.724,
+        "p99": 1.875,
+        "max": 2.283,
+        "sum": 262
+       },
+       "total": {
+        "n": 253,
+        "mean": 6.287,
+        "p50": 6.196,
+        "p95": 8.43,
+        "p99": 9.633,
+        "max": 12.541,
+        "sum": 1590.737
+       }
+      }
+     },
+     "runout_step": {
+      "n": 81,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 81,
+       "mean": 163964.975,
+       "p50": 163631,
+       "p95": 171465,
+       "p99": 175358,
+       "max": 175358,
+       "sum": 13281163
+      },
+      "segments": {
+       "gameState": {
+        "n": 81,
+        "mean": 1.582,
+        "p50": 1.648,
+        "p95": 2.17,
+        "p99": 2.469,
+        "max": 2.469,
+        "sum": 128.149
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 81,
+        "mean": 0.148,
+        "p50": 0.15,
+        "p95": 0.234,
+        "p99": 0.311,
+        "max": 0.311,
+        "sum": 11.95
+       },
+       "settlementCompute": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 81,
+        "mean": 0.1,
+        "p50": 0.039,
+        "p95": 0.283,
+        "p99": 0.474,
+        "max": 0.474,
+        "sum": 8.085
+       },
+       "reviewSave": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 81,
+        "mean": 0.041,
+        "p50": 0.039,
+        "p95": 0.06,
+        "p99": 0.131,
+        "max": 0.131,
+        "sum": 3.317
+       },
+       "save1:build": {
+        "n": 81,
+        "mean": 0.093,
+        "p50": 0.087,
+        "p95": 0.182,
+        "p99": 0.315,
+        "max": 0.315,
+        "sum": 7.528
+       },
+       "save1:stringify": {
+        "n": 81,
+        "mean": 0.725,
+        "p50": 0.738,
+        "p95": 1.172,
+        "p99": 3.318,
+        "max": 3.318,
+        "sum": 58.748
+       },
+       "save1:sqlite": {
+        "n": 81,
+        "mean": 3.055,
+        "p50": 2.981,
+        "p95": 3.913,
+        "p99": 4.255,
+        "max": 4.255,
+        "sum": 247.45
+       },
+       "save2:build": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 81,
+        "mean": 1.259,
+        "p50": 1.127,
+        "p95": 1.911,
+        "p99": 2.068,
+        "max": 2.068,
+        "sum": 101.96
+       },
+       "total": {
+        "n": 81,
+        "mean": 7.027,
+        "p50": 7.252,
+        "p95": 8.807,
+        "p99": 9.887,
+        "max": 9.887,
+        "sum": 569.224
+       }
+      }
+     },
+     "revealRiver": {
+      "n": 27,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 164015.407,
+       "p50": 163654,
+       "p95": 171489,
+       "p99": 175361,
+       "max": 175361,
+       "sum": 4428416
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.384,
+        "p50": 1.405,
+        "p95": 1.832,
+        "p99": 1.97,
+        "max": 1.97,
+        "sum": 37.374
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0.127,
+        "p50": 0.126,
+        "p95": 0.217,
+        "p99": 0.287,
+        "max": 0.287,
+        "sum": 3.432
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0.029,
+        "p50": 0.021,
+        "p95": 0.092,
+        "p99": 0.173,
+        "max": 0.173,
+        "sum": 0.796
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.038,
+        "p50": 0.037,
+        "p95": 0.053,
+        "p99": 0.078,
+        "max": 0.078,
+        "sum": 1.026
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.092,
+        "p50": 0.083,
+        "p95": 0.189,
+        "p99": 0.213,
+        "max": 0.213,
+        "sum": 2.495
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.601,
+        "p50": 0.697,
+        "p95": 0.785,
+        "p99": 0.823,
+        "max": 0.823,
+        "sum": 16.237
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 2.524,
+        "p50": 2.578,
+        "p95": 3.092,
+        "p99": 3.83,
+        "max": 3.83,
+        "sum": 68.152
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.199,
+        "p50": 0.979,
+        "p95": 1.983,
+        "p99": 2.111,
+        "max": 2.111,
+        "sum": 32.374
+       },
+       "total": {
+        "n": 27,
+        "mean": 6.013,
+        "p50": 6.109,
+        "p95": 8.128,
+        "p99": 8.147,
+        "max": 8.147,
+        "sum": 162.357
+       }
+      }
+     },
+     "runout_step:settle_showdown": {
+      "n": 27,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "review_events": 1,
+       "checkpoint_for_save": 2
+      },
+      "savesPerOp": 2,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 9.296,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 164073.111,
+       "p50": 163714,
+       "p95": 171545,
+       "p99": 175417,
+       "max": 175417,
+       "sum": 4429974
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.785,
+        "p50": 1.854,
+        "p95": 2.243,
+        "p99": 2.54,
+        "max": 2.54,
+        "sum": 48.202
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0.172,
+        "p50": 0.169,
+        "p95": 0.283,
+        "p99": 0.29,
+        "max": 0.29,
+        "sum": 4.649
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0.606,
+        "p50": 0.612,
+        "p95": 0.882,
+        "p99": 0.884,
+        "max": 0.884,
+        "sum": 16.351
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0.02,
+        "p50": 0.02,
+        "p95": 0.028,
+        "p99": 0.033,
+        "max": 0.033,
+        "sum": 0.532
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0.121,
+        "p50": 0.126,
+        "p95": 0.171,
+        "p99": 0.175,
+        "max": 0.175,
+        "sum": 3.268
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.168,
+        "p50": 0.161,
+        "p95": 0.256,
+        "p99": 0.258,
+        "max": 0.258,
+        "sum": 4.54
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.11,
+        "p50": 0.107,
+        "p95": 0.163,
+        "p99": 0.184,
+        "max": 0.184,
+        "sum": 2.97
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.757,
+        "p50": 0.796,
+        "p95": 1.023,
+        "p99": 1.428,
+        "max": 1.428,
+        "sum": 20.441
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 3.225,
+        "p50": 3.224,
+        "p95": 3.957,
+        "p99": 3.979,
+        "max": 3.979,
+        "sum": 87.083
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0.087,
+        "p50": 0.084,
+        "p95": 0.139,
+        "p99": 0.15,
+        "max": 0.15,
+        "sum": 2.342
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0.544,
+        "p50": 0.495,
+        "p95": 0.962,
+        "p99": 0.982,
+        "max": 0.982,
+        "sum": 14.675
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 1.724,
+        "p50": 1.671,
+        "p95": 2.325,
+        "p99": 2.685,
+        "max": 2.685,
+        "sum": 46.558
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0.238,
+        "p50": 0.206,
+        "p95": 0.381,
+        "p99": 0.384,
+        "max": 0.384,
+        "sum": 6.439
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0.025,
+        "p50": 0.021,
+        "p95": 0.034,
+        "p99": 0.074,
+        "max": 0.074,
+        "sum": 0.67
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 2.677,
+        "p50": 2.185,
+        "p95": 3.792,
+        "p99": 8.453,
+        "max": 8.453,
+        "sum": 72.273
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0.001,
+        "p50": 0.001,
+        "p95": 0.002,
+        "p99": 0.003,
+        "max": 0.003,
+        "sum": 0.037
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.28,
+        "p50": 1.13,
+        "p95": 2.586,
+        "p99": 2.627,
+        "max": 2.627,
+        "sum": 34.572
+       },
+       "total": {
+        "n": 27,
+        "mean": 13.545,
+        "p50": 13.044,
+        "p95": 16.966,
+        "p99": 18.784,
+        "max": 18.784,
+        "sum": 365.727
+       }
+      },
+      "settle": {
+       "n": 27,
+       "potsPerHand": {
+        "n": 27,
+        "mean": 8.296,
+        "p50": 9,
+        "p95": 9,
+        "p99": 9,
+        "max": 9,
+        "sum": 224
+       },
+       "handsWithSidePots": 27,
+       "handsWithSplitPot": 11,
+       "refunds": 24,
+       "allInPlayers": {
+        "n": 27,
+        "mean": 9.185,
+        "p50": 10,
+        "p95": 10,
+        "p99": 10,
+        "max": 10,
+        "sum": 248
+       },
+       "maxStack": 90268965207,
+       "potTotalMax": 70033102676
+      }
+     },
+     "next_hand": {
+      "n": 27,
+      "clonesPerOp": {
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 0,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 166073.296,
+       "p50": 166591,
+       "p95": 173510,
+       "p99": 179045,
+       "max": 179045,
+       "sum": 4483979
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.553,
+        "p50": 1.655,
+        "p95": 2.064,
+        "p99": 2.41,
+        "max": 2.41,
+        "sum": 41.934
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.237,
+        "p50": 0.244,
+        "p95": 0.372,
+        "p99": 0.423,
+        "max": 0.423,
+        "sum": 6.4
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.075,
+        "p50": 0.08,
+        "p95": 0.118,
+        "p99": 0.13,
+        "max": 0.13,
+        "sum": 2.031
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.642,
+        "p50": 0.724,
+        "p95": 0.853,
+        "p99": 1.173,
+        "max": 1.173,
+        "sum": 17.329
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 3.261,
+        "p50": 3.293,
+        "p95": 4.217,
+        "p99": 4.526,
+        "max": 4.526,
+        "sum": 88.059
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.072,
+        "p50": 0.823,
+        "p95": 1.595,
+        "p99": 1.699,
+        "max": 1.699,
+        "sum": 28.947
+       },
+       "total": {
+        "n": 27,
+        "mean": 6.854,
+        "p50": 6.935,
+        "p95": 8.667,
+        "p99": 9.739,
+        "max": 9.739,
+        "sum": 185.071
+       }
+      }
+     }
+    },
+    "wait": {
+     "normal": {
+      "serverWindow": {
+       "n": 253,
+       "mean": 5.983,
+       "p50": 5.913,
+       "p95": 8.077,
+       "p99": 9.794,
+       "max": 12.302,
+       "sum": 1513.707
+      },
+      "beforeStart": {
+       "n": 253,
+       "mean": 0.109,
+       "p50": 0.1,
+       "p95": 0.196,
+       "p99": 0.272,
+       "max": 0.32,
+       "sum": 27.571
+      },
+      "otherOps": {
+       "n": 253,
+       "mean": 0,
+       "p50": 0,
+       "p95": 0,
+       "p99": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "otherSettleOps": {
+       "n": 253,
+       "mean": 0,
+       "p50": 0,
+       "p95": 0,
+       "p99": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "settle": {
+      "serverWindow": {
+       "n": 0
+      },
+      "beforeStart": {
+       "n": 0
+      },
+      "otherOps": {
+       "n": 0
+      },
+      "otherSettleOps": {
+       "n": 0
+      }
+     }
+    },
+    "concentration": {
+     "settlements": 27,
+     "otherRoomSettlesWithin500msBefore": {
+      "n": 27,
+      "mean": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "sum": 0
+     },
+     "histogram": {
+      "0": 27
+     }
+    },
+    "clones": {
+     "checkpoint_for_gameState": {
+      "n": 415,
+      "perSec": 2.767,
+      "msTotal": 48.592,
+      "msMean": 0.117,
+      "bytesSampled": {
+       "n": 52,
+       "mean": 4825.865,
+       "p50": 4757,
+       "p95": 7458,
+       "p99": 7598,
+       "max": 7598,
+       "sum": 250945
+      }
+     },
+     "atomic_snapshot": {
+      "n": 388,
+      "perSec": 2.587,
+      "msTotal": 29.936,
+      "msMean": 0.077,
+      "bytesSampled": {
+       "n": 49,
+       "mean": 4665.898,
+       "p50": 4567,
+       "p95": 6343,
+       "p99": 6387,
+       "max": 6387,
+       "sum": 228629
+      }
+     },
+     "checkpoint_for_save": {
+      "n": 691,
+      "perSec": 4.607,
+      "msTotal": 52.627,
+      "msMean": 0.076,
+      "bytesSampled": {
+       "n": 86,
+       "mean": 5568.849,
+       "p50": 5799,
+       "p95": 7376,
+       "p99": 9754,
+       "max": 9754,
+       "sum": 478921
+      }
+     },
+     "review_events": {
+      "n": 27,
+      "perSec": 0.18,
+      "msTotal": 1.254,
+      "msMean": 0.046,
+      "bytesSampled": {
+       "n": 3,
+       "mean": 3125,
+       "p50": 3288,
+       "p95": 3306,
+       "p99": 3306,
+       "max": 3306,
+       "sum": 9375
+      }
+     }
+    },
+    "chipTotal": {
+     "n": 776,
+     "msTotal": 1.558,
+     "msMean": 0.002
+    },
+    "viewFor": {
+     "broadcast": {
+      "n": 4150,
+      "msTotal": 62.916,
+      "msMean": 0.015
+     },
+     "review": {
+      "n": 27,
+      "msTotal": 1.101,
+      "msMean": 0.041
+     },
+     "result_build": {
+      "n": 278,
+      "msTotal": 4.415,
+      "msMean": 0.016
+     },
+     "outside_operation": {
+      "n": 2490,
+      "msTotal": 43.656,
+      "msMean": 0.018
+     }
+    },
+    "jsonParse": {
+     "n": 1658,
+     "msTotal": 7.605,
+     "note": "all JSON.parse in the server process (mostly incoming client frames); the gameState comparison parse runs only after a failed operation"
+    },
+    "stringify": {
+     "calls": {
+      "gameState": 415,
+      "checkpoint": 691,
+      "msg:room": 6640,
+      "other": 12,
+      "msg:pong": 300,
+      "msg:error": 2
+     },
+     "msTotal": {
+      "gameState": 535.469,
+      "checkpoint": 474.739,
+      "msg:room": 295.363,
+      "other": 0.078,
+      "msg:pong": 0.701,
+      "msg:error": 0.006
+     }
+    },
+    "saves": {
+     "n": 691,
+     "totalMs": {
+      "n": 691,
+      "mean": 3.569,
+      "p50": 3.553,
+      "p95": 5.281,
+      "p99": 5.966,
+      "max": 8.393,
+      "sum": 2465.881
+     },
+     "buildMs": {
+      "n": 691,
+      "mean": 0.095,
+      "p50": 0.076,
+      "p95": 0.213,
+      "p99": 0.277,
+      "max": 0.843,
+      "sum": 65.556
+     },
+     "stringifyMs": {
+      "n": 691,
+      "mean": 0.687,
+      "p50": 0.685,
+      "p95": 1.249,
+      "p99": 1.646,
+      "max": 3.318,
+      "sum": 474.739
+     },
+     "sqliteMs": {
+      "n": 691,
+      "mean": 2.787,
+      "p50": 2.805,
+      "p95": 4.013,
+      "p99": 4.733,
+      "max": 6.861,
+      "sum": 1925.586
+     }
+    },
+    "statsTxMs": {
+     "n": 27,
+     "mean": 2.677,
+     "p50": 2.185,
+     "p95": 3.792,
+     "p99": 8.453,
+     "max": 8.453,
+     "sum": 72.273
+    },
+    "acts": {
+     "n": 253,
+     "rejected": 0
+    },
+    "gc": {
+     "n": 98,
+     "ms": 82.163
+    },
+    "gameStateByReviews": {
+     "0": {
+      "n": 16,
+      "bytesMean": 10514,
+      "msMean": 0.155,
+      "playersMean": 10
+     },
+     "1": {
+      "n": 13,
+      "bytesMean": 21961,
+      "msMean": 0.323,
+      "playersMean": 10
+     },
+     "2": {
+      "n": 16,
+      "bytesMean": 33881,
+      "msMean": 0.471,
+      "playersMean": 10
+     },
+     "3": {
+      "n": 16,
+      "bytesMean": 52078,
+      "msMean": 0.465,
+      "playersMean": 10
+     },
+     "4": {
+      "n": 13,
+      "bytesMean": 65763,
+      "msMean": 0.712,
+      "playersMean": 10
+     },
+     "5": {
+      "n": 16,
+      "bytesMean": 77610,
+      "msMean": 0.829,
+      "playersMean": 10
+     },
+     "6": {
+      "n": 16,
+      "bytesMean": 96057,
+      "msMean": 0.686,
+      "playersMean": 10
+     },
+     "7": {
+      "n": 14,
+      "bytesMean": 110368,
+      "msMean": 0.761,
+      "playersMean": 10
+     },
+     "8": {
+      "n": 16,
+      "bytesMean": 123141,
+      "msMean": 1.292,
+      "playersMean": 10
+     },
+     "9": {
+      "n": 16,
+      "bytesMean": 141565,
+      "msMean": 1.502,
+      "playersMean": 10
+     },
+     "10": {
+      "n": 420,
+      "bytesMean": 163108,
+      "msMean": 1.426,
+      "playersMean": 10
+     }
+    }
+   },
+   "assertions": {
+    "settlementsMeasured": 27,
+    "actsAccepted": 253,
+    "fatal": 0,
+    "ok": true
+   }
+  },
+  {
+   "scene": "st10allin",
+   "sample": 2,
+   "desc": "1 room x 10, everyone all-in preflop, busted players rebuy 100..1000 (uneven stacks -> side pots), every 3rd hand royal board (all split)",
+   "timing": {
+    "turnMs": 20000,
+    "nextHandMs": 2500,
+    "runoutMs": 400
+   },
+   "tick": null,
+   "botDelayMs": 120,
+   "rooms": 1,
+   "seatedPerRoom": 10,
+   "warmedHands": [
+    10
+   ],
+   "lockStepAligned": null,
+   "seconds": 150.028,
+   "progress": {
+    "completedHands": 27,
+    "actsSentByBots": 255,
+    "rejectedByServer": 0
+   },
+   "clientLatencyMs": {
+    "normal": {
+     "n": 255,
+     "mean": 6.171,
+     "p50": 6.285,
+     "p95": 7.84,
+     "p99": 9.952,
+     "max": 11.082,
+     "sum": 1573.541
+    },
+    "settle": {
+     "n": 0
+    }
+   },
+   "clientErrors": {},
+   "rateLimitedBots": [],
+   "parentLoopP99Ms": 16.359,
+   "childStdoutLines": 401,
+   "chipAuditErrorLines": 0,
+   "childStderr": [],
+   "server": {
+    "wallMs": 150028.583,
+    "cpuPercent": 1.978,
+    "loopDelayMs": {
+     "p50": 15.458,
+     "p95": 16.138,
+     "p99": 19.907,
+     "max": 32.817
+    },
+    "rssMaxMB": 126.214,
+    "heapUsedMaxMB": 33.259,
+    "fatal": 0,
+    "ops": {
+     "act": {
+      "n": 255,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 255,
+       "mean": 155721.18,
+       "p50": 155706,
+       "p95": 166699,
+       "p99": 168582,
+       "max": 169012,
+       "sum": 39708901
+      },
+      "segments": {
+       "gameState": {
+        "n": 255,
+        "mean": 1.25,
+        "p50": 1.289,
+        "p95": 1.736,
+        "p99": 2.323,
+        "max": 3.178,
+        "sum": 318.759
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 255,
+        "mean": 0.1,
+        "p50": 0.096,
+        "p95": 0.167,
+        "p99": 0.247,
+        "max": 0.267,
+        "sum": 25.571
+       },
+       "settlementCompute": {
+        "n": 255,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 255,
+        "mean": 0.027,
+        "p50": 0.025,
+        "p95": 0.046,
+        "p99": 0.079,
+        "max": 0.095,
+        "sum": 6.937
+       },
+       "reviewSave": {
+        "n": 255,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 255,
+        "mean": 0.04,
+        "p50": 0.037,
+        "p95": 0.077,
+        "p99": 0.129,
+        "max": 0.189,
+        "sum": 10.201
+       },
+       "save1:build": {
+        "n": 255,
+        "mean": 0.075,
+        "p50": 0.07,
+        "p95": 0.135,
+        "p99": 0.258,
+        "max": 0.324,
+        "sum": 19.088
+       },
+       "save1:stringify": {
+        "n": 255,
+        "mean": 0.623,
+        "p50": 0.62,
+        "p95": 1.033,
+        "p99": 2.272,
+        "max": 2.767,
+        "sum": 158.979
+       },
+       "save1:sqlite": {
+        "n": 255,
+        "mean": 2.995,
+        "p50": 2.964,
+        "p95": 3.816,
+        "p99": 5.167,
+        "max": 5.621,
+        "sum": 763.703
+       },
+       "save2:build": {
+        "n": 255,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 255,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 255,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 255,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 255,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 255,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 255,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 255,
+        "mean": 1.057,
+        "p50": 0.9,
+        "p95": 1.714,
+        "p99": 1.924,
+        "max": 2.437,
+        "sum": 269.589
+       },
+       "total": {
+        "n": 255,
+        "mean": 6.186,
+        "p50": 6.254,
+        "p95": 7.989,
+        "p99": 9.908,
+        "max": 10.669,
+        "sum": 1577.519
+       }
+      }
+     },
+     "runout_step": {
+      "n": 81,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 81,
+       "mean": 156802.284,
+       "p50": 156612,
+       "p95": 167952,
+       "p99": 169894,
+       "max": 169894,
+       "sum": 12700985
+      },
+      "segments": {
+       "gameState": {
+        "n": 81,
+        "mean": 1.431,
+        "p50": 1.546,
+        "p95": 1.941,
+        "p99": 2.262,
+        "max": 2.262,
+        "sum": 115.889
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 81,
+        "mean": 0.145,
+        "p50": 0.134,
+        "p95": 0.252,
+        "p99": 0.397,
+        "max": 0.397,
+        "sum": 11.764
+       },
+       "settlementCompute": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 81,
+        "mean": 0.091,
+        "p50": 0.039,
+        "p95": 0.281,
+        "p99": 0.355,
+        "max": 0.355,
+        "sum": 7.408
+       },
+       "reviewSave": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 81,
+        "mean": 0.044,
+        "p50": 0.043,
+        "p95": 0.074,
+        "p99": 0.111,
+        "max": 0.111,
+        "sum": 3.59
+       },
+       "save1:build": {
+        "n": 81,
+        "mean": 0.086,
+        "p50": 0.088,
+        "p95": 0.139,
+        "p99": 0.201,
+        "max": 0.201,
+        "sum": 6.994
+       },
+       "save1:stringify": {
+        "n": 81,
+        "mean": 0.61,
+        "p50": 0.637,
+        "p95": 0.953,
+        "p99": 2.132,
+        "max": 2.132,
+        "sum": 49.449
+       },
+       "save1:sqlite": {
+        "n": 81,
+        "mean": 3.111,
+        "p50": 3.195,
+        "p95": 3.965,
+        "p99": 4.937,
+        "max": 4.937,
+        "sum": 252
+       },
+       "save2:build": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 81,
+        "mean": 1.305,
+        "p50": 1.199,
+        "p95": 2.004,
+        "p99": 2.357,
+        "max": 2.357,
+        "sum": 105.676
+       },
+       "total": {
+        "n": 81,
+        "mean": 6.851,
+        "p50": 6.985,
+        "p95": 8.738,
+        "p99": 9.156,
+        "max": 9.156,
+        "sum": 554.932
+       }
+      }
+     },
+     "revealRiver": {
+      "n": 27,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 156887.778,
+       "p50": 156713,
+       "p95": 168051,
+       "p99": 169918,
+       "max": 169918,
+       "sum": 4235970
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.29,
+        "p50": 1.344,
+        "p95": 1.601,
+        "p99": 1.646,
+        "max": 1.646,
+        "sum": 34.824
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0.124,
+        "p50": 0.111,
+        "p95": 0.193,
+        "p99": 0.331,
+        "max": 0.331,
+        "sum": 3.361
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0.02,
+        "p50": 0.019,
+        "p95": 0.029,
+        "p99": 0.033,
+        "max": 0.033,
+        "sum": 0.539
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.043,
+        "p50": 0.041,
+        "p95": 0.069,
+        "p99": 0.103,
+        "max": 0.103,
+        "sum": 1.155
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.085,
+        "p50": 0.082,
+        "p95": 0.123,
+        "p99": 0.163,
+        "max": 0.163,
+        "sum": 2.295
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.622,
+        "p50": 0.627,
+        "p95": 0.88,
+        "p99": 1.529,
+        "max": 1.529,
+        "sum": 16.8
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 2.64,
+        "p50": 2.614,
+        "p95": 3.518,
+        "p99": 3.594,
+        "max": 3.594,
+        "sum": 71.281
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.129,
+        "p50": 0.979,
+        "p95": 1.848,
+        "p99": 1.904,
+        "max": 1.904,
+        "sum": 30.491
+       },
+       "total": {
+        "n": 27,
+        "mean": 5.971,
+        "p50": 5.956,
+        "p95": 7.502,
+        "p99": 7.538,
+        "max": 7.538,
+        "sum": 161.221
+       }
+      }
+     },
+     "runout_step:settle_showdown": {
+      "n": 27,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "review_events": 1,
+       "checkpoint_for_save": 2
+      },
+      "savesPerOp": 2,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 9.296,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 156939.667,
+       "p50": 156764,
+       "p95": 168102,
+       "p99": 169968,
+       "max": 169968,
+       "sum": 4237371
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.356,
+        "p50": 1.465,
+        "p95": 1.813,
+        "p99": 2.054,
+        "max": 2.054,
+        "sum": 36.605
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0.137,
+        "p50": 0.136,
+        "p95": 0.223,
+        "p99": 0.276,
+        "max": 0.276,
+        "sum": 3.705
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0.644,
+        "p50": 0.504,
+        "p95": 1.626,
+        "p99": 1.89,
+        "max": 1.89,
+        "sum": 17.401
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0.016,
+        "p50": 0.015,
+        "p95": 0.026,
+        "p99": 0.03,
+        "max": 0.03,
+        "sum": 0.432
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0.105,
+        "p50": 0.116,
+        "p95": 0.153,
+        "p99": 0.188,
+        "max": 0.188,
+        "sum": 2.839
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.182,
+        "p50": 0.152,
+        "p95": 0.231,
+        "p99": 1.006,
+        "max": 1.006,
+        "sum": 4.927
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.096,
+        "p50": 0.102,
+        "p95": 0.147,
+        "p99": 0.16,
+        "max": 0.16,
+        "sum": 2.597
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.596,
+        "p50": 0.675,
+        "p95": 0.766,
+        "p99": 0.909,
+        "max": 0.909,
+        "sum": 16.087
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 3.004,
+        "p50": 3.168,
+        "p95": 3.668,
+        "p99": 3.707,
+        "max": 3.707,
+        "sum": 81.115
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0.083,
+        "p50": 0.077,
+        "p95": 0.148,
+        "p99": 0.152,
+        "max": 0.152,
+        "sum": 2.233
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0.506,
+        "p50": 0.475,
+        "p95": 0.846,
+        "p99": 0.896,
+        "max": 0.896,
+        "sum": 13.672
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 1.761,
+        "p50": 1.752,
+        "p95": 2.043,
+        "p99": 2.33,
+        "max": 2.33,
+        "sum": 47.534
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0.219,
+        "p50": 0.188,
+        "p95": 0.365,
+        "p99": 0.373,
+        "max": 0.373,
+        "sum": 5.918
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0.023,
+        "p50": 0.022,
+        "p95": 0.038,
+        "p99": 0.039,
+        "max": 0.039,
+        "sum": 0.61
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 2.56,
+        "p50": 2.467,
+        "p95": 3.554,
+        "p99": 3.565,
+        "max": 3.565,
+        "sum": 69.118
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0.002,
+        "p50": 0.002,
+        "p95": 0.003,
+        "p99": 0.015,
+        "max": 0.015,
+        "sum": 0.057
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.26,
+        "p50": 1.107,
+        "p95": 2.287,
+        "p99": 2.652,
+        "max": 2.652,
+        "sum": 34.008
+       },
+       "total": {
+        "n": 27,
+        "mean": 12.554,
+        "p50": 12.558,
+        "p95": 15.586,
+        "p99": 15.879,
+        "max": 15.879,
+        "sum": 338.965
+       }
+      },
+      "settle": {
+       "n": 27,
+       "potsPerHand": {
+        "n": 27,
+        "mean": 8.222,
+        "p50": 9,
+        "p95": 9,
+        "p99": 9,
+        "max": 9,
+        "sum": 222
+       },
+       "handsWithSidePots": 27,
+       "handsWithSplitPot": 12,
+       "refunds": 24,
+       "allInPlayers": {
+        "n": 27,
+        "mean": 9.185,
+        "p50": 10,
+        "p95": 10,
+        "p99": 10,
+        "max": 10,
+        "sum": 248
+       },
+       "maxStack": 94111,
+       "potTotalMax": 90575
+      }
+     },
+     "next_hand": {
+      "n": 27,
+      "clonesPerOp": {
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 0,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 159647.852,
+       "p50": 159178,
+       "p95": 171471,
+       "p99": 173338,
+       "max": 173338,
+       "sum": 4310492
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.363,
+        "p50": 1.456,
+        "p95": 1.734,
+        "p99": 1.905,
+        "max": 1.905,
+        "sum": 36.81
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.247,
+        "p50": 0.24,
+        "p95": 0.43,
+        "p99": 0.467,
+        "max": 0.467,
+        "sum": 6.663
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.072,
+        "p50": 0.075,
+        "p95": 0.118,
+        "p99": 0.136,
+        "max": 0.136,
+        "sum": 1.956
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.566,
+        "p50": 0.612,
+        "p95": 0.83,
+        "p99": 1.018,
+        "max": 1.018,
+        "sum": 15.294
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 3.366,
+        "p50": 3.31,
+        "p95": 4.527,
+        "p99": 4.636,
+        "max": 4.636,
+        "sum": 90.871
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.044,
+        "p50": 0.911,
+        "p95": 1.729,
+        "p99": 1.73,
+        "max": 1.73,
+        "sum": 28.181
+       },
+       "total": {
+        "n": 27,
+        "mean": 6.672,
+        "p50": 6.942,
+        "p95": 8.48,
+        "p99": 8.544,
+        "max": 8.544,
+        "sum": 180.148
+       }
+      }
+     }
+    },
+    "wait": {
+     "normal": {
+      "serverWindow": {
+       "n": 255,
+       "mean": 5.862,
+       "p50": 6.001,
+       "p95": 7.458,
+       "p99": 9.226,
+       "max": 10.483,
+       "sum": 1494.865
+      },
+      "beforeStart": {
+       "n": 255,
+       "mean": 0.107,
+       "p50": 0.1,
+       "p95": 0.174,
+       "p99": 0.255,
+       "max": 0.32,
+       "sum": 27.165
+      },
+      "otherOps": {
+       "n": 255,
+       "mean": 0,
+       "p50": 0,
+       "p95": 0,
+       "p99": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "otherSettleOps": {
+       "n": 255,
+       "mean": 0,
+       "p50": 0,
+       "p95": 0,
+       "p99": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "settle": {
+      "serverWindow": {
+       "n": 0
+      },
+      "beforeStart": {
+       "n": 0
+      },
+      "otherOps": {
+       "n": 0
+      },
+      "otherSettleOps": {
+       "n": 0
+      }
+     }
+    },
+    "concentration": {
+     "settlements": 27,
+     "otherRoomSettlesWithin500msBefore": {
+      "n": 27,
+      "mean": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "sum": 0
+     },
+     "histogram": {
+      "0": 27
+     }
+    },
+    "clones": {
+     "checkpoint_for_gameState": {
+      "n": 417,
+      "perSec": 2.779,
+      "msTotal": 47.441,
+      "msMean": 0.114,
+      "bytesSampled": {
+       "n": 53,
+       "mean": 4145.17,
+       "p50": 3985,
+       "p95": 5569,
+       "p99": 8861,
+       "max": 8861,
+       "sum": 219694
+      }
+     },
+     "atomic_snapshot": {
+      "n": 390,
+      "perSec": 2.6,
+      "msTotal": 30.171,
+      "msMean": 0.077,
+      "bytesSampled": {
+       "n": 45,
+       "mean": 4229.489,
+       "p50": 4207,
+       "p95": 5579,
+       "p99": 5603,
+       "max": 5603,
+       "sum": 190327
+      }
+     },
+     "checkpoint_for_save": {
+      "n": 655,
+      "perSec": 4.366,
+      "msTotal": 47.274,
+      "msMean": 0.072,
+      "bytesSampled": {
+       "n": 84,
+       "mean": 4818.655,
+       "p50": 4987,
+       "p95": 6510,
+       "p99": 8595,
+       "max": 8595,
+       "sum": 404767
+      }
+     },
+     "review_events": {
+      "n": 27,
+      "perSec": 0.18,
+      "msTotal": 1.086,
+      "msMean": 0.04,
+      "bytesSampled": {
+       "n": 4,
+       "mean": 2630,
+       "p50": 2787,
+       "p95": 2797,
+       "p99": 2797,
+       "max": 2797,
+       "sum": 10520
+      }
+     }
+    },
+    "chipTotal": {
+     "n": 780,
+     "msTotal": 1.193,
+     "msMean": 0.002
+    },
+    "viewFor": {
+     "broadcast": {
+      "n": 4170,
+      "msTotal": 56.078,
+      "msMean": 0.013
+     },
+     "review": {
+      "n": 27,
+      "msTotal": 0.863,
+      "msMean": 0.032
+     },
+     "result_build": {
+      "n": 278,
+      "msTotal": 3.931,
+      "msMean": 0.014
+     },
+     "outside_operation": {
+      "n": 2110,
+      "msTotal": 33.288,
+      "msMean": 0.016
+     }
+    },
+    "jsonParse": {
+     "n": 1586,
+     "msTotal": 7.298,
+     "note": "all JSON.parse in the server process (mostly incoming client frames); the gameState comparison parse runs only after a failed operation"
+    },
+    "stringify": {
+     "calls": {
+      "gameState": 417,
+      "checkpoint": 655,
+      "msg:room": 6280,
+      "other": 10,
+      "msg:pong": 300
+     },
+     "msTotal": {
+      "gameState": 487.006,
+      "checkpoint": 412.778,
+      "msg:room": 260.311,
+      "other": 0.082,
+      "msg:pong": 0.701
+     }
+    },
+    "saves": {
+     "n": 655,
+     "totalMs": {
+      "n": 655,
+      "mean": 3.512,
+      "p50": 3.526,
+      "p95": 5.059,
+      "p99": 5.863,
+      "max": 7.289,
+      "sum": 2300.612
+     },
+     "buildMs": {
+      "n": 655,
+      "mean": 0.09,
+      "p50": 0.077,
+      "p95": 0.201,
+      "p99": 0.272,
+      "max": 0.408,
+      "sum": 59.069
+     },
+     "stringifyMs": {
+      "n": 655,
+      "mean": 0.63,
+      "p50": 0.613,
+      "p95": 1.111,
+      "p99": 1.807,
+      "max": 2.767,
+      "sum": 412.778
+     },
+     "sqliteMs": {
+      "n": 655,
+      "mean": 2.792,
+      "p50": 2.821,
+      "p95": 3.999,
+      "p99": 4.818,
+      "max": 5.67,
+      "sum": 1828.764
+     }
+    },
+    "statsTxMs": {
+     "n": 27,
+     "mean": 2.56,
+     "p50": 2.467,
+     "p95": 3.554,
+     "p99": 3.565,
+     "max": 3.565,
+     "sum": 69.118
+    },
+    "acts": {
+     "n": 255,
+     "rejected": 0
+    },
+    "gc": {
+     "n": 83,
+     "ms": 77.948
+    },
+    "gameStateByReviews": {
+     "0": {
+      "n": 16,
+      "bytesMean": 10211,
+      "msMean": 0.247,
+      "playersMean": 10
+     },
+     "1": {
+      "n": 14,
+      "bytesMean": 21431,
+      "msMean": 0.299,
+      "playersMean": 10
+     },
+     "2": {
+      "n": 15,
+      "bytesMean": 33304,
+      "msMean": 0.388,
+      "playersMean": 10
+     },
+     "3": {
+      "n": 14,
+      "bytesMean": 45950,
+      "msMean": 0.523,
+      "playersMean": 10
+     },
+     "4": {
+      "n": 16,
+      "bytesMean": 57988,
+      "msMean": 0.441,
+      "playersMean": 10
+     },
+     "5": {
+      "n": 15,
+      "bytesMean": 72279,
+      "msMean": 0.752,
+      "playersMean": 10
+     },
+     "6": {
+      "n": 16,
+      "bytesMean": 85635,
+      "msMean": 0.973,
+      "playersMean": 10
+     },
+     "7": {
+      "n": 16,
+      "bytesMean": 99954,
+      "msMean": 1.063,
+      "playersMean": 10
+     },
+     "8": {
+      "n": 15,
+      "bytesMean": 113906,
+      "msMean": 1.198,
+      "playersMean": 10
+     },
+     "9": {
+      "n": 14,
+      "bytesMean": 125326,
+      "msMean": 1.091,
+      "playersMean": 10
+     },
+     "10": {
+      "n": 422,
+      "bytesMean": 156094,
+      "msMean": 1.296,
+      "playersMean": 10
+     }
+    }
+   },
+   "assertions": {
+    "settlementsMeasured": 27,
+    "actsAccepted": 255,
+    "fatal": 0,
+    "ok": true
+   }
+  },
+  {
+   "scene": "st10allinbig",
+   "sample": 2,
+   "desc": "as st10allin with startingChips 1,000,000, maxRebuy 1,000,000,000, rebuys 1e8..1e9 (large chip counts, totals ~5e9)",
+   "timing": {
+    "turnMs": 20000,
+    "nextHandMs": 2500,
+    "runoutMs": 400
+   },
+   "tick": null,
+   "botDelayMs": 120,
+   "rooms": 1,
+   "seatedPerRoom": 10,
+   "warmedHands": [
+    10
+   ],
+   "lockStepAligned": null,
+   "seconds": 150.062,
+   "progress": {
+    "completedHands": 27,
+    "actsSentByBots": 252,
+    "rejectedByServer": 0
+   },
+   "clientLatencyMs": {
+    "normal": {
+     "n": 252,
+     "mean": 6.423,
+     "p50": 6.739,
+     "p95": 8.272,
+     "p99": 9.019,
+     "max": 10.092,
+     "sum": 1618.69
+    },
+    "settle": {
+     "n": 0
+    }
+   },
+   "clientErrors": {},
+   "rateLimitedBots": [],
+   "parentLoopP99Ms": 16.343,
+   "childStdoutLines": 436,
+   "chipAuditErrorLines": 0,
+   "childStderr": [],
+   "server": {
+    "wallMs": 150061.967,
+    "cpuPercent": 2.207,
+    "loopDelayMs": {
+     "p50": 15.409,
+     "p95": 16.13,
+     "p99": 20.972,
+     "max": 33.751
+    },
+    "rssMaxMB": 124.498,
+    "heapUsedMaxMB": 31.91,
+    "fatal": 0,
+    "ops": {
+     "act": {
+      "n": 252,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 252,
+       "mean": 162237.341,
+       "p50": 162637,
+       "p95": 170435,
+       "p99": 173920,
+       "max": 174449,
+       "sum": 40883810
+      },
+      "segments": {
+       "gameState": {
+        "n": 252,
+        "mean": 1.336,
+        "p50": 1.439,
+        "p95": 1.915,
+        "p99": 2.747,
+        "max": 2.965,
+        "sum": 336.744
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 252,
+        "mean": 0.108,
+        "p50": 0.104,
+        "p95": 0.16,
+        "p99": 0.236,
+        "max": 1.798,
+        "sum": 27.296
+       },
+       "settlementCompute": {
+        "n": 252,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 252,
+        "mean": 0.029,
+        "p50": 0.027,
+        "p95": 0.048,
+        "p99": 0.086,
+        "max": 0.097,
+        "sum": 7.29
+       },
+       "reviewSave": {
+        "n": 252,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 252,
+        "mean": 0.041,
+        "p50": 0.037,
+        "p95": 0.089,
+        "p99": 0.141,
+        "max": 0.194,
+        "sum": 10.383
+       },
+       "save1:build": {
+        "n": 252,
+        "mean": 0.07,
+        "p50": 0.069,
+        "p95": 0.124,
+        "p99": 0.158,
+        "max": 0.22,
+        "sum": 17.565
+       },
+       "save1:stringify": {
+        "n": 252,
+        "mean": 0.641,
+        "p50": 0.7,
+        "p95": 1.155,
+        "p99": 2.088,
+        "max": 2.349,
+        "sum": 161.576
+       },
+       "save1:sqlite": {
+        "n": 252,
+        "mean": 3.104,
+        "p50": 3.13,
+        "p95": 4.064,
+        "p99": 4.619,
+        "max": 5,
+        "sum": 782.201
+       },
+       "save2:build": {
+        "n": 252,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 252,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 252,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 252,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 252,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 252,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 252,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 252,
+        "mean": 1.115,
+        "p50": 0.963,
+        "p95": 1.758,
+        "p99": 2.186,
+        "max": 2.481,
+        "sum": 280.932
+       },
+       "total": {
+        "n": 252,
+        "mean": 6.462,
+        "p50": 6.611,
+        "p95": 8.384,
+        "p99": 9.139,
+        "max": 10.562,
+        "sum": 1628.516
+       }
+      }
+     },
+     "runout_step": {
+      "n": 81,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 81,
+       "mean": 164217.309,
+       "p50": 164441,
+       "p95": 171778,
+       "p99": 175275,
+       "max": 175275,
+       "sum": 13301602
+      },
+      "segments": {
+       "gameState": {
+        "n": 81,
+        "mean": 1.629,
+        "p50": 1.718,
+        "p95": 2.182,
+        "p99": 2.741,
+        "max": 2.741,
+        "sum": 131.952
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 81,
+        "mean": 0.156,
+        "p50": 0.16,
+        "p95": 0.232,
+        "p99": 0.274,
+        "max": 0.274,
+        "sum": 12.671
+       },
+       "settlementCompute": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 81,
+        "mean": 0.099,
+        "p50": 0.037,
+        "p95": 0.344,
+        "p99": 0.443,
+        "max": 0.443,
+        "sum": 7.979
+       },
+       "reviewSave": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 81,
+        "mean": 0.046,
+        "p50": 0.04,
+        "p95": 0.074,
+        "p99": 0.244,
+        "max": 0.244,
+        "sum": 3.717
+       },
+       "save1:build": {
+        "n": 81,
+        "mean": 0.088,
+        "p50": 0.087,
+        "p95": 0.14,
+        "p99": 0.173,
+        "max": 0.173,
+        "sum": 7.121
+       },
+       "save1:stringify": {
+        "n": 81,
+        "mean": 0.707,
+        "p50": 0.729,
+        "p95": 1.106,
+        "p99": 3.062,
+        "max": 3.062,
+        "sum": 57.233
+       },
+       "save1:sqlite": {
+        "n": 81,
+        "mean": 3.242,
+        "p50": 3.245,
+        "p95": 4.138,
+        "p99": 5.316,
+        "max": 5.316,
+        "sum": 262.641
+       },
+       "save2:build": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 81,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 81,
+        "mean": 1.428,
+        "p50": 1.285,
+        "p95": 2.12,
+        "p99": 2.623,
+        "max": 2.623,
+        "sum": 115.665
+       },
+       "total": {
+        "n": 81,
+        "mean": 7.423,
+        "p50": 7.599,
+        "p95": 8.97,
+        "p99": 13.098,
+        "max": 13.098,
+        "sum": 601.246
+       }
+      }
+     },
+     "revealRiver": {
+      "n": 27,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 164267.889,
+       "p50": 164494,
+       "p95": 171801,
+       "p99": 175291,
+       "max": 175291,
+       "sum": 4435233
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.332,
+        "p50": 1.392,
+        "p95": 2.053,
+        "p99": 2.174,
+        "max": 2.174,
+        "sum": 35.965
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0.117,
+        "p50": 0.119,
+        "p95": 0.176,
+        "p99": 0.218,
+        "max": 0.218,
+        "sum": 3.163
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0.02,
+        "p50": 0.02,
+        "p95": 0.03,
+        "p99": 0.032,
+        "max": 0.032,
+        "sum": 0.538
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.036,
+        "p50": 0.036,
+        "p95": 0.05,
+        "p99": 0.051,
+        "max": 0.051,
+        "sum": 0.977
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.074,
+        "p50": 0.081,
+        "p95": 0.117,
+        "p99": 0.152,
+        "max": 0.152,
+        "sum": 1.993
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.583,
+        "p50": 0.658,
+        "p95": 0.757,
+        "p99": 0.858,
+        "max": 0.858,
+        "sum": 15.738
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 2.798,
+        "p50": 2.779,
+        "p95": 3.816,
+        "p99": 3.952,
+        "max": 3.952,
+        "sum": 75.558
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.258,
+        "p50": 1.147,
+        "p95": 1.891,
+        "p99": 2.054,
+        "max": 2.054,
+        "sum": 33.955
+       },
+       "total": {
+        "n": 27,
+        "mean": 6.236,
+        "p50": 6.601,
+        "p95": 7.883,
+        "p99": 8.222,
+        "max": 8.222,
+        "sum": 168.372
+       }
+      }
+     },
+     "runout_step:settle_showdown": {
+      "n": 27,
+      "clonesPerOp": {
+       "atomic_snapshot": 1,
+       "review_events": 1,
+       "checkpoint_for_save": 2
+      },
+      "savesPerOp": 2,
+      "chipTotalPerOp": 2,
+      "dailyRowsPerOp": 9.222,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 164325.37,
+       "p50": 164551,
+       "p95": 171859,
+       "p99": 175348,
+       "max": 175348,
+       "sum": 4436785
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.71,
+        "p50": 1.752,
+        "p95": 2.168,
+        "p99": 2.295,
+        "max": 2.295,
+        "sum": 46.173
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0.164,
+        "p50": 0.168,
+        "p95": 0.224,
+        "p99": 0.226,
+        "max": 0.226,
+        "sum": 4.42
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0.589,
+        "p50": 0.582,
+        "p95": 0.893,
+        "p99": 0.932,
+        "max": 0.932,
+        "sum": 15.916
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0.018,
+        "p50": 0.017,
+        "p95": 0.027,
+        "p99": 0.041,
+        "max": 0.041,
+        "sum": 0.479
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0.125,
+        "p50": 0.128,
+        "p95": 0.179,
+        "p99": 0.213,
+        "max": 0.213,
+        "sum": 3.379
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.181,
+        "p50": 0.177,
+        "p95": 0.257,
+        "p99": 0.272,
+        "max": 0.272,
+        "sum": 4.88
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.108,
+        "p50": 0.108,
+        "p95": 0.159,
+        "p99": 0.192,
+        "max": 0.192,
+        "sum": 2.922
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.748,
+        "p50": 0.786,
+        "p95": 1.107,
+        "p99": 1.262,
+        "max": 1.262,
+        "sum": 20.191
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 3.744,
+        "p50": 3.555,
+        "p95": 5.241,
+        "p99": 10.429,
+        "max": 10.429,
+        "sum": 101.097
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0.092,
+        "p50": 0.086,
+        "p95": 0.15,
+        "p99": 0.152,
+        "max": 0.152,
+        "sum": 2.49
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0.58,
+        "p50": 0.536,
+        "p95": 0.94,
+        "p99": 0.956,
+        "max": 0.956,
+        "sum": 15.657
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 1.839,
+        "p50": 1.804,
+        "p95": 2.456,
+        "p99": 2.612,
+        "max": 2.612,
+        "sum": 49.665
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0.359,
+        "p50": 0.285,
+        "p95": 0.997,
+        "p99": 1.362,
+        "max": 1.362,
+        "sum": 9.681
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0.025,
+        "p50": 0.024,
+        "p95": 0.041,
+        "p99": 0.055,
+        "max": 0.055,
+        "sum": 0.668
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 2.604,
+        "p50": 2.472,
+        "p95": 3.541,
+        "p99": 3.713,
+        "max": 3.713,
+        "sum": 70.305
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0.002,
+        "p50": 0.001,
+        "p95": 0.002,
+        "p99": 0.003,
+        "max": 0.003,
+        "sum": 0.043
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.325,
+        "p50": 1.17,
+        "p95": 2.569,
+        "p99": 2.572,
+        "max": 2.572,
+        "sum": 35.764
+       },
+       "total": {
+        "n": 27,
+        "mean": 14.217,
+        "p50": 14.441,
+        "p95": 17.728,
+        "p99": 20.617,
+        "max": 20.617,
+        "sum": 383.851
+       }
+      },
+      "settle": {
+       "n": 27,
+       "potsPerHand": {
+        "n": 27,
+        "mean": 8.222,
+        "p50": 9,
+        "p95": 9,
+        "p99": 9,
+        "max": 9,
+        "sum": 222
+       },
+       "handsWithSidePots": 27,
+       "handsWithSplitPot": 7,
+       "refunds": 23,
+       "allInPlayers": {
+        "n": 27,
+        "mean": 9.074,
+        "p50": 9,
+        "p95": 10,
+        "p99": 10,
+        "max": 10,
+        "sum": 245
+       },
+       "maxStack": 85863568380,
+       "potTotalMax": 73604867689
+      }
+     },
+     "next_hand": {
+      "n": 27,
+      "clonesPerOp": {
+       "checkpoint_for_save": 1
+      },
+      "savesPerOp": 1,
+      "chipTotalPerOp": 0,
+      "dailyRowsPerOp": 0,
+      "gameStateBytes": {
+       "n": 27,
+       "mean": 165406.704,
+       "p50": 166462,
+       "p95": 173428,
+       "p99": 178885,
+       "max": 178885,
+       "sum": 4465981
+      },
+      "segments": {
+       "gameState": {
+        "n": 27,
+        "mean": 1.534,
+        "p50": 1.635,
+        "p95": 2.044,
+        "p99": 2.471,
+        "max": 2.471,
+        "sum": 41.415
+       },
+       "atomicSnapshotAndChecks": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "settlementCompute": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "gameTransition": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "reviewSave": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "syncBeforeSave": {
+        "n": 27,
+        "mean": 0.254,
+        "p50": 0.222,
+        "p95": 0.361,
+        "p99": 0.43,
+        "max": 0.43,
+        "sum": 6.867
+       },
+       "save1:build": {
+        "n": 27,
+        "mean": 0.122,
+        "p50": 0.081,
+        "p95": 0.146,
+        "p99": 1.295,
+        "max": 1.295,
+        "sum": 3.286
+       },
+       "save1:stringify": {
+        "n": 27,
+        "mean": 0.692,
+        "p50": 0.719,
+        "p95": 1.244,
+        "p99": 1.372,
+        "max": 1.372,
+        "sum": 18.671
+       },
+       "save1:sqlite": {
+        "n": 27,
+        "mean": 3.491,
+        "p50": 3.476,
+        "p95": 4.18,
+        "p99": 4.643,
+        "max": 4.643,
+        "sum": 94.247
+       },
+       "save2:build": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:stringify": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "save2:sqlite": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "resultBuild": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "dailyResults": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "statsTx": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "commitAssign": {
+        "n": 27,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "sum": 0
+       },
+       "broadcast": {
+        "n": 27,
+        "mean": 1.21,
+        "p50": 1.194,
+        "p95": 1.906,
+        "p99": 1.948,
+        "max": 1.948,
+        "sum": 32.665
+       },
+       "total": {
+        "n": 27,
+        "mean": 7.316,
+        "p50": 7.727,
+        "p95": 9.388,
+        "p99": 9.685,
+        "max": 9.685,
+        "sum": 197.543
+       }
+      }
+     }
+    },
+    "wait": {
+     "normal": {
+      "serverWindow": {
+       "n": 252,
+       "mean": 6.109,
+       "p50": 6.408,
+       "p95": 8.05,
+       "p99": 8.506,
+       "max": 9.531,
+       "sum": 1539.562
+      },
+      "beforeStart": {
+       "n": 252,
+       "mean": 0.103,
+       "p50": 0.099,
+       "p95": 0.168,
+       "p99": 0.212,
+       "max": 0.245,
+       "sum": 26.068
+      },
+      "otherOps": {
+       "n": 252,
+       "mean": 0,
+       "p50": 0,
+       "p95": 0,
+       "p99": 0,
+       "max": 0,
+       "sum": 0
+      },
+      "otherSettleOps": {
+       "n": 252,
+       "mean": 0,
+       "p50": 0,
+       "p95": 0,
+       "p99": 0,
+       "max": 0,
+       "sum": 0
+      }
+     },
+     "settle": {
+      "serverWindow": {
+       "n": 0
+      },
+      "beforeStart": {
+       "n": 0
+      },
+      "otherOps": {
+       "n": 0
+      },
+      "otherSettleOps": {
+       "n": 0
+      }
+     }
+    },
+    "concentration": {
+     "settlements": 27,
+     "otherRoomSettlesWithin500msBefore": {
+      "n": 27,
+      "mean": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "sum": 0
+     },
+     "histogram": {
+      "0": 27
+     }
+    },
+    "clones": {
+     "checkpoint_for_save": {
+      "n": 714,
+      "perSec": 4.758,
+      "msTotal": 53.599,
+      "msMean": 0.075,
+      "bytesSampled": {
+       "n": 93,
+       "mean": 5618.71,
+       "p50": 6076,
+       "p95": 7448,
+       "p99": 9680,
+       "max": 9680,
+       "sum": 522540
+      }
+     },
+     "checkpoint_for_gameState": {
+      "n": 414,
+      "perSec": 2.759,
+      "msTotal": 47.729,
+      "msMean": 0.115,
+      "bytesSampled": {
+       "n": 49,
+       "mean": 4690.224,
+       "p50": 4599,
+       "p95": 6347,
+       "p99": 7450,
+       "max": 7450,
+       "sum": 229821
+      }
+     },
+     "atomic_snapshot": {
+      "n": 387,
+      "perSec": 2.579,
+      "msTotal": 30.449,
+      "msMean": 0.079,
+      "bytesSampled": {
+       "n": 50,
+       "mean": 4770.52,
+       "p50": 4833,
+       "p95": 6341,
+       "p99": 6389,
+       "max": 6389,
+       "sum": 238526
+      }
+     },
+     "review_events": {
+      "n": 27,
+      "perSec": 0.18,
+      "msTotal": 1.183,
+      "msMean": 0.044,
+      "bytesSampled": {
+       "n": 1,
+       "mean": 3040,
+       "p50": 3040,
+       "p95": 3040,
+       "p99": 3040,
+       "max": 3040,
+       "sum": 3040
+      }
+     }
+    },
+    "chipTotal": {
+     "n": 774,
+     "msTotal": 1.458,
+     "msMean": 0.002
+    },
+    "viewFor": {
+     "outside_operation": {
+      "n": 2730,
+      "msTotal": 49.145,
+      "msMean": 0.018
+     },
+     "broadcast": {
+      "n": 4140,
+      "msTotal": 64.88,
+      "msMean": 0.016
+     },
+     "review": {
+      "n": 27,
+      "msTotal": 1.313,
+      "msMean": 0.049
+     },
+     "result_build": {
+      "n": 276,
+      "msTotal": 7.493,
+      "msMean": 0.027
+     }
+    },
+    "jsonParse": {
+     "n": 1704,
+     "msTotal": 7.838,
+     "note": "all JSON.parse in the server process (mostly incoming client frames); the gameState comparison parse runs only after a failed operation"
+    },
+    "stringify": {
+     "calls": {
+      "checkpoint": 714,
+      "msg:room": 6870,
+      "gameState": 414,
+      "other": 10,
+      "msg:pong": 300
+     },
+     "msTotal": {
+      "checkpoint": 498.366,
+      "msg:room": 320.99,
+      "gameState": 536.433,
+      "other": 0.053,
+      "msg:pong": 0.706
+     }
+    },
+    "saves": {
+     "n": 714,
+     "totalMs": {
+      "n": 714,
+      "mean": 3.717,
+      "p50": 3.721,
+      "p95": 5.443,
+      "p99": 6.091,
+      "max": 11.369,
+      "sum": 2653.728
+     },
+     "buildMs": {
+      "n": 714,
+      "mean": 0.096,
+      "p50": 0.08,
+      "p95": 0.217,
+      "p99": 0.268,
+      "max": 1.295,
+      "sum": 68.852
+     },
+     "stringifyMs": {
+      "n": 714,
+      "mean": 0.698,
+      "p50": 0.7,
+      "p95": 1.257,
+      "p99": 1.502,
+      "max": 3.062,
+      "sum": 498.366
+     },
+     "sqliteMs": {
+      "n": 714,
+      "mean": 2.922,
+      "p50": 2.919,
+      "p95": 4.18,
+      "p99": 5,
+      "max": 10.429,
+      "sum": 2086.51
+     }
+    },
+    "statsTxMs": {
+     "n": 27,
+     "mean": 2.604,
+     "p50": 2.472,
+     "p95": 3.541,
+     "p99": 3.713,
+     "max": 3.713,
+     "sum": 70.305
+    },
+    "acts": {
+     "n": 252,
+     "rejected": 0
+    },
+    "gc": {
+     "n": 104,
+     "ms": 88.4
+    },
+    "gameStateByReviews": {
+     "0": {
+      "n": 16,
+      "bytesMean": 10514,
+      "msMean": 0.276,
+      "playersMean": 10
+     },
+     "1": {
+      "n": 13,
+      "bytesMean": 21957,
+      "msMean": 0.245,
+      "playersMean": 10
+     },
+     "2": {
+      "n": 16,
+      "bytesMean": 33857,
+      "msMean": 0.442,
+      "playersMean": 10
+     },
+     "3": {
+      "n": 16,
+      "bytesMean": 52266,
+      "msMean": 0.495,
+      "playersMean": 10
+     },
+     "4": {
+      "n": 15,
+      "bytesMean": 66972,
+      "msMean": 0.706,
+      "playersMean": 10
+     },
+     "5": {
+      "n": 16,
+      "bytesMean": 80985,
+      "msMean": 0.891,
+      "playersMean": 10
+     },
+     "6": {
+      "n": 16,
+      "bytesMean": 99311,
+      "msMean": 0.983,
+      "playersMean": 10
+     },
+     "7": {
+      "n": 15,
+      "bytesMean": 114213,
+      "msMean": 0.859,
+      "playersMean": 10
+     },
+     "8": {
+      "n": 16,
+      "bytesMean": 128056,
+      "msMean": 1.114,
+      "playersMean": 10
+     },
+     "9": {
+      "n": 16,
+      "bytesMean": 146419,
+      "msMean": 1.375,
+      "playersMean": 10
+     },
+     "10": {
+      "n": 419,
+      "bytesMean": 163063,
+      "msMean": 1.434,
+      "playersMean": 10
+     }
+    }
+   },
+   "assertions": {
+    "settlementsMeasured": 27,
+    "actsAccepted": 252,
+    "fatal": 0,
+    "ok": true
+   }
+  }
+ ]
+}

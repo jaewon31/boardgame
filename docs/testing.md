@@ -1636,3 +1636,19 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 ### 7-2-4 마감 (2026-12-09, 사용자 A안 승인 · FT-TEST-017 VERIFIED)
 
 제품 코드 무변경 재확인: 추적 제품 파일 334개(`apps`·`packages`·`scripts`, `apps/mobile/assets` 제외) sha256 전후 동일. `git diff --check`, `node --check docs/verification/7-2-4/scripts/measure-persist-broadcast.cjs`·`summarize-724.cjs` 통과. 지시에 따라 전체 회귀·부하 측정은 다시 실행하지 않았다. 재평가는 FT-TEST-018(7-4). 커밋 후 GitHub Actions 결과는 최종 보고에만 남긴다(기록용 추가 커밋 없음).
+
+## 2026-12-10 7-2-5 상태 복제·정산 저장 비용 조사 (Claude Code, FT-TEST-016)
+
+측정 전용, 제품 코드 무변경(기준 `6f0adbc`, 추적 334파일 sha256 전후 동일). 7-2-4 측정은 재사용했다. 상세·결과·한계는 [검증 자료](verification/7-2-5/README.md).
+
+| 명령 | 결과 |
+| --- | --- |
+| `node docs/verification/7-2-5/scripts/measure-settlement.cjs scenes --only st6,st10,st10allin,st10allinbig,s5settle --samples 2 --label main` | 10회. st6·st10·s5settle 6회 단언 PASS. all-in 4회는 방장 승인이 메시지 상한(10초 30개)에 걸려 방 정지 → 단언 FAIL, 집계 제외(파일 보존) |
+| `… scenes --only st10allin,st10allinbig --samples 2 --label allin` (승인 500 ms 간격) | 4회 단언 PASS |
+| `… bigint --label main` | 마이크로벤치마크(게임 경로 아님) |
+| `node docs/verification/7-2-5/scripts/summarize-725.cjs …` | `results/SUMMARY.md` |
+| `git diff --check`, `node --check`(스크립트 2개) | 통과 |
+
+서버 561·모바일 225·엔진 2,000핸드·정산 재시작 fault-injection·E2E·7-2-4 부하 측정은 제품 코드가 바뀌지 않아 재실행하지 않았다.
+
+마감(2026-12-10 사용자 A안 승인, FT-TEST-016 VERIFIED): 유효 10회·무효 4회(합산 제외)·정산 320건 결과를 그대로 보존한다. 마감 시 확인: 제품 파일 334개 sha256 무변경, `git diff --check`, 측정 스크립트 `node --check` 통과. 이 성능 측정은 FT-BUG-027 기능 검증(7-1-1)과 별개다.

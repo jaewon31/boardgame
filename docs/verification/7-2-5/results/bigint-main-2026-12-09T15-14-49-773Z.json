@@ -1,0 +1,37 @@
+{
+ "node": "v24.19.0",
+ "platform": "win32 x64",
+ "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+ "cpus": 24,
+ "ramGB": 34,
+ "startedAt": "2026-12-09T15:14:49.775Z",
+ "kind": "bigint",
+ "label": "main",
+ "note": "per daily row: exactNetChips + BigInt(delta) + netChipsWire, as dailyWith (lobby.ts) does once per player per settled hand; microbenchmark, includes the row object copy",
+ "rows": [
+  {
+   "case": "typical (±1,000 per hand, total ~1e4)",
+   "iterations": 200000,
+   "usPerRow": 0.141,
+   "wire": "netChips"
+  },
+  {
+   "case": "large (rebuy 1e9 scale, total ~1e11)",
+   "iterations": 200000,
+   "usPerRow": 0.172,
+   "wire": "netChips"
+  },
+  {
+   "case": "near the safe-integer edge (total 9.0e15, crossing to netChipsText)",
+   "iterations": 200000,
+   "usPerRow": 0.182,
+   "wire": "netChipsText"
+  },
+  {
+   "case": "beyond the safe range (netChipsText 1e20)",
+   "iterations": 200000,
+   "usPerRow": 0.33,
+   "wire": "netChipsText"
+  }
+ ]
+}
