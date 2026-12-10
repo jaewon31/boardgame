@@ -75,7 +75,8 @@ const RETRY_LOGGED_FIRST = 3, RETRY_LOGGED_EVERY = 10;
  * Outage cause taxonomy (R723-R2-01). Values come from the fixed producers: transportFailure categories, safeCloseReason
  * values, the reasons RoomClient passes, and the close codes the lobby and browsers use. Anything else falls into the
  * list's "other" slot (index = length), so arbitrary codes or peer text cannot add slots. Size: 5 lifecycle + 8 socket
- * error + 15 timeout + 15 connection loss + 10 code classes x 22 close details = 263 causes x 4 levels = 1052 bits.
+ * error + 15 timeout + 15 connection loss + 11 code classes x 23 close details = 296 causes x 4 levels = 1184 bits
+ * (FT-BUG-033 added close code 4004 and its reason "Authentication required"; before: 263 causes, 1052 bits).
  */
 const CAUSE_LEVELS = ['debug', 'info', 'warn', 'error'];
 const CAUSE_LIFECYCLE = ['client_connect', 'client_open', 'client_server_connection', 'client_cleanup', 'client_retry_scheduled'];
@@ -83,8 +84,9 @@ const CAUSE_FAILURES = ['timeout', 'dns', 'tls', 'refused', 'reset', 'closed', '
 const CAUSE_REASONS = ['remote_close', 'join_timeout', 'server_retryable_error', 'auth_or_send_failed', 'send_failed', 'socket_not_open',
   'leave_timeout', 'settings_timeout', 'ping_send_timeout', 'pong_timeout', 'retry_requested', 'connection_lost', 'new_attempt', 'reset'];
 const CAUSE_CLOSE_REASONS = ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests',
-  'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced'];
-const CAUSE_CLOSE_CODES = [1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003];
+  'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced',
+  'Authentication required'];
+const CAUSE_CLOSE_CODES = [1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003, 4004];
 const slot = (list: readonly unknown[], value: unknown) => { const i = list.indexOf(value); return i < 0 ? list.length : i; };
 const CLOSE_DETAILS = CAUSE_CLOSE_REASONS.length + 1 + CAUSE_FAILURES.length + 1;
 const CAUSE_BASE_ERROR = CAUSE_LIFECYCLE.length, CAUSE_BASE_TIMEOUT = CAUSE_BASE_ERROR + CAUSE_FAILURES.length + 1,
@@ -104,7 +106,7 @@ export function outageCause(event: string, detail: Partial<ClientConnectionDiagn
   return cause * CAUSE_LEVELS.length + Math.min(slot(CAUSE_LEVELS, level), CAUSE_LEVELS.length - 1);
 }
 /** Disconnect reasons that end an outage, with the summary outcome; retry-internal reasons (new_attempt, connection_lost) do not. */
-const TERMINAL_DISCONNECT: Record<string, string> = { cancel: 'cancelled', no_room: 'no_room', left: 'left', account_replaced: 'account_replaced', session_replaced: 'session_replaced', dispose: 'disposed' };
+const TERMINAL_DISCONNECT: Record<string, string> = { cancel: 'cancelled', no_room: 'no_room', left: 'left', account_replaced: 'account_replaced', session_replaced: 'session_replaced', dispose: 'disposed', auth_required: 'auth_required' };
 const OUTAGE_INFO = new Set(['recovered', 'cancelled', 'disposed', 'left', 'no_room']);
 const RETRY_WARN = new Set(['client_timeout', 'client_connection_lost', 'client_socket_error', 'client_auth_unavailable', 'client_session_rejected']);
 let nextClientId = 0;
@@ -144,6 +146,10 @@ export class RoomClient {
   private outage: { attempts: number; suppressed: number; startedAt: number; causes: number; seen: Uint32Array } | null = null;
   /** Ends the current outage once (later calls do nothing); the state is cleared before the summary is written. */
   private endOutage(outcome: string) {
+    // FT-BUG-033 (R2 P1-02): an auth recovery is part of the outage and ends with it, at every end the outage has:
+    // recovered (joined), cancelled, disposed (logout, account change, unmount), left, no_room, account or session
+    // replaced, auth_required, gave_up, connect_failed and rejected. Nothing else ends it.
+    this.endReauth();
     const outage = this.outage;
     if (!outage) return;
     this.outage = null;
@@ -337,6 +343,12 @@ export class RoomClient {
   cancel() { this.disconnect('cancel'); this.update({ status: 'error', error: '방 확인을 취소했어요. 참여 상태를 다시 확인해 주세요.' }); }
   refresh(automatic = false) {
     if (this.disposed || (automatic && this.replaced)) return;
+    // FT-BUG-033 (R1/R2 P1-02): a retry (or the leave button, which asks for a retry) joins a running auth recovery
+    // instead of starting another one. While the login refresh runs, that task reconnects or ends the attempt itself.
+    // While the server's answer is awaited, the ordinary manual reconnect below runs but the episode, and with it its
+    // single refresh, is kept: a refusal then ends the recovery instead of refreshing again.
+    if (this.reauth === 'refreshing' && this.reauthLive()) return;
+    if (this.reauth !== 'idle' && !this.reauthLive()) this.endReauth(); // left over from an episode that cannot go on
     // Only an explicit user retry may reclaim a connection replaced elsewhere.
     this.replaced = false;
     if (this.state.status === 'idle' || this.state.status === 'disconnected' || this.state.status === 'error') {
@@ -348,6 +360,31 @@ export class RoomClient {
     } else this.checkConnection();
   }
   accessToken?: ()=>Promise<string>;
+  /**
+   * FT-BUG-033: refresh this account's login once (resolves only for a valid session of the same account). Set by
+   * useRoom on top of Supabase's own single-flight refresh; RoomClient keeps no tokens of its own.
+   */
+  refreshAccessToken?: ()=>Promise<void>;
+  /**
+   * One login refresh per auth recovery episode (4004 / AUTH_REQUIRED). The episode runs from the refusal through the
+   * refresh ('refreshing'), the new socket, the currentRoom request and the server's check ('rejoining') until the
+   * outage ends (endOutage): joined, failure, cancel, dispose, replacement, no room, left or giving up. A refresh that
+   * finished does not end it. Retries inside it reuse it; only a new refusal after it ended may refresh again.
+   */
+  private reauth: 'idle' | 'refreshing' | 'rejoining' = 'idle';
+  private reauthEpisode = 0;
+  /** Connection generation of the running login refresh; the refresh is live only while that generation is current. */
+  private reauthGeneration = -1;
+  /** The recovery episode can still go on (not cancelled, disposed or replaced since; refresh tied to its generation). */
+  private reauthLive() {
+    if (this.disposed || this.replaced) return false;
+    return this.reauth === 'rejoining' || (this.reauth === 'refreshing' && this.reauthGeneration === this.generation);
+  }
+  /** End the recovery episode: a late answer of its refresh is ignored and a later refusal is a new episode. */
+  private endReauth() {
+    if (this.reauth === 'idle') return;
+    this.reauth = 'idle'; this.reauthEpisode++; this.reauthGeneration = -1;
+  }
   private sendQueue:Promise<void>=Promise.resolve();
   private send(socket:WebSocket,command:ClientMessage):Promise<void> {
     const generation = this.generation, queuedAt = Date.now();
@@ -596,7 +633,7 @@ export class RoomClient {
         }
       } else if (message.type === 'joined') {
         this.diagnostic('client_joined');
-        this.endOutage('recovered');
+        this.endOutage('recovered'); // also ends an auth recovery: the server verified this login
         if (gameTiming.enabled) gameTiming.roomReceived('joined', message.room.holdem, receivedAt, String(event.data).length, parsedAt - receivedAt);
         clearTimeout(this.timeout);
         joined = true;
@@ -676,6 +713,8 @@ export class RoomClient {
       } else if (message.type === 'error') {
         if (message.requestId && message.requestId !== this.settingsPending?.requestId) return;
         this.finishSettings(message.message);
+        // FT-BUG-033: the server refused this login. Stop using the socket, refresh the login once, come back via currentRoom.
+        if (message.code === 'AUTH_REQUIRED' && this.canReauthenticate()) { this.reauthenticate(); return; }
         if (message.recoverable && joined) { this.leaving = false; clearTimeout(this.leaveTimer); this.update({ error: message.message }); return; }
         if (message.code === 'ALREADY_JOINED' && this.accessToken) { this.connect(this.currentRoomRequest()); return; }
         if ((this.session || this.accessToken) && (message.code === 'AUTH_UNAVAILABLE' || message.code === 'RATE_LIMITED' || message.code === 'SERVER_FULL')) { this.connectionLost('server_retryable_error'); return; }
@@ -695,6 +734,9 @@ export class RoomClient {
       if (generation !== this.generation) return;
       clearTimeout(this.timeout);
       if(event.code===4003){this.replaced=true;this.disconnect('account_replaced');this.remember(null);this.update({...emptyState,status:'error',error:'다른 기기에서 로그인하여 접속이 종료됐어요.'});return;}
+      // FT-BUG-033: 4004 = check the login again (never shown as another device's login).
+      if (event.code === 4004 && this.canReauthenticate()) { this.reauthenticate(); return; }
+      if (event.code === 4004 && this.accessToken && this.refreshAccessToken) { this.authEnded(); return; }
       if (event.code === 4001) {
         this.replaced = true;
         this.disconnect('session_replaced');
@@ -704,6 +746,51 @@ export class RoomClient {
       }
       this.connectionLost('remote_close');
     };
+  }
+
+  private canReauthenticate() {
+    return !!this.accessToken && !!this.refreshAccessToken && this.reauth === 'idle';
+  }
+  /**
+   * FT-BUG-033 (4004 / AUTH_REQUIRED): the server stopped this socket's access and holds the seat (3 minutes). Refresh
+   * the login once and ask for the room again; the server, not the refresh, decides whether access is back.
+   * Nothing that failed is re-sent. Cancel, dispose (account change, logout, unmount) or replacement abort it.
+   */
+  private reauthenticate() {
+    if (this.disposed || this.replaced || (this.reauth === 'refreshing' && this.reauthLive())) return; // single-flight
+    if (!this.canReauthenticate()) { this.authEnded(); return; } // this episode already used its refresh
+    this.reauth = 'refreshing';
+    if (this.outage) this.outage.attempts++;
+    else this.outage = { attempts: 1, suppressed: 0, startedAt: Date.now(), causes: 0, seen: new Uint32Array(OUTAGE_CAUSE_WORDS) };
+    this.diagnostic('client_reauth_started', {}, 'warn');
+    this.disconnect('reauth');
+    const generation = this.generation, episode = ++this.reauthEpisode; // a late answer of an abandoned task never counts
+    this.reauthGeneration = generation;
+    this.update({ status: 'reconnecting', error: '연결이 끊어졌어요. 다시 연결하고 있어요.' });
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      if (episode !== this.reauthEpisode) return; // the episode ended meanwhile (cancel, dispose, replacement, ...)
+      this.reauthGeneration = -1;
+      if (generation !== this.generation || this.disposed || this.replaced) { this.endReauth(); return; }
+      clearTimeout(this.retryTimer);
+      if (!ok) { this.authEnded(); return; }
+      this.reauth = 'rejoining'; // the refresh is spent; the episode goes on until the server answers
+      this.connect(this.currentRoomRequest());
+    };
+    // A refresh that never answers counts as failed (the server keeps holding the seat; the user can retry).
+    this.retryTimer = setTimeout(() => finish(false), this.timing.heartbeatTimeoutMs);
+    this.refreshAccessToken!().then(() => finish(true), () => finish(false));
+  }
+  /** The login could not be confirmed again: stop automatic recovery; an explicit retry (refresh) may try once more. */
+  private authEnded(message = '로그인이 만료됐어요. 다시 로그인해 주세요.') {
+    this.endOutage('auth_required');
+    this.disconnect('auth_required');
+    this.replaced = true;
+    this.diagnostic('client_session_rejected', {reason: 'AUTH_REQUIRED'});
+    this.remember(null);
+    this.update({ ...emptyState, status: 'error', error: message });
   }
 
   private connectionLost(reason = 'retry_requested') {

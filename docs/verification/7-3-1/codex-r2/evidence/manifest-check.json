@@ -1,0 +1,152 @@
+[
+  {
+    "path": "apps/server/src/accountSession.ts",
+    "expected": "d5df3ce7404ed9631787a90a2e063b97398a067d29a0e6902a550e352443dca7",
+    "actual": "d5df3ce7404ed9631787a90a2e063b97398a067d29a0e6902a550e352443dca7",
+    "match": true
+  },
+  {
+    "path": "apps/server/src/lobby.ts",
+    "expected": "22c557ee25f34e2097836aaf2175f0e496235c08fcbb0d1f22593811e611e59e",
+    "actual": "22c557ee25f34e2097836aaf2175f0e496235c08fcbb0d1f22593811e611e59e",
+    "match": true
+  },
+  {
+    "path": "apps/server/src/index.ts",
+    "expected": "5e289009d6dfc4e54d5fbcefaa9c2e5c25ec88d922f4c96c94335e285d515926",
+    "actual": "5e289009d6dfc4e54d5fbcefaa9c2e5c25ec88d922f4c96c94335e285d515926",
+    "match": true
+  },
+  {
+    "path": "packages/shared/src/connectionDiagnostics.ts",
+    "expected": "9bc7f49cc7777fd5344daec8cff86d6a773a43043e7c47dfcf2803e52b0b554f",
+    "actual": "9bc7f49cc7777fd5344daec8cff86d6a773a43043e7c47dfcf2803e52b0b554f",
+    "match": true
+  },
+  {
+    "path": "apps/mobile/src/services/RoomClient.ts",
+    "expected": "0048393094b8d7f5a2fb0df37046b4e67c82fdf270950e02ae3274b46030b77c",
+    "actual": "0048393094b8d7f5a2fb0df37046b4e67c82fdf270950e02ae3274b46030b77c",
+    "match": true
+  },
+  {
+    "path": "apps/mobile/src/hooks/useRoom.ts",
+    "expected": "0d44968e3b22ca31d5413b017207a4a91e9c14a1d01c1665b2f7ac6c687a06ee",
+    "actual": "0d44968e3b22ca31d5413b017207a4a91e9c14a1d01c1665b2f7ac6c687a06ee",
+    "match": true
+  },
+  {
+    "path": "apps/server/test/auth-recovery.test.ts",
+    "expected": "86d49ea9eea572b72319b83fc4efcab0d1bf410e41a6786b663c0c5828b0c1d7",
+    "actual": "86d49ea9eea572b72319b83fc4efcab0d1bf410e41a6786b663c0c5828b0c1d7",
+    "match": true
+  },
+  {
+    "path": "apps/server/test/auth-classification.test.ts",
+    "expected": "8726780ede0007ba8dd66252c81fd66ae18341c8f7ce37be518ba7f1e79a8493",
+    "actual": "8726780ede0007ba8dd66252c81fd66ae18341c8f7ce37be518ba7f1e79a8493",
+    "match": true
+  },
+  {
+    "path": "apps/server/test/auth-client-recovery.test.ts",
+    "expected": "53256f2787463698d82ba325c2843f8a021efd5d6fe56a5e2c5b318bb95b5296",
+    "actual": "53256f2787463698d82ba325c2843f8a021efd5d6fe56a5e2c5b318bb95b5296",
+    "match": true
+  },
+  {
+    "path": "apps/server/test/auth-client-retry.test.ts",
+    "expected": "99b68266681daedc22414855866482fb7dd5b8200e0d564b3dff3a9ca04ffa91",
+    "actual": "99b68266681daedc22414855866482fb7dd5b8200e0d564b3dff3a9ca04ffa91",
+    "match": true
+  },
+  {
+    "path": "apps/server/test/auth-takeover-race.test.ts",
+    "expected": "6b2080e0315194b429b08f11bd078a1732db493ec2a2475e273823c72e07e32c",
+    "actual": "6b2080e0315194b429b08f11bd078a1732db493ec2a2475e273823c72e07e32c",
+    "match": true
+  },
+  {
+    "path": "apps/server/test/auth-quarantine.test.ts",
+    "expected": "a56d8c9807a3ae8bba050bb5600247919a60ff70101d3fd64d1624492c1e1e6d",
+    "actual": "a56d8c9807a3ae8bba050bb5600247919a60ff70101d3fd64d1624492c1e1e6d",
+    "match": true
+  },
+  {
+    "path": "apps/server/test/support/auth-harness.ts",
+    "expected": "d4a539466ab015d326f6ddea42285a7774a47fe4ee140ef1e79865399581d495",
+    "actual": "d4a539466ab015d326f6ddea42285a7774a47fe4ee140ef1e79865399581d495",
+    "match": true
+  },
+  {
+    "path": "apps/server/test/diagnostic-outage-lifecycle.test.ts",
+    "expected": "a504c47f76bead35a1b4f4f3a347251012b4040e7b8a6f06bf31a63cfc22b6e4",
+    "actual": "a504c47f76bead35a1b4f4f3a347251012b4040e7b8a6f06bf31a63cfc22b6e4",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/scripts/auth-failure-after.test.ts",
+    "expected": "69e78fa2019e30ce154221e0fcac389bb7fbc6cd9545bdaa2ce69036ce8470d9",
+    "actual": "69e78fa2019e30ce154221e0fcac389bb7fbc6cd9545bdaa2ce69036ce8470d9",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/scripts/auth-failure-repro.test.ts",
+    "expected": "e246b3fbc7ccbc5ec183a14d8eca1f25c620c66de5752f9a5773b0c37f2b8359",
+    "actual": "e246b3fbc7ccbc5ec183a14d8eca1f25c620c66de5752f9a5773b0c37f2b8359",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/scripts/app-auth-recovery.cjs",
+    "expected": "8e5b783c8a01c44d75e9e9f8df5780f62c3d649d278be86dc6e7f8a2a17673da",
+    "actual": "8e5b783c8a01c44d75e9e9f8df5780f62c3d649d278be86dc6e7f8a2a17673da",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/scripts/app-auth-retry-leave.cjs",
+    "expected": "4b835c35bbc5343302826a4af8e109cfbd0016c468ea931c2fa241ec3f9d57cb",
+    "actual": "4b835c35bbc5343302826a4af8e109cfbd0016c468ea931c2fa241ec3f9d57cb",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/scripts/legacy/RoomClient.74540cf.ts",
+    "expected": "addbb1c2d413bcfa2ef9a6664eca4dcf957d8615ff2a27d2ffca0e3a6c3dedc2",
+    "actual": "addbb1c2d413bcfa2ef9a6664eca4dcf957d8615ff2a27d2ffca0e3a6c3dedc2",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.adapted.test.ts",
+    "expected": "6e1ec5ef6584d7aa824a571351fa959e34008281f7c681333f0d36b6fdb9ccdd",
+    "actual": "6e1ec5ef6584d7aa824a571351fa959e34008281f7c681333f0d36b6fdb9ccdd",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.test.ts",
+    "expected": "bed7a4d81532964e1d49bb62e7ff3cbf2353801206742c9971eb5c30a225e625",
+    "actual": "bed7a4d81532964e1d49bb62e7ff3cbf2353801206742c9971eb5c30a225e625",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/codex-r1/rerun/codex-hook.test.cjs",
+    "expected": "991bff6198e4ee9db5f53ce25a09034d10f5539ced76bba5d9443653729dd55d",
+    "actual": "991bff6198e4ee9db5f53ce25a09034d10f5539ced76bba5d9443653729dd55d",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts",
+    "expected": "dd114622f77c36cc12bd506f9c977332c0d41c8cead8d0448e1f658ec91e40b9",
+    "actual": "dd114622f77c36cc12bd506f9c977332c0d41c8cead8d0448e1f658ec91e40b9",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/codex-r1/rerun/codex-leave.adapted.test.ts",
+    "expected": "d3de7a457e1a1b006e27acfac74d47f916f40ecf995f8a740f2ef44f5890d7a7",
+    "actual": "d3de7a457e1a1b006e27acfac74d47f916f40ecf995f8a740f2ef44f5890d7a7",
+    "match": true
+  },
+  {
+    "path": "docs/verification/7-3-1/codex-r1/rerun/codex-taxonomy.test.ts",
+    "expected": "3aaaca15ddecf8303128fcfbdbe1db09ed6ae41cc2884a6408a481fead1ad0d8",
+    "actual": "3aaaca15ddecf8303128fcfbdbe1db09ed6ae41cc2884a6408a481fead1ad0d8",
+    "match": true
+  }
+]

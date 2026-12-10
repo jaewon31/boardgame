@@ -1,0 +1,8 @@
+{
+  "id": "M5",
+  "file": "apps/mobile/src/services/RoomClient.ts",
+  "before": "e8c294ec2c7fe6bd2d018a78a37fb357757883e84ada0aafbc3903d264bdb1a3",
+  "mutated": "44ec51c880685d7f416898c296c6c5fdaf06b175594316d6e03180a0eaf419f9",
+  "from": "if (generation !== this.generation || this.disposed || this.replaced) return; // cancelled",
+  "to": "if (this.disposed || this.replaced) return; // cancelled"
+}

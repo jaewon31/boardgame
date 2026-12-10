@@ -19,6 +19,7 @@ import { applyPendingRebuys, cancelRebuyRequest, checkRebuy, dropMemberRebuys, d
 import { MAX_TABLE_CHIPS, rebuyLimit } from '@boardgame/shared';
 import { chipGrantRefusal, roomChips } from './chips.ts';
 import { createSeatEvents, type SeatEventSink } from './seatEvents.ts';
+import { AuthUnavailableError, isAuthRejection, type AuthResult } from './accountSession.ts';
 import { SEAT_COUNT, cancelSeatRequest, dropMemberRequests, freeSeat, releaseSeat, requestSeat, resolveSeatRequest, restoreSeats, seatRequestView, seatedMembers, standUp, takeSeat, type SeatRequest } from './seating.ts';
 
 interface Member {
@@ -200,7 +201,8 @@ interface LobbyOptions {
   /** Opt-in game progression timing sink (GAME_TIMING_LOG=1). Absent = disabled. */
   gameTiming?: GameTimingSink;
   recordHand?: (id:string,players:AccountResult[])=>void;
-  authorize?: (token:string)=>Promise<string|{accountId:string;sessionId:string}|null>;
+  /** Throws when the check is unavailable; `null` or `{rejected}` is a definite rejection (FT-BUG-033). */
+  authorize?: (token:string)=>Promise<string|AuthResult|null>;
   store?: StateStore;
   trustedProxies?: string[];
   maxConnections?: number;
@@ -386,6 +388,43 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   });
   const alive = new WeakSet<WebSocket>();
   let stopping = false;
+  /**
+   * FT-BUG-033 (R1/R2 P1-01): server-side order of auth checks and membership login changes (never client supplied).
+   * It orders what this server observed: when an auth check started and when a login took a membership. It is not
+   * evidence of which Supabase login is newer.
+   */
+  let loginOrder = 0;
+  /** Orders of the auth checks still waiting for their answer (at most one per socket: requests are handled in turn). */
+  const authPending = new Set<number>();
+  /**
+   * Login changes per account (a login joined, created or took over a membership of the account), kept apart from the
+   * member so that the member leaving, dropping or expiring does not erase them. An entry matters only to an auth
+   * check that started before it; once no such check is pending it can never matter again and is dropped (pruneLogins).
+   * Its size is bounded by the login changes made while some check was pending; every check ends (the RPC has its own
+   * 4 s timeout), and the socket's close does not end it early. Memory only: after a restart every check is newer.
+   */
+  const loginChanges = new Map<string, { loginId: string | undefined; order: number }[]>();
+  /** A login of this account now holds a membership: record when, for any auth check started before now. */
+  function noteLogin(accountId: string | undefined, loginId: string | undefined) {
+    const order = ++loginOrder;
+    // No check is pending: every later check starts after this change, so nothing needs to remember it.
+    if (!accountId || authPending.size === 0) return;
+    const changes = loginChanges.get(accountId);
+    if (changes) changes.push({ loginId, order }); else loginChanges.set(accountId, [{ loginId, order }]);
+  }
+  /** Another login of this account took a membership after this check started: its answer may describe an older state. */
+  function supersededLogin(accountId: string, loginId: string | undefined, authOrder: number) {
+    return !!loginChanges.get(accountId)?.some(change => change.loginId !== loginId && change.order > authOrder);
+  }
+  /** Drop the changes no pending check started before. */
+  function pruneLogins() {
+    let oldest = Infinity;
+    for (const order of authPending) if (order < oldest) oldest = order;
+    for (const [accountId, changes] of loginChanges) {
+      const kept = changes.filter(change => change.order > oldest);
+      if (kept.length === 0) loginChanges.delete(accountId); else if (kept.length !== changes.length) loginChanges.set(accountId, kept);
+    }
+  }
   const serverId = randomUUID();
   const debugLog = options.debugLog === true;
   const loopDelay = monitorEventLoopDelay({resolution: 20});
@@ -934,6 +973,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   function takeOver(room: Room, member: Member, loginId: string | undefined, next: WebSocket) {
     const old = member.socket;
     member.loginId = loginId;
+    noteLogin(member.accountId, loginId);
     seatLog.emit('membership_takeover', room.code, { accountRef: seatLog.accountRef(member.accountId), previousConnected: !!old, seat: member.seat });
     if (!old) return;
     markOffline(room, member, false);
@@ -1160,6 +1200,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     let membership: { room: Room; member: Member } | undefined;
     let messages = 0;
     let windowStart = Date.now();
+    // FT-BUG-033: set once this socket's auth was definitely refused. From then on it is no member's socket, gets no
+    // room data and none of its requests (queued or in flight) are handled.
+    let authRefused = false;
     const authTimeout = setTimeout(() => {
       if (!membership) closeSocket(socket, 1008, 'Join timeout');
     }, 15_000);
@@ -1185,8 +1228,35 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       if (debugLog) diagnostic(socket, 'ws_message_enqueued', {receiveSequence: sequence, queueDepth: queued}, 'debug');
       requests=requests.then(()=>handle(data,isBinary,receivedAt,sequence,receivedMono)).catch(()=>closeSocket(socket, 1011, 'Request failed')).finally(()=>{queued--;});
     });
+    /**
+     * FT-BUG-033: this socket's token was definitely refused (401, no current session, missing, or another login/account).
+     * Access ends now: the socket stops being the member's socket before anything else is sent, so no later room update,
+     * hole cards, review or chat reaches it, and none of its requests are handled. The member itself is NOT removed:
+     * it goes through the ordinary disconnect path (3-minute seat hold, 2 s turn grace, check-else-fold), exactly as if
+     * the connection had dropped, and the same account can come back with a valid login (4004 = check login again).
+     */
+    function refuseAuthentication(cause: string, command: string) {
+      authRefused = true;
+      diagnostic(socket, 'ws_auth_rejected', {command, reason: cause}, 'warn');
+      const owned = membership;
+      membership = undefined;
+      if (owned) {
+        const { room, member } = owned;
+        // R711-R2-02: a stopped room schedules nothing; only the connection ends (as in the close handler).
+        if (room.quarantine) member.socket = undefined;
+        else {
+          markOffline(room, member, true);
+          const closedAt = timing.enabled ? timing.now() : 0;
+          roomOperation(room, 'disconnect', () => withTrace(timing.enabled ? { trace: `auth.${connections.get(socket)?.connectionId.slice(0, 8) ?? 'conn'}`, cause: 'disconnect', startedAt: closedAt } : undefined, () => syncGame(room)));
+        }
+      }
+      // A member may retry with a refreshed login (recoverable); a non-member is told to sign in again.
+      send(socket, owned ? { type: 'error', code: 'AUTH_REQUIRED', message: '로그인을 다시 확인하고 있어요.', recoverable: true }
+        : { type: 'error', code: 'AUTH_REQUIRED', message: '다른 기기에서 로그인했거나 로그인이 만료됐어요. 다시 로그인해 주세요.', recoverable: false });
+      closeSocket(socket, 4004, 'Authentication required');
+    }
     async function handle(data:import('ws').RawData,isBinary:boolean,receivedAt:number,sequence:number,receivedMono=0) {
-      if (stopping || socket.readyState!==WebSocket.OPEN) return;
+      if (stopping || socket.readyState!==WebSocket.OPEN || authRefused) return;
       if (membership && membership.member.socket !== socket) return;
       if (Date.now() - windowStart >= 10_000) { messages = 0; windowStart = Date.now(); }
       if (++messages > 30) {
@@ -1213,23 +1283,37 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         clientRevision: input.type === 'act' ? input.revision : undefined, serverRevision: membership?.room.hand?.revision, queueWaitMs: elapsed(receivedMono, startedMono) });
       const requestDone = (outcome: string) => { if (traced) timing.emit('game_request_done', { trace: traceId, command: input.type, outcome,
         queueWaitMs: elapsed(receivedMono, startedMono), authMs: authMono, handleMs: elapsed(startedMono, timing.now()), totalMs: elapsed(receivedMono, timing.now()) }); };
-      let accountId:string|undefined,loginId:string|undefined;
+      let accountId:string|undefined,loginId:string|undefined,rejection:string|undefined;
+      const authOrder = ++loginOrder; // drawn before the check starts: later membership changes get larger numbers
+      // FT-BUG-033 (R2 P1-01): decided when the answer arrives, while this check still keeps the login changes made
+      // since it started (they are dropped once no older check is pending).
+      let superseded = false;
       if(options.authorize) {
         let token:unknown;
         try { token=JSON.parse(data.toString()).accessToken; } catch { /* parser already validated */ }
         const authMonoStart = traced ? timing.now() : 0;
         if (traced) timing.emit('game_auth_started', { trace: traceId, command: input.type });
-        try { const identity=await options.authorize(typeof token==='string'?token:'');accountId=typeof identity==='string'?identity:identity?.accountId;loginId=typeof identity==='string'?identity:identity?.sessionId; }
-        catch { if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'unavailable', authMs: authMono }); requestDone('auth_unavailable'); } diagnostic(socket, 'ws_auth_unavailable', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs: Date.now() - authStarted}, 'warn'); send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership});if(!membership)closeSocket(socket, 1013, 'Authentication unavailable');return; }
+        authPending.add(authOrder);
+        try { try {
+          const identity=await options.authorize(typeof token==='string'?token:'');
+          if (isAuthRejection(identity)) rejection = identity.rejected;
+          else { accountId=typeof identity==='string'?identity:identity?.accountId; loginId=typeof identity==='string'?identity:identity?.sessionId; }
+        }
+        catch (error) { const reason = error instanceof AuthUnavailableError ? error.reason : 'unknown'; if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'unavailable', authMs: authMono }); requestDone('auth_unavailable'); } diagnostic(socket, 'ws_auth_unavailable', {command: input.type, reason, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs: Date.now() - authStarted}, 'warn'); send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership});if(!membership)closeSocket(socket, 1013, 'Authentication unavailable');return; }
+        } finally {
+          // Every check ends here (answer, refusal, outage or the RPC timeout), also for a socket that closed meanwhile.
+          if (accountId) superseded = supersededLogin(accountId, loginId, authOrder);
+          authPending.delete(authOrder);
+          pruneLogins();
+        }
         if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: accountId ? 'verified' : 'no_account', authMs: authMono }); }
         const authMs = Date.now() - authStarted;
         if (debugLog || authMs >= DIAGNOSTIC_SLOW_MS) diagnostic(socket, 'ws_auth_completed', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs}, authMs >= DIAGNOSTIC_SLOW_MS ? 'warn' : 'debug');
-        if(stopping || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket)) { requestDone('stale_socket'); return; }
+        // The answer may be late: act only if this socket still owns what it owned (else a newer login took over).
+        if(stopping || authRefused || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket)) { requestDone('stale_socket'); return; }
         if(!accountId || (membership && (membership.member.accountId!==accountId || membership.member.loginId!==loginId))) {
-          diagnostic(socket, 'ws_auth_rejected', {command: input.type}, 'warn');
-          send(socket,{type:'error',code:'AUTH_REQUIRED',message:'다른 기기에서 로그인했거나 로그인이 만료됐어요. 다시 로그인해 주세요.',recoverable:false});
-          if(membership){const {room,member}=membership;membership=undefined;member.socket=undefined;remove(room,member);}
-          requestDone('auth_rejected'); closeSocket(socket, 4003, 'Account session expired');return;
+          refuseAuthentication(rejection ?? (accountId ? 'session_mismatch' : 'invalid'), input.type);
+          requestDone('auth_rejected'); return;
         }
         const info = connections.get(socket)!;
         const accountRef = fingerprint(accountId), sessionRef = fingerprint(loginId!);
@@ -1464,6 +1548,15 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         requestDone('room_suspended'); fail('GAME_ERROR', ROOM_SUSPENDED); return;
       }
       let takenOver: { room: Room; member: Member } | undefined;
+      // FT-BUG-033 (R1/R2 P1-01): another login of this account took a membership after this request's auth check
+      // began, whether or not that membership still exists (it may have left, dropped or expired since). The (late)
+      // answer may describe an older state, so it must not take the membership back, recreate it, retire it, or touch
+      // the newer connection. This socket is told another device took over (4003, as for any replaced login). A login
+      // that really is newer simply checks again (the user retries) and passes.
+      if (accountId && superseded) {
+        diagnostic(socket, 'ws_auth_superseded', {command: input.type}, 'warn');
+        requestDone('auth_superseded'); closeSocket(socket, 4003, 'Account replaced'); return;
+      }
       if(accountId)for(const previousRoom of [...rooms.values()])for(const previous of [...previousRoom.players]) {
         if(previous.accountId!==accountId || previous.loginId===loginId) continue;
         const returning = input.type === 'currentRoom' || (input.type === 'join' && input.code === previousRoom.code)
@@ -1558,6 +1651,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         }
         // Same account coming back to this room: its kept balance (and player id) return once, unseated.
         const kept = accountId ? takeLedger(room, accountId) : undefined;
+        noteLogin(accountId, loginId);
         member = { accountId, loginId, id: kept?.playerId ?? randomUUID(), nickname: input.nickname, token: randomBytes(32).toString('hex'),
           stack: kept?.stack ?? room.settings.startingChips, seat: null, ...(kept ? { seatedBefore: true } : {}), ...(kept?.extra ? { pendingRebuy: kept.extra } : {}),
           // First buy-in, or the kept total of a returning account (unknown stays unknown).
@@ -1640,6 +1734,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   function stop() {
     if (stopping) return;
     stopping = true;
+    loginChanges.clear(); // nothing is handled after stopping (handle checks it after every answer)
     clearInterval(heartbeat);
     clearInterval(loopMetrics); loopDelay.disable();
     for (const room of rooms.values()) {
@@ -1720,7 +1815,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   } catch (error) { stop(); throw error; }
   return {
     healthy: () => !stopping,
-    stats: () => ({ rooms: rooms.size, connections: wss.clients.size }),
+    // FT-BUG-033 (R2): counts only (no account or login), so the takeover record's bounded lifetime can be observed.
+    stats: () => ({ rooms: rooms.size, connections: wss.clients.size, authPending: authPending.size,
+      loginChanges: [...loginChanges.values()].reduce((n, changes) => n + changes.length, 0) }),
     close() { if (!stopping) persist(); stop(); },
   };
 }

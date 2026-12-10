@@ -1,0 +1,8 @@
+{
+  "id": "M1",
+  "file": "apps/server/src/lobby.ts",
+  "before": "1f5311c41ca28aeed3ae0f7d705b196568c147490a39f9679ac60720625577f0",
+  "mutated": "fe1817fc16a2f20ddbb0a24da1c3b41c628d1f1c1d0937229ea5198972a4b889",
+  "from": "if(stopping || authRefused || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket))",
+  "to": "if(stopping || authRefused || socket.readyState!==WebSocket.OPEN)"
+}

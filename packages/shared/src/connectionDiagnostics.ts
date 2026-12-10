@@ -16,7 +16,7 @@ export function validConnectionId(value: unknown): value is string {
 const reasons = new Set([
   'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests',
   'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired',
-  'Left room', 'Account replaced', 'Session replaced',
+  'Left room', 'Account replaced', 'Session replaced', 'Authentication required',
 ]);
 export function safeCloseReason(reason: string): string {
   return reason === '' ? 'empty' : reasons.has(reason) ? reason : 'redacted';

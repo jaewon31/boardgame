@@ -46,19 +46,19 @@
 6. [디자인 시스템](../table-mate-design-system.md) 맨 위와 6-5-1 절, [아키텍처](../architecture.md) 마지막 절(화면 표시 계층).
 7. [테스트](../testing.md) 6-5-1 절, 배포 작업 전에는 [반복 배포 절차](../deployment-workflow.md).
 
-## 1. 기준점 (2026-12-09 갱신)
+## 1. 기준점 (2026-12-10 갱신)
 
 | 항목 | 값 |
 | --- | --- |
 | 프로젝트 | **Table Mate / 테이블 메이트** (PLAY · LEARN · IMPROVE). 저장소·패키지·저장 키·초대 URL·PWA 정체성 등 시스템 식별자는 옛 이름(`boardgame`, `friends-table`) 유지 |
 | 저장소 | `https://github.com/jaewon31/boardgame` · 작업본 `C:\Users\jwseo\Desktop\boardgame` |
 | 작업 브랜치 | `feature/seat-management` (신규 브랜치 생성·전환은 사용자 승인) |
-| 마지막 GitHub 백업 | 2026-12-09 7-2-4 마감 커밋 `docs: complete checkpoint and broadcast performance assessment`(부모 d167a7f, 문서·측정 스크립트·결과만)를 feature/seat-management에 push(배포 없음). 이전: 2026-12-09 7-2-3 마감 커밋 `perf: reduce repetitive diagnostic logging`(부모 1eff37c)과 후속 CI 기록 문서 커밋을 feature/seat-management에 push(배포 없음). 이전: 2026-12-09 7-2-2 마감 커밋 `perf: defer audio initialization and suspend idle scheduler`(부모 cc40c81)을 feature/seat-management에 push(배포 없음). 이전: 2026-12-08 7-2-1 마감 커밋 `perf: reduce unnecessary client rendering and clock updates`(부모 1ea3831)을 feature/seat-management에 push(배포 없음). 이전: 7-1 후속 마감 025a047과 후속 문서 커밋을 feature/seat-management에 push(Railway 트리거 0·PR 배포 꺼짐, Cloudflare Preview Idle 확인 후). 이전: 7-1-1 마감 6b1c80a(백업 전 원격 48a84f6); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
-| 최신 로컬 커밋 | `docs: complete checkpoint and broadcast performance assessment`(7-2-4 마감, 문서만) → d167a7f `docs: record 7-2-3 CI verification` → d518e03 `perf: reduce repetitive diagnostic logging` |
+| 마지막 GitHub 백업 | 2026-12-10 7-3-1 마감 커밋 `fix: preserve seats and recover safely after authentication failure`(부모 74540cf)를 feature/seat-management에 push(배포·main 병합 없음). 이전: 2026-12-09 7-2-4 마감 커밋 `docs: complete checkpoint and broadcast performance assessment`(부모 d167a7f, 문서·측정 스크립트·결과만)를 feature/seat-management에 push(배포 없음). 이전: 2026-12-09 7-2-3 마감 커밋 `perf: reduce repetitive diagnostic logging`(부모 1eff37c)과 후속 CI 기록 문서 커밋을 feature/seat-management에 push(배포 없음). 이전: 2026-12-09 7-2-2 마감 커밋 `perf: defer audio initialization and suspend idle scheduler`(부모 cc40c81)을 feature/seat-management에 push(배포 없음). 이전: 2026-12-08 7-2-1 마감 커밋 `perf: reduce unnecessary client rendering and clock updates`(부모 1ea3831)을 feature/seat-management에 push(배포 없음). 이전: 7-1 후속 마감 025a047과 후속 문서 커밋을 feature/seat-management에 push(Railway 트리거 0·PR 배포 꺼짐, Cloudflare Preview Idle 확인 후). 이전: 7-1-1 마감 6b1c80a(백업 전 원격 48a84f6); 실제 결과는 `git ls-remote origin refs/heads/feature/seat-management`로 확인 |
+| 최신 로컬 커밋 | `fix: preserve seats and recover safely after authentication failure`(7-3-1 마감) → 74540cf → `docs: complete checkpoint and broadcast performance assessment`(7-2-4 마감, 문서만) → d167a7f `docs: record 7-2-3 CI verification` → d518e03 `perf: reduce repetitive diagnostic logging` |
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | **7-2-6 검증 완료(FT-TEST-019, 제품 무변경·미커밋) → 사용자 최종 승인 대기(판정 제안 CONDITIONAL PASS). 7-3 미착수.** |
+| 다음 단계 | **7-3-1 완료 · FT-BUG-033(P0) VERIFIED(Codex 3차 CONDITIONAL PASS, 사용자 승인, 커밋 `fix: preserve seats and recover safely after authentication failure`). 7-3-2 착수 대기(사용자 별도 승인 전 착수 금지).** 7-3-2 출시 전 필수 해결 4건은 [codex-r3](../verification/7-3-1/codex-r3/REPORT.md)·체크리스트 FT-BUG-033 절. 이전: [R2 자료](../verification/7-3-1/R2-FIX.md) · [R1 자료](../verification/7-3-1/R1-FIX.md) |
 
 ## 2. 기술 스택·구조·실행
 
@@ -113,6 +113,8 @@
 - `supabase/migrations/007_friend_stats_permission.sql`: 미추적·미적용(FT-OPS-002 BLOCKED). 수정·삭제·커밋·적용 금지.
 - 6-5 조사에서 보고만 한 화면 결함 후보(6-5-2·6-5-3 대상): 참여 안내–채팅 버튼 겹침, 오늘 결과 창 안 히스토리 탭 겹침, 경기 종료 시 "다음 판 대기" 문구 동시 표시, 양쪽 올인 뒤 예약 버튼 표시, 없는 방 코드 입력 시 메인 전체 오류 상태, 정원 밖 좌석 표시. 목록 `.qa-web/ui-audit-65/ANALYSIS.md`(로컬).
 - 운영 방향과 인증 구현 차이(FT-OPS-012).
+- FT-BUG-033(7-3-1, VERIFIED · CONDITIONAL PASS) 7-3-2 출시 전 필수 해결: 메시지를 보내지 않는 연결의 수동 게임 데이터 수신, 서버 주도 인증 유효기간 부재, 일시적 인증 장애 분류 확대에 따른 데이터 수신 유지 범위 증가, heartbeat 5초가 보안 유효기간을 보장하지 않는 문제. 추가 후속: 종료된 소켓의 진행 중 인증 RPC가 완료까지 남는 구조, 동시 연결 상한(240)과 대기 인증 RPC 개수 상한이 서로 다름, 인증 작업 취소·동시 인증 요청량 관리(7-3-2 인증 RPC 최적화·7-3-3 연결 제한 검토로 연결, 메모리 누수 확인 아님). 서버 카운터는 Supabase 로그인 최신성의 증거가 아님.
+- FT-BUG-033(7-3-1) 실제 Supabase 토큰 갱신·만료·시계 오차, 실제 네트워크 장애, 실기기·설치형 PWA 미검증. heartbeat 미전송 소켓이 세션 종료 뒤에도 방 데이터를 받는 수동 수신 위험(heartbeat는 보안 유효기간 아님), 서버 주도 인증 유효기간 부재, 일시 장애 분류에 따른 연결 유지 범위 확대는 7-3-2 필수 검토·출시 전 해결 조건(R2에서도 유지, 인증 캐시·TTL 미구현).
 
 ## 8. 디자인 자료·산출물 위치
 
@@ -140,6 +142,38 @@
 - 승인 대기:
 ```
 
+### 2026-12-10 KST · Claude Code · 마감(7-3-1 FT-BUG-033 VERIFIED, Codex 3차 CONDITIONAL PASS)
+- 브랜치/HEAD/dirty: feature/seat-management · 부모 `74540cf` · 커밋 `fix: preserve seats and recover safely after authentication failure` · 미추적 유지 `.agents/`·007 SQL
+- 한 일: Codex 3차 자료 확인(REPORT·원시 로그), 3차 검증 이후 제품·테스트 코드 무변경 확인(Codex after.sha256 1,406파일·manifest 29/29·`git diff` 동일), `codex-r3/` 보존(REPORT 동일 사본, evidence 로컬 경로 가림, 독립 검사 조정본 재실행 3/3), 상태 문서 VERIFIED 갱신, commit·push
+- 실행한 테스트와 결과: 직접 — Codex 독립 경계 조정본 3/3, `git diff --check`. 재사용(코드 무변경) — 서버 675/675·모바일 225/225·27/27·277/277·8/8·export/release(Claude R2), Codex 104/104·2/2·3/3·Chrome 2/2(Codex R3)
+- 미실행·미검증: 전체 로컬 테스트·결함 주입 재실행 안 함(코드 동일). 실제 Supabase·운영·실제 네트워크·실기기·설치형 PWA
+- 잔존: 7-3-2 출시 전 필수 4건, 추가 후속 3건(7-3-2·7-3-3), FT-BUG-032(7-3-6)
+- 승인 대기: 7-3-2 착수(사용자 별도 승인)
+
+### 2026-12-10 KST · Claude Code · 구현(7-3-1 FT-BUG-033 Codex 2차 FAIL 보완 R2)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `74540cf` · 1차·R1 미커밋 구현 위에 `lobby.ts`·`RoomClient.ts` 보완, `app-auth-retry-leave.cjs` 출력 폴더 인자 추가 · 신규 테스트 2파일(`auth-handover-lifetime` 11, `auth-client-episode` 29) · `docs/verification/7-3-1/codex-r2/`·`R2-FIX.md`·`results/after-r2/`·`scripts/r2-mutations.cjs` · `.agents/`·007 SQL 보존 · 미커밋
+- 한 일: P1-01 계정별 인계 기록 `loginChanges`를 멤버 수명과 분리(생성: 대기 확인이 있을 때의 takeover·새 멤버, 판정: 응답 도착 시, 정리: 확인 종료마다 가장 오래된 대기 확인 이전 기록 삭제·서버 종료 시 전부, `stats()` 개수만 노출), R1 `loginSince` 제거. P1-02 `reauth` `refreshing`→`rejoining`, 회차 종료는 `endOutage` 한곳, `canReauthenticate`는 `idle`만. 상태 수명 표 작성. Codex 2차 자료 보존
+- 실행한 테스트와 결과: typecheck · 서버 675/675 · 모바일 225/225 · Codex 2차 원본 2/2 · 27/27 · Codex 1차 재실행 24/26(R1과 같은 원본 2건) · 집중 회귀 21파일 277/277 · deep 8/8 · 실제 Chrome 재시도·나가기 2/2 · 결함 주입 2/2 검출(격리 사본) · export·release·diff --check 통과 · 테스트 대상 29파일 sha256 실행 전후 일치
+- 미실행·실패·미검증: 실제 Supabase·네트워크·실기기·운영. 수동 수신·서버 주도 인증 유효기간·연결 유지 범위 확대 위험 미해결(7-3-2 출시 전 필수). FT-BUG-032 미해결. 1,184 진단 분류 전수 검사·이전 전체 결함 주입은 관련 코드 무변경으로 반복 안 함
+- 검수 요청 사항: [R2-FIX.md 9절](../verification/7-3-1/R2-FIX.md#9-codex-3차-재현-안내) — 인계 기록 정리 시점(대기 확인과의 관계), `rejoining` 유지·종료 경계, 회차 종료가 `endOutage`에 묶인 것의 누락 경로
+- 승인 대기: Codex 3차 독립 검증 → 사용자 최종 승인 → 커밋
+
+### 2026-12-10 KST · Claude Code · 구현(7-3-1 FT-BUG-033 Codex 1차 FAIL 보완 R1)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `74540cf` · 1차 미커밋 구현 위에 `lobby.ts`·`accountSession.ts`·`RoomClient.ts` 보완 · 신규 테스트 2파일 · `docs/verification/7-3-1/codex-r1/`·`R1-FIX.md`·`results/after-r1/` · `.agents/`·007 SQL 보존 · 미커밋
+- 한 일: P1-01 서버 인계 순서 검사(`loginOrder`: 인증 확인 시작 번호 vs 멤버 로그인 인계 번호, 오래된 응답은 4003·상태 불변), P1-02 살아 있는 복구 작업 재사용(`reauthLive`), P2-01 UUID 8-4-4-4-12·HTTP 200만 성공, 수동 수신 위험 설명 정정, Codex 1차 자료 보존
+- 실행한 테스트와 결과: typecheck · 서버 635/635 · 모바일 225/225 · 27/27 · Codex 재실행 24/26(원본 2건 대기·단언 조건 사유, 조정본 2/2) · 실제 Chrome 재시도·나가기 2/2 + 기본 2/2 · 집중 회귀 228/228 · deep 8/8 · export·release 통과 · diff --check · 테스트 대상 25파일 sha256 실행 전후 일치
+- 미실행·실패·미검증: 실제 Supabase·네트워크·실기기·운영. 수동 수신 위험 미해결(7-3-2). FT-BUG-032 미해결
+- 검수 요청 사항: [R1-FIX.md 9절](../verification/7-3-1/R1-FIX.md#9-codex-2차-재현-안내) — 인계 순서 규칙 오탐·누락, `reauthLive` 경계, 나가기 처리(지시의 취소 대신 재사용), UUID 정규식, Codex 원본 2건 판단
+- 승인 대기: 나가기 처리 방식 확인, Codex 2차 독립 검증 → 사용자 최종 승인 → 커밋
+
+### 2026-12-10 KST · Claude Code · 구현(7-3-1 FT-BUG-033 인증 장애 처리 및 좌석 보호, P0)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `74540cf` · 수정 7파일(서버 accountSession·lobby·index, shared connectionDiagnostics, 모바일 RoomClient·useRoom, 테스트 diagnostic-outage-lifecycle) · 신규 테스트 5파일 · `docs/verification/7-3-1/` · 미추적 `.agents/`·007 SQL 보존 · 미커밋
+- 한 일: 인증 결과 4분류(`accountSessionVerifier`), 무효·세션 종료 → `refuseAuthentication`(소켓 분리 → AUTH_REQUIRED → 4004, `remove()` 없음, 기존 3분 보호·2초 유예), 판단 불가 → AUTH_UNAVAILABLE 연결 유지, 거절 소켓 요청·데이터 차단, 늦은 RPC 무시, 클라이언트 4004 1회 refresh·같은 계정 확인·currentRoom, 진단 bitset 4004(1184 bit). 체크리스트 FT-BUG-033 P0 IMPLEMENTED 등록, decisions·testing·PROJECT_STATUS 갱신
+- 실행한 테스트와 결과: typecheck 통과 · 서버 612/612 · 모바일 225/225 · 원 24장면 재검증+구형 3장면 27/27 · App 번들 headless Chrome 2/2 · 집중 회귀 164/164 · deep process-restart 8/8 · export:web·check-web-release·checkPages·export:mobile 통과 · `git diff --check` 통과 · 원본 재현 스크립트는 수정 후 12 실패(결함 고정 장면, 예상값)
+- 미실행·실패·미검증: 실제 Supabase·실제 네트워크 장애·실기기·설치형 PWA·운영 Railway. FT-BUG-032 미해결. 수동 snapshot 창(7-3-2)
+- 검수 요청 사항: [구현 자료 13절](../verification/7-3-1/IMPLEMENTATION.md#13-codex-재현-안내) — 거절 직후 broadcast 차단 순서, 늦은 RPC와 takeover 경합(A–G), 구형 클라이언트 재접속 상한(L2), friendStats 403 → 503 변경, 비멤버 4003 → 4004
+- 승인 대기: Codex 독립 검증 → 사용자 최종 승인 → 커밋. push·배포 별도 승인. 7-3-2 착수
+
 ### 2026-12-10 KST · Claude Code · 마감(7-2-6 FT-TEST-019 사용자 CONDITIONAL PASS 승인 · 7-2 전체 완료)
 - 브랜치/HEAD/dirty: feature/seat-management · 커밋 `docs: complete cumulative performance verification`(부모 c17f5e9) · 미추적 `.agents/`·007 SQL(보존, staging 제외) · `.qa-web/v726/` 측정 사본(git 제외, junction 포함 — 지울 때는 junction부터 unlink)
 - 한 일: FT-TEST-019 VERIFIED(FT-TEST-016·017 마감 선례: 조사·검증 자료 + 사용자 판정, Codex 독립 재검증 없음), 7-2 전체 완료 기록, 승인된 잔존 조건·후속 인계(7-3·7-4·7-5·8단계) 기록, 서버 CPU 차이를 FT-TEST-018에 연결, decisions·README 14절 기록
@@ -147,19 +181,3 @@
 - 미실행·실패·미검증: 실기기·PWA·운영 Railway·실제 인증·DNS/TLS·soak, 서버 CPU 차이(7-4), CPU×4 응답 p95, 계측 오버헤드 분리
 - 검수 요청 사항: 없음
 - 승인 대기: 7-3 착수
-
-### 2026-12-10 KST · Claude Code · 검증(7-2-6 FT-TEST-019 누적 성능·최종 회귀, 측정 전용)
-- 브랜치/HEAD/dirty: feature/seat-management · c17f5e9 · 미추적 `.agents/`·007 SQL(보존) + 신규 `docs/verification/7-2-6/`, 문서 갱신(체크리스트·PROJECT_STATUS·HANDOFF·testing). 측정 사본 `.qa-web/v726/`(git 제외, junction 포함 — 지울 때는 `prepare-versions.cjs`처럼 junction부터 unlink)
-- 한 일: Before `1ea3831`/After `c17f5e9` 격리 사본·shared 해석 확인(`prepare-versions.cjs`·`verify-resolution.cjs`), 기존 측정 도구 ABBA 실행(`run-726.cjs`), 서버 CPU 차이 대조(계측 끔), 표 생성(`summarize-726.cjs`), README(판정 제안 CONDITIONAL PASS). 제품 코드 무변경(334파일 sha256 동일)
-- 실행한 테스트와 결과: 측정 21단계 exit 0, 상호 회귀 신규 결함 0, `git diff --check`·신규 스크립트 `node --check` 통과. CI `c17f5e9`(서버 561·모바일 225·export·release) 재사용, 전체 회귀·엔진·fault-injection 재실행 안 함(지시)
-- 미실행·실패·미검증: 실기기·운영 환경·배터리·soak, 서버 CPU 작은 차이(계측 켬 +8~17%, 끔 겹침 → 7-4)
-- 검수 요청 사항: 사본 격리 방식(README 1절), CPU 해석(5절), 판정(12절)
-- 승인 대기: 7-2-6 최종 판정, 커밋 (→ 같은 날 승인, 위 기록)
-
-### 2026-12-10 KST · Claude Code · 마감(7-2-5 FT-TEST-016 사용자 A안 승인)
-- 브랜치/HEAD/dirty: feature/seat-management · 커밋 `docs: complete settlement performance assessment`(부모 6f0adbc) · 미추적 `.agents/`·007 SQL(보존, staging 제외)
-- 한 일: FT-TEST-016 VERIFIED(조사 완료·사용자 승인·제품 무변경), 최종 정책·적용하지 않을 최적화·재평가 조건 기록(decisions·체크리스트·README 13절), 대기 산출 방식·한계 명시(README 7절), 메시지 상한 관찰을 7-3 R71-06 검토 자료로 기록(저장소에 R71-06 전용 항목 없음 → 새 결함 항목 미생성)
-- 실행한 테스트와 결과: 제품 파일 334개 sha256 무변경, `git diff --check`, 측정 스크립트 `node --check` 통과. 전체 회귀·엔진 심층·부하 측정 재실행 안 함(지시)
-- 미실행·실패·미검증: 실제 Railway 볼륨 commit, 실제 인증 RPC·네트워크, 폴드 정산, 실패·복구 경로 비용, 5방 초과 정산 집중, soak, 계측 오버헤드 분리
-- 검수 요청 사항: 없음
-- 승인 대기: 7-2-6 착수

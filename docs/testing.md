@@ -1668,3 +1668,66 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 재사용: CI `c17f5e9`(서버 561/561·모바일 225/225·Expo export·Pages release·서버 이미지), 7-2-3 E2E, 각 단계 Codex 검증, 7-1-1 FT-BUG-027 검증. 재실행하지 않음: 전체 회귀·엔진 2,000핸드·fault-injection·7-2-4 12장면·7-2-5 정산 측정. 실기기·운영 환경 미검증.
 
 마감(2026-12-10 사용자 CONDITIONAL PASS 승인, FT-TEST-019 VERIFIED, 7-2 전체 완료): 원시 집계 21개·runs.json·SUMMARY·실행 로그·소스 확인 결과를 보존한다. 마감 시 확인: 제품 파일 334개 sha256 무변경, `git diff --check`, 신규 스크립트 4개 `node --check` 통과. 전체 성능 측정·로컬 회귀는 반복하지 않았다. 잔존 조건은 [검증 자료 14절](verification/7-2-6/README.md#14-최종-마감-2026-12-10-사용자-conditional-pass-승인--ft-test-019-verified--7-2-전체-완료).
+
+## 2026-12-10 7-3-1 인증 장애 처리 및 좌석 보호 (Claude Code, FT-BUG-033 P0)
+
+구현(IMPLEMENTED · 미커밋 · 기준 `74540cf`). 로컬 자동 검증만이며 실제 Supabase·네트워크·실기기·운영 환경은 검증하지 않았다. 상세 [구현 자료](verification/7-3-1/IMPLEMENTATION.md), 로그 `verification/7-3-1/results/after-fix/logs/`.
+
+| 명령 (저장소 루트) | 결과 |
+| --- | --- |
+| `npm run typecheck` | 통과 |
+| `npm test` | 서버 612/612 (기존 561 + 신규 `auth-recovery` 33 · `auth-classification` 7 · `auth-client-recovery` 10 · `auth-quarantine` 1) |
+| `npm run test --workspace=@boardgame/mobile` | 225/225 |
+| `node --test docs/verification/7-3-1/scripts/auth-failure-after.test.ts` | 27/27 (원 24장면 정책 기준 재검증 + 구형 `74540cf` 클라이언트 L1–L3) |
+| `node --test docs/verification/7-3-1/scripts/auth-failure-repro.test.ts` | 원본 보존: 수정 후 12 통과·12 실패(구 결함 고정 장면, 예상값) |
+| `node docs/verification/7-3-1/scripts/app-auth-recovery.cjs` | 2/2 (실제 App 번들, 로컬 headless Chrome: 갱신 성공 시 같은 좌석 복귀, 실패 시 1회 후 정지·좌석 보호) |
+| 집중 회귀(settlement-commit·settlement-faults·quarantine-leave·seat*·rebuy·heartbeat-diagnostics·friend-stats*·diagnostic-outage-lifecycle 등 14파일) | 164/164 |
+| `node --test apps/server/test/deep/process-restart.test.ts` | 8/8 |
+| `npm run export:web --workspace=@boardgame/mobile` · `check-web-release` · `checkPages` · `npm run export:mobile` | 통과(로컬 빌드만) |
+| `git diff --check` | 통과 |
+
+반복 안정성: 신규 서버 테스트 8회, docs 재검증 스크립트 9회, 구형 클라이언트 장면 10회 통과(L1 테스트 쪽 토큰 전환 경합 1회 발견 후 결정적으로 수정).
+
+### 7-3-1 R1 Codex 1차 FAIL 보완 (2026-12-10, Claude Code, FT-BUG-033)
+
+로컬 자동 검증·로컬 headless Chrome만. 상세 [R1-FIX.md](verification/7-3-1/R1-FIX.md), 로그 `verification/7-3-1/results/after-r1/logs/`, 테스트 대상 25파일 sha256 `manifest-before-run.sha256`(실행 전후 일치).
+
+| 명령 (저장소 루트) | 결과 |
+| --- | --- |
+| `npm run typecheck` | 통과 |
+| `npm test` | 서버 635/635 (신규 `auth-takeover-race` 10 · `auth-client-retry` 11 · `auth-classification` +2) |
+| `npm run test --workspace=@boardgame/mobile` | 225/225 |
+| `node --test docs/verification/7-3-1/scripts/auth-failure-after.test.ts` | 27/27 |
+| `node --test docs/verification/7-3-1/codex-r1/rerun/*.test.ts docs/verification/7-3-1/codex-r1/rerun/*.cjs` | 24/26 (원본 auto-race는 대기 조건, leave는 상태 전용 단언 때문 — 조정본 `*.adapted.test.ts` 2/2) |
+| `node docs/verification/7-3-1/scripts/app-auth-retry-leave.cjs` · `app-auth-recovery.cjs` | 실제 Chrome 2/2 · 2/2 |
+| 집중 회귀 18파일 · `test/deep/process-restart.test.ts` | 228/228 · 8/8 |
+| export:web · check-web-release · checkPages · export:mobile · `git diff --check` | 통과 |
+
+### 7-3-1 R2 Codex 2차 FAIL 보완 (2026-12-10, Claude Code, FT-BUG-033)
+
+로컬 자동 검증·로컬 headless Chrome만. 상세 [R2-FIX.md](verification/7-3-1/R2-FIX.md), 로그 `verification/7-3-1/results/after-r2/logs/`, 테스트 대상 29파일 sha256 `manifest-before-run.sha256`(실행 전후 일치).
+
+| 명령 (저장소 루트) | 결과 |
+| --- | --- |
+| `npm run typecheck` | 통과 |
+| `npm test` | 서버 675/675 (신규 `auth-handover-lifetime` 11 · `auth-client-episode` 29) |
+| `npm run test --workspace=@boardgame/mobile` | 225/225 |
+| `node --test docs/verification/7-3-1/codex-r2/rerun/independent.adapted.test.ts` | 2/2 (Codex 2차 실패 장면) |
+| `node --test docs/verification/7-3-1/scripts/auth-failure-after.test.ts` | 27/27 |
+| `node --test docs/verification/7-3-1/codex-r1/rerun/*.test.ts docs/verification/7-3-1/codex-r1/rerun/*.cjs` | 24/26 (R1과 같은 원본 2건) |
+| `node docs/verification/7-3-1/scripts/app-auth-retry-leave.cjs after-r2` | 실제 Chrome 2/2 |
+| 집중 회귀 21파일 · `test/deep/process-restart.test.ts` | 277/277 · 8/8 |
+| `node docs/verification/7-3-1/scripts/r2-mutations.cjs <격리 사본>` | 결함 2종 모두 검출(7건·15건 실패), 사본 복구 확인 |
+| export:web · check-web-release · checkPages · export:mobile · `git diff --check` | 통과 |
+
+### 7-3-1 최종: Codex 3차 독립 검증 CONDITIONAL PASS → FT-BUG-033 VERIFIED (2026-12-10)
+
+자료 [codex-r3](verification/7-3-1/codex-r3/REPORT.md). 3차 검증 이후 제품·테스트 코드 무변경(Codex `after.sha256` 1,406파일 · 29파일 매니페스트 일치 · `git diff` 동일)을 확인했으므로 전체 로컬 테스트·성능 검사·결함 주입은 다시 실행하지 않았다.
+
+| 항목 | 결과 | 실행 |
+| --- | --- | --- |
+| TypeScript · 서버 675/675 · 모바일 225/225 · 정책 27/27 · 집중 277/277 · 재시작 8/8 · web/native export·release | 통과 | 재사용(Claude R2, `results/after-r2/logs/`) |
+| 결함 주입 2종(7건·15건 실패 검출) · Codex 1차 묶음 24/26 + 조정본 2/2 | 기존 해석 유지 | 재사용 |
+| Codex 3차 집중 104/104 · 2차 원본 실패 2/2 · 독립 경계 3/3 · 실제 Chrome 2/2 · 원본 1,406파일 무결성 | 통과 | Codex 직접 실행 |
+| `node --test docs/verification/7-3-1/codex-r3/rerun/independent.adapted.test.ts` | 3/3 | Claude 직접(마감 시) |
+| `git diff --check` | 통과 | Claude 직접(마감 시) |

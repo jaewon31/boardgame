@@ -1,0 +1,44 @@
+[
+  {
+    "mutation": "server: takeover record deleted when the member is removed",
+    "pass": 56,
+    "fail": 7,
+    "detected": true,
+    "failed": [
+      "late authentication cannot revive membership after newer device explicitly left",
+      "R2 P1-01 Codex scene: A pending -> B takes over -> B leaves -> A late ok: 4003, no membership revived",
+      "R2 P1-01 A pending -> B takes over -> B seat protection expires (member removed) -> A late ok: 4003",
+      "R2 P1-01 A -> B -> C chain, C (the last member) leaves: A's and B's pending checks are both refused",
+      "R2 P1-01 several older checks pending, answered in order a1,a2,x: each refused, record dropped after the last",
+      "R2 P1-01 several older checks pending, answered in order x,a2,a1: each refused, record dropped after the last",
+      "R2 P1-01 several older checks pending, answered in order a2,x,a1: each refused, record dropped after the last"
+    ]
+  },
+  {
+    "mutation": "client: recovery episode reset when the refresh finishes (before the server confirms)",
+    "pass": 44,
+    "fail": 15,
+    "detected": true,
+    "failed": [
+      "retry after refresh resolves but before currentRoom is authenticated keeps one refresh",
+      "Codex R2 scene: refresh done, currentRoom pending, retry, server refuses -> no second refresh in the episode",
+      "retry x1 during \"refreshing\", server 401: one refresh, same episode until the end",
+      "retry x5 during \"refreshing\", server 401: one refresh, same episode until the end",
+      "retry x1 during \"refresh settled\", server 401: one refresh, same episode until the end",
+      "retry x5 during \"refresh settled\", server 401: one refresh, same episode until the end",
+      "retry x1 during \"refresh handled (new socket connecting)\", server ok: one refresh, same episode until the end",
+      "retry x1 during \"refresh handled (new socket connecting)\", server 401: one refresh, same episode until the end",
+      "retry x5 during \"refresh handled (new socket connecting)\", server ok: one refresh, same episode until the end",
+      "retry x5 during \"refresh handled (new socket connecting)\", server 401: one refresh, same episode until the end",
+      "retry x1 during \"currentRoom pending\", server ok: one refresh, same episode until the end",
+      "retry x1 during \"currentRoom pending\", server 401: one refresh, same episode until the end",
+      "retry x5 during \"currentRoom pending\", server ok: one refresh, same episode until the end",
+      "retry x5 during \"currentRoom pending\", server 401: one refresh, same episode until the end",
+      "retry x1 during \"answer released (joined in flight)\", server ok: one refresh, same episode until the end",
+      "retry x1 during \"answer released (joined in flight)\", server 401: one refresh, same episode until the end",
+      "retry x5 during \"answer released (joined in flight)\", server ok: one refresh, same episode until the end",
+      "retry x5 during \"answer released (joined in flight)\", server 401: one refresh, same episode until the end",
+      "another device signs in while the refresh is pending: the old login ends, the new device keeps the seat"
+    ]
+  }
+]

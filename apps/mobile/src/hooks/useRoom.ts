@@ -29,6 +29,13 @@ export function useRoom(accountId: string | null) {
       if (!active || session?.user.id !== accountId || !session.access_token) throw Error('AUTH_REQUIRED');
       return session.access_token;
     };
+    // FT-BUG-033: one refresh after the server asked to check the login again (4004). Supabase single-flights
+    // refreshes; this only refuses a missing session, another account, or a hook that is gone (logout/account change).
+    connection.refreshAccessToken = async () => {
+      const result = await authClient?.auth.refreshSession();
+      const session = result?.data.session;
+      if (!active || result?.error || session?.user.id !== accountId || !session.access_token) throw Error('AUTH_REQUIRED');
+    };
     client.current = { accountId, connection };
     const stopLifecycle=watchRoomLifecycle(connection);
     void connection.restore();

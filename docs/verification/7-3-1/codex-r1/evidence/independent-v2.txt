@@ -1,0 +1,72 @@
+(node:37260) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<codex-review>\copy\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ independent race 401: deferred RPC, takeover, queued act, delayed close (191.0583ms)
+✔ independent race null: deferred RPC, takeover, queued act, delayed close (165.5865ms)
+✔ independent race ok: deferred RPC, takeover, queued act, delayed close (183.2956ms)
+✔ independent refusal: OPEN transport detached before subsequent game, chat and requests (106.173ms)
+✔ independent unavailable cannot execute own-turn action (15.4484ms)
+✔ independent default three-minute protection and host ownership (15.8592ms)
+✔ independent one refresh per episode; no completion before joined; no action replay (2.452ms)
+✔ independent cancel discards late refresh (0.4571ms)
+✔ independent dispose discards late refresh (0.2842ms)
+✔ independent newer verified connection survives old refresh (0.388ms)
+✔ independent refresh failure and noRoom terminate safely (0.4773ms)
+✖ independent leave while refresh pending must not strand reconnecting forever (0.6601ms)
+✖ independent explicit refresh while refreshing must retain a live recovery (0.3418ms)
+✖ independent malformed schema and unexpected successful HTTP status (0.6996ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 11
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 886.8601
+
+✖ failing tests:
+
+test at apps\server\test\codex-independent.test.ts:109:1
+✖ independent leave while refresh pending must not strand reconnecting forever (0.6601ms)
+  AssertionError [ERR_ASSERTION]: leave must finish or retain a live recovery; cannot strand UI without socket/timer
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:111:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'reconnecting',
+    expected: 'reconnecting',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps\server\test\codex-independent.test.ts:113:1
+✖ independent explicit refresh while refreshing must retain a live recovery (0.3418ms)
+  AssertionError [ERR_ASSERTION]: retry must not invalidate the only pending recovery without starting another
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:115:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps\server\test\codex-independent.test.ts:118:1
+✖ independent malformed schema and unexpected successful HTTP status (0.6996ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (AuthUnavailableError): non UUID must not authenticate
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:124:46)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

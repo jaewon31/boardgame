@@ -4,7 +4,7 @@ import { friendStatsApi } from './friendStatsApi.ts';
 import { join,dirname } from 'node:path';
 import { existsSync,readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
-import { accountAuthorizer } from './accountSession.ts';
+import { accountAuthorizer, accountSessionVerifier } from './accountSession.ts';
 import { createAppServer } from './http.ts';
 import { attachLobby } from './lobby.ts';
 import { SqliteStateStore } from './stateStore.ts';
@@ -20,8 +20,9 @@ const config = serverConfig(process.env);
 const store = config.statePath ? new SqliteStateStore(config.statePath) : undefined;
 let ready = false;
 const stats=new FriendStatsStore(process.env.STATS_DB_PATH??join(dirname(config.statePath??'./data/boardgame.sqlite'),'stats.sqlite'));
-const authorize=accountAuthorizer(authUrl,authKey);
-const server = createAppServer(() => ready,friendStatsApi(stats,authorize,authUrl,authKey,config.trustedProxies),config.allowedOrigins);
+// FT-BUG-033: the lobby gets the classified result (rejection cause); the HTTP API keeps identity | null | throw.
+const authorize=accountSessionVerifier(authUrl,authKey);
+const server = createAppServer(() => ready,friendStatsApi(stats,accountAuthorizer(authUrl,authKey),authUrl,authKey,config.trustedProxies),config.allowedOrigins);
 const lobby = attachLobby(server, { ...config, authorize, recordHand:(id,players)=>stats.record(id,players), store, onFatal: () => setImmediate(() => shutdown(1)),
   gameTiming: config.gameTimingLog ? entry => console.info(JSON.stringify(entry)) : undefined,
   seatEvents: config.seatEventLog ? entry => (entry.level === 'error' ? console.error : console.info)(JSON.stringify(entry)) : undefined });

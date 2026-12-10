@@ -1,0 +1,38 @@
+(node:26236) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<codex-review>\copy\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ passive HEAD: silent socket and continuous unavailable exceed 5s, definite denial stops frames (9241.5777ms)
+{"version":"HEAD","staleNonmemberReclaimed":true}
+✔ nonmember HEAD: stale successful currentRoom RPC after latest login takeover (29.8864ms)
+✖ passive working: silent socket and continuous unavailable exceed 5s, definite denial stops frames (9217.6373ms)
+{"version":"working","staleNonmemberReclaimed":true}
+✔ nonmember working: stale successful currentRoom RPC after latest login takeover (29.2846ms)
+✔ actual installed auth-js: deferred refresh cannot overwrite logout (17.2799ms)
+✔ actual installed auth-js: deferred refresh cannot overwrite account-switch (12.866ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18762.045
+
+✖ failing tests:
+
+test at apps\server\test\codex-passive-sdk.test.ts:5:2
+✖ passive HEAD: silent socket and continuous unavailable exceed 5s, definite denial stops frames (9241.5777ms)
+  Error: condition timeout
+      at until (file:///<codex-review>/copy/apps/server/test/support/auth-harness.ts:126:49)
+      at async TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-passive-sdk.test.ts:16:76)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at apps\server\test\codex-passive-sdk.test.ts:5:2
+✖ passive working: silent socket and continuous unavailable exceed 5s, definite denial stops frames (9217.6373ms)
+  Error: condition timeout
+      at until (file:///<codex-review>/copy/apps/server/test/support/auth-harness.ts:126:49)
+      at async TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-passive-sdk.test.ts:16:76)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

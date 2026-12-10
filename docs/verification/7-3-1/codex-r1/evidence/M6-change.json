@@ -1,0 +1,8 @@
+{
+  "id": "M6",
+  "file": "apps/server/src/lobby.ts",
+  "before": "1f5311c41ca28aeed3ae0f7d705b196568c147490a39f9679ac60720625577f0",
+  "mutated": "6a9788c0d5817ed1f9adb306df8baef6685e0033dc07dae7ea45bf83926ff421",
+  "from": "/catch \\(error\\) \\{ const reason = error instanceof AuthUnavailableError[^\\n]+return; \\}/",
+  "to": "catch (error) { accountId=membership?.member.accountId; loginId=membership?.member.loginId; }"
+}

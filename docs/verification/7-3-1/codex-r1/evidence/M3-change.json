@@ -1,0 +1,8 @@
+{
+  "id": "M3",
+  "file": "apps/server/src/lobby.ts",
+  "before": "1f5311c41ca28aeed3ae0f7d705b196568c147490a39f9679ac60720625577f0",
+  "mutated": "9a9714ea5d28565f6e41ce7dfdbcde5a57b9462dea1c3df61c5b629ffc7a876f",
+  "from": "function markOffline(room: Room, member: Member, confirmed: boolean) {\n    member.socket = undefined;",
+  "to": "function markOffline(room: Room, member: Member, confirmed: boolean) {\n    // mutation: retain socket"
+}

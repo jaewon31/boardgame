@@ -1,0 +1,8 @@
+{
+  "id": "M2",
+  "file": "apps/server/src/lobby.ts",
+  "before": "1f5311c41ca28aeed3ae0f7d705b196568c147490a39f9679ac60720625577f0",
+  "mutated": "547410d40b4b98f778a28744c034cee2d2dac54c776c06cf4939c7ce3b349c7d",
+  "from": "markOffline(room, member, true);\n          const closedAt",
+  "to": "remove(room, member);\n          const closedAt"
+}

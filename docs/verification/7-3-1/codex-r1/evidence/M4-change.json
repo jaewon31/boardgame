@@ -1,0 +1,8 @@
+{
+  "id": "M4",
+  "file": "apps/mobile/src/services/RoomClient.ts",
+  "before": "e8c294ec2c7fe6bd2d018a78a37fb357757883e84ada0aafbc3903d264bdb1a3",
+  "mutated": "e386b7d52126ffea43b82b317bf2947f27bf31bac8ad82c5523d7d2e2c76ed45",
+  "from": "&& this.reauth !== 'used'",
+  "to": "&& true"
+}

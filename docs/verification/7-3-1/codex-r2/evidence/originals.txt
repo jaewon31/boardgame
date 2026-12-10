@@ -1,0 +1,79 @@
+(node:46720) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of <repo>/docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.adapted.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\<user>\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46720) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of <repo>/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+{"refreshCount":1,"oldRecoveryStatus":"error"}
+✔ ADAPTED P1 automatic 4004 recovery: stale verified join must not evict latest device (195.9489ms)
+(node:42360) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of <repo>/docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\<user>\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42360) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of <repo>/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+✖ P1 automatic 4004 recovery: stale verified join must not evict latest device (4185.1904ms)
+(node:8936) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of <repo>/docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\<user>\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8936) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of <repo>/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+✔ independent race 401: deferred RPC, takeover, queued act, delayed close (208.0512ms)
+✔ independent race null: deferred RPC, takeover, queued act, delayed close (168.4357ms)
+✔ independent race ok: deferred RPC, takeover, queued act, delayed close (164.9612ms)
+✔ independent refusal: OPEN transport detached before subsequent game, chat and requests (108.2487ms)
+✔ independent unavailable cannot execute own-turn action (77.6935ms)
+✔ independent default three-minute protection and host ownership (15.6711ms)
+✔ independent one refresh per episode; no completion before joined; no action replay (3.187ms)
+✔ independent cancel discards late refresh (0.5724ms)
+✔ independent dispose discards late refresh (0.428ms)
+✔ independent newer verified connection survives old refresh (0.5578ms)
+✔ independent refresh failure and noRoom terminate safely (0.3932ms)
+✖ independent leave while refresh pending must not strand reconnecting forever (0.9893ms)
+✔ independent explicit refresh while refreshing must retain a live recovery (0.4852ms)
+✔ independent malformed schema and unexpected successful HTTP status (0.9774ms)
+(node:49680) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of <repo>/docs/verification/7-3-1/codex-r1/rerun/codex-leave.adapted.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\<user>\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49680) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of <repo>/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\<user>\Desktop\boardgame\apps\mobile\package.json.
+✔ ADAPTED leave while refresh pending keeps a live recovery that completes; leave is not sent (7.8392ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4493.3512
+
+✖ failing tests:
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-auto-race.test.ts:3:1
+✖ P1 automatic 4004 recovery: stale verified join must not evict latest device (4185.1904ms)
+  Error: condition timeout
+      at until (<repo>/apps/server/test/support/auth-harness.ts:126:49)
+      at async TestContext.<anonymous> (<repo>/docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.test.ts:23:15)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-independent.test.ts:110:1
+✖ independent leave while refresh pending must not strand reconnecting forever (0.9893ms)
+  AssertionError [ERR_ASSERTION]: leave must finish or retain a live recovery; cannot strand UI without socket/timer
+      at TestContext.<anonymous> (<repo>/docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts:112:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'reconnecting',
+    expected: 'reconnecting',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

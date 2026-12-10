@@ -266,15 +266,18 @@ test('R2-01 every known cause has its own slot and every input maps inside the f
   for (const failureCategory of failures) add('client_socket_error', { failureCategory });
   const reasons = ['remote_close', 'join_timeout', 'server_retryable_error', 'auth_or_send_failed', 'send_failed', 'socket_not_open', 'leave_timeout', 'settings_timeout', 'ping_send_timeout', 'pong_timeout'];
   for (const reason of reasons) { add('client_timeout', { reason }); add('client_connection_lost', { reason }); }
-  for (const code of [1000, 1001, 1005, 1008, 1011, 1013, 4001, 4003]) for (const reason of ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests', 'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced']) add('client_close', { code, reason });
+  // FT-BUG-033: 4004 and 'Authentication required' are known causes with their own slots.
+  for (const code of [1000, 1001, 1005, 1008, 1011, 1013, 4001, 4003, 4004]) for (const reason of ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests', 'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced', 'Authentication required']) add('client_close', { code, reason });
   for (const failureCategory of failures) add('client_close', { code: 1006, reason: 'empty', failureCategory });
   // Unnormalized inputs fall into fixed "other" slots (never a new slot per value).
   const other = new Set<number>();
   for (let i = 0; i < 500; i++) { const code = 1 + Math.floor(Math.random() * 65535);
-    if (![1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003].includes(code)) other.add(outageCause('client_close', { code, reason: 'empty' }, 'info')); }
+    if (![1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003, 4004].includes(code)) other.add(outageCause('client_close', { code, reason: 'empty' }, 'info')); }
   other.add(outageCause('client_socket_error', { failureCategory: 'x'.repeat(200) }, 'warn')); other.add(outageCause('client_timeout', { reason: FAKE_JWT }, 'warn'));
   assert.equal(other.size, 3); for (const bit of other) assert.ok(bit >= 0 && bit < total);
   assert.ok(OUTAGE_CAUSE_WORDS <= 40, `fixed size ${OUTAGE_CAUSE_WORDS} words`);
+  // FT-BUG-033: 296 causes x 4 levels = 1184 bits = 37 words (was 263 causes, 1052 bits, 33 words).
+  assert.equal(OUTAGE_CAUSE_WORDS, 37);
 });
 
 test('R2-01 long outage with alternating and many causes: output follows the attempt rule plus one line per new cause', t => {

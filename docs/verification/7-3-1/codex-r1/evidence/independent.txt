@@ -1,0 +1,140 @@
+(node:42000) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<codex-review>\copy\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ independent race 401: deferred RPC, takeover, queued act, delayed close (180.9631ms)
+✔ independent race null: deferred RPC, takeover, queued act, delayed close (168.667ms)
+✔ independent race ok: deferred RPC, takeover, queued act, delayed close (154.9533ms)
+✔ independent refusal: OPEN transport detached before subsequent game, chat and requests (106.8783ms)
+✔ independent unavailable cannot execute own-turn action (15.1461ms)
+✔ independent default three-minute protection and host ownership (15.1521ms)
+✖ independent one refresh per episode; no completion before joined; no action replay (2.2441ms)
+✖ independent cancel discards late refresh (0.3598ms)
+✖ independent dispose discards late refresh (0.2672ms)
+✖ independent newer verified connection survives old refresh (0.3381ms)
+✖ independent refresh failure and noRoom terminate safely (0.2979ms)
+✖ independent leave while refresh pending must not strand reconnecting forever (0.2518ms)
+✖ independent explicit refresh while refreshing must retain a live recovery (0.2327ms)
+✖ independent malformed schema and unexpected successful HTTP status (0.9412ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 6
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 855.5239
+
+✖ failing tests:
+
+test at apps\server\test\codex-independent.test.ts:90:1
+✖ independent one refresh per episode; no completion before joined; no action replay (2.2441ms)
+  TypeError: Cannot read private member #handler from an object whose class did not declare it
+      at WebSocket.close (node:internal/deps/undici/undici:15526:39)
+      at RoomClient.disconnect (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:474:13)
+      at RoomClient.reauthenticate (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:744:10)
+      at socket.onclose (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:716:67)
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:92:2)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+
+test at apps\server\test\codex-independent.test.ts:98:53
+✖ independent cancel discards late refresh (0.3598ms)
+  TypeError: Cannot read private member #handler from an object whose class did not declare it
+      at WebSocket.close (node:internal/deps/undici/undici:15526:39)
+      at RoomClient.disconnect (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:474:13)
+      at RoomClient.reauthenticate (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:744:10)
+      at socket.onclose (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:716:67)
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:99:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+
+test at apps\server\test\codex-independent.test.ts:98:53
+✖ independent dispose discards late refresh (0.2672ms)
+  TypeError: Cannot read private member #handler from an object whose class did not declare it
+      at WebSocket.close (node:internal/deps/undici/undici:15526:39)
+      at RoomClient.disconnect (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:474:13)
+      at RoomClient.reauthenticate (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:744:10)
+      at socket.onclose (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:716:67)
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:99:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+
+test at apps\server\test\codex-independent.test.ts:101:1
+✖ independent newer verified connection survives old refresh (0.3381ms)
+  TypeError: Cannot read private member #handler from an object whose class did not declare it
+      at WebSocket.close (node:internal/deps/undici/undici:15526:39)
+      at RoomClient.disconnect (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:474:13)
+      at RoomClient.reauthenticate (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:744:10)
+      at socket.onclose (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:716:67)
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:102:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+
+test at apps\server\test\codex-independent.test.ts:105:1
+✖ independent refresh failure and noRoom terminate safely (0.2979ms)
+  TypeError: Cannot read private member #handler from an object whose class did not declare it
+      at WebSocket.close (node:internal/deps/undici/undici:15526:39)
+      at RoomClient.disconnect (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:474:13)
+      at RoomClient.reauthenticate (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:744:10)
+      at socket.onclose (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:716:67)
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:106:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+
+test at apps\server\test\codex-independent.test.ts:109:1
+✖ independent leave while refresh pending must not strand reconnecting forever (0.2518ms)
+  TypeError: Cannot read private member #handler from an object whose class did not declare it
+      at WebSocket.close (node:internal/deps/undici/undici:15526:39)
+      at RoomClient.disconnect (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:474:13)
+      at RoomClient.reauthenticate (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:744:10)
+      at socket.onclose (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:716:67)
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:110:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+
+test at apps\server\test\codex-independent.test.ts:113:1
+✖ independent explicit refresh while refreshing must retain a live recovery (0.2327ms)
+  TypeError: Cannot read private member #handler from an object whose class did not declare it
+      at WebSocket.close (node:internal/deps/undici/undici:15526:39)
+      at RoomClient.disconnect (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:474:13)
+      at RoomClient.reauthenticate (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:744:10)
+      at socket.onclose (file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts:716:67)
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:114:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+
+test at apps\server\test\codex-independent.test.ts:118:1
+✖ independent malformed schema and unexpected successful HTTP status (0.9412ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (AuthUnavailableError): non UUID must not authenticate
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:124:46)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

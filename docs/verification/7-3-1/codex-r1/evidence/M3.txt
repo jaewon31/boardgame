@@ -1,0 +1,32 @@
+(node:49560) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<codex-review>\copy\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ independent refusal: OPEN transport detached before subsequent game, chat and requests (139.8406ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 338.4887
+
+✖ failing tests:
+
+test at apps\server\test\codex-independent.test.ts:42:1
+✖ independent refusal: OPEN transport detached before subsequent game, chat and requests (139.8406ms)
+  AssertionError [ERR_ASSERTION]: detached invalid socket must not receive any room data
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:54:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,1522 @@
+
+InputObject
+-----------                                                                                                             
+import { safeCloseReason, logRecord, validConnectionId, transportFailure, DIAGNOSTIC_SLOW_MS } from '@boardgame/shared';
+// Verbatim copy of apps/mobile/src/services/RoomClient.ts at 74540cf (before FT-BUG-033), imports re-pointed only.     
+import type { LogLevel } from '@boardgame/shared';                                                                      
+// Used to check how an already-installed (old) client reacts to close code 4004. Not product code.                     
+import { gameTiming } from './gameTiming.ts';                                                                           
+import { safeCloseReason, logRecord, validConnectionId, transportFailure, DIAGNOSTIC_SLOW_MS } from '@boardgame/shared';
+import { debugLog, consoleFor } from './diagnosticsLog.ts';                                                             
+import type { LogLevel } from '@boardgame/shared';                                                                      
+import type { RoomSettings, ClientMessage, PokerAction, EntryRequest, LobbyRoom, ServerMessage, Card, ChatMessage, Reac…
+import { gameTiming } from '../../../../../apps/mobile/src/services/gameTiming.ts';                                     
+import { CHAT_MAX_LENGTH, REACTION_COOLDOWN_MS } from '@boardgame/shared';                                              
+import { debugLog, consoleFor } from '../../../../../apps/mobile/src/services/diagnosticsLog.ts';                       
+/** UUID v4 for idempotent requests (crypto.randomUUID when available, e.g. web; Math.random fallback otherwise). */    
+import type { RoomSettings, ClientMessage, PokerAction, EntryRequest, LobbyRoom, ServerMessage, Card, ChatMessage, Reac…
+function requestUuid(): string {                                                                                        
+import { CHAT_MAX_LENGTH, REACTION_COOLDOWN_MS } from '@boardgame/shared';                                              
+  const native = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.();                     
+/** UUID v4 for idempotent requests (crypto.randomUUID when available, e.g. web; Math.random fallback otherwise). */    
+  if (native) return native;                                                                                            
+function requestUuid(): string {                                                                                        
+  const hex = (n: number) => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');     
+  const native = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.();                     
+  return `${hex(8)}-${hex(4)}-4${hex(3)}-${(8 + Math.floor(Math.random() * 4)).toString(16)}${hex(3)}-${hex(12)}`;      
+  if (native) return native;                                                                                            
+}                                                                                                                       
+  const hex = (n: number) => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');     
+                                                                                                                        
+  return `${hex(8)}-${hex(4)}-4${hex(3)}-${(8 + Math.floor(Math.random() * 4)).toString(16)}${hex(3)}-${hex(12)}`;      
+export interface RoomState {                                                                                            
+}                                                                                                                       
+  checked?: boolean;                                                                                                    
+                                                                                                                        
+  status: 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'disconnected' | 'error';                              
+export interface RoomState {                                                                                            
+  room: LobbyRoom | null;                                                                                               
+  checked?: boolean;                                                                                                    
+  playerId: string | null;                                                                                              
+  status: 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'disconnected' | 'error';                              
+  error: string | null;                                                                                                 
+  room: LobbyRoom | null;                                                                                               
+  notice?: 'room-closed' | 'membership-ended';                                                                          
+  playerId: string | null;                                                                                              
+  /** FT-FEAT-011 table chat of the current session (pages merged by seq). */                                           
+  error: string | null;                                                                                                 
+  chat?: ChatState | null;                                                                                              
+  notice?: 'room-closed' | 'membership-ended';                                                                          
+  /** Live reactions only (never replayed); expired ones are pruned. */                                                 
+  /** FT-FEAT-011 table chat of the current session (pages merged by seq). */                                           
+  reactions?: LiveReaction[];                                                                                           
+  chat?: ChatState | null;                                                                                              
+  /** Rabbit cards for the settled hand on screen, for this viewer only. */                                             
+  /** Live reactions only (never replayed); expired ones are pruned. */                                                 
+  rabbit?: { handId: string; cards: Card[] } | null;                                                                    
+  reactions?: LiveReaction[];                                                                                           
+  /** Hand review details fetched on demand for the current room (by hand id; valid while its revision matches the inde…
+  /** Rabbit cards for the settled hand on screen, for this viewer only. */                                             
+  reviewDetails?: Record<string, HandReview>;                                                                           
+  rabbit?: { handId: string; cards: Card[] } | null;                                                                    
+  /**                                                                                                                   
+  /** Hand review details fetched on demand for the current room (by hand id; valid while its revision matches the inde…
+   * FT-BUG-016: hand whose latest detail could not be fetched (failed or timed out; the panel offers a                 
+  reviewDetails?: Record<string, HandReview>;                                                                           
+   * retry and keeps any older cached copy). Cleared only when the index revision has been received.                    
+  /**                                                                                                                   
+   */                                                                                                                   
+   * FT-BUG-016: hand whose latest detail could not be fetched (failed or timed out; the panel offers a                 
+  reviewFailed?: string | null;                                                                                         
+   * retry and keeps any older cached copy). Cleared only when the index revision has been received.                    
+}                                                                                                                       
+   */                                                                                                                   
+/**                                                                                                                     
+  reviewFailed?: string | null;                                                                                         
+ * `messages` is always one gap-free run ending at the newest message held. Older messages from before                  
+}                                                                                                                       
+ * a gap (e.g. a long disconnect) stay cached but hidden until the pages in between arrive.                             
+/**                                                                                                                     
+ * `hasMore` is false only once seq 1 (the session's first message) is part of that run.                                
+ * `messages` is always one gap-free run ending at the newest message held. Older messages from before                  
+ */                                                                                                                     
+ * a gap (e.g. a long disconnect) stay cached but hidden until the pages in between arrive.                             
+export interface ChatState { session: string; code: string; messages: ChatMessage[]; hasMore: boolean; loading: boolean…
+ * `hasMore` is false only once seq 1 (the session's first message) is part of that run.                                
+export interface LiveReaction extends ReactionEvent { receivedAt: number }                                              
+ */                                                                                                                     
+/** How long a reaction stays on screen (about 2 s plus the throw). */                                                  
+export interface ChatState { session: string; code: string; messages: ChatMessage[]; hasMore: boolean; loading: boolean…
+export const REACTION_SHOW_MS = 2400;                                                                                   
+export interface LiveReaction extends ReactionEvent { receivedAt: number }                                              
+export const emptyState: RoomState = { status: 'idle', room: null, playerId: null, error: null, chat: null, reactions: …
+/** How long a reaction stays on screen (about 2 s plus the throw). */                                                  
+/** Entry requests announce that this client fetches review details on demand (servers that know it send only the index…
+export const REACTION_SHOW_MS = 2400;                                                                                   
+const ENTRY_TYPES = new Set(['create', 'join', 'currentRoom', 'resume']);                                               
+export const emptyState: RoomState = { status: 'idle', room: null, playerId: null, error: null, chat: null, reactions: …
+                                                                                                                        
+/** Entry requests announce that this client fetches review details on demand (servers that know it send only the index…
+// Keep networking separate from React so reconnect and cancellation can be tested.                                     
+const ENTRY_TYPES = new Set(['create', 'join', 'currentRoom', 'resume']);                                               
+export interface ConnectionTiming { heartbeatMs?: number; heartbeatTimeoutMs?: number; retryMs?: number; retryWindowMs?…
+                                                                                                                        
+export interface SavedSession { code: string; token: string }                                                           
+// Keep networking separate from React so reconnect and cancellation can be tested.                                     
+export interface SessionStore { load(): Promise<SavedSession | null>; save(session: SavedSession | null): Promise<void>…
+export interface ConnectionTiming { heartbeatMs?: number; heartbeatTimeoutMs?: number; retryMs?: number; retryWindowMs?…
+export interface ClientConnectionDiagnostic {                                                                           
+export interface SavedSession { code: string; token: string }                                                           
+  event: string; clientId: number; generation: number; code?: number; reason?: string;                                  
+export interface SessionStore { load(): Promise<SavedSession | null>; save(session: SavedSession | null): Promise<void>…
+  failureCategory?: string; serverId?: string; connectionId?: string; pingId?: number; queueWaitMs?: number; tokenWaitM…
+export interface ClientConnectionDiagnostic {                                                                           
+  pongAgeMs?: number; pingQueuedAgeMs?: number; pingSentAgeMs?: number; readyState?: number;                            
+  event: string; clientId: number; generation: number; code?: number; reason?: string;                                  
+  appState?: 'active' | 'background' | 'inactive' | 'unknown'; timerLagMs?: number;                                     
+  failureCategory?: string; serverId?: string; connectionId?: string; pingId?: number; queueWaitMs?: number; tokenWaitM…
+  stale?: boolean; wasClean?: boolean; request?: string; delayMs?: number; accountRef?: string;                         
+  pongAgeMs?: number; pingQueuedAgeMs?: number; pingSentAgeMs?: number; readyState?: number;                            
+  attempts?: number; suppressed?: number; durationMs?: number; outcome?: string; causes?: number;                       
+  appState?: 'active' | 'background' | 'inactive' | 'unknown'; timerLagMs?: number;                                     
+}                                                                                                                       
+  stale?: boolean; wasClean?: boolean; request?: string; delayMs?: number; accountRef?: string;                         
+/**                                                                                                                     
+  attempts?: number; suppressed?: number; durationMs?: number; outcome?: string; causes?: number;                       
+ * 7-2-3: during one outage (first connection loss until it ends: rejoined, given up, or stopped by a terminal path —   
+}                                                                                                                       
+ * cancel, no room, rejection, replacement, dispose) every retry repeats the same lines. Attempts 1-3 and every 10th are
+/**                                                                                                                     
+ * logged in full; otherwise a line is logged only the first time its cause appears in the outage, and repeats are      
+ * 7-2-3: during one outage (first connection loss until it ends: rejoined, given up, or stopped by a terminal path —   
+ * counted. A cause is one slot of the fixed taxonomy below (event, normalized reason / failure category / close code   
+ * cancel, no room, rejection, replacement, dispose) every retry repeats the same lines. Attempts 1-3 and every 10th are
+ * class, level), so every cause has its own slot and none can be crowded out. Lines of a stale socket (an earlier      
+ * logged in full; otherwise a line is logged only the first time its cause appears in the outage, and repeats are      
+ * generation) never touch the outage: they are logged only on the attempt rule and are not counted.                    
+ * counted. A cause is one slot of the fixed taxonomy below (event, normalized reason / failure category / close code   
+ * `client_retry_summary` reports the outage once at its end (`suppressed` = current-socket log lines not written, not  
+ * class, level), so every cause has its own slot and none can be crowded out. Lines of a stale socket (an earlier      
+ * retries; `causes` = distinct causes seen). With debug logs on, every line is logged and nothing is tracked.          
+ * generation) never touch the outage: they are logged only on the attempt rule and are not counted.                    
+ */                                                                                                                     
+ * `client_retry_summary` reports the outage once at its end (`suppressed` = current-socket log lines not written, not  
+const RETRY_EVENTS = new Set(['client_connect', 'client_open', 'client_server_connection', 'client_socket_error', 'clie…
+ * retries; `causes` = distinct causes seen). With debug logs on, every line is logged and nothing is tracked.          
+  'client_connection_lost', 'client_cleanup', 'client_retry_scheduled', 'client_timeout']);                             
+ */                                                                                                                     
+const RETRY_LOGGED_FIRST = 3, RETRY_LOGGED_EVERY = 10;                                                                  
+const RETRY_EVENTS = new Set(['client_connect', 'client_open', 'client_server_connection', 'client_socket_error', 'clie…
+/*                                                                                                                      
+  'client_connection_lost', 'client_cleanup', 'client_retry_scheduled', 'client_timeout']);                             
+ * Outage cause taxonomy (R723-R2-01). Values come from the fixed producers: transportFailure categories, safeCloseReas…
+const RETRY_LOGGED_FIRST = 3, RETRY_LOGGED_EVERY = 10;                                                                  
+ * values, the reasons RoomClient passes, and the close codes the lobby and browsers use. Anything else falls into the  
+/*                                                                                                                      
+ * list's "other" slot (index = length), so arbitrary codes or peer text cannot add slots. Size: 5 lifecycle + 8 socket 
+ * Outage cause taxonomy (R723-R2-01). Values come from the fixed producers: transportFailure categories, safeCloseReas…
+ * error + 15 timeout + 15 connection loss + 10 code classes x 22 close details = 263 causes x 4 levels = 1052 bits.    
+ * values, the reasons RoomClient passes, and the close codes the lobby and browsers use. Anything else falls into the  
+ */                                                                                                                     
+ * list's "other" slot (index = length), so arbitrary codes or peer text cannot add slots. Size: 5 lifecycle + 8 socket 
+const CAUSE_LEVELS = ['debug', 'info', 'warn', 'error'];                                                                
+ * error + 15 timeout + 15 connection loss + 10 code classes x 22 close details = 263 causes x 4 levels = 1052 bits.    
+const CAUSE_LIFECYCLE = ['client_connect', 'client_open', 'client_server_connection', 'client_cleanup', 'client_retry_s…
+ */                                                                                                                     
+const CAUSE_FAILURES = ['timeout', 'dns', 'tls', 'refused', 'reset', 'closed', 'unknown'];                              
+const CAUSE_LEVELS = ['debug', 'info', 'warn', 'error'];                                                                
+const CAUSE_REASONS = ['remote_close', 'join_timeout', 'server_retryable_error', 'auth_or_send_failed', 'send_failed', …
+const CAUSE_LIFECYCLE = ['client_connect', 'client_open', 'client_server_connection', 'client_cleanup', 'client_retry_s…
+  'leave_timeout', 'settings_timeout', 'ping_send_timeout', 'pong_timeout', 'retry_requested', 'connection_lost', 'new_…
+const CAUSE_FAILURES = ['timeout', 'dns', 'tls', 'refused', 'reset', 'closed', 'unknown'];                              
+const CAUSE_CLOSE_REASONS = ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pend…
+const CAUSE_REASONS = ['remote_close', 'join_timeout', 'server_retryable_error', 'auth_or_send_failed', 'send_failed', …
+  'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replac…
+  'leave_timeout', 'settings_timeout', 'ping_send_timeout', 'pong_timeout', 'retry_requested', 'connection_lost', 'new_…
+const CAUSE_CLOSE_CODES = [1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003];                                       
+const CAUSE_CLOSE_REASONS = ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pend…
+const slot = (list: readonly unknown[], value: unknown) => { const i = list.indexOf(value); return i < 0 ? list.length …
+  'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replac…
+const CLOSE_DETAILS = CAUSE_CLOSE_REASONS.length + 1 + CAUSE_FAILURES.length + 1;                                       
+const CAUSE_CLOSE_CODES = [1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003];                                       
+const CAUSE_BASE_ERROR = CAUSE_LIFECYCLE.length, CAUSE_BASE_TIMEOUT = CAUSE_BASE_ERROR + CAUSE_FAILURES.length + 1,     
+const slot = (list: readonly unknown[], value: unknown) => { const i = list.indexOf(value); return i < 0 ? list.length …
+  CAUSE_BASE_LOST = CAUSE_BASE_TIMEOUT + CAUSE_REASONS.length + 1, CAUSE_BASE_CLOSE = CAUSE_BASE_LOST + CAUSE_REASONS.l…
+const CLOSE_DETAILS = CAUSE_CLOSE_REASONS.length + 1 + CAUSE_FAILURES.length + 1;                                       
+  CAUSE_COUNT = CAUSE_BASE_CLOSE + (CAUSE_CLOSE_CODES.length + 1) * CLOSE_DETAILS;                                      
+const CAUSE_BASE_ERROR = CAUSE_LIFECYCLE.length, CAUSE_BASE_TIMEOUT = CAUSE_BASE_ERROR + CAUSE_FAILURES.length + 1,     
+/** Words of the per-outage cause bitset (fixed: one bit per cause and level). */                                       
+  CAUSE_BASE_LOST = CAUSE_BASE_TIMEOUT + CAUSE_REASONS.length + 1, CAUSE_BASE_CLOSE = CAUSE_BASE_LOST + CAUSE_REASONS.l…
+export const OUTAGE_CAUSE_WORDS = Math.ceil(CAUSE_COUNT * CAUSE_LEVELS.length / 32);                                    
+  CAUSE_COUNT = CAUSE_BASE_CLOSE + (CAUSE_CLOSE_CODES.length + 1) * CLOSE_DETAILS;                                      
+/** The taxonomy slot of a retry line; total (every input maps into [0, CAUSE_COUNT x levels)). */                      
+/** Words of the per-outage cause bitset (fixed: one bit per cause and level). */                                       
+export function outageCause(event: string, detail: Partial<ClientConnectionDiagnostic>, level: string): number {        
+export const OUTAGE_CAUSE_WORDS = Math.ceil(CAUSE_COUNT * CAUSE_LEVELS.length / 32);                                    
+  let cause: number;                                                                                                    
+/** The taxonomy slot of a retry line; total (every input maps into [0, CAUSE_COUNT x levels)). */                      
+  if (event === 'client_socket_error') cause = CAUSE_BASE_ERROR + slot(CAUSE_FAILURES, detail.failureCategory);         
+export function outageCause(event: string, detail: Partial<ClientConnectionDiagnostic>, level: string): number {        
+  else if (event === 'client_timeout') cause = CAUSE_BASE_TIMEOUT + slot(CAUSE_REASONS, detail.reason);                 
+  let cause: number;                                                                                                    
+  else if (event === 'client_connection_lost') cause = CAUSE_BASE_LOST + slot(CAUSE_REASONS, detail.reason);            
+  if (event === 'client_socket_error') cause = CAUSE_BASE_ERROR + slot(CAUSE_FAILURES, detail.failureCategory);         
+  else if (event === 'client_close') cause = CAUSE_BASE_CLOSE + slot(CAUSE_CLOSE_CODES, detail.code) * CLOSE_DETAILS    
+  else if (event === 'client_timeout') cause = CAUSE_BASE_TIMEOUT + slot(CAUSE_REASONS, detail.reason);                 
+    + (detail.failureCategory === undefined ? slot(CAUSE_CLOSE_REASONS, detail.reason) : CAUSE_CLOSE_REASONS.length + 1…
+  else if (event === 'client_connection_lost') cause = CAUSE_BASE_LOST + slot(CAUSE_REASONS, detail.reason);            
+  else cause = Math.min(slot(CAUSE_LIFECYCLE, event), CAUSE_LIFECYCLE.length - 1);                                      
+  else if (event === 'client_close') cause = CAUSE_BASE_CLOSE + slot(CAUSE_CLOSE_CODES, detail.code) * CLOSE_DETAILS    
+  return cause * CAUSE_LEVELS.length + Math.min(slot(CAUSE_LEVELS, level), CAUSE_LEVELS.length - 1);                    
+    + (detail.failureCategory === undefined ? slot(CAUSE_CLOSE_REASONS, detail.reason) : CAUSE_CLOSE_REASONS.length + 1…
+}                                                                                                                       
+  else cause = Math.min(slot(CAUSE_LIFECYCLE, event), CAUSE_LIFECYCLE.length - 1);                                      
+/** Disconnect reasons that end an outage, with the summary outcome; retry-internal reasons (new_attempt, connection_lo…
+  return cause * CAUSE_LEVELS.length + Math.min(slot(CAUSE_LEVELS, level), CAUSE_LEVELS.length - 1);                    
+const TERMINAL_DISCONNECT: Record<string, string> = { cancel: 'cancelled', no_room: 'no_room', left: 'left', account_re…
+}                                                                                                                       
+const OUTAGE_INFO = new Set(['recovered', 'cancelled', 'disposed', 'left', 'no_room']);                                 
+/** Disconnect reasons that end an outage, with the summary outcome; retry-internal reasons (new_attempt, connection_lo…
+const RETRY_WARN = new Set(['client_timeout', 'client_connection_lost', 'client_socket_error', 'client_auth_unavailable…
+const TERMINAL_DISCONNECT: Record<string, string> = { cancel: 'cancelled', no_room: 'no_room', left: 'left', account_re…
+let nextClientId = 0;                                                                                                   
+const OUTAGE_INFO = new Set(['recovered', 'cancelled', 'disposed', 'left', 'no_room']);                                 
+export class RoomClient {                                                                                               
+const RETRY_WARN = new Set(['client_timeout', 'client_connection_lost', 'client_socket_error', 'client_auth_unavailable…
+  readonly diagnosticId = ++nextClientId;                                                                               
+let nextClientId = 0;                                                                                                   
+  private replaced = false;                                                                                             
+export class RoomClient {                                                                                               
+  private heartbeatDue = 0;                                                                                             
+  readonly diagnosticId = ++nextClientId;                                                                               
+  private appState: 'active' | 'background' | 'inactive' | 'unknown' = 'unknown';                                       
+  private replaced = false;                                                                                             
+  recordAppState(state: unknown) {                                                                                      
+  private heartbeatDue = 0;                                                                                             
+    this.appState = state === 'active' || state === 'background' || state === 'inactive' ? state : 'unknown';           
+  private appState: 'active' | 'background' | 'inactive' | 'unknown' = 'unknown';                                       
+    this.diagnostic('client_app_state', {appState: this.appState, readyState: this.socket?.readyState});                
+  recordAppState(state: unknown) {                                                                                      
+  }                                                                                                                     
+    this.appState = state === 'active' || state === 'background' || state === 'inactive' ? state : 'unknown';           
+  private contexts = new WeakMap<WebSocket, {generation: number; serverId?: string; connectionId?: string}>();          
+    this.diagnostic('client_app_state', {appState: this.appState, readyState: this.socket?.readyState});                
+  /**                                                                                                                   
+  }                                                                                                                     
+   * Debug-level events are guarded at the call site (`if (this.debug)`) so nothing is built when they are off.         
+  private contexts = new WeakMap<WebSocket, {generation: number; serverId?: string; connectionId?: string}>();          
+   * Fields are fixed: no tokens, room codes, nicknames, cards or payloads.                                             
+  /**                                                                                                                   
+   */                                                                                                                   
+   * Debug-level events are guarded at the call site (`if (this.debug)`) so nothing is built when they are off.         
+  private diagnostic(event: string, detail: Partial<ClientConnectionDiagnostic> = {}, level: LogLevel = RETRY_WARN.has(…
+   * Fields are fixed: no tokens, room codes, nicknames, cards or payloads.                                             
+    try {                                                                                                               
+   */                                                                                                                   
+      const outage = this.outage;                                                                                       
+  private diagnostic(event: string, detail: Partial<ClientConnectionDiagnostic> = {}, level: LogLevel = RETRY_WARN.has(…
+      if (outage && !this.debug && RETRY_EVENTS.has(event)) {                                                           
+    try {                                                                                                               
+        const routine = outage.attempts <= RETRY_LOGGED_FIRST || outage.attempts % RETRY_LOGGED_EVERY === 0;            
+      const outage = this.outage;                                                                                       
+        if (detail.stale) { if (!routine) return; } // an earlier socket: read the attempt rule, change nothing         
+      if (outage && !this.debug && RETRY_EVENTS.has(event)) {                                                           
+        else {                                                                                                          
+        const routine = outage.attempts <= RETRY_LOGGED_FIRST || outage.attempts % RETRY_LOGGED_EVERY === 0;            
+          // Normalized fields only (fixed taxonomy slot; never message text).                                          
+        if (detail.stale) { if (!routine) return; } // an earlier socket: read the attempt rule, change nothing         
+          const bit = outageCause(event, detail, level), word = bit >>> 5, mask = 1 << (bit & 31);                      
+        else {                                                                                                          
+          const fresh = (outage.seen[word] & mask) === 0;                                                               
+          // Normalized fields only (fixed taxonomy slot; never message text).                                          
+          if (fresh) { outage.seen[word] |= mask; outage.causes++; }                                                    
+          const bit = outageCause(event, detail, level), word = bit >>> 5, mask = 1 << (bit & 31);                      
+          if (!routine && !fresh) { outage.suppressed++; return; }                                                      
+          const fresh = (outage.seen[word] & mask) === 0;                                                               
+        }                                                                                                               
+          if (fresh) { outage.seen[word] |= mask; outage.causes++; }                                                    
+      }                                                                                                                 
+          if (!routine && !fresh) { outage.suppressed++; return; }                                                      
+      this.logger(logRecord({event, clientId: this.diagnosticId, generation: this.generation, ...(this.socket ? this.co…
+        }                                                                                                               
+    }                                                                                                                   
+      }                                                                                                                 
+    catch { /* Logging must not affect reconnect or cleanup. */ }                                                       
+      this.logger(logRecord({event, clientId: this.diagnosticId, generation: this.generation, ...(this.socket ? this.co…
+  }                                                                                                                     
+    }                                                                                                                   
+  /** Current outage (fixed size: counters, a start time and the OUTAGE_CAUSE_WORDS cause bitset; cleared when it ends)…
+    catch { /* Logging must not affect reconnect or cleanup. */ }                                                       
+  private outage: { attempts: number; suppressed: number; startedAt: number; causes: number; seen: Uint32Array } | null…
+  }                                                                                                                     
+  /** Ends the current outage once (later calls do nothing); the state is cleared before the summary is written. */     
+  /** Current outage (fixed size: counters, a start time and the OUTAGE_CAUSE_WORDS cause bitset; cleared when it ends)…
+  private endOutage(outcome: string) {                                                                                  
+  private outage: { attempts: number; suppressed: number; startedAt: number; causes: number; seen: Uint32Array } | null…
+    const outage = this.outage;                                                                                         
+  /** Ends the current outage once (later calls do nothing); the state is cleared before the summary is written. */     
+    if (!outage) return;                                                                                                
+  private endOutage(outcome: string) {                                                                                  
+    this.outage = null;                                                                                                 
+    const outage = this.outage;                                                                                         
+    this.diagnostic('client_retry_summary', { attempts: outage.attempts, suppressed: outage.suppressed, durationMs: Dat…
+    if (!outage) return;                                                                                                
+      causes: outage.causes }, OUTAGE_INFO.has(outcome) ? 'info' : 'warn');                                             
+    this.outage = null;                                                                                                 
+  }                                                                                                                     
+    this.diagnostic('client_retry_summary', { attempts: outage.attempts, suppressed: outage.suppressed, durationMs: Dat…
+  private logger: (entry: ClientConnectionDiagnostic) => void;                                                          
+      causes: outage.causes }, OUTAGE_INFO.has(outcome) ? 'info' : 'warn');                                             
+  private debug: boolean;                                                                                               
+  }                                                                                                                     
+  private storage?: SessionStore;                                                                                       
+  private logger: (entry: ClientConnectionDiagnostic) => void;                                                          
+  private disposed = false;                                                                                             
+  private debug: boolean;                                                                                               
+  private commandSequence = 0;                                                                                          
+  private storage?: SessionStore;                                                                                       
+  private currentRoomRequest(): Extract<ClientMessage, {type: 'currentRoom'}> {                                         
+  private disposed = false;                                                                                             
+    return { type: 'currentRoom', previousCode: this.state.room?.code ?? this.session?.code };                          
+  private commandSequence = 0;                                                                                          
+  }                                                                                                                     
+  private currentRoomRequest(): Extract<ClientMessage, {type: 'currentRoom'}> {                                         
+  clearNotice() { this.update({ notice: undefined }); }                                                                 
+    return { type: 'currentRoom', previousCode: this.state.room?.code ?? this.session?.code };                          
+  private chatTimes: number[] = [];                                                                                     
+  }                                                                                                                     
+  private reactionAt = 0;                                                                                               
+  clearNotice() { this.update({ notice: undefined }); }                                                                 
+  /** `before` cursor of the history page in flight (one at a time), null = none. */                                    
+  private chatTimes: number[] = [];                                                                                     
+  private historyPending: number | null = null;                                                                         
+  private reactionAt = 0;                                                                                               
+  /** Every message of the current chat session held by this client, by seq (FT-BUG-012). */                            
+  /** `before` cursor of the history page in flight (one at a time), null = none. */                                    
+  private chatCache = new Map<number, ChatMessage>();                                                                   
+  private historyPending: number | null = null;                                                                         
+  /** FT-FEAT-011 commands: never clear the game error line and never touch game state. */                              
+  /** Every message of the current chat session held by this client, by seq (FT-BUG-012). */                            
+  private social(command: ClientMessage) {                                                                              
+  private chatCache = new Map<number, ChatMessage>();                                                                   
+    if (this.leaving || this.state.status !== 'connected' || this.socket?.readyState !== WebSocket.OPEN) return false;  
+  /** FT-FEAT-011 commands: never clear the game error line and never touch game state. */                              
+    void this.send(this.socket, command);                                                                               
+  private social(command: ClientMessage) {                                                                              
+    return true;                                                                                                        
+    if (this.leaving || this.state.status !== 'connected' || this.socket?.readyState !== WebSocket.OPEN) return false;  
+  }                                                                                                                     
+    void this.send(this.socket, command);                                                                               
+  /** Sends one chat message; false = not sent (empty, too long, offline, or more than 2 per second). */                
+    return true;                                                                                                        
+  sendChat(text: string) {                                                                                              
+  }                                                                                                                     
+    const value = text.trim();                                                                                          
+  /** Sends one chat message; false = not sent (empty, too long, offline, or more than 2 per second). */                
+    if (!value || [...value].length > CHAT_MAX_LENGTH || !this.state.room?.chatSession) return false;                   
+  sendChat(text: string) {                                                                                              
+    const now = Date.now();                                                                                             
+    const value = text.trim();                                                                                          
+    this.chatTimes = this.chatTimes.filter(t => now - t < 1000);                                                        
+    if (!value || [...value].length > CHAT_MAX_LENGTH || !this.state.room?.chatSession) return false;                   
+    if (this.chatTimes.length >= 2) return false;                                                                       
+    const now = Date.now();                                                                                             
+    if (!this.social({ type: 'chat', text: value })) return false;                                                      
+    this.chatTimes = this.chatTimes.filter(t => now - t < 1000);                                                        
+    this.chatTimes.push(now);                                                                                           
+    if (this.chatTimes.length >= 2) return false;                                                                       
+    return true;                                                                                                        
+    if (!this.social({ type: 'chat', text: value })) return false;                                                      
+  }                                                                                                                     
+    this.chatTimes.push(now);                                                                                           
+  /** Loads the page before the oldest message held (one request at a time). */                                         
+    return true;                                                                                                        
+  loadOlderChat() {                                                                                                     
+  }                                                                                                                     
+    const chat = this.state.chat;                                                                                       
+  /** Loads the page before the oldest message held (one request at a time). */                                         
+    if (!chat || !chat.hasMore || this.historyPending !== null) return;                                                 
+  loadOlderChat() {                                                                                                     
+    // The page right below the visible run: fills a reconnect gap page by page, then older history.                    
+    const chat = this.state.chat;                                                                                       
+    const before = chat.messages[0]?.seq;                                                                               
+    if (!chat || !chat.hasMore || this.historyPending !== null) return;                                                 
+    if (before === undefined) return;                                                                                   
+    // The page right below the visible run: fills a reconnect gap page by page, then older history.                    
+    this.historyPending = before;                                                                                       
+    const before = chat.messages[0]?.seq;                                                                               
+    this.update({ chat: { ...chat, loading: true } });                                                                  
+    if (before === undefined) return;                                                                                   
+    if (!this.social({ type: 'chatHistory', before })) { this.historyPending = null; this.update({ chat: { ...chat, loa…
+    this.historyPending = before;                                                                                       
+  }                                                                                                                     
+    this.update({ chat: { ...chat, loading: true } });                                                                  
+  /** Seconds-free cooldown check for the reaction picker (the server enforces it too). */                              
+    if (!this.social({ type: 'chatHistory', before })) { this.historyPending = null; this.update({ chat: { ...chat, loa…
+  reactionReady(now = Date.now()) { return now - this.reactionAt >= REACTION_COOLDOWN_MS; }                             
+  }                                                                                                                     
+  react(kind: ReactionId, targetId?: string) {                                                                          
+  /** Seconds-free cooldown check for the reaction picker (the server enforces it too). */                              
+    if (!this.reactionReady() || !this.state.room?.chatSession) return false;                                           
+  reactionReady(now = Date.now()) { return now - this.reactionAt >= REACTION_COOLDOWN_MS; }                             
+    if (!this.social(targetId ? { type: 'reaction', kind, targetId } : { type: 'reaction', kind })) return false;       
+  react(kind: ReactionId, targetId?: string) {                                                                          
+    this.reactionAt = Date.now();                                                                                       
+    if (!this.reactionReady() || !this.state.room?.chatSession) return false;                                           
+    return true;                                                                                                        
+    if (!this.social(targetId ? { type: 'reaction', kind, targetId } : { type: 'reaction', kind })) return false;       
+  }                                                                                                                     
+    this.reactionAt = Date.now();                                                                                       
+  /**                                                                                                                   
+    return true;                                                                                                        
+   * Review requests of the current connection and room/session, by hand id (one at a time per hand).                   
+  }                                                                                                                     
+   * FT-BUG-016: they are dropped when the connection, room or game session changes; the hand the open                  
+  /**                                                                                                                   
+   * panel needs (`reviewWanted`) is then requested once more after the room state has synced.                          
+   * Review requests of the current connection and room/session, by hand id (one at a time per hand).                   
+   */                                                                                                                   
+   * FT-BUG-016: they are dropped when the connection, room or game session changes; the hand the open                  
+  private reviewPending = new Map<string, { revision: number; timer: ReturnType<typeof setTimeout>; command: ClientMess…
+   * panel needs (`reviewWanted`) is then requested once more after the room state has synced.                          
+  /**                                                                                                                   
+   */                                                                                                                   
+   * Review requests sent on the current connection, oldest first. The server handles one socket's messages             
+  private reviewPending = new Map<string, { revision: number; timer: ReturnType<typeof setTimeout>; command: ClientMess…
+   * in order and answers each at once, so a `requestRejected('handReview')` (which names no hand) belongs to           
+  /**                                                                                                                   
+   * the oldest request still unanswered.                                                                               
+   * Review requests sent on the current connection, oldest first. The server handles one socket's messages             
+   */                                                                                                                   
+   * in order and answers each at once, so a `requestRejected('handReview')` (which names no hand) belongs to           
+  private reviewSent: ClientMessage[] = [];                                                                             
+   * the oldest request still unanswered.                                                                               
+  private reviewWanted: string | null = null;                                                                           
+   */                                                                                                                   
+  private reviewRoom: string | null = null;                                                                             
+  private reviewSent: ClientMessage[] = [];                                                                             
+  private reviewSession: string | undefined;                                                                            
+  private reviewWanted: string | null = null;                                                                           
+  /** The open panel needs this hand: fetch it unless the cached copy has the index revision already. */                
+  private reviewRoom: string | null = null;                                                                             
+  requestReview(handId: string) {                                                                                       
+  private reviewSession: string | undefined;                                                                            
+    this.reviewWanted = handId;                                                                                         
+  /** The open panel needs this hand: fetch it unless the cached copy has the index revision already. */                
+    // A retry does not clear the failure: only the latest revision arriving does.                                      
+  requestReview(handId: string) {                                                                                       
+    this.fetchReview(handId);                                                                                           
+    this.reviewWanted = handId;                                                                                         
+  }                                                                                                                     
+    // A retry does not clear the failure: only the latest revision arriving does.                                      
+  /** The panel closed: nothing is wanted any more (requests in flight may still land in the cache). */                 
+    this.fetchReview(handId);                                                                                           
+  releaseReview() { this.reviewWanted = null; }                                                                         
+  }                                                                                                                     
+  private fetchReview(handId: string) {                                                                                 
+  /** The panel closed: nothing is wanted any more (requests in flight may still land in the cache). */                 
+    const entry = this.state.room?.handReviewIndex?.find(e => e.handId === handId);                                     
+  releaseReview() { this.reviewWanted = null; }                                                                         
+    if (!entry) return;                                                                                                 
+  private fetchReview(handId: string) {                                                                                 
+    const cached = this.state.reviewDetails?.[handId];                                                                  
+    const entry = this.state.room?.handReviewIndex?.find(e => e.handId === handId);                                     
+    if (cached && cached.hand.revision === entry.revision) return; // valid cache: no request                           
+    if (!entry) return;                                                                                                 
+    const pending = this.reviewPending.get(handId);                                                                     
+    const cached = this.state.reviewDetails?.[handId];                                                                  
+    if (pending && pending.revision === entry.revision) return; // the same request is already in flight                
+    if (cached && cached.hand.revision === entry.revision) return; // valid cache: no request                           
+    if (pending) clearTimeout(pending.timer);                                                                           
+    const pending = this.reviewPending.get(handId);                                                                     
+    // A lost answer must not leave the panel loading forever: after the command timeout the hand can be fetched again. 
+    if (pending && pending.revision === entry.revision) return; // the same request is already in flight                
+    const timer = setTimeout(() => {                                                                                    
+    if (pending) clearTimeout(pending.timer);                                                                           
+      if (this.reviewPending.get(handId)?.timer !== timer) return;                                                      
+    // A lost answer must not leave the panel loading forever: after the command timeout the hand can be fetched again. 
+      this.reviewPending.delete(handId);                                                                                
+    const timer = setTimeout(() => {                                                                                    
+      this.update({ reviewFailed: handId });                                                                            
+      if (this.reviewPending.get(handId)?.timer !== timer) return;                                                      
+    }, this.timing.commandTimeoutMs);                                                                                   
+      this.reviewPending.delete(handId);                                                                                
+    const command: ClientMessage = { type: 'handReview', handId, ...(cached ? { knownRevision: cached.hand.revision } :…
+      this.update({ reviewFailed: handId });                                                                            
+    this.reviewPending.set(handId, { revision: entry.revision, timer, command });                                       
+    }, this.timing.commandTimeoutMs);                                                                                   
+    if (!this.social(command)) { clearTimeout(timer); this.reviewPending.delete(handId); }                              
+    const command: ClientMessage = { type: 'handReview', handId, ...(cached ? { knownRevision: cached.hand.revision } :…
+  }                                                                                                                     
+    this.reviewPending.set(handId, { revision: entry.revision, timer, command });                                       
+  /** An answer for `handId` (or, without one, a rejection) arrived: the matching request sent on this connection. */   
+    if (!this.social(command)) { clearTimeout(timer); this.reviewPending.delete(handId); }                              
+  private reviewAnswered(handId?: string) {                                                                             
+  }                                                                                                                     
+    if (handId === undefined) return this.reviewSent.shift();                                                           
+  /** An answer for `handId` (or, without one, a rejection) arrived: the matching request sent on this connection. */   
+    const index = this.reviewSent.findIndex(c => c.type === 'handReview' && c.handId === handId);                       
+  private reviewAnswered(handId?: string) {                                                                             
+    // Earlier requests without an answer of their own (refused before handling) are skipped.                           
+    if (handId === undefined) return this.reviewSent.shift();                                                           
+    return index < 0 ? undefined : this.reviewSent.splice(0, index + 1)[index];                                         
+    const index = this.reviewSent.findIndex(c => c.type === 'handReview' && c.handId === handId);                       
+  }                                                                                                                     
+    // Earlier requests without an answer of their own (refused before handling) are skipped.                           
+  private dropReviewRequests() {                                                                                        
+    return index < 0 ? undefined : this.reviewSent.splice(0, index + 1)[index];                                         
+    for (const p of this.reviewPending.values()) clearTimeout(p.timer);                                                 
+  }                                                                                                                     
+    this.reviewPending.clear();                                                                                         
+  private dropReviewRequests() {                                                                                        
+  }                                                                                                                     
+    for (const p of this.reviewPending.values()) clearTimeout(p.timer);                                                 
+  /** Keep cached reviews only for this room and for hands still in its index; invalidate requests of a previous room o…
+    this.reviewPending.clear();                                                                                         
+  private reviewsFor(room: LobbyRoom, joined: boolean) {                                                                
+  }                                                                                                                     
+    const details = this.state.reviewDetails ?? {};                                                                     
+  /** Keep cached reviews only for this room and for hands still in its index; invalidate requests of a previous room o…
+    if (this.reviewRoom !== room.code) {                                                                                
+  private reviewsFor(room: LobbyRoom, joined: boolean) {                                                                
+      this.reviewRoom = room.code; this.reviewSession = room.chatSession; this.reviewWanted = null; this.dropReviewRequ…
+    const details = this.state.reviewDetails ?? {};                                                                     
+      if (Object.keys(details).length || this.state.reviewFailed) this.update({ reviewDetails: {}, reviewFailed: null }…
+    if (this.reviewRoom !== room.code) {                                                                                
+      return;                                                                                                           
+      this.reviewRoom = room.code; this.reviewSession = room.chatSession; this.reviewWanted = null; this.dropReviewRequ…
+    }                                                                                                                   
+      if (Object.keys(details).length || this.state.reviewFailed) this.update({ reviewDetails: {}, reviewFailed: null }…
+    const sessionChanged = this.reviewSession !== room.chatSession;                                                     
+      return;                                                                                                           
+    this.reviewSession = room.chatSession;                                                                              
+    }                                                                                                                   
+    if (joined || sessionChanged) this.dropReviewRequests(); // answers to earlier requests are ignored from now on     
+    const sessionChanged = this.reviewSession !== room.chatSession;                                                     
+    const index = room.handReviewIndex;                                                                                 
+    this.reviewSession = room.chatSession;                                                                              
+    if (index) {                                                                                                        
+    if (joined || sessionChanged) this.dropReviewRequests(); // answers to earlier requests are ignored from now on     
+      const kept = Object.fromEntries(Object.entries(details).filter(([id]) => index.some(e => e.handId === id)));      
+    const index = room.handReviewIndex;                                                                                 
+      if (Object.keys(kept).length !== Object.keys(details).length) this.update({ reviewDetails: kept });               
+    if (index) {                                                                                                        
+    }                                                                                                                   
+      const kept = Object.fromEntries(Object.entries(details).filter(([id]) => index.some(e => e.handId === id)));      
+    // After a reconnect or a new game session, ask again (once) for what the open panel shows.                         
+      if (Object.keys(kept).length !== Object.keys(details).length) this.update({ reviewDetails: kept });               
+    if ((joined || sessionChanged) && this.reviewWanted) this.fetchReview(this.reviewWanted);                           
+    }                                                                                                                   
+  }                                                                                                                     
+    // After a reconnect or a new game session, ask again (once) for what the open panel shows.                         
+  rabbitHunt() { const hand = this.state.room?.holdem; if (hand?.street === 'complete' && hand.board.length < 5) this.s…
+    if ((joined || sessionChanged) && this.reviewWanted) this.fetchReview(this.reviewWanted);                           
+  showCard(index: 0 | 1) { const hand = this.state.room?.holdem; if (hand?.street === 'complete') this.social({ type: '…
+  }                                                                                                                     
+  /** FT-UI-026 (servers with `cardVisibility`): show or hide one or both of my cards as one event, for the hand on scr…
+  rabbitHunt() { const hand = this.state.room?.holdem; if (hand?.street === 'complete' && hand.board.length < 5) this.s…
+  setShownCards(indexes: (0 | 1)[], shown: boolean) {                                                                   
+  showCard(index: 0 | 1) { const hand = this.state.room?.holdem; if (hand?.street === 'complete') this.social({ type: '…
+    const hand = this.state.room?.holdem;                                                                               
+  /** FT-UI-026 (servers with `cardVisibility`): show or hide one or both of my cards as one event, for the hand on scr…
+    if (hand?.street === 'complete' && this.state.room?.cardVisibility && indexes.length) this.social({ type: 'setShown…
+  setShownCards(indexes: (0 | 1)[], shown: boolean) {                                                                   
+  }                                                                                                                     
+    const hand = this.state.room?.holdem;                                                                               
+  /**                                                                                                                   
+    if (hand?.street === 'complete' && this.state.room?.cardVisibility && indexes.length) this.social({ type: 'setShown…
+   * Room snapshot side effects: a new chat session drops the old chat; a new hand drops rabbit cards.                  
+  }                                                                                                                     
+   * The server sends the latest chat page right after `joined` (no extra request); a session that                      
+  /**                                                                                                                   
+   * changes while connected is new and empty.                                                                          
+   * Room snapshot side effects: a new chat session drops the old chat; a new hand drops rabbit cards.                  
+   */                                                                                                                   
+   * The server sends the latest chat page right after `joined` (no extra request); a session that                      
+  private socialFor(room: LobbyRoom, joined: boolean) {                                                                 
+   * changes while connected is new and empty.                                                                          
+    const patch: Partial<RoomState> = {};                                                                               
+   */                                                                                                                   
+    if (this.state.rabbit && this.state.rabbit.handId !== room.holdem?.id) patch.rabbit = null;                         
+  private socialFor(room: LobbyRoom, joined: boolean) {                                                                 
+    const chat = this.state.chat, session = room.chatSession;                                                           
+    const patch: Partial<RoomState> = {};                                                                               
+    // A different room or chat session never mixes with the cached chat (isolation).                                   
+    if (this.state.rabbit && this.state.rabbit.handId !== room.holdem?.id) patch.rabbit = null;                         
+    const same = !!chat && chat.session === session && chat.code === room.code;                                         
+    const chat = this.state.chat, session = room.chatSession;                                                           
+    if (!same) { this.chatCache.clear(); this.historyPending = null; }                                                  
+    // A different room or chat session never mixes with the cached chat (isolation).                                   
+    if (!session) { if (chat) patch.chat = null; }                                                                      
+    const same = !!chat && chat.session === session && chat.code === room.code;                                         
+    else if (joined) patch.chat = same ? { ...chat!, loading: true } : { session, code: room.code, messages: [], hasMor…
+    if (!same) { this.chatCache.clear(); this.historyPending = null; }                                                  
+    else if (!same) patch.chat = { session, code: room.code, messages: [], hasMore: false, loading: false };            
+    if (!session) { if (chat) patch.chat = null; }                                                                      
+    if (Object.keys(patch).length) this.update(patch);                                                                  
+    else if (joined) patch.chat = same ? { ...chat!, loading: true } : { session, code: room.code, messages: [], hasMor…
+  }                                                                                                                     
+    else if (!same) patch.chat = { session, code: room.code, messages: [], hasMore: false, loading: false };            
+  private mergeChat(messages: ChatMessage[], session?: string) {                                                        
+    if (Object.keys(patch).length) this.update(patch);                                                                  
+    const chat = this.state.chat;                                                                                       
+  }                                                                                                                     
+    if (!chat || (session !== undefined && session !== chat.session)) return;                                           
+  private mergeChat(messages: ChatMessage[], session?: string) {                                                        
+    for (const m of messages) this.chatCache.set(m.seq, m);                                                             
+    const chat = this.state.chat;                                                                                       
+    // Visible run: from the newest cached message down to the first missing seq.                                       
+    if (!chat || (session !== undefined && session !== chat.session)) return;                                           
+    let newest = 0;                                                                                                     
+    for (const m of messages) this.chatCache.set(m.seq, m);                                                             
+    for (const seq of this.chatCache.keys()) if (seq > newest) newest = seq;                                            
+    // Visible run: from the newest cached message down to the first missing seq.                                       
+    const run: ChatMessage[] = [];                                                                                      
+    let newest = 0;                                                                                                     
+    for (let seq = newest; seq >= 1 && this.chatCache.has(seq); seq--) run.push(this.chatCache.get(seq)!);              
+    for (const seq of this.chatCache.keys()) if (seq > newest) newest = seq;                                            
+    run.reverse();                                                                                                      
+    const run: ChatMessage[] = [];                                                                                      
+    this.update({ chat: { ...chat, messages: run, hasMore: (run[0]?.seq ?? 1) > 1, loading: this.historyPending !== nul…
+    for (let seq = newest; seq >= 1 && this.chatCache.has(seq); seq--) run.push(this.chatCache.get(seq)!);              
+  }                                                                                                                     
+    run.reverse();                                                                                                      
+  private addReaction(reaction: ReactionEvent) {                                                                        
+    this.update({ chat: { ...chat, messages: run, hasMore: (run[0]?.seq ?? 1) > 1, loading: this.historyPending !== nul…
+    const now = Date.now();                                                                                             
+  }                                                                                                                     
+    const live = (this.state.reactions ?? []).filter(r => now - r.receivedAt < REACTION_SHOW_MS);                       
+  private addReaction(reaction: ReactionEvent) {                                                                        
+    if (live.some(r => r.id === reaction.id)) return; // duplicate delivery                                             
+    const now = Date.now();                                                                                             
+    this.update({ reactions: [...live, { ...reaction, receivedAt: now }].slice(-30) });                                 
+    const live = (this.state.reactions ?? []).filter(r => now - r.receivedAt < REACTION_SHOW_MS);                       
+  }                                                                                                                     
+    if (live.some(r => r.id === reaction.id)) return; // duplicate delivery                                             
+  // Web resume must obtain a fresh, per-player snapshot even if a suspended                                            
+    this.update({ reactions: [...live, { ...reaction, receivedAt: now }].slice(-30) });                                 
+  // socket still reports OPEN. Do not reclaim a seat replaced in another tab.                                          
+  }                                                                                                                     
+  resynchronize() {                                                                                                     
+  // Web resume must obtain a fresh, per-player snapshot even if a suspended                                            
+    if(this.disposed || this.replaced || this.leaving || this.state.status==='connecting' || this.state.status==='recon…
+  // socket still reports OPEN. Do not reclaim a seat replaced in another tab.                                          
+    if(this.state.status==='connected'&&this.accessToken) {                                                             
+  resynchronize() {                                                                                                     
+      if (this.socket?.readyState !== WebSocket.OPEN) { this.checkConnection(); return; }                               
+    if(this.disposed || this.replaced || this.leaving || this.state.status==='connecting' || this.state.status==='recon…
+      this.update({status:'connecting',error:null});                                                                    
+    if(this.state.status==='connected'&&this.accessToken) {                                                             
+      this.connect(this.currentRoomRequest());                                                                          
+      if (this.socket?.readyState !== WebSocket.OPEN) { this.checkConnection(); return; }                               
+    } else this.refresh(true);                                                                                          
+      this.update({status:'connecting',error:null});                                                                    
+  }                                                                                                                     
+      this.connect(this.currentRoomRequest());                                                                          
+  private leaving = false;                                                                                              
+    } else this.refresh(true);                                                                                          
+  private leaveTimer: ReturnType<typeof setTimeout> | undefined;                                                        
+  }                                                                                                                     
+  private settingsPending: { requestId: string; resolve: () => void; reject: (error: Error) => void; timer: ReturnType<…
+  private leaving = false;                                                                                              
+  private finishSettings(error?: string) {                                                                              
+  private leaveTimer: ReturnType<typeof setTimeout> | undefined;                                                        
+    const pending = this.settingsPending;                                                                               
+  private settingsPending: { requestId: string; resolve: () => void; reject: (error: Error) => void; timer: ReturnType<…
+    this.settingsPending = undefined;                                                                                   
+  private finishSettings(error?: string) {                                                                              
+    if (!pending) return;                                                                                               
+    const pending = this.settingsPending;                                                                               
+    clearTimeout(pending.timer);                                                                                        
+    this.settingsPending = undefined;                                                                                   
+    if (error) pending.reject(new Error(error)); else pending.resolve();                                                
+    if (!pending) return;                                                                                               
+  }                                                                                                                     
+    clearTimeout(pending.timer);                                                                                        
+  cancel() { this.disconnect('cancel'); this.update({ status: 'error', error: '방 확인을 취소했어요. 참여 상태를 다시 … 
+    if (error) pending.reject(new Error(error)); else pending.resolve();                                                
+  refresh(automatic = false) {                                                                                          
+  }                                                                                                                     
+    if (this.disposed || (automatic && this.replaced)) return;                                                          
+  cancel() { this.disconnect('cancel'); this.update({ status: 'error', error: '방 확인을 취소했어요. 참여 상태를 다시 … 
+    // Only an explicit user retry may reclaim a connection replaced elsewhere.                                         
+  refresh(automatic = false) {                                                                                          
+    this.replaced = false;                                                                                              
+    if (this.disposed || (automatic && this.replaced)) return;                                                          
+    if (this.state.status === 'idle' || this.state.status === 'disconnected' || this.state.status === 'error') {        
+    // Only an explicit user retry may reclaim a connection replaced elsewhere.                                         
+      this.retryUntil = 0;                                                                                              
+    this.replaced = false;                                                                                              
+      this.update({ status: 'connecting', error: null });                                                               
+    if (this.state.status === 'idle' || this.state.status === 'disconnected' || this.state.status === 'error') {        
+      if (this.accessToken) this.connect(this.currentRoomRequest());                                                    
+      this.retryUntil = 0;                                                                                              
+      else if (this.session) this.connect({ type: 'resume', ...this.session });                                         
+      this.update({ status: 'connecting', error: null });                                                               
+      else this.update({ status: 'idle' });                                                                             
+      if (this.accessToken) this.connect(this.currentRoomRequest());                                                    
+    } else this.checkConnection();                                                                                      
+      else if (this.session) this.connect({ type: 'resume', ...this.session });                                         
+  }                                                                                                                     
+      else this.update({ status: 'idle' });                                                                             
+  accessToken?: ()=>Promise<string>;                                                                                    
+    } else this.checkConnection();                                                                                      
+  private sendQueue:Promise<void>=Promise.resolve();                                                                    
+  }                                                                                                                     
+  private send(socket:WebSocket,command:ClientMessage):Promise<void> {                                                  
+  accessToken?: ()=>Promise<string>;                                                                                    
+    const generation = this.generation, queuedAt = Date.now();                                                          
+  private sendQueue:Promise<void>=Promise.resolve();                                                                    
+    const transmit = (accessToken?: string, tokenWaitMs = 0, queueWaitMs = 0) => {                                      
+  private send(socket:WebSocket,command:ClientMessage):Promise<void> {                                                  
+      if (generation !== this.generation || socket.readyState !== WebSocket.OPEN) return;                               
+    const generation = this.generation, queuedAt = Date.now();                                                          
+      if (command.type === 'ping') this.pingSentAt = Date.now();                                                        
+    const transmit = (accessToken?: string, tokenWaitMs = 0, queueWaitMs = 0) => {                                      
+      const payload = ENTRY_TYPES.has(command.type) ? { ...command, reviewIndex: true } : command;                      
+      if (generation !== this.generation || socket.readyState !== WebSocket.OPEN) return;                               
+      socket.send(JSON.stringify(accessToken === undefined ? payload : {...payload, accessToken}));                     
+      if (command.type === 'ping') this.pingSentAt = Date.now();                                                        
+      if (command.type === 'handReview') this.reviewSent.push(command);                                                 
+      const payload = ENTRY_TYPES.has(command.type) ? { ...command, reviewIndex: true } : command;                      
+      // Normal sends are debug; a send that waited for the token or the queue for a long time is logged anyway.        
+      socket.send(JSON.stringify(accessToken === undefined ? payload : {...payload, accessToken}));                     
+      const slow = (tokenWaitMs ?? 0) + (queueWaitMs ?? 0) >= DIAGNOSTIC_SLOW_MS;                                       
+      if (command.type === 'handReview') this.reviewSent.push(command);                                                 
+      if (this.debug || slow) {                                                                                         
+      // Normal sends are debug; a send that waited for the token or the queue for a long time is logged anyway.        
+        if (command.type === 'ping') this.diagnostic('client_ping_sent', {pingId: command.id, tokenWaitMs, queueWaitMs}…
+      const slow = (tokenWaitMs ?? 0) + (queueWaitMs ?? 0) >= DIAGNOSTIC_SLOW_MS;                                       
+        else this.diagnostic('client_request_sent', {request: command.type, tokenWaitMs, queueWaitMs}, slow ? 'warn' : …
+      if (this.debug || slow) {                                                                                         
+      }                                                                                                                 
+        if (command.type === 'ping') this.diagnostic('client_ping_sent', {pingId: command.id, tokenWaitMs, queueWaitMs}…
+    };                                                                                                                  
+        else this.diagnostic('client_request_sent', {request: command.type, tokenWaitMs, queueWaitMs}, slow ? 'warn' : …
+    if (!this.accessToken) { transmit(); return Promise.resolve(); }                                                    
+      }                                                                                                                 
+    this.sendQueue = this.sendQueue.then(async () => {                                                                  
+    };                                                                                                                  
+      if (generation !== this.generation) return;                                                                       
+    if (!this.accessToken) { transmit(); return Promise.resolve(); }                                                    
+      const started = Date.now();                                                                                       
+    this.sendQueue = this.sendQueue.then(async () => {                                                                  
+      if (this.debug) this.diagnostic('client_token_wait_started', {request: command.type, pingId: command.type === 'pi…
+      if (generation !== this.generation) return;                                                                       
+      const accessToken = await this.accessToken!();                                                                    
+      const started = Date.now();                                                                                       
+      transmit(accessToken, Date.now() - started, started - queuedAt);                                                  
+      if (this.debug) this.diagnostic('client_token_wait_started', {request: command.type, pingId: command.type === 'pi…
+    }).catch(() => {                                                                                                    
+      const accessToken = await this.accessToken!();                                                                    
+      if (generation === this.generation) {                                                                             
+      transmit(accessToken, Date.now() - started, started - queuedAt);                                                  
+        this.diagnostic('client_auth_unavailable'); this.connectionLost('auth_or_send_failed');                         
+    }).catch(() => {                                                                                                    
+        this.update({error:'로그인 연결을 확인하지 못했어요. 연결 복구 후 다시 확인합니다.'});                          
+      if (generation === this.generation) {                                                                             
+      }                                                                                                                 
+        this.diagnostic('client_auth_unavailable'); this.connectionLost('auth_or_send_failed');                         
+    });                                                                                                                 
+        this.update({error:'로그인 연결을 확인하지 못했어요. 연결 복구 후 다시 확인합니다.'});                          
+    return this.sendQueue;                                                                                              
+      }                                                                                                                 
+  }                                                                                                                     
+    });                                                                                                                 
+  private writes: Promise<void> = Promise.resolve();                                                                    
+    return this.sendQueue;                                                                                              
+  private heartbeat: ReturnType<typeof setInterval> | undefined;                                                        
+  }                                                                                                                     
+  private lastPong = 0;                                                                                                 
+  private writes: Promise<void> = Promise.resolve();                                                                    
+  private closeObservedAt: number | null = null;                                                                        
+  private heartbeat: ReturnType<typeof setInterval> | undefined;                                                        
+  private pendingPing: number | null = null;                                                                            
+  private lastPong = 0;                                                                                                 
+  private pingQueuedAt: number | null = null;                                                                           
+  private closeObservedAt: number | null = null;                                                                        
+  private pingSentAt: number | null = null;                                                                             
+  private pendingPing: number | null = null;                                                                            
+  private pingSequence = 0;                                                                                             
+  private pingQueuedAt: number | null = null;                                                                           
+  private timing: Required<ConnectionTiming>;                                                                           
+  private pingSentAt: number | null = null;                                                                             
+  private socket: WebSocket | null = null;                                                                              
+  private pingSequence = 0;                                                                                             
+  private generation = 0;                                                                                               
+  private timing: Required<ConnectionTiming>;                                                                           
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;                                                        
+  private socket: WebSocket | null = null;                                                                              
+  private timeout: ReturnType<typeof setTimeout> | undefined;                                                           
+  private generation = 0;                                                                                               
+  private session: { code: string; token: string } | null = null;                                                       
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;                                                        
+  private retryUntil = 0;                                                                                               
+  private timeout: ReturnType<typeof setTimeout> | undefined;                                                           
+  private state: RoomState = emptyState;                                                                                
+  private session: { code: string; token: string } | null = null;                                                       
+  private endpoint: string;                                                                                             
+  private retryUntil = 0;                                                                                               
+  private notify: (state: RoomState) => void;                                                                           
+  private state: RoomState = emptyState;                                                                                
+                                                                                                                        
+  private endpoint: string;                                                                                             
+  constructor(endpoint: string, notify: (state: RoomState) => void, timing: ConnectionTiming = {}, storage?: SessionSto…
+  private notify: (state: RoomState) => void;                                                                           
+    logger: (entry: ClientConnectionDiagnostic) => void = entry => consoleFor((entry as { level?: unknown }).level)(JSO…
+                                                                                                                        
+    this.logger = logger;                                                                                               
+  constructor(endpoint: string, notify: (state: RoomState) => void, timing: ConnectionTiming = {}, storage?: SessionSto…
+    this.debug = debug;                                                                                                 
+    logger: (entry: ClientConnectionDiagnostic) => void = entry => consoleFor((entry as { level?: unknown }).level)(JSO…
+    this.storage = storage;                                                                                             
+    this.logger = logger;                                                                                               
+    this.timing = { heartbeatMs: timing.heartbeatMs ?? 5000, heartbeatTimeoutMs: timing.heartbeatTimeoutMs ?? 15000, re…
+    this.debug = debug;                                                                                                 
+    this.endpoint = endpoint;                                                                                           
+    this.storage = storage;                                                                                             
+    this.notify = notify;                                                                                               
+    this.timing = { heartbeatMs: timing.heartbeatMs ?? 5000, heartbeatTimeoutMs: timing.heartbeatTimeoutMs ?? 15000, re…
+  }                                                                                                                     
+    this.endpoint = endpoint;                                                                                           
+                                                                                                                        
+    this.notify = notify;                                                                                               
+  private remember(session: SavedSession | null) {                                                                      
+  }                                                                                                                     
+    this.session = session;                                                                                             
+                                                                                                                        
+    if (!this.storage) return;                                                                                          
+  private remember(session: SavedSession | null) {                                                                      
+    const generation = this.generation;                                                                                 
+    this.session = session;                                                                                             
+    this.writes = this.writes.then(() => this.storage!.save(session)).catch(() => {                                     
+    if (!this.storage) return;                                                                                          
+      if (generation === this.generation) this.update({ error: '기기에 재접속 정보를 저장하지 못했어요. 서버에서 참여 … 
+    const generation = this.generation;                                                                                 
+    });                                                                                                                 
+    this.writes = this.writes.then(() => this.storage!.save(session)).catch(() => {                                     
+  }                                                                                                                     
+      if (generation === this.generation) this.update({ error: '기기에 재접속 정보를 저장하지 못했어요. 서버에서 참여 … 
+  async restore() {                                                                                                     
+    });                                                                                                                 
+    if (this.disposed || this.state.status !== 'idle') return;                                                          
+  }                                                                                                                     
+    if (this.accessToken) { this.refresh(); return; }                                                                   
+  async restore() {                                                                                                     
+    if (!this.storage) return;                                                                                          
+    if (this.disposed || this.state.status !== 'idle') return;                                                          
+    this.update({ status: 'connecting' });                                                                              
+    if (this.accessToken) { this.refresh(); return; }                                                                   
+    const generation = this.generation;                                                                                 
+    if (!this.storage) return;                                                                                          
+    try {                                                                                                               
+    this.update({ status: 'connecting' });                                                                              
+      const saved = await this.storage.load();                                                                          
+    const generation = this.generation;                                                                                 
+      if (generation !== this.generation) return;                                                                       
+    try {                                                                                                               
+      if (!saved) { this.update({ status: 'idle' }); return; }                                                          
+      const saved = await this.storage.load();                                                                          
+      this.session = saved;                                                                                             
+      if (generation !== this.generation) return;                                                                       
+      this.connect({ type: 'resume', ...saved });                                                                       
+      if (!saved) { this.update({ status: 'idle' }); return; }                                                          
+    } catch {                                                                                                           
+      this.session = saved;                                                                                             
+      if (generation === this.generation) this.update({ status:'error', error:'저장된 자리를 복구하지 못했어요. 초대 코…
+      this.connect({ type: 'resume', ...saved });                                                                       
+    }                                                                                                                   
+    } catch {                                                                                                           
+  }                                                                                                                     
+      if (generation === this.generation) this.update({ status:'error', error:'저장된 자리를 복구하지 못했어요. 초대 코…
+  private update(patch: Partial<RoomState>) {                                                                           
+    }                                                                                                                   
+    if (this.disposed) return;                                                                                          
+  }                                                                                                                     
+    this.state = { ...this.state, ...patch };                                                                           
+  private update(patch: Partial<RoomState>) {                                                                           
+    this.notify(this.state);                                                                                            
+    if (this.disposed) return;                                                                                          
+  }                                                                                                                     
+    this.state = { ...this.state, ...patch };                                                                           
+  private disconnect(reason = 'reset') {                                                                                
+    this.notify(this.state);                                                                                            
+    // A terminal disconnect ends the outage before its cleanup line, so that line and the summary are written in full. 
+  }                                                                                                                     
+    const terminal = TERMINAL_DISCONNECT[reason];                                                                       
+  private disconnect(reason = 'reset') {                                                                                
+    if (terminal) this.endOutage(terminal);                                                                             
+    // A terminal disconnect ends the outage before its cleanup line, so that line and the summary are written in full. 
+    if (this.socket) this.diagnostic('client_cleanup', {reason});                                                       
+    const terminal = TERMINAL_DISCONNECT[reason];                                                                       
+    this.generation++;                                                                                                  
+    if (terminal) this.endOutage(terminal);                                                                             
+    this.dropReviewRequests(); // a lost connection takes its unanswered review requests with it                        
+    if (this.socket) this.diagnostic('client_cleanup', {reason});                                                       
+    this.reviewSent = [];                                                                                               
+    this.generation++;                                                                                                  
+    this.sendQueue = Promise.resolve();                                                                                 
+    this.dropReviewRequests(); // a lost connection takes its unanswered review requests with it                        
+    this.leaving = false;                                                                                               
+    this.reviewSent = [];                                                                                               
+    clearTimeout(this.leaveTimer);                                                                                      
+    this.sendQueue = Promise.resolve();                                                                                 
+    this.finishSettings('연결이 끊겨 설정 저장을 확인하지 못했어요. 다시 연결한 뒤 확인해 주세요.');                    
+    this.leaving = false;                                                                                               
+    clearInterval(this.heartbeat);                                                                                      
+    clearTimeout(this.leaveTimer);                                                                                      
+    this.pendingPing = null;                                                                                            
+    this.finishSettings('연결이 끊겨 설정 저장을 확인하지 못했어요. 다시 연결한 뒤 확인해 주세요.');                    
+    this.closeObservedAt = null;                                                                                        
+    clearInterval(this.heartbeat);                                                                                      
+    this.pingQueuedAt = null; this.pingSentAt = null;                                                                   
+    this.pendingPing = null;                                                                                            
+    clearTimeout(this.retryTimer);                                                                                      
+    this.closeObservedAt = null;                                                                                        
+    clearTimeout(this.timeout);                                                                                         
+    this.pingQueuedAt = null; this.pingSentAt = null;                                                                   
+    const socket = this.socket;                                                                                         
+    clearTimeout(this.retryTimer);                                                                                      
+    this.socket = null;                                                                                                 
+    clearTimeout(this.timeout);                                                                                         
+    socket?.close();                                                                                                    
+    const socket = this.socket;                                                                                         
+  }                                                                                                                     
+    this.socket = null;                                                                                                 
+                                                                                                                        
+    socket?.close();                                                                                                    
+  enter(request: EntryRequest) {                                                                                        
+  }                                                                                                                     
+    if (this.disposed || (this.state.status !== 'idle' && !(!this.state.room && (this.state.status === 'disconnected' |…
+                                                                                                                        
+    this.remember(null);                                                                                                
+  enter(request: EntryRequest) {                                                                                        
+    this.retryUntil = 0;                                                                                                
+    if (this.disposed || (this.state.status !== 'idle' && !(!this.state.room && (this.state.status === 'disconnected' |…
+    this.update({ ...emptyState, notice: undefined, status: 'connecting' });                                            
+    this.remember(null);                                                                                                
+    this.connect(this.accessToken ? this.currentRoomRequest() : request, this.accessToken ? request : undefined);       
+    this.retryUntil = 0;                                                                                                
+  }                                                                                                                     
+    this.update({ ...emptyState, notice: undefined, status: 'connecting' });                                            
+                                                                                                                        
+    this.connect(this.accessToken ? this.currentRoomRequest() : request, this.accessToken ? request : undefined);       
+  private gameCommand(command: ClientMessage) {                                                                         
+  }                                                                                                                     
+    if (this.leaving || this.state.status !== 'connected' || this.socket?.readyState !== WebSocket.OPEN) return;        
+                                                                                                                        
+    this.update({ error: null });                                                                                       
+  private gameCommand(command: ClientMessage) {                                                                         
+    this.send(this.socket,command);                                                                                     
+    if (this.leaving || this.state.status !== 'connected' || this.socket?.readyState !== WebSocket.OPEN) return;        
+  }                                                                                                                     
+    this.update({ error: null });                                                                                       
+  updateSettings(settings: RoomSettings, expectedRevision = this.state.room?.settingsRevision): Promise<void> {         
+    this.send(this.socket,command);                                                                                     
+    if (expectedRevision === undefined) return Promise.reject(new Error('설정 버전을 확인하지 못했어요. 앱과 서버를 업… 
+  }                                                                                                                     
+    if (this.settingsPending) return Promise.reject(new Error('설정을 저장하고 있어요.'));                              
+  updateSettings(settings: RoomSettings, expectedRevision = this.state.room?.settingsRevision): Promise<void> {         
+    if (this.leaving || this.state.status !== 'connected' || this.socket?.readyState !== WebSocket.OPEN) return Promise…
+    if (expectedRevision === undefined) return Promise.reject(new Error('설정 버전을 확인하지 못했어요. 앱과 서버를 업… 
+    return new Promise((resolve, reject) => {                                                                           
+    if (this.settingsPending) return Promise.reject(new Error('설정을 저장하고 있어요.'));                              
+      const requestId = `${this.generation}:${++this.commandSequence}`;                                                 
+    if (this.leaving || this.state.status !== 'connected' || this.socket?.readyState !== WebSocket.OPEN) return Promise…
+      this.settingsPending = { requestId, resolve, reject, timer: setTimeout(() => { this.finishSettings('저장 응답을 … 
+    return new Promise((resolve, reject) => {                                                                           
+      this.gameCommand({ type: 'updateSettings', settings, expectedRevision, requestId });                              
+      const requestId = `${this.generation}:${++this.commandSequence}`;                                                 
+    });                                                                                                                 
+      this.settingsPending = { requestId, resolve, reject, timer: setTimeout(() => { this.finishSettings('저장 응답을 … 
+  }                                                                                                                     
+      this.gameCommand({ type: 'updateSettings', settings, expectedRevision, requestId });                              
+  startHand() { this.gameCommand({ type: 'startHand', previousHandId: this.state.room?.holdem?.id ?? null, expectedSett…
+    });                                                                                                                 
+  revealRiver(handId: string) { this.gameCommand({ type: 'revealRiver', handId }); }                                    
+  }                                                                                                                     
+  resetChips() { const hand = this.state.room?.holdem; if (hand) this.gameCommand({ type: 'resetChips', handId: hand.id…
+  startHand() { this.gameCommand({ type: 'startHand', previousHandId: this.state.room?.holdem?.id ?? null, expectedSett…
+  // Seat selection: the server assigns seats; these only send the request/decision.                                    
+  revealRiver(handId: string) { this.gameCommand({ type: 'revealRiver', handId }); }                                    
+  /** `extraChips`: buy-in above the chips already held, granted by the server only together with the seat. */          
+  resetChips() { const hand = this.state.room?.holdem; if (hand) this.gameCommand({ type: 'resetChips', handId: hand.id…
+  requestSeat(seat: number, extraChips?: number) { this.gameCommand(extraChips ? { type: 'requestSeat', seat, extraChip…
+  // Seat selection: the server assigns seats; these only send the request/decision.                                    
+  cancelSeatRequest() { this.gameCommand({ type: 'cancelSeatRequest' }); }                                              
+  /** `extraChips`: buy-in above the chips already held, granted by the server only together with the seat. */          
+  resolveSeatRequest(requestId: string, approve: boolean) { this.gameCommand({ type: 'resolveSeatRequest', requestId, a…
+  requestSeat(seat: number, extraChips?: number) { this.gameCommand(extraChips ? { type: 'requestSeat', seat, extraChip…
+  /** Stand up (spectate). The server releases the seat after the current hand and keeps the chips. */                  
+  cancelSeatRequest() { this.gameCommand({ type: 'cancelSeatRequest' }); }                                              
+  standUp() { this.gameCommand({ type: 'standUp' }); }                                                                  
+  resolveSeatRequest(requestId: string, approve: boolean) { this.gameCommand({ type: 'resolveSeatRequest', requestId, a…
+  // Rebuy: the amount is only a request; the server grants chips after the host's approval.                            
+  /** Stand up (spectate). The server releases the seat after the current hand and keeps the chips. */                  
+  /** One id per tap: if the same message is delivered twice the server grants or queues it once. */                    
+  standUp() { this.gameCommand({ type: 'standUp' }); }                                                                  
+  requestRebuy(amount: number) { this.gameCommand({ type: 'requestRebuy', amount, clientRequestId: requestUuid() }); }  
+  // Rebuy: the amount is only a request; the server grants chips after the host's approval.                            
+  cancelRebuyRequest() { this.gameCommand({ type: 'cancelRebuyRequest' }); }                                            
+  /** One id per tap: if the same message is delivered twice the server grants or queues it once. */                    
+  resolveRebuyRequest(requestId: string, approve: boolean) { this.gameCommand({ type: 'resolveRebuyRequest', requestId,…
+  requestRebuy(amount: number) { this.gameCommand({ type: 'requestRebuy', amount, clientRequestId: requestUuid() }); }  
+  /** Reserve FOLD / unconditional CALL for the hand on screen (null cancels); the server runs it on this player's turn…
+  cancelRebuyRequest() { this.gameCommand({ type: 'cancelRebuyRequest' }); }                                            
+  preAction(action: 'fold' | 'call' | null) { const hand = this.state.room?.holdem; if (hand && hand.street !== 'comple…
+  resolveRebuyRequest(requestId: string, approve: boolean) { this.gameCommand({ type: 'resolveRebuyRequest', requestId,…
+  act(action: PokerAction, amount?: number) {                                                                           
+  /** Reserve FOLD / unconditional CALL for the hand on screen (null cancels); the server runs it on this player's turn…
+    const hand = this.state.room?.holdem;                                                                               
+  preAction(action: 'fold' | 'call' | null) { const hand = this.state.room?.holdem; if (hand && hand.street !== 'comple…
+    if (hand) this.gameCommand({ type: 'act', handId: hand.id, revision: hand.revision, action, amount });              
+  act(action: PokerAction, amount?: number) {                                                                           
+  }                                                                                                                     
+    const hand = this.state.room?.holdem;                                                                               
+                                                                                                                        
+    if (hand) this.gameCommand({ type: 'act', handId: hand.id, revision: hand.revision, action, amount });              
+  // Native sockets can stay OPEN after an emulator snapshot or a network black hole.                                   
+  }                                                                                                                     
+  // Require an application-level response, not just the transport's readyState.                                        
+                                                                                                                        
+  checkConnection() {                                                                                                   
+  // Native sockets can stay OPEN after an emulator snapshot or a network black hole.                                   
+    if (this.state.status === 'disconnected' && (this.session || this.accessToken)) { this.retryUntil = 0; this.connect…
+  // Require an application-level response, not just the transport's readyState.                                        
+    if (this.state.status !== 'connected') return;                                                                      
+  checkConnection() {                                                                                                   
+    if (this.socket && this.socket.readyState !== WebSocket.OPEN) {                                                     
+    if (this.state.status === 'disconnected' && (this.session || this.accessToken)) { this.retryUntil = 0; this.connect…
+      // CLOSING/CLOSED can precede delivery of onclose. Preserve this generation                                       
+    if (this.state.status !== 'connected') return;                                                                      
+      // so replacement codes stop retries instead of reclaiming another tab's seat.                                    
+    if (this.socket && this.socket.readyState !== WebSocket.OPEN) {                                                     
+      this.closeObservedAt ??= Date.now();                                                                              
+      // CLOSING/CLOSED can precede delivery of onclose. Preserve this generation                                       
+      if (Date.now() - this.closeObservedAt >= this.timing.heartbeatTimeoutMs) this.connectionLost('socket_not_open');  
+      // so replacement codes stop retries instead of reclaiming another tab's seat.                                    
+      return;                                                                                                           
+      this.closeObservedAt ??= Date.now();                                                                              
+    }                                                                                                                   
+      if (Date.now() - this.closeObservedAt >= this.timing.heartbeatTimeoutMs) this.connectionLost('socket_not_open');  
+    this.closeObservedAt = null;                                                                                        
+      return;                                                                                                           
+    if (!this.socket) { this.connectionLost('socket_not_open'); return; }                                               
+    }                                                                                                                   
+    // A delayed/paused JS timer is not evidence of a failed probe. Give a new                                          
+    this.closeObservedAt = null;                                                                                        
+    // probe its own budget; also bound a probe stuck waiting for auth/sendQueue.                                       
+    if (!this.socket) { this.connectionLost('socket_not_open'); return; }                                               
+    if (this.pendingPing !== null) {                                                                                    
+    // A delayed/paused JS timer is not evidence of a failed probe. Give a new                                          
+      const since = this.pingSentAt ?? this.pingQueuedAt!;                                                              
+    // probe its own budget; also bound a probe stuck waiting for auth/sendQueue.                                       
+      if (Date.now() - since >= this.timing.heartbeatTimeoutMs) {                                                       
+    if (this.pendingPing !== null) {                                                                                    
+        const reason = this.pingSentAt === null ? 'ping_send_timeout' : 'pong_timeout';                                 
+      const since = this.pingSentAt ?? this.pingQueuedAt!;                                                              
+        this.diagnostic('client_timeout', {reason}); this.connectionLost(reason);                                       
+      if (Date.now() - since >= this.timing.heartbeatTimeoutMs) {                                                       
+      }                                                                                                                 
+        const reason = this.pingSentAt === null ? 'ping_send_timeout' : 'pong_timeout';                                 
+      return;                                                                                                           
+        this.diagnostic('client_timeout', {reason}); this.connectionLost(reason);                                       
+    }                                                                                                                   
+      }                                                                                                                 
+    this.pendingPing = ++this.pingSequence;                                                                             
+      return;                                                                                                           
+    this.pingQueuedAt = Date.now(); this.pingSentAt = null;                                                             
+    }                                                                                                                   
+    if (this.debug) this.diagnostic('client_ping_queued', {pingId: this.pendingPing}, 'debug');                         
+    this.pendingPing = ++this.pingSequence;                                                                             
+    try { this.send(this.socket,{ type: 'ping', id: this.pendingPing }); }                                              
+    this.pingQueuedAt = Date.now(); this.pingSentAt = null;                                                             
+    catch { this.connectionLost('send_failed'); }                                                                       
+    if (this.debug) this.diagnostic('client_ping_queued', {pingId: this.pendingPing}, 'debug');                         
+  }                                                                                                                     
+    try { this.send(this.socket,{ type: 'ping', id: this.pendingPing }); }                                              
+                                                                                                                        
+    catch { this.connectionLost('send_failed'); }                                                                       
+  private connect(request: EntryRequest | Extract<ClientMessage, {type: 'currentRoom'}> | { type: 'resume'; code: strin…
+  }                                                                                                                     
+    this.disconnect('new_attempt');                                                                                     
+                                                                                                                        
+    const generation = this.generation;                                                                                 
+  private connect(request: EntryRequest | Extract<ClientMessage, {type: 'currentRoom'}> | { type: 'resume'; code: strin…
+    let socket: WebSocket;                                                                                              
+    this.disconnect('new_attempt');                                                                                     
+    try {                                                                                                               
+    const generation = this.generation;                                                                                 
+      if (!/^wss?:\/\//.test(this.endpoint)) throw new Error('Invalid WebSocket URL');                                  
+    let socket: WebSocket;                                                                                              
+      socket = new WebSocket(this.endpoint);                                                                            
+    try {                                                                                                               
+    } catch {                                                                                                           
+      if (!/^wss?:\/\//.test(this.endpoint)) throw new Error('Invalid WebSocket URL');                                  
+      this.endOutage('connect_failed');                                                                                 
+      socket = new WebSocket(this.endpoint);                                                                            
+      this.remember(null);                                                                                              
+    } catch {                                                                                                           
+      this.update({ status: 'error', error: '서버 주소가 올바르지 않아요. 실행 설정을 확인해 주세요.' });               
+      this.endOutage('connect_failed');                                                                                 
+      return;                                                                                                           
+      this.remember(null);                                                                                              
+    }                                                                                                                   
+      this.update({ status: 'error', error: '서버 주소가 올바르지 않아요. 실행 설정을 확인해 주세요.' });               
+    this.socket = socket;                                                                                               
+      return;                                                                                                           
+    const context = {generation, serverId: undefined as string | undefined, connectionId: undefined as string | undefin…
+    }                                                                                                                   
+    this.contexts.set(socket, context);                                                                                 
+    this.socket = socket;                                                                                               
+    this.diagnostic('client_connect', {request: request.type});                                                         
+    const context = {generation, serverId: undefined as string | undefined, connectionId: undefined as string | undefin…
+    let joined = false;                                                                                                 
+    this.contexts.set(socket, context);                                                                                 
+    this.timeout = setTimeout(() => {                                                                                   
+    this.diagnostic('client_connect', {request: request.type});                                                         
+      if (generation !== this.generation) return;                                                                       
+    let joined = false;                                                                                                 
+      this.diagnostic('client_timeout', {reason: 'join_timeout'});                                                      
+    this.timeout = setTimeout(() => {                                                                                   
+      // Invalidate callbacks even if the transport never delivers a close event.                                       
+      if (generation !== this.generation) return;                                                                       
+      this.connectionLost('join_timeout');                                                                              
+      this.diagnostic('client_timeout', {reason: 'join_timeout'});                                                      
+    }, 8_000);                                                                                                          
+      // Invalidate callbacks even if the transport never delivers a close event.                                       
+    socket.onopen = () => {                                                                                             
+      this.connectionLost('join_timeout');                                                                              
+      if (generation === this.generation) { this.diagnostic('client_open'); this.send(socket,request); }                
+    }, 8_000);                                                                                                          
+    };                                                                                                                  
+    socket.onopen = () => {                                                                                             
+    socket.onmessage = event => {                                                                                       
+      if (generation === this.generation) { this.diagnostic('client_open'); this.send(socket,request); }                
+      if (generation !== this.generation) return;                                                                       
+    };                                                                                                                  
+      const receivedAt = gameTiming.enabled ? gameTiming.now() : 0;                                                     
+    socket.onmessage = event => {                                                                                       
+      let message: ServerMessage;                                                                                       
+      if (generation !== this.generation) return;                                                                       
+      try { message = JSON.parse(String(event.data)); } catch { return; }                                               
+      const receivedAt = gameTiming.enabled ? gameTiming.now() : 0;                                                     
+      const parsedAt = gameTiming.enabled ? gameTiming.now() : 0;                                                       
+      let message: ServerMessage;                                                                                       
+      if (message.type === 'connection') {                                                                              
+      try { message = JSON.parse(String(event.data)); } catch { return; }                                               
+        if (validConnectionId(message.serverId) && validConnectionId(message.connectionId)) {                           
+      const parsedAt = gameTiming.enabled ? gameTiming.now() : 0;                                                       
+          context.serverId = message.serverId; context.connectionId = message.connectionId;                             
+      if (message.type === 'connection') {                                                                              
+          this.diagnostic('client_server_connection');                                                                  
+        if (validConnectionId(message.serverId) && validConnectionId(message.connectionId)) {                           
+        }                                                                                                               
+          context.serverId = message.serverId; context.connectionId = message.connectionId;                             
+        return;                                                                                                         
+          this.diagnostic('client_server_connection');                                                                  
+      }                                                                                                                 
+        }                                                                                                               
+      if (message.type === 'noRoom' && !joined) {                                                                       
+        return;                                                                                                         
+        const notice = message.reason ?? (this.state.room || this.session ? 'membership-ended' : undefined);            
+      }                                                                                                                 
+        this.remember(null);                                                                                            
+      if (message.type === 'noRoom' && !joined) {                                                                       
+        if (entry) { const next = entry; entry = undefined; this.send(socket, next); }                                  
+        const notice = message.reason ?? (this.state.room || this.session ? 'membership-ended' : undefined);            
+        else { this.disconnect('no_room'); this.update({ ...emptyState, checked:true, notice }); }                      
+        this.remember(null);                                                                                            
+      } else if (message.type === 'left') {                                                                             
+        if (entry) { const next = entry; entry = undefined; this.send(socket, next); }                                  
+        this.disconnect('left'); this.remember(null); this.retryUntil = 0; this.update({ ...emptyState, checked:true, n…
+        else { this.disconnect('no_room'); this.update({ ...emptyState, checked:true, notice }); }                      
+      } else if (message.type === 'settingsUpdated' && joined) {                                                        
+      } else if (message.type === 'left') {                                                                             
+        const pending = this.settingsPending;                                                                           
+        this.disconnect('left'); this.remember(null); this.retryUntil = 0; this.update({ ...emptyState, checked:true, n…
+        if (!pending || (message.requestId !== pending.requestId)) return;                                              
+      } else if (message.type === 'settingsUpdated' && joined) {                                                        
+        if (this.state.room && (message.settingsRevision ?? 0) >= (this.state.room.settingsRevision ?? 0)) this.update(…
+        const pending = this.settingsPending;                                                                           
+        this.finishSettings();                                                                                          
+        if (!pending || (message.requestId !== pending.requestId)) return;                                              
+      } else if (message.type === 'pong' && joined) {                                                                   
+        if (this.state.room && (message.settingsRevision ?? 0) >= (this.state.room.settingsRevision ?? 0)) this.update(…
+        if (message.id === this.pendingPing) {                                                                          
+        this.finishSettings();                                                                                          
+          const pingSentAgeMs = this.pingSentAt === null ? undefined : Date.now() - this.pingSentAt;                    
+      } else if (message.type === 'pong' && joined) {                                                                   
+          if (this.debug || (pingSentAgeMs ?? 0) >= DIAGNOSTIC_SLOW_MS) this.diagnostic('client_pong', {pingId: message…
+        if (message.id === this.pendingPing) {                                                                          
+          this.lastPong = Date.now(); this.pendingPing = null; this.pingQueuedAt = null; this.pingSentAt = null;        
+          const pingSentAgeMs = this.pingSentAt === null ? undefined : Date.now() - this.pingSentAt;                    
+        }                                                                                                               
+          if (this.debug || (pingSentAgeMs ?? 0) >= DIAGNOSTIC_SLOW_MS) this.diagnostic('client_pong', {pingId: message…
+      } else if (message.type === 'joined') {                                                                           
+          this.lastPong = Date.now(); this.pendingPing = null; this.pingQueuedAt = null; this.pingSentAt = null;        
+        this.diagnostic('client_joined');                                                                               
+        }                                                                                                               
+        this.endOutage('recovered');                                                                                    
+      } else if (message.type === 'joined') {                                                                           
+        if (gameTiming.enabled) gameTiming.roomReceived('joined', message.room.holdem, receivedAt, String(event.data).l…
+        this.diagnostic('client_joined');                                                                               
+        clearTimeout(this.timeout);                                                                                     
+        this.endOutage('recovered');                                                                                    
+        joined = true;                                                                                                  
+        if (gameTiming.enabled) gameTiming.roomReceived('joined', message.room.holdem, receivedAt, String(event.data).l…
+        this.lastPong = Date.now();                                                                                     
+        clearTimeout(this.timeout);                                                                                     
+        clearInterval(this.heartbeat);                                                                                  
+        joined = true;                                                                                                  
+        this.heartbeatDue = performance.now() + this.timing.heartbeatMs;                                                
+        this.lastPong = Date.now();                                                                                     
+        this.heartbeat = setInterval(() => {                                                                            
+        clearInterval(this.heartbeat);                                                                                  
+          const now = performance.now();                                                                                
+        this.heartbeatDue = performance.now() + this.timing.heartbeatMs;                                                
+          const timerLagMs = Math.max(0, Math.round(now - this.heartbeatDue));                                          
+        this.heartbeat = setInterval(() => {                                                                            
+          this.heartbeatDue = now + this.timing.heartbeatMs;                                                            
+          const now = performance.now();                                                                                
+          // A late timer (background, throttled tab, busy device) is logged; an on-time tick is debug.                 
+          const timerLagMs = Math.max(0, Math.round(now - this.heartbeatDue));                                          
+          if (this.debug || timerLagMs >= DIAGNOSTIC_SLOW_MS) this.diagnostic('client_heartbeat_tick', {timerLagMs, app…
+          this.heartbeatDue = now + this.timing.heartbeatMs;                                                            
+          this.checkConnection();                                                                                       
+          // A late timer (background, throttled tab, busy device) is logged; an on-time tick is debug.                 
+        }, this.timing.heartbeatMs);                                                                                    
+          if (this.debug || timerLagMs >= DIAGNOSTIC_SLOW_MS) this.diagnostic('client_heartbeat_tick', {timerLagMs, app…
+        this.retryUntil = 0;                                                                                            
+          this.checkConnection();                                                                                       
+        this.remember({ code: message.room.code, token: message.token });                                               
+        }, this.timing.heartbeatMs);                                                                                    
+        this.update({ status: 'connected', checked:true, room: message.room, playerId: message.playerId, error: null, n…
+        this.retryUntil = 0;                                                                                            
+        this.historyPending = null;                                                                                     
+        this.remember({ code: message.room.code, token: message.token });                                               
+        this.reviewsFor(message.room, true); // requests of the previous connection are dropped and retried here        
+        this.update({ status: 'connected', checked:true, room: message.room, playerId: message.playerId, error: null, n…
+        this.socialFor(message.room, true);                                                                             
+        this.historyPending = null;                                                                                     
+      } else if (message.type === 'room' && joined) {                                                                   
+        this.reviewsFor(message.room, true); // requests of the previous connection are dropped and retried here        
+        if ((message.room.settingsRevision ?? 0) < (this.state.room?.settingsRevision ?? 0)) return;                    
+        this.socialFor(message.room, true);                                                                             
+        if (gameTiming.enabled) gameTiming.roomReceived('room', message.room.holdem, receivedAt, String(event.data).len…
+      } else if (message.type === 'room' && joined) {                                                                   
+        this.update({ room: message.room });                                                                            
+        if ((message.room.settingsRevision ?? 0) < (this.state.room?.settingsRevision ?? 0)) return;                    
+        this.reviewsFor(message.room, false);                                                                           
+        if (gameTiming.enabled) gameTiming.roomReceived('room', message.room.holdem, receivedAt, String(event.data).len…
+        this.socialFor(message.room, false);                                                                            
+        this.update({ room: message.room });                                                                            
+      } else if (message.type === 'handReview' && joined) {                                                             
+        this.reviewsFor(message.room, false);                                                                           
+        const id = message.review.hand.id, pending = this.reviewPending.get(id);                                        
+        this.socialFor(message.room, false);                                                                            
+        this.reviewAnswered(id);                                                                                        
+      } else if (message.type === 'handReview' && joined) {                                                             
+        // Only an answer to a request of this connection/room/session counts; anything else is late.                   
+        const id = message.review.hand.id, pending = this.reviewPending.get(id);                                        
+        if (!pending) return;                                                                                           
+        this.reviewAnswered(id);                                                                                        
+        const revision = message.review.hand.revision;                                                                  
+        // Only an answer to a request of this connection/room/session counts; anything else is late.                   
+        // An answer to an earlier request for an older revision does not settle the newer one in flight.               
+        if (!pending) return;                                                                                           
+        const settles = revision >= pending.revision;                                                                   
+        const revision = message.review.hand.revision;                                                                  
+        if (settles) { clearTimeout(pending.timer); this.reviewPending.delete(id); }                                    
+        // An answer to an earlier request for an older revision does not settle the newer one in flight.               
+        const cached = this.state.reviewDetails?.[id], entry = this.state.room?.handReviewIndex?.find(e => e.handId ===…
+        const settles = revision >= pending.revision;                                                                   
+        // Never replace a newer copy, and never keep a hand this room no longer lists.                                 
+        if (settles) { clearTimeout(pending.timer); this.reviewPending.delete(id); }                                    
+        if (entry && (!cached || revision >= cached.hand.revision)) {                                                   
+        const cached = this.state.reviewDetails?.[id], entry = this.state.room?.handReviewIndex?.find(e => e.handId ===…
+          const latest = revision >= entry.revision;                                                                    
+        // Never replace a newer copy, and never keep a hand this room no longer lists.                                 
+          this.update({ reviewDetails: { ...this.state.reviewDetails, [id]: message.review }, ...(latest && this.state.…
+        if (entry && (!cached || revision >= cached.hand.revision)) {                                                   
+        }                                                                                                               
+          const latest = revision >= entry.revision;                                                                    
+        if (!settles) return;                                                                                           
+          this.update({ reviewDetails: { ...this.state.reviewDetails, [id]: message.review }, ...(latest && this.state.…
+        // The index moved on while this answer was travelling: fetch the newer revision once.                          
+        }                                                                                                               
+        if (this.reviewWanted === id) this.fetchReview(id);                                                             
+        if (!settles) return;                                                                                           
+      } else if (message.type === 'handReviewNotModified' && joined) {                                                  
+        // The index moved on while this answer was travelling: fetch the newer revision once.                          
+        const pending = this.reviewPending.get(message.handId);                                                         
+        if (this.reviewWanted === id) this.fetchReview(id);                                                             
+        this.reviewAnswered(message.handId);                                                                            
+      } else if (message.type === 'handReviewNotModified' && joined) {                                                  
+        if (pending) {                                                                                                  
+        const pending = this.reviewPending.get(message.handId);                                                         
+          clearTimeout(pending.timer); this.reviewPending.delete(message.handId);                                       
+        this.reviewAnswered(message.handId);                                                                            
+          // The cached copy is the server's current one: the hand is up to date again.                                 
+        if (pending) {                                                                                                  
+          const cached = this.state.reviewDetails?.[message.handId], entry = this.state.room?.handReviewIndex?.find(e =…
+          clearTimeout(pending.timer); this.reviewPending.delete(message.handId);                                       
+          if (cached && entry && cached.hand.revision >= entry.revision && this.state.reviewFailed === message.handId) …
+          // The cached copy is the server's current one: the hand is up to date again.                                 
+        }                                                                                                               
+          const cached = this.state.reviewDetails?.[message.handId], entry = this.state.room?.handReviewIndex?.find(e =…
+      } else if (message.type === 'chat' && joined) {                                                                   
+          if (cached && entry && cached.hand.revision >= entry.revision && this.state.reviewFailed === message.handId) …
+        this.mergeChat([message.message]);                                                                              
+        }                                                                                                               
+      } else if (message.type === 'chatPage' && joined) {                                                               
+      } else if (message.type === 'chat' && joined) {                                                                   
+        if (message.before !== undefined && message.before === this.historyPending) this.historyPending = null;         
+        this.mergeChat([message.message]);                                                                              
+        this.mergeChat(message.messages, message.session);                                                              
+      } else if (message.type === 'chatPage' && joined) {                                                               
+      } else if (message.type === 'reaction' && joined) {                                                               
+        if (message.before !== undefined && message.before === this.historyPending) this.historyPending = null;         
+        this.addReaction(message.reaction);                                                                             
+        this.mergeChat(message.messages, message.session);                                                              
+      } else if (message.type === 'rabbit' && joined) {                                                                 
+      } else if (message.type === 'reaction' && joined) {                                                               
+        if (this.state.room?.holdem?.id === message.handId) this.update({ rabbit: { handId: message.handId, cards: mess…
+        this.addReaction(message.reaction);                                                                             
+      } else if (message.type === 'requestRejected' && joined) {                                                        
+      } else if (message.type === 'rabbit' && joined) {                                                                 
+        if (message.request === 'handReview') {                                                                         
+        if (this.state.room?.holdem?.id === message.handId) this.update({ rabbit: { handId: message.handId, cards: mess…
+          // FT-BUG-016: the rejection ends only the request it answers. It marks a failure only for the hand the       
+      } else if (message.type === 'requestRejected' && joined) {                                                        
+          // panel shows, and only while that hand's cached copy is not the index revision.                             
+        if (message.request === 'handReview') {                                                                         
+          const command = this.reviewAnswered(), id = command?.type === 'handReview' ? command.handId : undefined;      
+          // FT-BUG-016: the rejection ends only the request it answers. It marks a failure only for the hand the       
+          const pending = id === undefined ? undefined : this.reviewPending.get(id);                                    
+          // panel shows, and only while that hand's cached copy is not the index revision.                             
+          if (id !== undefined && pending && pending.command === command) {                                             
+          const command = this.reviewAnswered(), id = command?.type === 'handReview' ? command.handId : undefined;      
+            clearTimeout(pending.timer); this.reviewPending.delete(id);                                                 
+          const pending = id === undefined ? undefined : this.reviewPending.get(id);                                    
+            const cached = this.state.reviewDetails?.[id], entry = this.state.room?.handReviewIndex?.find(e => e.handId…
+          if (id !== undefined && pending && pending.command === command) {                                             
+            if (id === this.reviewWanted && !(cached && entry && cached.hand.revision >= entry.revision)) this.update({…
+            clearTimeout(pending.timer); this.reviewPending.delete(id);                                                 
+          }                                                                                                             
+            const cached = this.state.reviewDetails?.[id], entry = this.state.room?.handReviewIndex?.find(e => e.handId…
+        }                                                                                                               
+            if (id === this.reviewWanted && !(cached && entry && cached.hand.revision >= entry.revision)) this.update({…
+        if (message.request === 'chatHistory') { this.historyPending = null; if (this.state.chat) this.update({ chat: {…
+          }                                                                                                             
+        this.diagnostic('client_request_rejected', { request: message.request, reason: message.reason });               
+        }                                                                                                               
+      } else if (message.type === 'error') {                                                                            
+        if (message.request === 'chatHistory') { this.historyPending = null; if (this.state.chat) this.update({ chat: {…
+        if (message.requestId && message.requestId !== this.settingsPending?.requestId) return;                         
+        this.diagnostic('client_request_rejected', { request: message.request, reason: message.reason });               
+        this.finishSettings(message.message);                                                                           
+      } else if (message.type === 'error') {                                                                            
+        if (message.recoverable && joined) { this.leaving = false; clearTimeout(this.leaveTimer); this.update({ error: …
+        if (message.requestId && message.requestId !== this.settingsPending?.requestId) return;                         
+        if (message.code === 'ALREADY_JOINED' && this.accessToken) { this.connect(this.currentRoomRequest()); return; } 
+        this.finishSettings(message.message);                                                                           
+        if ((this.session || this.accessToken) && (message.code === 'AUTH_UNAVAILABLE' || message.code === 'RATE_LIMITE…
+        if (message.recoverable && joined) { this.leaving = false; clearTimeout(this.leaveTimer); this.update({ error: …
+        this.endOutage(message.code === 'AUTH_REQUIRED' ? 'auth_required' : message.code === 'SESSION_EXPIRED' ? 'sessi…
+        if (message.code === 'ALREADY_JOINED' && this.accessToken) { this.connect(this.currentRoomRequest()); return; } 
+        this.disconnect();                                                                                              
+        if ((this.session || this.accessToken) && (message.code === 'AUTH_UNAVAILABLE' || message.code === 'RATE_LIMITE…
+        if (message.code === 'AUTH_REQUIRED' || message.code === 'SESSION_EXPIRED') {                                   
+        this.endOutage(message.code === 'AUTH_REQUIRED' ? 'auth_required' : message.code === 'SESSION_EXPIRED' ? 'sessi…
+          if (message.code === 'AUTH_REQUIRED') this.replaced = true;                                                   
+        this.disconnect();                                                                                              
+          this.diagnostic('client_session_rejected', {reason: message.code});                                           
+        if (message.code === 'AUTH_REQUIRED' || message.code === 'SESSION_EXPIRED') {                                   
+          this.remember(null);                                                                                          
+          if (message.code === 'AUTH_REQUIRED') this.replaced = true;                                                   
+          this.update({ ...emptyState, status: 'error', error: message.message });                                      
+          this.diagnostic('client_session_rejected', {reason: message.code});                                           
+        } else this.update({ status: 'error', error: message.message });                                                
+          this.remember(null);                                                                                          
+      }                                                                                                                 
+          this.update({ ...emptyState, status: 'error', error: message.message });                                      
+    };                                                                                                                  
+        } else this.update({ status: 'error', error: message.message });                                                
+    socket.onerror = event => { this.diagnostic('client_socket_error', {...context, stale: generation !== this.generati…
+      }                                                                                                                 
+    socket.onclose = event => {                                                                                         
+    };                                                                                                                  
+      this.diagnostic('client_close', {...context, code: event.code, reason: safeCloseReason(event.reason), failureCate…
+    socket.onerror = event => { this.diagnostic('client_socket_error', {...context, stale: generation !== this.generati…
+      if (generation !== this.generation) return;                                                                       
+    socket.onclose = event => {                                                                                         
+      clearTimeout(this.timeout);                                                                                       
+      this.diagnostic('client_close', {...context, code: event.code, reason: safeCloseReason(event.reason), failureCate…
+      if(event.code===4003){this.replaced=true;this.disconnect('account_replaced');this.remember(null);this.update({...…
+      if (generation !== this.generation) return;                                                                       
+      if (event.code === 4001) {                                                                                        
+      clearTimeout(this.timeout);                                                                                       
+        this.replaced = true;                                                                                           
+      if(event.code===4003){this.replaced=true;this.disconnect('account_replaced');this.remember(null);this.update({...…
+        this.disconnect('session_replaced');                                                                            
+      if (event.code === 4001) {                                                                                        
+        this.remember(null);                                                                                            
+        this.replaced = true;                                                                                           
+        this.update({ ...emptyState, status: 'error', error: '다른 연결에서 같은 자리에 접속했어요.' });                
+        this.disconnect('session_replaced');                                                                            
+        return;                                                                                                         
+        this.remember(null);                                                                                            
+      }                                                                                                                 
+        this.update({ ...emptyState, status: 'error', error: '다른 연결에서 같은 자리에 접속했어요.' });                
+      this.connectionLost('remote_close');                                                                              
+        return;                                                                                                         
+    };                                                                                                                  
+      }                                                                                                                 
+  }                                                                                                                     
+      this.connectionLost('remote_close');                                                                              
+                                                                                                                        
+    };                                                                                                                  
+  private connectionLost(reason = 'retry_requested') {                                                                  
+  }                                                                                                                     
+    if (this.outage) this.outage.attempts++;                                                                            
+                                                                                                                        
+    else this.outage = { attempts: 1, suppressed: 0, startedAt: Date.now(), causes: 0, seen: new Uint32Array(OUTAGE_CAU…
+  private connectionLost(reason = 'retry_requested') {                                                                  
+    this.diagnostic('client_connection_lost', {                                                                         
+    if (this.outage) this.outage.attempts++;                                                                            
+      reason, readyState: this.socket?.readyState, pongAgeMs: Date.now() - this.lastPong,                               
+    else this.outage = { attempts: 1, suppressed: 0, startedAt: Date.now(), causes: 0, seen: new Uint32Array(OUTAGE_CAU…
+      pingId: this.pendingPing ?? undefined,                                                                            
+    this.diagnostic('client_connection_lost', {                                                                         
+      pingQueuedAgeMs: this.pingQueuedAt === null ? undefined : Date.now() - this.pingQueuedAt,                         
+      reason, readyState: this.socket?.readyState, pongAgeMs: Date.now() - this.lastPong,                               
+      pingSentAgeMs: this.pingSentAt === null ? undefined : Date.now() - this.pingSentAt,                               
+      pingId: this.pendingPing ?? undefined,                                                                            
+    });                                                                                                                 
+      pingQueuedAgeMs: this.pingQueuedAt === null ? undefined : Date.now() - this.pingQueuedAt,                         
+    this.disconnect('connection_lost');                                                                                 
+      pingSentAgeMs: this.pingSentAt === null ? undefined : Date.now() - this.pingSentAt,                               
+    if (!this.session && !this.accessToken) {                                                                           
+    });                                                                                                                 
+      this.endOutage('gave_up');                                                                                        
+    this.disconnect('connection_lost');                                                                                 
+      this.update({ status: 'error', error: '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세… 
+    if (!this.session && !this.accessToken) {                                                                           
+      return;                                                                                                           
+      this.endOutage('gave_up');                                                                                        
+    }                                                                                                                   
+      this.update({ status: 'error', error: '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세… 
+    if (!this.retryUntil) this.retryUntil = Date.now() + this.timing.retryWindowMs;                                     
+      return;                                                                                                           
+    if (Date.now() >= this.retryUntil) {                                                                                
+    }                                                                                                                   
+      this.endOutage('gave_up');                                                                                        
+    if (!this.retryUntil) this.retryUntil = Date.now() + this.timing.retryWindowMs;                                     
+      this.update({ status: 'disconnected', error: '연결을 복구하지 못했어요. 연결 재시도를 눌러 주세요.' });           
+    if (Date.now() >= this.retryUntil) {                                                                                
+      return;                                                                                                           
+      this.endOutage('gave_up');                                                                                        
+    }                                                                                                                   
+      this.update({ status: 'disconnected', error: '연결을 복구하지 못했어요. 연결 재시도를 눌러 주세요.' });           
+    this.update({ status: 'reconnecting', error: '연결이 끊어졌어요. 다시 연결하고 있어요.' });                         
+      return;                                                                                                           
+    clearTimeout(this.retryTimer);                                                                                      
+    }                                                                                                                   
+    this.diagnostic('client_retry_scheduled', {delayMs: this.timing.retryMs});                                          
+    this.update({ status: 'reconnecting', error: '연결이 끊어졌어요. 다시 연결하고 있어요.' });                         
+    this.retryTimer = setTimeout(() => {                                                                                
+    clearTimeout(this.retryTimer);                                                                                      
+      if (this.accessToken) this.connect(this.currentRoomRequest());                                                    
+    this.diagnostic('client_retry_scheduled', {delayMs: this.timing.retryMs});                                          
+      else if (this.session) this.connect({ type: 'resume', ...this.session });                                         
+    this.retryTimer = setTimeout(() => {                                                                                
+    }, this.timing.retryMs);                                                                                            
+      if (this.accessToken) this.connect(this.currentRoomRequest());                                                    
+  }                                                                                                                     
+      else if (this.session) this.connect({ type: 'resume', ...this.session });                                         
+                                                                                                                        
+    }, this.timing.retryMs);                                                                                            
+  leave() {                                                                                                             
+  }                                                                                                                     
+    if (this.leaving) return;                                                                                           
+                                                                                                                        
+    if (!this.state.room) { this.cancel(); return; }                                                                    
+  leave() {                                                                                                             
+    const socket = this.socket;                                                                                         
+    if (this.leaving) return;                                                                                           
+    if (this.state.status !== 'connected' || socket?.readyState !== WebSocket.OPEN) {                                   
+    if (!this.state.room) { this.cancel(); return; }                                                                    
+      this.update({ error: '서버에 연결한 뒤 방 나가기를 다시 눌러 주세요. 참여 상태는 유지됩니다.' });                 
+    const socket = this.socket;                                                                                         
+      this.refresh();                                                                                                   
+    if (this.state.status !== 'connected' || socket?.readyState !== WebSocket.OPEN) {                                   
+      return;                                                                                                           
+      this.update({ error: '서버에 연결한 뒤 방 나가기를 다시 눌러 주세요. 참여 상태는 유지됩니다.' });                 
+    }                                                                                                                   
+      this.refresh();                                                                                                   
+    this.leaving = true;                                                                                                
+      return;                                                                                                           
+    this.update({ error: null });                                                                                       
+    }                                                                                                                   
+    this.leaveTimer = setTimeout(() => { this.connectionLost('leave_timeout'); }, 8000);                                
+    this.leaving = true;                                                                                                
+    void this.send(socket, { type: 'leave' });                                                                          
+    this.update({ error: null });                                                                                       
+  }                                                                                                                     
+    this.leaveTimer = setTimeout(() => { this.connectionLost('leave_timeout'); }, 8000);                                
+  dispose() {                                                                                                           
+    void this.send(socket, { type: 'leave' });                                                                          
+    this.disposed = true;                                                                                               
+  }                                                                                                                     
+    this.disconnect('dispose');                                                                                         
+  dispose() {                                                                                                           
+    this.session = null;                                                                                                
+    this.disposed = true;                                                                                               
+  }                                                                                                                     
+    this.disconnect('dispose');                                                                                         
+}                                                                                                                       
+    this.session = null;                                                                                                
+  }                                                                                                                     
+}                                                                                                                       
+

@@ -1,0 +1,693 @@
+diff --git a/apps/mobile/src/hooks/useRoom.ts b/apps/mobile/src/hooks/useRoom.ts
+index 2e3ca0a..ed3310c 100644
+--- a/apps/mobile/src/hooks/useRoom.ts
++++ b/apps/mobile/src/hooks/useRoom.ts
+@@ -29,6 +29,13 @@ export function useRoom(accountId: string | null) {
+       if (!active || session?.user.id !== accountId || !session.access_token) throw Error('AUTH_REQUIRED');
+       return session.access_token;
+     };
++    // FT-BUG-033: one refresh after the server asked to check the login again (4004). Supabase single-flights
++    // refreshes; this only refuses a missing session, another account, or a hook that is gone (logout/account change).
++    connection.refreshAccessToken = async () => {
++      const result = await authClient?.auth.refreshSession();
++      const session = result?.data.session;
++      if (!active || result?.error || session?.user.id !== accountId || !session.access_token) throw Error('AUTH_REQUIRED');
++    };
+     client.current = { accountId, connection };
+     const stopLifecycle=watchRoomLifecycle(connection);
+     void connection.restore();
+diff --git a/apps/mobile/src/services/RoomClient.ts b/apps/mobile/src/services/RoomClient.ts
+index 7383c8c..d32a022 100644
+--- a/apps/mobile/src/services/RoomClient.ts
++++ b/apps/mobile/src/services/RoomClient.ts
+@@ -75,7 +75,8 @@ const RETRY_LOGGED_FIRST = 3, RETRY_LOGGED_EVERY = 10;
+  * Outage cause taxonomy (R723-R2-01). Values come from the fixed producers: transportFailure categories, safeCloseReason
+  * values, the reasons RoomClient passes, and the close codes the lobby and browsers use. Anything else falls into the
+  * list's "other" slot (index = length), so arbitrary codes or peer text cannot add slots. Size: 5 lifecycle + 8 socket
+- * error + 15 timeout + 15 connection loss + 10 code classes x 22 close details = 263 causes x 4 levels = 1052 bits.
++ * error + 15 timeout + 15 connection loss + 11 code classes x 23 close details = 296 causes x 4 levels = 1184 bits
++ * (FT-BUG-033 added close code 4004 and its reason "Authentication required"; before: 263 causes, 1052 bits).
+  */
+ const CAUSE_LEVELS = ['debug', 'info', 'warn', 'error'];
+ const CAUSE_LIFECYCLE = ['client_connect', 'client_open', 'client_server_connection', 'client_cleanup', 'client_retry_scheduled'];
+@@ -83,8 +84,9 @@ const CAUSE_FAILURES = ['timeout', 'dns', 'tls', 'refused', 'reset', 'closed', '
+ const CAUSE_REASONS = ['remote_close', 'join_timeout', 'server_retryable_error', 'auth_or_send_failed', 'send_failed', 'socket_not_open',
+   'leave_timeout', 'settings_timeout', 'ping_send_timeout', 'pong_timeout', 'retry_requested', 'connection_lost', 'new_attempt', 'reset'];
+ const CAUSE_CLOSE_REASONS = ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests',
+-  'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced'];
+-const CAUSE_CLOSE_CODES = [1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003];
++  'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced',
++  'Authentication required'];
++const CAUSE_CLOSE_CODES = [1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003, 4004];
+ const slot = (list: readonly unknown[], value: unknown) => { const i = list.indexOf(value); return i < 0 ? list.length : i; };
+ const CLOSE_DETAILS = CAUSE_CLOSE_REASONS.length + 1 + CAUSE_FAILURES.length + 1;
+ const CAUSE_BASE_ERROR = CAUSE_LIFECYCLE.length, CAUSE_BASE_TIMEOUT = CAUSE_BASE_ERROR + CAUSE_FAILURES.length + 1,
+@@ -104,7 +106,7 @@ export function outageCause(event: string, detail: Partial<ClientConnectionDiagn
+   return cause * CAUSE_LEVELS.length + Math.min(slot(CAUSE_LEVELS, level), CAUSE_LEVELS.length - 1);
+ }
+ /** Disconnect reasons that end an outage, with the summary outcome; retry-internal reasons (new_attempt, connection_lost) do not. */
+-const TERMINAL_DISCONNECT: Record<string, string> = { cancel: 'cancelled', no_room: 'no_room', left: 'left', account_replaced: 'account_replaced', session_replaced: 'session_replaced', dispose: 'disposed' };
++const TERMINAL_DISCONNECT: Record<string, string> = { cancel: 'cancelled', no_room: 'no_room', left: 'left', account_replaced: 'account_replaced', session_replaced: 'session_replaced', dispose: 'disposed', auth_required: 'auth_required' };
+ const OUTAGE_INFO = new Set(['recovered', 'cancelled', 'disposed', 'left', 'no_room']);
+ const RETRY_WARN = new Set(['client_timeout', 'client_connection_lost', 'client_socket_error', 'client_auth_unavailable', 'client_session_rejected']);
+ let nextClientId = 0;
+@@ -337,8 +339,12 @@ export class RoomClient {
+   cancel() { this.disconnect('cancel'); this.update({ status: 'error', error: '방 확인을 취소했어요. 참여 상태를 다시 확인해 주세요.' }); }
+   refresh(automatic = false) {
+     if (this.disposed || (automatic && this.replaced)) return;
++    // FT-BUG-033 (R1 P1-02): a login refresh for this connection is still running. A retry (or the leave button, which
++    // asks for a retry) joins it instead of discarding it: the running task reconnects or ends the attempt itself.
++    if (this.reauthLive()) return;
+     // Only an explicit user retry may reclaim a connection replaced elsewhere.
+     this.replaced = false;
++    if (!automatic) { this.reauth = 'idle'; this.reauthEpisode++; } // an explicit retry starts a new auth episode
+     if (this.state.status === 'idle' || this.state.status === 'disconnected' || this.state.status === 'error') {
+       this.retryUntil = 0;
+       this.update({ status: 'connecting', error: null });
+@@ -348,6 +354,23 @@ export class RoomClient {
+     } else this.checkConnection();
+   }
+   accessToken?: ()=>Promise<string>;
++  /**
++   * FT-BUG-033: refresh this account's login once (resolves only for a valid session of the same account). Set by
++   * useRoom on top of Supabase's own single-flight refresh; RoomClient keeps no tokens of its own.
++   */
++  refreshAccessToken?: ()=>Promise<void>;
++  /**
++   * One login refresh per auth recovery episode (4004 / AUTH_REQUIRED). The episode ends when the server accepts this
++   * account again ('joined'), or when the user retries explicitly. 'refreshing' makes the recovery single-flight.
++   */
++  private reauth: 'idle' | 'refreshing' | 'used' = 'idle';
++  private reauthEpisode = 0;
++  /** Connection generation of the running login refresh; it is live only while that generation is current. */
++  private reauthGeneration = -1;
++  /** A login refresh is running for the current connection attempt (not cancelled, disposed or replaced since). */
++  private reauthLive() {
++    return this.reauth === 'refreshing' && this.reauthGeneration === this.generation && !this.disposed && !this.replaced;
++  }
+   private sendQueue:Promise<void>=Promise.resolve();
+   private send(socket:WebSocket,command:ClientMessage):Promise<void> {
+     const generation = this.generation, queuedAt = Date.now();
+@@ -597,6 +620,7 @@ export class RoomClient {
+       } else if (message.type === 'joined') {
+         this.diagnostic('client_joined');
+         this.endOutage('recovered');
++        this.reauth = 'idle'; this.reauthEpisode++; // the server verified this login: a later refusal is a new episode
+         if (gameTiming.enabled) gameTiming.roomReceived('joined', message.room.holdem, receivedAt, String(event.data).length, parsedAt - receivedAt);
+         clearTimeout(this.timeout);
+         joined = true;
+@@ -676,6 +700,8 @@ export class RoomClient {
+       } else if (message.type === 'error') {
+         if (message.requestId && message.requestId !== this.settingsPending?.requestId) return;
+         this.finishSettings(message.message);
++        // FT-BUG-033: the server refused this login. Stop using the socket, refresh the login once, come back via currentRoom.
++        if (message.code === 'AUTH_REQUIRED' && this.canReauthenticate()) { this.reauthenticate(); return; }
+         if (message.recoverable && joined) { this.leaving = false; clearTimeout(this.leaveTimer); this.update({ error: message.message }); return; }
+         if (message.code === 'ALREADY_JOINED' && this.accessToken) { this.connect(this.currentRoomRequest()); return; }
+         if ((this.session || this.accessToken) && (message.code === 'AUTH_UNAVAILABLE' || message.code === 'RATE_LIMITED' || message.code === 'SERVER_FULL')) { this.connectionLost('server_retryable_error'); return; }
+@@ -695,6 +721,9 @@ export class RoomClient {
+       if (generation !== this.generation) return;
+       clearTimeout(this.timeout);
+       if(event.code===4003){this.replaced=true;this.disconnect('account_replaced');this.remember(null);this.update({...emptyState,status:'error',error:'다른 기기에서 로그인하여 접속이 종료됐어요.'});return;}
++      // FT-BUG-033: 4004 = check the login again (never shown as another device's login).
++      if (event.code === 4004 && this.canReauthenticate()) { this.reauthenticate(); return; }
++      if (event.code === 4004 && this.accessToken && this.refreshAccessToken) { this.authEnded(); return; }
+       if (event.code === 4001) {
+         this.replaced = true;
+         this.disconnect('session_replaced');
+@@ -706,6 +735,51 @@ export class RoomClient {
+     };
+   }
+ 
++  private canReauthenticate() {
++    return !!this.accessToken && !!this.refreshAccessToken && this.reauth !== 'used';
++  }
++  /**
++   * FT-BUG-033 (4004 / AUTH_REQUIRED): the server stopped this socket's access and holds the seat (3 minutes). Refresh
++   * the login once and ask for the room again; the server, not the refresh, decides whether access is back.
++   * Nothing that failed is re-sent. Cancel, dispose (account change, logout, unmount) or replacement abort it.
++   */
++  private reauthenticate() {
++    if (this.disposed || this.replaced || this.reauthLive()) return;
++    if (!this.canReauthenticate()) { this.authEnded(); return; }
++    this.reauth = 'refreshing';
++    if (this.outage) this.outage.attempts++;
++    else this.outage = { attempts: 1, suppressed: 0, startedAt: Date.now(), causes: 0, seen: new Uint32Array(OUTAGE_CAUSE_WORDS) };
++    this.diagnostic('client_reauth_started', {}, 'warn');
++    this.disconnect('reauth');
++    const generation = this.generation, episode = ++this.reauthEpisode; // a late answer of an abandoned task never counts
++    this.reauthGeneration = generation;
++    this.update({ status: 'reconnecting', error: '연결이 끊어졌어요. 다시 연결하고 있어요.' });
++    let settled = false;
++    const finish = (ok: boolean) => {
++      if (settled) return;
++      settled = true;
++      if (episode !== this.reauthEpisode) return; // a later explicit retry or a verified login started a new episode
++      this.reauth = 'used';
++      this.reauthGeneration = -1;
++      if (generation !== this.generation || this.disposed || this.replaced) return; // cancelled, disposed or replaced meanwhile
++      clearTimeout(this.retryTimer);
++      if (!ok) { this.authEnded(); return; }
++      this.connect(this.currentRoomRequest());
++    };
++    // A refresh that never answers counts as failed (the server keeps holding the seat; the user can retry).
++    this.retryTimer = setTimeout(() => finish(false), this.timing.heartbeatTimeoutMs);
++    this.refreshAccessToken!().then(() => finish(true), () => finish(false));
++  }
++  /** The login could not be confirmed again: stop automatic recovery; an explicit retry (refresh) may try once more. */
++  private authEnded(message = '로그인이 만료됐어요. 다시 로그인해 주세요.') {
++    this.endOutage('auth_required');
++    this.disconnect('auth_required');
++    this.replaced = true;
++    this.diagnostic('client_session_rejected', {reason: 'AUTH_REQUIRED'});
++    this.remember(null);
++    this.update({ ...emptyState, status: 'error', error: message });
++  }
++
+   private connectionLost(reason = 'retry_requested') {
+     if (this.outage) this.outage.attempts++;
+     else this.outage = { attempts: 1, suppressed: 0, startedAt: Date.now(), causes: 0, seen: new Uint32Array(OUTAGE_CAUSE_WORDS) };
+diff --git a/apps/server/src/accountSession.ts b/apps/server/src/accountSession.ts
+index c776c49..a4cf298 100644
+--- a/apps/server/src/accountSession.ts
++++ b/apps/server/src/accountSession.ts
+@@ -1,23 +1,78 @@
+-export function accountAuthorizer(url: string, key: string) {
++/** A verified account and login session (RPC success for this exact JWT). */
++export type AuthIdentity = { accountId: string; sessionId: string };
++/**
++ * FT-BUG-033: a definite "not authenticated" answer, by cause. None of them grants anything.
++ * - `missing`: no token was sent.
++ * - `invalid`: the auth server refused this token (HTTP 401: expired, forged, wrong key, ... — not told apart).
++ * - `session_ended`: the RPC ran with a valid JWT and found no current session for it (signed out, replaced by a
++ *   newer login, session removed or no session claim; see current_account_session in 005_repair_account_session.sql).
++ */
++export type AuthRejection = 'missing' | 'invalid' | 'session_ended';
++export type AuthResult = AuthIdentity | { rejected: AuthRejection };
++/** Why the answer could not be trusted either way. Fixed values only: never response bodies or exception text. */
++export type AuthUnavailableReason = 'timeout' | 'network' | 'http_5xx' | 'http_429' | 'http_408' | 'http_4xx' | 'http_status' | 'malformed';
++/** The auth check could not be completed: the request is refused, but nothing is concluded about the account. */
++export class AuthUnavailableError extends Error {
++  readonly reason: AuthUnavailableReason;
++  constructor(reason: AuthUnavailableReason) { super('Authentication unavailable'); this.name = 'AuthUnavailableError'; this.reason = reason; }
++}
++export const isAuthRejection = (value: unknown): value is { rejected: AuthRejection } =>
++  typeof value === 'object' && value !== null && 'rejected' in value;
++
++// FT-BUG-033 (R1 P2-01): the canonical text form PostgreSQL's uuid type prints (8-4-4-4-12 hex). Any version and
++// variant, as the column type accepts them; 36 hex/dash characters alone are not a UUID.
++const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
++
++/**
++ * Classifies one current_account_session call. Throws AuthUnavailableError for every answer that cannot prove the
++ * token invalid (timeouts, network/DNS/TLS failures, 5xx, 429, 408, other 4xx such as gateway 403/400, malformed or
++ * unexpected bodies). Only HTTP 401 and a well-formed RPC `null` are definite rejections.
++ */
++export function accountSessionVerifier(url: string, key: string) {
+   if (!/^https:\/\/[^/]+\.supabase\.co\/?$/.test(url) || !key.startsWith('sb_publishable_')) {
+     throw new Error('Invalid Supabase authentication configuration');
+   }
+-  return async (token: string): Promise<{accountId:string;sessionId:string} | null> => {
+-    if (!token || token.length > 8192) return null;
+-    const response = await fetch(url.replace(/\/$/, '') + '/rest/v1/rpc/current_account_session', {
+-      method: 'POST',
+-      headers: { apikey: key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+-      body: '{}', signal: AbortSignal.timeout(4000),
+-    });
+-    if (!response.ok) {
+-      if (response.status >= 500 || response.status === 404 || response.status === 429) throw new Error('Authentication unavailable');
+-      return null;
++  return async (token: string): Promise<AuthResult> => {
++    if (!token) return { rejected: 'missing' };
++    if (token.length > 8192) return { rejected: 'invalid' };
++    let response: Response;
++    try {
++      response = await fetch(url.replace(/\/$/, '') + '/rest/v1/rpc/current_account_session', {
++        method: 'POST',
++        headers: { apikey: key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
++        body: '{}', signal: AbortSignal.timeout(4000),
++      });
++    } catch (error) {
++      throw new AuthUnavailableError((error as { name?: unknown })?.name === 'TimeoutError' || (error as { name?: unknown })?.name === 'AbortError' ? 'timeout' : 'network');
++    }
++    // The RPC answers 200 on success; any other status (including other 2xx/3xx) proves nothing about the token.
++    if (response.status !== 200) {
++      // Drain without reading it into anything that could be logged.
++      void response.body?.cancel().catch(() => {});
++      if (response.status === 401) return { rejected: 'invalid' };
++      throw new AuthUnavailableError(response.status >= 500 ? 'http_5xx' : response.status === 429 ? 'http_429' : response.status === 408 ? 'http_408'
++        : response.status >= 400 ? 'http_4xx' : 'http_status');
+     }
+-    const id: unknown = await response.json();
+-    if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))return null;
+-    // RPC success verifies this exact JWT; only then trust its session claim.
+-    let sessionId:unknown;
+-    try{sessionId=JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString()).session_id;}catch{return null;}
+-    return typeof sessionId==='string' && /^[0-9a-f-]{36}$/i.test(sessionId)?{accountId:id,sessionId}:null;
++    let id: unknown;
++    try { id = await response.json(); } catch { throw new AuthUnavailableError('malformed'); }
++    if (id === null) return { rejected: 'session_ended' };
++    if (typeof id !== 'string' || !UUID.test(id)) throw new AuthUnavailableError('malformed');
++    // RPC success verifies this exact JWT (and that it carries a session claim); only then trust that claim.
++    let sessionId: unknown;
++    try { sessionId = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).session_id; } catch { throw new AuthUnavailableError('malformed'); }
++    if (typeof sessionId !== 'string' || !UUID.test(sessionId)) throw new AuthUnavailableError('malformed');
++    return { accountId: id, sessionId };
++  };
++}
++
++/**
++ * The same check with the earlier contract: identity, `null` for a definite rejection, throw when unavailable.
++ * Used by the HTTP friend statistics API (401 vs 503).
++ */
++export function accountAuthorizer(url: string, key: string) {
++  const verify = accountSessionVerifier(url, key);
++  return async (token: string): Promise<AuthIdentity | null> => {
++    const result = await verify(token);
++    return isAuthRejection(result) ? null : result;
+   };
+ }
+diff --git a/apps/server/src/index.ts b/apps/server/src/index.ts
+index a13c4d6..35fe756 100644
+--- a/apps/server/src/index.ts
++++ b/apps/server/src/index.ts
+@@ -4,7 +4,7 @@ import { friendStatsApi } from './friendStatsApi.ts';
+ import { join,dirname } from 'node:path';
+ import { existsSync,readFileSync } from 'node:fs';
+ import { parseEnv } from 'node:util';
+-import { accountAuthorizer } from './accountSession.ts';
++import { accountAuthorizer, accountSessionVerifier } from './accountSession.ts';
+ import { createAppServer } from './http.ts';
+ import { attachLobby } from './lobby.ts';
+ import { SqliteStateStore } from './stateStore.ts';
+@@ -20,8 +20,9 @@ const config = serverConfig(process.env);
+ const store = config.statePath ? new SqliteStateStore(config.statePath) : undefined;
+ let ready = false;
+ const stats=new FriendStatsStore(process.env.STATS_DB_PATH??join(dirname(config.statePath??'./data/boardgame.sqlite'),'stats.sqlite'));
+-const authorize=accountAuthorizer(authUrl,authKey);
+-const server = createAppServer(() => ready,friendStatsApi(stats,authorize,authUrl,authKey,config.trustedProxies),config.allowedOrigins);
++// FT-BUG-033: the lobby gets the classified result (rejection cause); the HTTP API keeps identity | null | throw.
++const authorize=accountSessionVerifier(authUrl,authKey);
++const server = createAppServer(() => ready,friendStatsApi(stats,accountAuthorizer(authUrl,authKey),authUrl,authKey,config.trustedProxies),config.allowedOrigins);
+ const lobby = attachLobby(server, { ...config, authorize, recordHand:(id,players)=>stats.record(id,players), store, onFatal: () => setImmediate(() => shutdown(1)),
+   gameTiming: config.gameTimingLog ? entry => console.info(JSON.stringify(entry)) : undefined,
+   seatEvents: config.seatEventLog ? entry => (entry.level === 'error' ? console.error : console.info)(JSON.stringify(entry)) : undefined });
+diff --git a/apps/server/src/lobby.ts b/apps/server/src/lobby.ts
+index c68ac62..a646264 100644
+--- a/apps/server/src/lobby.ts
++++ b/apps/server/src/lobby.ts
+@@ -19,11 +19,19 @@ import { applyPendingRebuys, cancelRebuyRequest, checkRebuy, dropMemberRebuys, d
+ import { MAX_TABLE_CHIPS, rebuyLimit } from '@boardgame/shared';
+ import { chipGrantRefusal, roomChips } from './chips.ts';
+ import { createSeatEvents, type SeatEventSink } from './seatEvents.ts';
++import { AuthUnavailableError, isAuthRejection, type AuthResult } from './accountSession.ts';
+ import { SEAT_COUNT, cancelSeatRequest, dropMemberRequests, freeSeat, releaseSeat, requestSeat, resolveSeatRequest, restoreSeats, seatRequestView, seatedMembers, standUp, takeSeat, type SeatRequest } from './seating.ts';
+ 
+ interface Member {
+   accountId?: string;
+   loginId?: string;
++  /**
++   * FT-BUG-033 (R1 P1-01): server-side order of the moment this login took this membership (join or takeover), on the
++   * same counter every authenticated request draws from before its auth check starts. A different login whose check
++   * started before that moment may be answering about an older state and must not take the membership back. Memory
++   * only (after a restart every check is newer).
++   */
++  loginSince?: number;
+   id: string;
+   nickname: string;
+   token: string;
+@@ -200,7 +208,8 @@ interface LobbyOptions {
+   /** Opt-in game progression timing sink (GAME_TIMING_LOG=1). Absent = disabled. */
+   gameTiming?: GameTimingSink;
+   recordHand?: (id:string,players:AccountResult[])=>void;
+-  authorize?: (token:string)=>Promise<string|{accountId:string;sessionId:string}|null>;
++  /** Throws when the check is unavailable; `null` or `{rejected}` is a definite rejection (FT-BUG-033). */
++  authorize?: (token:string)=>Promise<string|AuthResult|null>;
+   store?: StateStore;
+   trustedProxies?: string[];
+   maxConnections?: number;
+@@ -386,6 +395,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
+   });
+   const alive = new WeakSet<WebSocket>();
+   let stopping = false;
++  /** FT-BUG-033: server-side order of auth checks and membership login changes (never client supplied). */
++  let loginOrder = 0;
+   const serverId = randomUUID();
+   const debugLog = options.debugLog === true;
+   const loopDelay = monitorEventLoopDelay({resolution: 20});
+@@ -934,6 +945,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
+   function takeOver(room: Room, member: Member, loginId: string | undefined, next: WebSocket) {
+     const old = member.socket;
+     member.loginId = loginId;
++    member.loginSince = ++loginOrder;
+     seatLog.emit('membership_takeover', room.code, { accountRef: seatLog.accountRef(member.accountId), previousConnected: !!old, seat: member.seat });
+     if (!old) return;
+     markOffline(room, member, false);
+@@ -1160,6 +1172,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
+     let membership: { room: Room; member: Member } | undefined;
+     let messages = 0;
+     let windowStart = Date.now();
++    // FT-BUG-033: set once this socket's auth was definitely refused. From then on it is no member's socket, gets no
++    // room data and none of its requests (queued or in flight) are handled.
++    let authRefused = false;
+     const authTimeout = setTimeout(() => {
+       if (!membership) closeSocket(socket, 1008, 'Join timeout');
+     }, 15_000);
+@@ -1185,8 +1200,35 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
+       if (debugLog) diagnostic(socket, 'ws_message_enqueued', {receiveSequence: sequence, queueDepth: queued}, 'debug');
+       requests=requests.then(()=>handle(data,isBinary,receivedAt,sequence,receivedMono)).catch(()=>closeSocket(socket, 1011, 'Request failed')).finally(()=>{queued--;});
+     });
++    /**
++     * FT-BUG-033: this socket's token was definitely refused (401, no current session, missing, or another login/account).
++     * Access ends now: the socket stops being the member's socket before anything else is sent, so no later room update,
++     * hole cards, review or chat reaches it, and none of its requests are handled. The member itself is NOT removed:
++     * it goes through the ordinary disconnect path (3-minute seat hold, 2 s turn grace, check-else-fold), exactly as if
++     * the connection had dropped, and the same account can come back with a valid login (4004 = check login again).
++     */
++    function refuseAuthentication(cause: string, command: string) {
++      authRefused = true;
++      diagnostic(socket, 'ws_auth_rejected', {command, reason: cause}, 'warn');
++      const owned = membership;
++      membership = undefined;
++      if (owned) {
++        const { room, member } = owned;
++        // R711-R2-02: a stopped room schedules nothing; only the connection ends (as in the close handler).
++        if (room.quarantine) member.socket = undefined;
++        else {
++          markOffline(room, member, true);
++          const closedAt = timing.enabled ? timing.now() : 0;
++          roomOperation(room, 'disconnect', () => withTrace(timing.enabled ? { trace: `auth.${connections.get(socket)?.connectionId.slice(0, 8) ?? 'conn'}`, cause: 'disconnect', startedAt: closedAt } : undefined, () => syncGame(room)));
++        }
++      }
++      // A member may retry with a refreshed login (recoverable); a non-member is told to sign in again.
++      send(socket, owned ? { type: 'error', code: 'AUTH_REQUIRED', message: '로그인을 다시 확인하고 있어요.', recoverable: true }
++        : { type: 'error', code: 'AUTH_REQUIRED', message: '다른 기기에서 로그인했거나 로그인이 만료됐어요. 다시 로그인해 주세요.', recoverable: false });
++      closeSocket(socket, 4004, 'Authentication required');
++    }
+     async function handle(data:import('ws').RawData,isBinary:boolean,receivedAt:number,sequence:number,receivedMono=0) {
+-      if (stopping || socket.readyState!==WebSocket.OPEN) return;
++      if (stopping || socket.readyState!==WebSocket.OPEN || authRefused) return;
+       if (membership && membership.member.socket !== socket) return;
+       if (Date.now() - windowStart >= 10_000) { messages = 0; windowStart = Date.now(); }
+       if (++messages > 30) {
+@@ -1213,23 +1255,27 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
+         clientRevision: input.type === 'act' ? input.revision : undefined, serverRevision: membership?.room.hand?.revision, queueWaitMs: elapsed(receivedMono, startedMono) });
+       const requestDone = (outcome: string) => { if (traced) timing.emit('game_request_done', { trace: traceId, command: input.type, outcome,
+         queueWaitMs: elapsed(receivedMono, startedMono), authMs: authMono, handleMs: elapsed(startedMono, timing.now()), totalMs: elapsed(receivedMono, timing.now()) }); };
+-      let accountId:string|undefined,loginId:string|undefined;
++      let accountId:string|undefined,loginId:string|undefined,rejection:string|undefined;
++      const authOrder = ++loginOrder; // drawn before the check starts: later membership changes get larger numbers
+       if(options.authorize) {
+         let token:unknown;
+         try { token=JSON.parse(data.toString()).accessToken; } catch { /* parser already validated */ }
+         const authMonoStart = traced ? timing.now() : 0;
+         if (traced) timing.emit('game_auth_started', { trace: traceId, command: input.type });
+-        try { const identity=await options.authorize(typeof token==='string'?token:'');accountId=typeof identity==='string'?identity:identity?.accountId;loginId=typeof identity==='string'?identity:identity?.sessionId; }
+-        catch { if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'unavailable', authMs: authMono }); requestDone('auth_unavailable'); } diagnostic(socket, 'ws_auth_unavailable', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs: Date.now() - authStarted}, 'warn'); send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership});if(!membership)closeSocket(socket, 1013, 'Authentication unavailable');return; }
++        try {
++          const identity=await options.authorize(typeof token==='string'?token:'');
++          if (isAuthRejection(identity)) rejection = identity.rejected;
++          else { accountId=typeof identity==='string'?identity:identity?.accountId; loginId=typeof identity==='string'?identity:identity?.sessionId; }
++        }
++        catch (error) { const reason = error instanceof AuthUnavailableError ? error.reason : 'unknown'; if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'unavailable', authMs: authMono }); requestDone('auth_unavailable'); } diagnostic(socket, 'ws_auth_unavailable', {command: input.type, reason, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs: Date.now() - authStarted}, 'warn'); send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership});if(!membership)closeSocket(socket, 1013, 'Authentication unavailable');return; }
+         if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: accountId ? 'verified' : 'no_account', authMs: authMono }); }
+         const authMs = Date.now() - authStarted;
+         if (debugLog || authMs >= DIAGNOSTIC_SLOW_MS) diagnostic(socket, 'ws_auth_completed', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs}, authMs >= DIAGNOSTIC_SLOW_MS ? 'warn' : 'debug');
+-        if(stopping || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket)) { requestDone('stale_socket'); return; }
++        // The answer may be late: act only if this socket still owns what it owned (else a newer login took over).
++        if(stopping || authRefused || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket)) { requestDone('stale_socket'); return; }
+         if(!accountId || (membership && (membership.member.accountId!==accountId || membership.member.loginId!==loginId))) {
+-          diagnostic(socket, 'ws_auth_rejected', {command: input.type}, 'warn');
+-          send(socket,{type:'error',code:'AUTH_REQUIRED',message:'다른 기기에서 로그인했거나 로그인이 만료됐어요. 다시 로그인해 주세요.',recoverable:false});
+-          if(membership){const {room,member}=membership;membership=undefined;member.socket=undefined;remove(room,member);}
+-          requestDone('auth_rejected'); closeSocket(socket, 4003, 'Account session expired');return;
++          refuseAuthentication(rejection ?? (accountId ? 'session_mismatch' : 'invalid'), input.type);
++          requestDone('auth_rejected'); return;
+         }
+         const info = connections.get(socket)!;
+         const accountRef = fingerprint(accountId), sessionRef = fingerprint(loginId!);
+@@ -1464,6 +1510,14 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
+         requestDone('room_suspended'); fail('GAME_ERROR', ROOM_SUSPENDED); return;
+       }
+       let takenOver: { room: Room; member: Member } | undefined;
++      // FT-BUG-033 (R1 P1-01): another login of this account took the membership after this request's auth check began.
++      // The (late) answer may describe an older state, so it must not take the membership back, retire it, or touch the
++      // newer connection. The newer login keeps everything; this socket is told another device took over (4003, as
++      // for any replaced login). A login that really is newer simply checks again (the user retries) and passes.
++      if (accountId && [...rooms.values()].some(r => r.players.some(p => p.accountId === accountId && p.loginId !== loginId && (p.loginSince ?? 0) > authOrder))) {
++        diagnostic(socket, 'ws_auth_superseded', {command: input.type}, 'warn');
++        requestDone('auth_superseded'); closeSocket(socket, 4003, 'Account replaced'); return;
++      }
+       if(accountId)for(const previousRoom of [...rooms.values()])for(const previous of [...previousRoom.players]) {
+         if(previous.accountId!==accountId || previous.loginId===loginId) continue;
+         const returning = input.type === 'currentRoom' || (input.type === 'join' && input.code === previousRoom.code)
+@@ -1558,7 +1612,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
+         }
+         // Same account coming back to this room: its kept balance (and player id) return once, unseated.
+         const kept = accountId ? takeLedger(room, accountId) : undefined;
+-        member = { accountId, loginId, id: kept?.playerId ?? randomUUID(), nickname: input.nickname, token: randomBytes(32).toString('hex'),
++        member = { accountId, loginId, loginSince: ++loginOrder, id: kept?.playerId ?? randomUUID(), nickname: input.nickname, token: randomBytes(32).toString('hex'),
+           stack: kept?.stack ?? room.settings.startingChips, seat: null, ...(kept ? { seatedBefore: true } : {}), ...(kept?.extra ? { pendingRebuy: kept.extra } : {}),
+           // First buy-in, or the kept total of a returning account (unknown stays unknown).
+           ...(kept ? (kept.paidIn !== undefined ? { paidIn: kept.paidIn } : {}) : { paidIn: room.settings.startingChips }), socket };
+diff --git a/apps/server/test/diagnostic-outage-lifecycle.test.ts b/apps/server/test/diagnostic-outage-lifecycle.test.ts
+index aa62beb..fb58406 100644
+--- a/apps/server/test/diagnostic-outage-lifecycle.test.ts
++++ b/apps/server/test/diagnostic-outage-lifecycle.test.ts
+@@ -266,15 +266,18 @@ test('R2-01 every known cause has its own slot and every input maps inside the f
+   for (const failureCategory of failures) add('client_socket_error', { failureCategory });
+   const reasons = ['remote_close', 'join_timeout', 'server_retryable_error', 'auth_or_send_failed', 'send_failed', 'socket_not_open', 'leave_timeout', 'settings_timeout', 'ping_send_timeout', 'pong_timeout'];
+   for (const reason of reasons) { add('client_timeout', { reason }); add('client_connection_lost', { reason }); }
+-  for (const code of [1000, 1001, 1005, 1008, 1011, 1013, 4001, 4003]) for (const reason of ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests', 'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced']) add('client_close', { code, reason });
++  // FT-BUG-033: 4004 and 'Authentication required' are known causes with their own slots.
++  for (const code of [1000, 1001, 1005, 1008, 1011, 1013, 4001, 4003, 4004]) for (const reason of ['empty', 'redacted', 'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests', 'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired', 'Left room', 'Account replaced', 'Session replaced', 'Authentication required']) add('client_close', { code, reason });
+   for (const failureCategory of failures) add('client_close', { code: 1006, reason: 'empty', failureCategory });
+   // Unnormalized inputs fall into fixed "other" slots (never a new slot per value).
+   const other = new Set<number>();
+   for (let i = 0; i < 500; i++) { const code = 1 + Math.floor(Math.random() * 65535);
+-    if (![1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003].includes(code)) other.add(outageCause('client_close', { code, reason: 'empty' }, 'info')); }
++    if (![1000, 1001, 1005, 1006, 1008, 1011, 1013, 4001, 4003, 4004].includes(code)) other.add(outageCause('client_close', { code, reason: 'empty' }, 'info')); }
+   other.add(outageCause('client_socket_error', { failureCategory: 'x'.repeat(200) }, 'warn')); other.add(outageCause('client_timeout', { reason: FAKE_JWT }, 'warn'));
+   assert.equal(other.size, 3); for (const bit of other) assert.ok(bit >= 0 && bit < total);
+   assert.ok(OUTAGE_CAUSE_WORDS <= 40, `fixed size ${OUTAGE_CAUSE_WORDS} words`);
++  // FT-BUG-033: 296 causes x 4 levels = 1184 bits = 37 words (was 263 causes, 1052 bits, 33 words).
++  assert.equal(OUTAGE_CAUSE_WORDS, 37);
+ });
+ 
+ test('R2-01 long outage with alternating and many causes: output follows the attempt rule plus one line per new cause', t => {
+diff --git a/docs/DEVELOPMENT_CHECKLIST.md b/docs/DEVELOPMENT_CHECKLIST.md
+index 6a681be..b641270 100644
+--- a/docs/DEVELOPMENT_CHECKLIST.md
++++ b/docs/DEVELOPMENT_CHECKLIST.md
+@@ -295,6 +295,7 @@
+ | [x] | FT-BUG-030 | 오디오 초기화·자원·유휴 tick 비용(7-2-2, R71-11): 로그인·홈·친구 등 모든 화면에서 App 시작 즉시 효과음 플레이어 16개 생성·WAV 1.2MB 로딩(음소거여도), 16ms 재생 tick이 할 일이 없어도 분당 3,750회(백그라운드 포함) | P2 | VERIFIED(2026-12-09 사용자 최종 승인 · Codex 최종 CONDITIONAL PASS(R722-R2-01 PASS) · 잔존 위험 사용자 승인 · Windows·로컬 Chrome·실제 React 로딩 모형·집중 회귀 검증 범위, 실기기·네이티브 미검증 → [실기기 체크리스트 10절](seat-playtest-checklist.md#10-효과음오디오-7-2-2-후속-실). 근거 [testing.md 최종 요약](testing.md#7-2-2-최종-검증-요약마감-2026-12-09-ft-bug-030-verified)) | Claude Code | FT-BUG-029 |
+ | [x] | FT-BUG-031 | 진단 로그 발생량·생성 비용(7-2-3, R71-12): 서버 `ws_*` 요청 단위·heartbeat 진단이 항상 출력(액션당 5.6~7.3줄, 멀티룸 분당 4,486줄), 클라이언트 heartbeat·전송·오디오 trace가 항상 출력(진행 게임 분당 약 470~645 console 호출), 연결 장애 중 재시도마다 6줄, timing 옵트인 시 끊긴 동안 `client_board_restore` 초당 4회 | P2 | VERIFIED(2026-12-09 사용자 최종 승인 · Codex 최종 CONDITIONAL PASS(R2-01·02 PASS) · 잔존 조건 승인: C03 정상 protocol 수용·C04 FT-BUG-032 BACKLOG·실기기/운영 미검증 · 커밋 `perf: reduce repetitive diagnostic logging`. 이력: Codex 1차 FAIL(R723-C) → 보완 → 2차 FAIL(R723-R2) → 재보완. 로컬 측정: 서버 줄 97~99% 감소·클라이언트 게임 중 console 0, CPU 개선 미확인. 근거 [testing.md 7-2-3](testing.md#2026-12-09-7-2-3-ft-bug-031-진단-로그-최적화-claude-code)·[검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09)) | Claude Code | FT-BUG-030 |
+ | [ ] | FT-BUG-032 | 로그에 기록되는 외부 예외 문자열의 민감정보 노출 가능성(R723-C04): `room_error.errorMessage`·`errorAt`과 오디오 `create_failed`의 오류 설명이 예외 message·stack을 그대로 출력 — 예외가 인증값·이메일을 담으면 로그에 남음(Codex가 가짜 JWT·이메일로 HEAD에서도 재현, 7-2-3 회귀 아님, 실제 운영 유출 증거 없음) | P2 | BACKLOG(2026-12-09 등록. 7-3 인증·네트워크 안정화에서 검토) | 미지정 | FT-BUG-027 · FT-BUG-030 |
++| [ ] | FT-BUG-033 | 7-3-1 인증 장애 처리 및 좌석 보호(R71-02): 401·RPC null·토큰 없음·세션 불일치, 403·400·408·형식 불일치까지 모두 `null` → `remove()`로 합쳐져 3분 좌석 보호·2초 유예를 우회해 즉시 폴드·좌석 해제(로컬 장애 주입으로 재현, [조사](verification/7-3-1/README.md)). 수정: 인증 결과 4분류, 무효·세션 종료는 4004 + 기존 오프라인 보호 경로, 판단 불가는 AUTH_UNAVAILABLE(연결 유지), 클라이언트 4004 시 1회 로그인 갱신 후 currentRoom | **P0** | IMPLEMENTED(2026-12-10 · 미커밋 · 배포 없음 · **Codex 1차 FAIL(P1 2·P2 1) → 보완 완료 · Codex 2차 독립 검증 대기**([R1](verification/7-3-1/R1-FIX.md)). 로컬 자동 검증만: 서버 635·모바일 225·원 24장면 재검증 27/27·실제 Chrome 4/4. 실제 Supabase·네트워크·실기기 미검증. 근거 [구현 자료](verification/7-3-1/IMPLEMENTATION.md)) | Claude Code | FT-BUG-027 · FT-BUG-031 · FT-FEAT-003 |
+ | [x] | FT-TEST-017 | 7-2-4 checkpoint·브로드캐스트 병목 조사(측정 전용, R71-08): 저장·전송 호출 경로, FT-BUG-027 제약, 실제 SQLite·WebSocket 멀티룸 측정, 최적화 후보 비교 | P2 | VERIFIED(2026-12-09 조사·측정 완료 + **사용자 A안 승인**: 현재 규모에서 최적화 보류, 제품 무변경. 완료 조건 = 조사·측정 자료와 사용자 결정. Codex 독립 검증·운영 볼륨 측정은 없음. R71-08 구조적 위험은 해결이 아니라 **보류**, 재평가 조건은 FT-TEST-018. 근거 [검증 자료](verification/7-2-4/README.md)) | Claude Code | FT-BUG-027 |
+ | [ ] | FT-TEST-018 | 7-4 checkpoint 저장 성능·장시간 부하 재평가(FT-TEST-017 후속): 테스트 Railway 볼륨의 SQLite 저장 시간과 soak 부하를 측정해 7-2-4 A안 유지 여부를 재평가. 재평가 조건: 테스트 Railway 볼륨 SQLite 저장 p95 ≥ 10 ms · 동시 진행 방 ≥ 10 · 유휴 방 누적에 따른 checkpoint 크기·지연 증가 · event loop 지연·액션 응답 시간의 지속적 악화 | P2 | BACKLOG(2026-12-09 등록. 7-4에서 검토. **조건 충족은 추가 조사 시작 조건이며 제품 구조 변경 승인이 아니다.** 원격 측정은 7-4 단계에서 별도 사용자 승인. 도구 `docs/verification/7-2-4/scripts/` 재사용. 2026-12-10 7-2-6 연결: 로컬 서버 CPU 계측 켬 +8~17%·계측 끔 겹침으로 미확정 → 장시간 부하에서 재확인, 코드 변경 범위만으로 CPU 회귀 가능성을 배제하지 않음. 7-2-4·7-2-5 재평가 조건 유지) | 미지정 | FT-TEST-017·019 |
+ | [x] | FT-TEST-019 | 7-2-6 누적 성능 개선 효과 및 최종 회귀 검증(측정·검증 전용, 7-2-1~7-2-5 종합) | P2 | VERIFIED(2026-12-10 사용자 **CONDITIONAL PASS 승인** · 7-2-6 완료 · **7-2 전체 완료** · 조사·검증 완료 · 제품 코드 무변경. 완료 조건 = 동일 조건 직접 비교 자료와 사용자 판정. Codex 독립 재검증 없음. 잔존 조건: 서버 CPU 차이 미확정(FT-TEST-018·7-4), CPU×4 응답 p95 보류, 실기기·PWA·운영 Railway·실제 인증·DNS/TLS·soak 미검증(FT-TEST-013·7-5), 계측 오버헤드 미분리. 근거 [검증 자료](verification/7-2-6/README.md). 이전: 2026-12-10 IMPLEMENTED) | Claude Code | FT-BUG-029·030·031, FT-TEST-016·017 |
+@@ -846,6 +847,8 @@
+ 
+ | 일시 (KST) | 작업자 | 내용 | 커밋 |
+ | --- | --- | --- | --- |
++| 2026-12-10 | Claude Code | 7-3-1 FT-BUG-033 Codex 1차 FAIL 보완(R1): P1-01 서버 인계 순서 검사, P1-02 갱신 중 재시도·나가기 복구 재사용, P2-01 UUID·HTTP 200 검사, 수동 수신 위험 정정. 서버 635·모바일 225·실제 Chrome 4/4. IMPLEMENTED 유지 · 1차 FAIL 보완 완료 및 Codex 2차 독립 검증 대기 | 미커밋 |
++| 2026-12-10 | Claude Code | 7-3-1 FT-BUG-033(P0) 등록·구현(IMPLEMENTED): 인증 결과 4분류, 무효·세션 종료 4004 + 3분 보호(remove 없음), 판단 불가 연결 유지, 클라이언트 1회 재인증, 경쟁 A–G·데이터 차단·구형 클라이언트 검증. 서버 612·모바일 225·재검증 27/27·App 2/2. 7-3-1 구현 완료 및 Codex 독립 검증 대기 | 미커밋 |
+ | 2026-12-10 | Claude Code | 7-2-6·7-2 전체 마감: 사용자 CONDITIONAL PASS 승인으로 FT-TEST-019 VERIFIED(조사·검증 완료·제품 무변경), 잔존 조건·후속 인계(7-3·7-4·7-5·8단계) 기록, 서버 CPU 차이를 FT-TEST-018에 연결, decisions 기록. 커밋 `docs: complete cumulative performance verification` | 본 커밋 |
+ | 2026-12-10 | Claude Code | 7-2-6 FT-TEST-019 등록·누적 성능 및 최종 회귀 검증(측정 전용, 제품 무변경): Before `1ea3831`/After `c17f5e9` 격리 사본(shared 해석 확인), 클라이언트·서버·로그 ABBA, 상호 회귀·수명 주기·장애 복구, 판정 제안 CONDITIONAL PASS | 본 커밋 |
+ | 2026-12-10 | Claude Code | 7-2-5 마감: 사용자 A안 승인으로 FT-TEST-016 VERIFIED(조사 완료·제품 무변경·최적화 미적용), 재평가 조건 확정(FT-TEST-018 연결), 메시지 상한 관찰을 7-3 R71-06 검토 자료로 기록, decisions 기록. 커밋 `docs: complete settlement performance assessment` | 본 커밋 |
+@@ -1346,6 +1349,17 @@
+ - 제약: 정산·quarantine·오디오 오류 처리 구조를 광범위하게 바꾸지 않는다. 7-2-3 신규 로그(장애 요약·원인 판별)에는 이 경로가 없다(가짜 marker 테스트).
+ - 완료 조건: 정제 규칙·테스트(가짜 marker) → Codex 검증 → 사용자 승인.
+ 
++### FT-BUG-033 · 인증 장애 처리 및 좌석 보호 (7-3-1, R71-02)
++- **P0 · IMPLEMENTED(2026-12-10 Claude Code · 기준 `74540cf` · 미커밋 · 배포 없음 · Codex 독립 검증 및 사용자 최종 승인 대기).** 7-3-1 구현 완료 및 Codex 독립 검증 대기.
++- 승인 정책(2026-12-10 사용자): D1 인증 무효 시 `remove()` 대신 기존 연결 끊김·좌석 보호 경로, D7 close 4004 = 인증 재확인 필요, D11 실제 세션 종료도 즉시 접근 차단 + 오프라인 보호, D8·D9 보호 시간 연장·전역 일시정지 없음.
++- 변경: `accountSession.ts` 4분류(401·null·없음 = 무효/종료, 403·그 밖의 4xx·5xx·429·408·timeout·네트워크·형식 불일치 = 판단 불가), `lobby.ts` `refuseAuthentication`(소켓 분리 후 오류·4004, 이후 요청·데이터 차단, 늦은 RPC 무시), `RoomClient.ts`·`useRoom.ts` 4004 1회 refresh(Supabase single-flight·같은 계정 확인·재전송 없음), 진단 bitset 4004 추가(1184 bit).
++- 동작 변경: friendStatsApi 403·400·408 → 503(이전 401), 비멤버 인증 거절 close 4003 → 4004, `Account session expired` 미발생.
++- 검증(로컬): typecheck, 서버 612/612, 모바일 225/225, 신규 51개, 원 24장면 정책 기준 재검증 + 구형 클라이언트 3장면 27/27, 실제 App 번들 headless Chrome 2/2, FT-BUG-027·좌석·heartbeat 집중 회귀 164/164, deep process-restart 8/8, web/native export·release 검사, `git diff --check`.
++- 미검증: 실제 Supabase 토큰 갱신·만료·시계 오차, 실제 네트워크 장애, 실기기·설치형 PWA, 운영 Railway.
++- 후속(7-3-2): 요청이 없는 소켓은 재인증 없이 snapshot을 계속 받는 기존 창(최대 heartbeat 1주기). FT-BUG-032는 미해결.
++- **R1(2026-12-10) Codex 1차 FAIL 보완:** P1-01 이전 기기의 늦은 자동 복구 응답이 최신 기기를 4003으로 종료 → 서버 순서 검사(인증 확인 시작 번호 < 다른 로그인의 인계 번호면 적용 안 함, 4003, 상태 불변). P1-02 갱신 중 재시도·나가기 시 reconnecting 고착 → 살아 있는 복구 작업 재사용(나가기는 기존 "연결 후 다시" 규칙, 지시의 "취소"와 다름 — 확인 필요). P2-01 UUID 표준 형식·HTTP 200만 성공. 수동 수신 위험 설명 정정(heartbeat는 보안 유효기간 아님, 7-3-2 필수·출시 전 해결 조건). 서버 635/635·모바일 225/225·27/27·Codex 재실행 24/26(원본 2건은 대기·단언 조건 사유, 조정본 통과)·실제 Chrome 재시도·나가기 2/2·집중 회귀 228/228. [R1-FIX.md](verification/7-3-1/R1-FIX.md)
++- 완료 조건: Codex 2차 독립 검증 → 사용자 최종 승인 → 커밋.
++
+ ### FT-TEST-019 · 누적 성능 개선 효과 및 최종 회귀 검증 (7-2-6)
+ 
+ - P2 · **VERIFIED(2026-12-10 사용자 CONDITIONAL PASS 승인 · 7-2-6 완료 · 7-2 전체 완료 · 제품 무변경)**. 이전: IMPLEMENTED(검증 완료, 2026-12-10 Claude Code) · 기준 `c17f5e9` · **제품 코드 무변경**(추적 334파일 sha256 전후 동일). 마감 선례: FT-TEST-016·017(조사·검증 자료 + 사용자 결정). 추가 최적화·Codex 독립 재검증은 진행하지 않음(사용자 결정).
+@@ -1398,6 +1412,7 @@
+ - **7-2-5 FT-TEST-016 완료(2026-12-10 사용자 A안 승인, VERIFIED · 제품 무변경):** 상태 복제·정산 저장 구조 유지, 최적화 미적용. 재평가 조건 FT-TEST-018(7-4), 메시지 상한 관찰은 7-3 R71-06 검토 자료. [검증 자료](verification/7-2-5/README.md).
+ - **7-2-6 FT-TEST-019 완료(2026-12-10 사용자 CONDITIONAL PASS 승인, VERIFIED · 제품 무변경):** 누적 성능 개선 효과 유지·신규 회귀 없음. 잔존 조건은 FT-TEST-019 절. [검증 자료](verification/7-2-6/README.md).
+ - **7-2 전체 완료(2026-12-10 사용자 승인).** 7-2-1~7-2-6 마감. 후속 인계(중복 없이 기존 항목에 연결): 7-3 인증·네트워크 안정화(R71-06 rate limit 검토 자료, FT-BUG-032, heartbeat·연결 장애 진단, DEBUG 활성화 방법) · 7-4 FT-TEST-018(테스트 Railway 저장 성능, 장시간 부하·복구, 서버 CPU 차이 재확인, 유휴 방 누적, checkpoint·정산 재평가 기준) · 7-5 FT-TEST-013·010·FT-ANIM-016·FT-TEST-014(실제 모바일·설치형 PWA, 오디오 후속, `reviewIndex` 호환성, 실제 background throttling, 실기기 장애 진단) · 8단계 FT-ANIM-018·019(사운드·애니메이션 품질, 중복 오디오 다운로드·에셋 최적화 후보). **7-3은 사용자 별도 승인 전 미착수.**
++- **7-3-1 FT-BUG-033(P0) 구현 완료(2026-12-10, IMPLEMENTED · 미커밋):** 인증 장애 처리 및 좌석 보호. Codex 1차 FAIL 보완 완료([R1](verification/7-3-1/R1-FIX.md)) · Codex 2차 독립 검증 대기. 7-3-2 미착수. [구현 자료](verification/7-3-1/IMPLEMENTATION.md).
+ - **7단계 FT-TEST-013:** 안정화·실기기(FT-BUG-025 동일 닉네임 접근성 이름·FT-BUG-026 비교 슬롯 선택 상태 포함, iOS Safari·설치형 PWA·Android·저사양·터치 영역·스크린리더·OS 동작 줄이기·카드 공개 효과음 청취·기존 PWA 업데이트·카드 뒷면 렌더링·메모리·오프라인).
+ - **8단계:** FT-ANIM-017 공통 버튼 터치음, FT-ANIM-018 전체 효과음 재생 정책(연속·동시·중첩·중단·재시작·우선순위, 카드 뒤집기 효과음 페이드아웃 검토, 웹/PWA·모바일 오디오 호환), FT-ANIM-019 배경 음악·UI 효과음의 ON/OFF 재생 연결 및 내부 gain·미리 듣기 검증. 현재 카드 공개 효과음의 이벤트 단위 재생은 유지.
+ - **별도:** FT-UI-024 플레이어별 마지막 액션 표시(READY, 서버·프로토콜 변경은 별도 착수), FT-BUG-024 모바일 가로 최적화(DEFERRED, 출시 이후), FT-OPS-012 운영 방향과 인증 구현 차이(확인 필요), FT-OPS-002 007 SQL(BLOCKED, 미적용).
+diff --git a/docs/PROJECT_STATUS.md b/docs/PROJECT_STATUS.md
+index cbcd6ed..9d61902 100644
+--- a/docs/PROJECT_STATUS.md
++++ b/docs/PROJECT_STATUS.md
+@@ -1,8 +1,12 @@
+ # Table Mate 현재 개발·배포 상태
+ 
+-갱신: 2026-12-10 KST (7-2-6·7-2 전체 완료: FT-TEST-019 VERIFIED · 사용자 CONDITIONAL PASS 승인 · 제품 코드 무변경 · 배포 없음. 7-3은 사용자 별도 승인 전 미착수).
++갱신: 2026-12-10 KST (7-3-1 FT-BUG-033 P0 IMPLEMENTED · Codex 1차 FAIL 보완 완료 · Codex 2차 독립 검증 대기 · 미커밋 · 배포 없음).
+ 
+-> **현재 (2026-12-10) · 7-2 전체 완료 — 7-2-6 사용자 CONDITIONAL PASS 승인(FT-TEST-019 VERIFIED · 제품 코드 무변경 · 배포 없음).** 7-2-1~7-2-6 마감. 승인된 잔존 조건: 서버 CPU 개선·회귀 확정 불가(FT-TEST-018·7-4), CPU×4 응답 p95 보류, 실제 iOS·Android·Safari·PWA·Railway 볼륨·인증 RPC·DNS/TLS 장애 연쇄·장시간 부하 미검증, 계측 오버헤드 미분리, 7-2-2 오디오 콜드 로딩·최대 30초 backoff 조건, FT-BUG-032 미해결, C03 정상 protocol 불변성 전제 유지. 후속: 7-3 인증·네트워크 안정화(R71-06 검토 자료·FT-BUG-032·heartbeat·연결 장애 진단·DEBUG 활성화 방법), 7-4 FT-TEST-018(저장 성능·장시간 부하·서버 CPU 재확인·유휴 방·재평가 기준), 7-5 실기기·PWA(FT-TEST-013·014·010·FT-ANIM-016), 8단계 사운드·에셋(FT-ANIM-018·019). **7-3은 사용자 별도 승인 전 미착수.** [검증 자료](verification/7-2-6/README.md) 14절.
++> **현재 (2026-12-10) · 7-3-1 1차 FAIL 보완 완료 및 Codex 2차 독립 검증 대기 (FT-BUG-033 IMPLEMENTED 유지 · 미커밋 · 배포 없음).** Codex 1차 FAIL 보완: P1-01 이전 기기의 늦은 자동 복구가 최신 기기를 종료하던 경쟁을 서버 순서 검사로 차단, P1-02 갱신 중 재시도·나가기의 reconnecting 고착을 복구 작업 재사용으로 해결, P2-01 UUID 표준 형식·HTTP 200만 성공 처리. 수동 수신 위험(heartbeat 미전송 연결의 방 데이터 수신)은 해결 아님 — 7-3-2 필수 검토·출시 전 해결 조건. 로컬 검증: 서버 635/635·모바일 225/225·재검증 27/27·실제 Chrome 4/4. [R1 자료](verification/7-3-1/R1-FIX.md).
++
++> **이전 (2026-12-10) · 7-3-1 구현 완료 및 Codex 독립 검증 대기 — FT-BUG-033(P0) 인증 장애 처리 및 좌석 보호(IMPLEMENTED · 미커밋 · 배포 없음).** 인증 무효(401·RPC null·토큰 없음·세션 불일치)가 3분 좌석 보호를 우회해 즉시 폴드·좌석 해제하던 결함(R71-02)을 수정: 무효·세션 종료는 close 4004 + 기존 오프라인 보호(remove 없음), 403·그 밖의 4xx·5xx·timeout·형식 불일치는 판단 불가로 연결·좌석 유지, 클라이언트는 4004 시 로그인 1회 갱신 후 currentRoom. 로컬 검증: 서버 612/612·모바일 225/225·원 24장면 재검증 27/27·실제 App 번들 headless Chrome 2/2·export·release 검사. 실제 Supabase·네트워크·실기기·운영 미검증. 7-3-2 미착수. [구현 자료](verification/7-3-1/IMPLEMENTATION.md).
++
++> **이전 (2026-12-10) · 7-2 전체 완료 — 7-2-6 사용자 CONDITIONAL PASS 승인(FT-TEST-019 VERIFIED · 제품 코드 무변경 · 배포 없음).** 7-2-1~7-2-6 마감. 승인된 잔존 조건: 서버 CPU 개선·회귀 확정 불가(FT-TEST-018·7-4), CPU×4 응답 p95 보류, 실제 iOS·Android·Safari·PWA·Railway 볼륨·인증 RPC·DNS/TLS 장애 연쇄·장시간 부하 미검증, 계측 오버헤드 미분리, 7-2-2 오디오 콜드 로딩·최대 30초 backoff 조건, FT-BUG-032 미해결, C03 정상 protocol 불변성 전제 유지. 후속: 7-3 인증·네트워크 안정화(R71-06 검토 자료·FT-BUG-032·heartbeat·연결 장애 진단·DEBUG 활성화 방법), 7-4 FT-TEST-018(저장 성능·장시간 부하·서버 CPU 재확인·유휴 방·재평가 기준), 7-5 실기기·PWA(FT-TEST-013·014·010·FT-ANIM-016), 8단계 사운드·에셋(FT-ANIM-018·019). **7-3은 사용자 별도 승인 전 미착수.** [검증 자료](verification/7-2-6/README.md) 14절.
+ 
+ > **이전 (2026-12-10) · 7-2-6 누적 성능·최종 회귀 검증 완료(FT-TEST-019 IMPLEMENTED → 같은 날 사용자 승인으로 VERIFIED).** Before `1ea3831` → After `c17f5e9` 동일 조건 ABBA 직접 비교(소스·`@boardgame/shared` 격리 확인): 유휴 화면 App 루트 렌더 245~485/분 → 0, 홈 CPU proxy 1.23 → 0.03%·대기실 1.77 → 0.04%, 게임 밖 오디오 16개·1,221KB → 0, 유휴 16ms tick 3,750/분 → 0, 진행 GameScreen 약 −50%(액션당 3.18 → 1.62), 6인 진행 CPU 10.5 → 7.5%(×4 44 → 32%), 정상 console 554~628/분 → 0, 서버 로그 −99%. 처리량·응답·event loop·checkpoint 저장(액션당 1.073)·효과음 수 동일, pageerror·치명 오류·stderr 0. 서버 CPU는 계측 켬 +8~17%·계측 끔 겹침으로 차이 단정 안 함. 신규 상호 회귀 없음. 실기기·운영 환경은 검증하지 않았다(7-5·7-4). [검증 자료](verification/7-2-6/README.md).
+ 
+diff --git a/docs/ai/HANDOFF.md b/docs/ai/HANDOFF.md
+index 1baadb2..a4b16f6 100644
+--- a/docs/ai/HANDOFF.md
++++ b/docs/ai/HANDOFF.md
+@@ -46,7 +46,7 @@
+ 6. [디자인 시스템](../table-mate-design-system.md) 맨 위와 6-5-1 절, [아키텍처](../architecture.md) 마지막 절(화면 표시 계층).
+ 7. [테스트](../testing.md) 6-5-1 절, 배포 작업 전에는 [반복 배포 절차](../deployment-workflow.md).
+ 
+-## 1. 기준점 (2026-12-09 갱신)
++## 1. 기준점 (2026-12-10 갱신)
+ 
+ | 항목 | 값 |
+ | --- | --- |
+@@ -58,7 +58,7 @@
+ | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
+ | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
+ | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
+-| 다음 단계 | **7-2-6 검증 완료(FT-TEST-019, 제품 무변경·미커밋) → 사용자 최종 승인 대기(판정 제안 CONDITIONAL PASS). 7-3 미착수.** |
++| 다음 단계 | **7-3-1 FT-BUG-033(P0) IMPLEMENTED · Codex 1차 FAIL 보완 완료(미커밋, 기준 `74540cf`) → Codex 2차 독립 검증 대기. 7-3-2 미착수.** [R1 자료](../verification/7-3-1/R1-FIX.md) |
+ 
+ ## 2. 기술 스택·구조·실행
+ 
+@@ -113,6 +113,7 @@
+ - `supabase/migrations/007_friend_stats_permission.sql`: 미추적·미적용(FT-OPS-002 BLOCKED). 수정·삭제·커밋·적용 금지.
+ - 6-5 조사에서 보고만 한 화면 결함 후보(6-5-2·6-5-3 대상): 참여 안내–채팅 버튼 겹침, 오늘 결과 창 안 히스토리 탭 겹침, 경기 종료 시 "다음 판 대기" 문구 동시 표시, 양쪽 올인 뒤 예약 버튼 표시, 없는 방 코드 입력 시 메인 전체 오류 상태, 정원 밖 좌석 표시. 목록 `.qa-web/ui-audit-65/ANALYSIS.md`(로컬).
+ - 운영 방향과 인증 구현 차이(FT-OPS-012).
++- FT-BUG-033(7-3-1) 실제 Supabase 토큰 갱신·만료·시계 오차, 실제 네트워크 장애, 실기기·설치형 PWA 미검증. heartbeat 미전송 소켓이 세션 종료 뒤에도 방 데이터를 받는 수동 수신 위험(heartbeat는 보안 유효기간 아님, 판단 불가 응답 범위 확대)은 7-3-2 필수 검토·출시 전 해결 조건.
+ 
+ ## 8. 디자인 자료·산출물 위치
+ 
+@@ -140,6 +141,22 @@
+ - 승인 대기:
+ ```
+ 
++### 2026-12-10 KST · Claude Code · 구현(7-3-1 FT-BUG-033 Codex 1차 FAIL 보완 R1)
++- 브랜치/HEAD/dirty: feature/seat-management · HEAD `74540cf` · 1차 미커밋 구현 위에 `lobby.ts`·`accountSession.ts`·`RoomClient.ts` 보완 · 신규 테스트 2파일 · `docs/verification/7-3-1/codex-r1/`·`R1-FIX.md`·`results/after-r1/` · `.agents/`·007 SQL 보존 · 미커밋
++- 한 일: P1-01 서버 인계 순서 검사(`loginOrder`: 인증 확인 시작 번호 vs 멤버 로그인 인계 번호, 오래된 응답은 4003·상태 불변), P1-02 살아 있는 복구 작업 재사용(`reauthLive`), P2-01 UUID 8-4-4-4-12·HTTP 200만 성공, 수동 수신 위험 설명 정정, Codex 1차 자료 보존
++- 실행한 테스트와 결과: typecheck · 서버 635/635 · 모바일 225/225 · 27/27 · Codex 재실행 24/26(원본 2건 대기·단언 조건 사유, 조정본 2/2) · 실제 Chrome 재시도·나가기 2/2 + 기본 2/2 · 집중 회귀 228/228 · deep 8/8 · export·release 통과 · diff --check · 테스트 대상 25파일 sha256 실행 전후 일치
++- 미실행·실패·미검증: 실제 Supabase·네트워크·실기기·운영. 수동 수신 위험 미해결(7-3-2). FT-BUG-032 미해결
++- 검수 요청 사항: [R1-FIX.md 9절](../verification/7-3-1/R1-FIX.md#9-codex-2차-재현-안내) — 인계 순서 규칙 오탐·누락, `reauthLive` 경계, 나가기 처리(지시의 취소 대신 재사용), UUID 정규식, Codex 원본 2건 판단
++- 승인 대기: 나가기 처리 방식 확인, Codex 2차 독립 검증 → 사용자 최종 승인 → 커밋
++
++### 2026-12-10 KST · Claude Code · 구현(7-3-1 FT-BUG-033 인증 장애 처리 및 좌석 보호, P0)
++- 브랜치/HEAD/dirty: feature/seat-management · HEAD `74540cf` · 수정 7파일(서버 accountSession·lobby·index, shared connectionDiagnostics, 모바일 RoomClient·useRoom, 테스트 diagnostic-outage-lifecycle) · 신규 테스트 5파일 · `docs/verification/7-3-1/` · 미추적 `.agents/`·007 SQL 보존 · 미커밋
++- 한 일: 인증 결과 4분류(`accountSessionVerifier`), 무효·세션 종료 → `refuseAuthentication`(소켓 분리 → AUTH_REQUIRED → 4004, `remove()` 없음, 기존 3분 보호·2초 유예), 판단 불가 → AUTH_UNAVAILABLE 연결 유지, 거절 소켓 요청·데이터 차단, 늦은 RPC 무시, 클라이언트 4004 1회 refresh·같은 계정 확인·currentRoom, 진단 bitset 4004(1184 bit). 체크리스트 FT-BUG-033 P0 IMPLEMENTED 등록, decisions·testing·PROJECT_STATUS 갱신
++- 실행한 테스트와 결과: typecheck 통과 · 서버 612/612 · 모바일 225/225 · 원 24장면 재검증+구형 3장면 27/27 · App 번들 headless Chrome 2/2 · 집중 회귀 164/164 · deep process-restart 8/8 · export:web·check-web-release·checkPages·export:mobile 통과 · `git diff --check` 통과 · 원본 재현 스크립트는 수정 후 12 실패(결함 고정 장면, 예상값)
++- 미실행·실패·미검증: 실제 Supabase·실제 네트워크 장애·실기기·설치형 PWA·운영 Railway. FT-BUG-032 미해결. 수동 snapshot 창(7-3-2)
++- 검수 요청 사항: [구현 자료 13절](../verification/7-3-1/IMPLEMENTATION.md#13-codex-재현-안내) — 거절 직후 broadcast 차단 순서, 늦은 RPC와 takeover 경합(A–G), 구형 클라이언트 재접속 상한(L2), friendStats 403 → 503 변경, 비멤버 4003 → 4004
++- 승인 대기: Codex 독립 검증 → 사용자 최종 승인 → 커밋. push·배포 별도 승인. 7-3-2 착수
++
+ ### 2026-12-10 KST · Claude Code · 마감(7-2-6 FT-TEST-019 사용자 CONDITIONAL PASS 승인 · 7-2 전체 완료)
+ - 브랜치/HEAD/dirty: feature/seat-management · 커밋 `docs: complete cumulative performance verification`(부모 c17f5e9) · 미추적 `.agents/`·007 SQL(보존, staging 제외) · `.qa-web/v726/` 측정 사본(git 제외, junction 포함 — 지울 때는 junction부터 unlink)
+ - 한 일: FT-TEST-019 VERIFIED(FT-TEST-016·017 마감 선례: 조사·검증 자료 + 사용자 판정, Codex 독립 재검증 없음), 7-2 전체 완료 기록, 승인된 잔존 조건·후속 인계(7-3·7-4·7-5·8단계) 기록, 서버 CPU 차이를 FT-TEST-018에 연결, decisions·README 14절 기록
+@@ -147,19 +164,3 @@
+ - 미실행·실패·미검증: 실기기·PWA·운영 Railway·실제 인증·DNS/TLS·soak, 서버 CPU 차이(7-4), CPU×4 응답 p95, 계측 오버헤드 분리
+ - 검수 요청 사항: 없음
+ - 승인 대기: 7-3 착수
+-
+-### 2026-12-10 KST · Claude Code · 검증(7-2-6 FT-TEST-019 누적 성능·최종 회귀, 측정 전용)
+-- 브랜치/HEAD/dirty: feature/seat-management · c17f5e9 · 미추적 `.agents/`·007 SQL(보존) + 신규 `docs/verification/7-2-6/`, 문서 갱신(체크리스트·PROJECT_STATUS·HANDOFF·testing). 측정 사본 `.qa-web/v726/`(git 제외, junction 포함 — 지울 때는 `prepare-versions.cjs`처럼 junction부터 unlink)
+-- 한 일: Before `1ea3831`/After `c17f5e9` 격리 사본·shared 해석 확인(`prepare-versions.cjs`·`verify-resolution.cjs`), 기존 측정 도구 ABBA 실행(`run-726.cjs`), 서버 CPU 차이 대조(계측 끔), 표 생성(`summarize-726.cjs`), README(판정 제안 CONDITIONAL PASS). 제품 코드 무변경(334파일 sha256 동일)
+-- 실행한 테스트와 결과: 측정 21단계 exit 0, 상호 회귀 신규 결함 0, `git diff --check`·신규 스크립트 `node --check` 통과. CI `c17f5e9`(서버 561·모바일 225·export·release) 재사용, 전체 회귀·엔진·fault-injection 재실행 안 함(지시)
+-- 미실행·실패·미검증: 실기기·운영 환경·배터리·soak, 서버 CPU 작은 차이(계측 켬 +8~17%, 끔 겹침 → 7-4)
+-- 검수 요청 사항: 사본 격리 방식(README 1절), CPU 해석(5절), 판정(12절)
+-- 승인 대기: 7-2-6 최종 판정, 커밋 (→ 같은 날 승인, 위 기록)
+-
+-### 2026-12-10 KST · Claude Code · 마감(7-2-5 FT-TEST-016 사용자 A안 승인)
+-- 브랜치/HEAD/dirty: feature/seat-management · 커밋 `docs: complete settlement performance assessment`(부모 6f0adbc) · 미추적 `.agents/`·007 SQL(보존, staging 제외)
+-- 한 일: FT-TEST-016 VERIFIED(조사 완료·사용자 승인·제품 무변경), 최종 정책·적용하지 않을 최적화·재평가 조건 기록(decisions·체크리스트·README 13절), 대기 산출 방식·한계 명시(README 7절), 메시지 상한 관찰을 7-3 R71-06 검토 자료로 기록(저장소에 R71-06 전용 항목 없음 → 새 결함 항목 미생성)
+-- 실행한 테스트와 결과: 제품 파일 334개 sha256 무변경, `git diff --check`, 측정 스크립트 `node --check` 통과. 전체 회귀·엔진 심층·부하 측정 재실행 안 함(지시)
+-- 미실행·실패·미검증: 실제 Railway 볼륨 commit, 실제 인증 RPC·네트워크, 폴드 정산, 실패·복구 경로 비용, 5방 초과 정산 집중, soak, 계측 오버헤드 분리
+-- 검수 요청 사항: 없음
+-- 승인 대기: 7-2-6 착수
+diff --git a/docs/decisions.md b/docs/decisions.md
+index c855a47..368fb39 100644
+--- a/docs/decisions.md
++++ b/docs/decisions.md
+@@ -649,6 +649,17 @@ FT-UI-020 사용자 최종 승인. 자동 검증 근거는 testing.md의 6-5-2 
+     - 미검증: 실기기(iOS·Android·Safari·설치형 PWA)·실제 DNS/TLS 연쇄, 운영 Railway 수집량·비용, 배터리·발열. CPU 개선은 확인되지 않았다.
+   - 상세 [검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09).
+ 
++## 2026-12-10 — 7-3-1 인증 장애 처리 및 좌석 보호 정책 (FT-BUG-033 P0, 사용자 승인)
++
++- 근거: [7-3-1 조사](verification/7-3-1/README.md)(R71-02 로컬 재현: 401·null·403·400 등이 `remove()`로 합쳐져 3분 좌석 보호 우회), [구현 자료](verification/7-3-1/IMPLEMENTATION.md).
++- D1: 인증 무효 시 `remove()`를 호출하지 않고 기존 연결 끊김·좌석 보호 경로(3분 보호, 2초 유예 뒤 check-else-fold)를 쓴다.
++- D7: close code 4004 = 인증 재확인 필요(`Authentication required`). 4001·4003 의미 유지, 4004를 다른 기기 로그인으로 표시하지 않는다. 클라이언트는 복구 에피소드당 1회 로그인 갱신 후 currentRoom, 서버 인증 통과만 성공으로 본다.
++- D11: 실제 세션 종료(다른 기기 로그인·로그아웃)도 즉시 접근 차단하고 좌석은 오프라인 보호 절차를 따른다.
++- D8·D9: 보호 시간 연장·전역 일시정지 없음.
++- 분류: 401(만료·위조 구별 불가)·RPC `null`·토큰 없음·세션 불일치만 무효/종료. 403·그 밖의 4xx·5xx·429·408·timeout·네트워크·형식 불일치는 판단 불가(요청 거절, 연결·좌석·칩 유지). 인증 캐시·만료 토큰 허용·실패 요청 자동 재전송 없음.
++- 상태: 구현 IMPLEMENTED(2026-12-10), Codex 1차 FAIL 보완 완료, Codex 2차 독립 검증·사용자 최종 승인 대기.
++- R1 보완(Codex 1차 FAIL, 2026-12-10): 같은 계정의 다른 로그인이 어떤 요청의 인증 확인 시작 이후 멤버십을 인계했으면 그 요청의 결과로 인계를 되돌리지 않는다(서버 내부 순서, 클라이언트 값·응답 도착 순서 미사용, 4003). 갱신 중 재시도·나가기는 진행 중 복구를 재사용한다(나가기는 기존 "연결 후 다시" 규칙 — 지시의 "취소"와 다르므로 사용자 확인 필요). 인증 성공은 HTTP 200 + 표준 UUID만. heartbeat는 보안 유효기간이 아니며 수동 수신 위험은 7-3-2 필수·출시 전 해결 조건. [R1-FIX.md](verification/7-3-1/R1-FIX.md)
++
+ ## 2026-12-10 — 7-2-6 누적 성능 검증 CONDITIONAL PASS 수용·7-2 전체 완료 (FT-TEST-019, 사용자 승인)
+ 
+ - 근거: [7-2-6 검증 자료](verification/7-2-6/README.md) 14절. Before `1ea3831` → After `c17f5e9` 동일 조건 ABBA 직접 비교(로컬). 7-2-1~7-2-3 누적 개선 유지, 신규 기능 회귀 미검출, 처리량·응답·저장 구조 동일.
+diff --git a/docs/testing.md b/docs/testing.md
+index 83333d6..d66c018 100644
+--- a/docs/testing.md
++++ b/docs/testing.md
+@@ -1668,3 +1668,37 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
+ 재사용: CI `c17f5e9`(서버 561/561·모바일 225/225·Expo export·Pages release·서버 이미지), 7-2-3 E2E, 각 단계 Codex 검증, 7-1-1 FT-BUG-027 검증. 재실행하지 않음: 전체 회귀·엔진 2,000핸드·fault-injection·7-2-4 12장면·7-2-5 정산 측정. 실기기·운영 환경 미검증.
+ 
+ 마감(2026-12-10 사용자 CONDITIONAL PASS 승인, FT-TEST-019 VERIFIED, 7-2 전체 완료): 원시 집계 21개·runs.json·SUMMARY·실행 로그·소스 확인 결과를 보존한다. 마감 시 확인: 제품 파일 334개 sha256 무변경, `git diff --check`, 신규 스크립트 4개 `node --check` 통과. 전체 성능 측정·로컬 회귀는 반복하지 않았다. 잔존 조건은 [검증 자료 14절](verification/7-2-6/README.md#14-최종-마감-2026-12-10-사용자-conditional-pass-승인--ft-test-019-verified--7-2-전체-완료).
++
++## 2026-12-10 7-3-1 인증 장애 처리 및 좌석 보호 (Claude Code, FT-BUG-033 P0)
++
++구현(IMPLEMENTED · 미커밋 · 기준 `74540cf`). 로컬 자동 검증만이며 실제 Supabase·네트워크·실기기·운영 환경은 검증하지 않았다. 상세 [구현 자료](verification/7-3-1/IMPLEMENTATION.md), 로그 `verification/7-3-1/results/after-fix/logs/`.
++
++| 명령 (저장소 루트) | 결과 |
++| --- | --- |
++| `npm run typecheck` | 통과 |
++| `npm test` | 서버 612/612 (기존 561 + 신규 `auth-recovery` 33 · `auth-classification` 7 · `auth-client-recovery` 10 · `auth-quarantine` 1) |
++| `npm run test --workspace=@boardgame/mobile` | 225/225 |
++| `node --test docs/verification/7-3-1/scripts/auth-failure-after.test.ts` | 27/27 (원 24장면 정책 기준 재검증 + 구형 `74540cf` 클라이언트 L1–L3) |
++| `node --test docs/verification/7-3-1/scripts/auth-failure-repro.test.ts` | 원본 보존: 수정 후 12 통과·12 실패(구 결함 고정 장면, 예상값) |
++| `node docs/verification/7-3-1/scripts/app-auth-recovery.cjs` | 2/2 (실제 App 번들, 로컬 headless Chrome: 갱신 성공 시 같은 좌석 복귀, 실패 시 1회 후 정지·좌석 보호) |
++| 집중 회귀(settlement-commit·settlement-faults·quarantine-leave·seat*·rebuy·heartbeat-diagnostics·friend-stats*·diagnostic-outage-lifecycle 등 14파일) | 164/164 |
++| `node --test apps/server/test/deep/process-restart.test.ts` | 8/8 |
++| `npm run export:web --workspace=@boardgame/mobile` · `check-web-release` · `checkPages` · `npm run export:mobile` | 통과(로컬 빌드만) |
++| `git diff --check` | 통과 |
++
++반복 안정성: 신규 서버 테스트 8회, docs 재검증 스크립트 9회, 구형 클라이언트 장면 10회 통과(L1 테스트 쪽 토큰 전환 경합 1회 발견 후 결정적으로 수정).
++
++### 7-3-1 R1 Codex 1차 FAIL 보완 (2026-12-10, Claude Code, FT-BUG-033)
++
++로컬 자동 검증·로컬 headless Chrome만. 상세 [R1-FIX.md](verification/7-3-1/R1-FIX.md), 로그 `verification/7-3-1/results/after-r1/logs/`, 테스트 대상 25파일 sha256 `manifest-before-run.sha256`(실행 전후 일치).
++
++| 명령 (저장소 루트) | 결과 |
++| --- | --- |
++| `npm run typecheck` | 통과 |
++| `npm test` | 서버 635/635 (신규 `auth-takeover-race` 10 · `auth-client-retry` 11 · `auth-classification` +2) |
++| `npm run test --workspace=@boardgame/mobile` | 225/225 |
++| `node --test docs/verification/7-3-1/scripts/auth-failure-after.test.ts` | 27/27 |
++| `node --test docs/verification/7-3-1/codex-r1/rerun/*.test.ts docs/verification/7-3-1/codex-r1/rerun/*.cjs` | 24/26 (원본 auto-race는 대기 조건, leave는 상태 전용 단언 때문 — 조정본 `*.adapted.test.ts` 2/2) |
++| `node docs/verification/7-3-1/scripts/app-auth-retry-leave.cjs` · `app-auth-recovery.cjs` | 실제 Chrome 2/2 · 2/2 |
++| 집중 회귀 18파일 · `test/deep/process-restart.test.ts` | 228/228 · 8/8 |
++| export:web · check-web-release · checkPages · export:mobile · `git diff --check` | 통과 |
+diff --git a/packages/shared/src/connectionDiagnostics.ts b/packages/shared/src/connectionDiagnostics.ts
+index 72eaa59..166b76a 100644
+--- a/packages/shared/src/connectionDiagnostics.ts
++++ b/packages/shared/src/connectionDiagnostics.ts
+@@ -16,7 +16,7 @@ export function validConnectionId(value: unknown): value is string {
+ const reasons = new Set([
+   'Server busy', 'Too many connections', 'Join timeout', 'Too many pending requests',
+   'Request failed', 'Rate limit', 'Authentication unavailable', 'Account session expired',
+-  'Left room', 'Account replaced', 'Session replaced',
++  'Left room', 'Account replaced', 'Session replaced', 'Authentication required',
+ ]);
+ export function safeCloseReason(reason: string): string {
+   return reason === '' ? 'empty' : reasons.has(reason) ? reason : 'redacted';

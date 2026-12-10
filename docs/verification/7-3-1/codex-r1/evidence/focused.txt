@@ -1,0 +1,109 @@
+✔ authenticated: 200 UUID with a session claim (2.4992ms)
+✔ definite rejections: 401, RPC null, missing and oversized token (0.506ms)
+✔ every answer that cannot prove the token invalid is "unavailable", with a fixed reason and no response text (2.5236ms)
+✔ real time: a hanging RPC is aborted by the 4 s timeout as "timeout"; a slow but answered RPC still verifies (4319.7803ms)
+✔ accountAuthorizer keeps the earlier contract: identity, null for a definite rejection, throw when unavailable (0.7172ms)
+✔ HTTP friend statistics: definite rejection -> 401, undecidable answer (now including 403/408/malformed) -> 503 (29.4466ms)
+✔ what an RPC null means: current_account_session (migrations 001-006) answers null only when no current session exists (1127.6263ms)
+(node:41468) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<codex-review>\copy\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///<codex-review>/copy/apps/server/src/lobby.ts:15
+import { WebSocket, WebSocketServer } from 'ws';
+         ^^^^^^^^^
+SyntaxError: The requested module 'ws' does not provide an export named 'WebSocket'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+✖ apps\server\test\auth-client-recovery.test.ts (185.9587ms)
+file:///<codex-review>/copy/apps/server/src/lobby.ts:15
+import { WebSocket, WebSocketServer } from 'ws';
+         ^^^^^^^^^
+SyntaxError: The requested module 'ws' does not provide an export named 'WebSocket'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+✖ apps\server\test\auth-quarantine.test.ts (165.0669ms)
+(node:53484) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<codex-review>\copy\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///<codex-review>/copy/apps/server/src/lobby.ts:15
+import { WebSocket, WebSocketServer } from 'ws';
+         ^^^^^^^^^
+SyntaxError: The requested module 'ws' does not provide an export named 'WebSocket'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+✖ apps\server\test\auth-recovery.test.ts (182.5731ms)
+(node:40292) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<codex-review>\copy\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ C01 terminal cancel: one summary, right outcome and duration, no later retries (3.8973ms)
+✔ C01 terminal leave without a room (cancel): one summary, right outcome and duration, no later retries (0.574ms)
+✔ C01 terminal AUTH_REQUIRED: one summary, right outcome and duration, no later retries (0.3968ms)
+✔ C01 terminal SESSION_EXPIRED: one summary, right outcome and duration, no later retries (0.7322ms)
+✔ C01 terminal final rejection: one summary, right outcome and duration, no later retries (0.8821ms)
+✔ C01 terminal noRoom: one summary, right outcome and duration, no later retries (0.5904ms)
+✔ C01 terminal close 4003: one summary, right outcome and duration, no later retries (1.0704ms)
+✔ C01 terminal close 4001: one summary, right outcome and duration, no later retries (0.2883ms)
+✔ C01 terminal dispose (account change / unmount): one summary, right outcome and duration, no later retries (0.2823ms)
+✔ C01 retry window exhausted: gave_up once (warn); a later explicit retry is a new outage from attempt 1 (0.4668ms)
+✔ C01 no saved session: the first failure gives up at once with one summary (0.274ms)
+✔ C01 initial connection exception during an outage ends it (connect_failed) (0.247ms)
+✔ C01 cancel → refresh: the next outage starts at attempt 1 (first loss visible) with its own duration (0.241ms)
+✔ C01 recovered then a new outage: counters restart; dispose ends it once (0.6789ms)
+✔ C01 race: a stale socket (before cancel / before refresh) cannot start, count or end an outage (0.3453ms)
+✔ C01 a throwing summary write still clears the outage (0.2914ms)
+✔ C01 retries and sockets are identical with and without debug (logging changes no network behaviour) (0.7409ms)
+✔ C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10 (0.3114ms)
+✔ C02 a join timeout during suppression is logged once (timeout and its connection loss), repeats suppressed (0.2701ms)
+✔ C02 a new close code (different cause) is logged at once; severity is part of the cause (0.2601ms)
+✔ C02 alternating causes do not count as new each time; output stays at the attempt rule (0.9243ms)
+✔ C02 many unnormalized close codes share one "other" slot: state stays fixed, output stays at the attempt rule (0.6533ms)
+✔ C02 cause state resets per outage: a cause seen before is new again in the next outage (0.3225ms)
+✔ C02 debug restores every line (nothing suppressed) (0.5184ms)
+✔ R2-01 after more distinct causes than the old 16-slot table, the first TLS warning is still logged at once (0.5495ms)
+✔ R2-01 after the same saturation, the first join timeout (warn) and its connection loss are logged (0.4019ms)
+✔ R2-01 every known cause has its own slot and every input maps inside the fixed bitset (0.6769ms)
+✔ R2-01 long outage with alternating and many causes: output follows the attempt rule plus one line per new cause (2.2772ms)
+✔ R2-02 stale error and close after cancel → refresh do not consume the live socket's first error and close (0.4789ms)
+✔ R2-02 debug still logs stale lines (separately marked) and suppresses nothing (0.2507ms)
+✔ C03 restore reports: repeat once; revision, new hand, room change (null) and reconnect (prepare) report again (0.3573ms)
+✔ C03 protocol invariant: within a hand the board only grows and every board change has a new revision (dedupe key is sound) (229.2561ms)
+✔ C04 fake JWT/email/token markers in close reasons, socket errors and rejections never reach outage logs (0.7192ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 40
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5708.1238
+
+✖ failing tests:
+
+test at apps\server\test\auth-client-recovery.test.ts:1:1
+✖ apps\server\test\auth-client-recovery.test.ts (185.9587ms)
+  'test failed'
+
+test at apps\server\test\auth-quarantine.test.ts:1:1
+✖ apps\server\test\auth-quarantine.test.ts (165.0669ms)
+  'test failed'
+
+test at apps\server\test\auth-recovery.test.ts:1:1
+✖ apps\server\test\auth-recovery.test.ts (182.5731ms)
+  'test failed'

@@ -1,0 +1,6 @@
+apps/server/src/accountSession.ts apps/server/src/lobby.ts apps/server/src/index.ts packages/shared/src/connectionDiagnostics.ts apps/mobile/src/services/RoomClient.ts apps/mobile/src/hooks/useRoom.ts apps/server/test/auth-recovery.test.ts apps/server/test/auth-classification.test.ts apps/server/test/auth-client-recovery.test.ts apps/server/test/auth-client-retry.test.ts apps/server/test/auth-takeover-race.test.ts apps/server/test/auth-quarantine.test.ts apps/server/test/support/auth-harness.ts apps/server/test/diagnostic-outage-lifecycle.test.ts docs/verification/7-3-1/scripts/auth-failure-after.test.ts docs/verification/7-3-1/scripts/auth-failure-repro.test.ts docs/verification/7-3-1/scripts/app-auth-recovery.cjs docs/verification/7-3-1/scripts/app-auth-retry-leave.cjs docs/verification/7-3-1/scripts/legacy/RoomClient.74540cf.ts docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.adapted.test.ts
+docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.test.ts
+docs/verification/7-3-1/codex-r1/rerun/codex-hook.test.cjs
+docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts
+docs/verification/7-3-1/codex-r1/rerun/codex-leave.adapted.test.ts
+docs/verification/7-3-1/codex-r1/rerun/codex-taxonomy.test.ts

@@ -1,0 +1,22 @@
+✔ actual useRoom refresh boundary: success (1.3435ms)
+✔ actual useRoom refresh boundary: null (0.7407ms)
+✔ actual useRoom refresh boundary: throw (0.52ms)
+✔ actual useRoom refresh boundary: other-user (0.3739ms)
+✔ actual useRoom refresh boundary: missing-token (0.403ms)
+✔ actual useRoom refresh boundary: error (0.4449ms)
+✔ actual useRoom: pending refresh after logout rejected (0.4835ms)
+✔ actual useRoom: pending refresh after account change rejected (0.4475ms)
+(node:51992) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<codex-review>\copy\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+taxonomy: 1184/1184 bits, 37/37 full words
+✔ exhaustive taxonomy: all 1184 bits, every 32-bit boundary, no collision (1.3351ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.4794

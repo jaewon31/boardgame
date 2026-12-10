@@ -1,0 +1,15 @@
+ M apps/mobile/src/hooks/useRoom.ts
+ M apps/mobile/src/services/RoomClient.ts
+ M apps/server/src/accountSession.ts
+ M apps/server/src/index.ts
+ M apps/server/src/lobby.ts
+ M apps/server/test/diagnostic-outage-lifecycle.test.ts
+ M packages/shared/src/connectionDiagnostics.ts
+?? .agents/
+?? apps/server/test/auth-classification.test.ts
+?? apps/server/test/auth-client-recovery.test.ts
+?? apps/server/test/auth-quarantine.test.ts
+?? apps/server/test/auth-recovery.test.ts
+?? apps/server/test/support/auth-harness.ts
+?? docs/verification/7-3-1/
+?? supabase/migrations/007_friend_stats_permission.sql

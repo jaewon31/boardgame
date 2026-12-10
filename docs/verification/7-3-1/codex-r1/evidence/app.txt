@@ -1,0 +1,932 @@
+X [ERROR] Cannot read directory "node_modules/react-dom": Access is denied.
+
+X [ERROR] Cannot read directory "node_modules/react-dom": Access is denied.
+
+X [ERROR] Could not resolve "react-dom/client"
+
+    apps/mobile/test/browser/game-e2e-fixture.jsx:8:27:
+      8 │ import { createRoot } from 'react-dom/client';
+        ╵                            ~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-dom/client" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/test/browser/game-e2e-fixture.jsx:9:26:
+      9 │ import { useEffect } from 'react';
+        ╵                           ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react-native-safe-area-context": Access is denied.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/test/browser/game-e2e-fixture.jsx:10:33:
+      10 │ import { SafeAreaProvider } from 'react-native-safe-area-context';
+         ╵                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/test/browser/game-e2e-fixture.jsx:28:24:
+      28 │   if (!identity) return <div>E2E identity missing</div>;
+         ╵                         ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/screens/HomeScreen.tsx:9:36:
+      9 │ import { useEffect, useState } from 'react';
+        ╵                                     ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/services/useWebLayout.web.ts:1:26:
+      1 │ import { useEffect } from 'react';
+        ╵                           ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/hooks/useGameAudio.ts:1:70:
+      1 │ ...eEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+        ╵                                                               ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/expo-crypto": Access is denied.
+
+X [ERROR] Could not resolve "expo-crypto"
+
+    apps/mobile/src/hooks/useRoom.ts:2:57:
+      2 │ ...rt { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
+        ╵                                                         ~~~~~~~~~~~~~
+
+  You can mark the path "expo-crypto" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/screens/GameScreen.tsx:12:45:
+      12 │ import { useEffect, useMemo, useState } from 'react';
+         ╵                                              ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/expo-audio": Access is denied.
+
+X [ERROR] Could not resolve "expo-audio"
+
+    apps/mobile/src/hooks/useGameAudio.ts:3:71:
+      3 │ ...dioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
+        ╵                                                          ~~~~~~~~~~~~
+
+  You can mark the path "expo-audio" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/services/platformUI.web.tsx:4:47:
+      4 │ import { useState, useSyncExternalStore } from 'react';
+        ╵                                                ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/screens/GameScreen.tsx:16:34:
+      16 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+         ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/screens/HomeScreen.tsx:11:34:
+      11 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+         ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/hooks/useRoom.ts:6:44:
+      6 │ import { useEffect, useRef, useState } from 'react';
+        ╵                                             ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/services/platformUI.web.tsx:7:34:
+      7 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+        ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/services/platformUI.web.tsx:54:17:
+      54 │   const body = <><Text style={styles.text}>{dialog.message}</Text>
+         ╵                  ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/screens/GameScreen.tsx:117:24:
+      117 │   const chat = social ? <TableChat chat={social.chat} playerId={p...
+          ╵                         ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/screens/LobbyScreen.tsx:12:34:
+      12 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+         ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/screens/HomeScreen.tsx:51:74:
+      51 │ ... && <View style={styles.header}><BrandLogo variant="header" />{...
+         ╵                                    ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/screens/LobbyScreen.tsx:19:25:
+      19 │ import { useState } from 'react';
+         ╵                          ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/screens/LobbyScreen.tsx:64:6:
+      64 │       <View style={styles.header}><SideMenuButton room={room} play...
+         ╵       ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/TableChat.tsx:3:44:
+      3 │ import { useEffect, useRef, useState } from 'react';
+        ╵                                             ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react-native-web": Access is denied.
+
+X [ERROR] Could not resolve "react-native-web"
+
+    apps/mobile/test/browser/native-web-shim.js:1:14:
+      1 │ export * from 'react-native-web';
+        ╵               ~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-web" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/TableSeatMap.tsx:2:25:
+      2 │ import { useState } from 'react';
+        ╵                          ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/TableSeatMap.tsx:30:4:
+      30 │     <Image testID="lobby-table-art" source={skin.asset.source} res...
+         ╵     ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/RaiseControls.tsx:5:93:
+      5 │ ...seLayoutEffect, useRef, useState, type ComponentRef } from 'react';
+        ╵                                                               ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/SoundSettings.tsx:1:25:
+      1 │ import { useState } from 'react';
+        ╵                          ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/hooks/useDisplayClock.ts:1:61:
+      1 │ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+        ╵                                                              ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/hooks/useShowReservations.ts:1:57:
+      1 │ import { useCallback, useEffect, useRef, useState } from 'react';
+        ╵                                                          ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/hooks/useRevealMotions.ts:1:23:
+      1 │ import { useRef } from 'react';
+        ╵                        ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/RiverSqueeze.tsx:1:44:
+      1 │ import { useEffect, useRef, useState } from 'react';
+        ╵                                             ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/hooks/useReducedMotion.ts:1:36:
+      1 │ import { useEffect, useState } from 'react';
+        ╵                                     ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/SideMenu.tsx:3:25:
+      3 │ import { useState } from 'react';
+        ╵                          ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/hooks/useBettingUnit.ts:3:48:
+      3 │ import { useEffect, useSyncExternalStore } from 'react';
+        ╵                                                 ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/design/GemSurface.tsx:8:48:
+      8 │ import { useId, useState, type ReactNode } from 'react';
+        ╵                                                 ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/ActionButton.tsx:22:9:
+      22 │   return <Button {...props} tone={danger ? 'danger' : secondary ? ...
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/HandReview.tsx:3:36:
+      3 │ import { useEffect, useState } from 'react';
+        ╵                                     ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/BrandLogo.tsx:13:9:
+      13 │   return <Image testID="brand-logo" accessibilityLabel={BRAND_NAME...
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/components/SoundSettings.tsx:4:34:
+      4 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+        ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/BuyInSheet.tsx:3:36:
+      3 │ import { useEffect, useState } from 'react';
+        ╵                                     ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/design/MetalIcon.tsx:5:48:
+      5 │ import { useId, useState, type ReactNode } from 'react';
+        ╵                                                 ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/components/SideMenu.tsx:5:34:
+      5 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+        ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/RoomRecords.tsx:5:25:
+      5 │ import { useState } from 'react';
+        ╵                          ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/components/HandReview.tsx:5:34:
+      5 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+        ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/design/TableButton.tsx:35:4:
+      35 │     <Text numberOfLines={1} style={[styles.text, { color: ink.colo...
+         ╵     ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/RoomSettingsEditor.tsx:4:33:
+      4 │ import { useRef, useState } from 'react';
+        ╵                                  ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/components/RoomSettingsEditor.tsx:6:34:
+      6 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+        ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/RaiseControls.tsx:25:30:
+      25 │   if (!open || !legal) return <ActionBar hand={hand} playerId={pro...
+         ╵                               ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react-native-svg": Access is denied.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/TableSeat.tsx:1:50:
+      1 │ import { useEffect, useRef, type ReactNode } from 'react';
+        ╵                                                   ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/HandReview.tsx:46:6:
+      46 │       <View style={styles.row}>
+         ╵       ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/BuyInSheet.tsx:65:8:
+      65 │         <Text style={styles.title}>{seat + 1}번 자리 {host ? '�...
+         ╵         ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/SoundSettings.tsx:28:4:
+      28 │     <View style={styles.labels}>
+         ╵     ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/design/MetalIcon.tsx:14:65:
+      14 │ ...tring[]) => stops.map((c, i) => <Stop key={i} offset={`${(i / (...
+         ╵                                    ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/components/TableChat.tsx:8:34:
+      8 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+        ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/components/RiverSqueeze.tsx:5:34:
+      5 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+        ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/ParticipationBanner.tsx:19:9:
+      19 │   return <View testID="participation" accessibilityLabel={`참여 ...
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/SideMenu.tsx:35:9:
+      35 │   return <MetalIconButton matte="normal" testID="side-menu-toggle"...
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/TableSeat.tsx:65:49:
+      65 │ ...empty && <View style={t.number}><Text style={t.numberText}>{inf...
+         ╵                                    ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/components/RoomRecords.tsx:8:34:
+      8 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+        ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/design/GemSurface.tsx:15:65:
+      15 │ ...tring[]) => stops.map((c, i) => <Stop key={i} offset={`${(i / (...
+         ╵                                    ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "./xml"
+
+    node_modules/react-native-svg/src/ReactNativeSVG.web.ts:18:7:
+      18 │ } from './xml';
+         ╵        ~~~~~~~
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/RoomSettingsEditor.tsx:60:8:
+      60 │         <View style={styles.row}><Text style={styles.heading}>방 ...
+         ╵         ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/PokerTable.tsx:29:125:
+      29 │ ...d' | 'hole' = 'hole') => mark ? <WinMark key={key} mark={mark} ...
+         ╵                                    ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/TableChat.tsx:36:9:
+      36 │   return <>
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/RoomRecords.tsx:37:9:
+      37 │   return <>
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/RiverSqueeze.tsx:60:34:
+      60 │       <View style={styles.header}><Text style={styles.eyebrow}>RIV...
+         ╵                                   ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "./utils/fetchData"
+
+    node_modules/react-native-svg/src/ReactNativeSVG.web.ts:20:26:
+      20 │ import { fetchText } from './utils/fetchData';
+         ╵                           ~~~~~~~~~~~~~~~~~~~
+
+X [ERROR] Could not resolve "./deprecated"
+
+    node_modules/react-native-svg/src/ReactNativeSVG.web.ts:31:7:
+      31 │ } from './deprecated';
+         ╵        ~~~~~~~~~~~~~~
+
+X [ERROR] Could not resolve "./lib/extract/types"
+
+    node_modules/react-native-svg/src/ReactNativeSVG.web.ts:44:14:
+      44 │ export * from './lib/extract/types';
+         ╵               ~~~~~~~~~~~~~~~~~~~~~
+
+X [ERROR] Could not resolve "./elements"
+
+    node_modules/react-native-svg/src/ReactNativeSVG.web.ts:46:14:
+      46 │ export * from './elements';
+         ╵               ~~~~~~~~~~~~
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/PlayerPanel.tsx:1:78:
+      1 │ ...ffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+        ╵                                                               ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/PlayerPanel.tsx:30:4:
+      30 │     <Path d={d} fill={stroke ? 'none' : color} stroke={stroke ? co...
+         ╵     ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/ClassicCard.tsx:1:21:
+      1 │ import { memo } from 'react';
+        ╵                      ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/ClassicCard.tsx:35:21:
+      35 │     {suit === 'c' && <>
+         ╵                      ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/ActionBar.tsx:1:44:
+      1 │ import { useEffect, useRef, useState } from 'react';
+        ╵                                             ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/ActionBar.tsx:56:123:
+      56 │ ...} onPress={() => onAct('fold')}><Text style={[styles.text, ink(...
+         ╵                                    ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/RaiseGaugeMetal.tsx:15:9:
+      15 │   return <Svg pointerEvents="none" width={W} height={height} acces...
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/design/components.tsx:2:38:
+      2 │ import { useId, type ReactNode } from 'react';
+        ╵                                       ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/design/components.tsx:25:4:
+      25 │     <Svg width="100%" height="100%" accessible={false} aria-hidden>
+         ╵     ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/ProfitBoard.tsx:10:37:
+      10 │ ...(!profitSupported(room)) return <Text style={styles.note}>이 �...
+         ╵                                    ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/RaiseSheet.tsx:5:63:
+      5 │ ...rt { useEffect, useRef, useState, type ComponentRef } from 'react';
+        ╵                                                               ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/PokerCards.tsx:2:60:
+      2 │ import { useLayoutEffect, useRef, type ComponentType } from 'react';
+        ╵                                                             ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/PokerCards.tsx:17:240:
+      17 │ ...hadowRadius: 3, elevation: 2 }}><Artwork card={card} width={wid...
+         ╵                                    ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/Reactions.tsx:1:44:
+      1 │ import { useEffect, useRef, useState } from 'react';
+        ╵                                             ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/ApprovalPanel.tsx:28:49:
+      28 │ ... === 0 && chips.length === 0 && <Text style={styles.empty}>기�...
+         ╵                                    ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/RaiseSheet.tsx:38:9:
+      38 │   return <Pressable android_disableSound testID="raise-preset" acc...
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/Reactions.tsx:36:4:
+      36 │     <Text accessibilityLabel={REACTION_LABEL[reaction.kind]} style...
+         ╵     ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/FoldRevealCard.tsx:10:66:
+      10 │ ... useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+         ╵                                                              ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/WinMark.tsx:16:20:
+      16 │   if (!mark) return <>{children}</>;
+         ╵                     ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/FoldRevealCard.tsx:78:15:
+      78 │     {lifted && <Animated.View testID="card-halo" pointerEvents="no...
+         ╵                ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/RebuyPanel.tsx:31:4:
+      31 │     <Text style={styles.title}>{host ? '칩 추가' : '칩 추가 ...
+         ╵     ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/GameInformation.tsx:3:45:
+      3 │ import { useEffect, useMemo, useState } from 'react';
+        ╵                                              ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react-native-safe-area-context"
+
+    apps/mobile/src/components/GameInformation.tsx:10:34:
+      10 │ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+         ╵                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  You can mark the path "react-native-safe-area-context" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/GameInformation.tsx:15:16:
+      15 │   return best ? <Text testID="current-hand" style={styles.handLabe...
+         ╵                 ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/PokerChip.tsx:1:21:
+      1 │ import { memo } from 'react';
+        ╵                      ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/PokerChip.tsx:33:9:
+      33 │   return <G>
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/AnimalAvatar.tsx:1:44:
+      1 │ import { memo, useId, type ReactNode } from 'react';
+        ╵                                             ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/AnimalAvatar.tsx:16:22:
+      16 │     {[-1, 1].map(s => <G key={s}>
+         ╵                       ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/hooks/useCallNotice.ts:1:36:
+      1 │ import { useEffect, useState } from 'react';
+        ╵                                     ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/RaiseGauge.tsx:1:58:
+      1 │ import { useMemo, useRef, useState, type ReactNode } from 'react';
+        ╵                                                           ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/RaiseGauge.tsx:52:9:
+      52 │   return <View style={look.wrap}>
+         ╵          ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Could not resolve "react"
+
+    apps/mobile/src/components/ApprovalButtons.tsx:1:44:
+      1 │ import { useEffect, useRef, useState } from 'react';
+        ╵                                             ~~~~~~~
+
+  You can mark the path "react" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+X [ERROR] Cannot read directory "node_modules/react": Access is denied.
+
+X [ERROR] Could not resolve "react/jsx-runtime"
+
+    apps/mobile/src/components/ApprovalButtons.tsx:48:11:
+      48 │     return <TableButton matte={c === "approve" ? "primary" : "dang...
+         ╵            ^
+
+  You can mark the path "react/jsx-runtime" as external to exclude it from the bundle, which will remove this error and leave the unresolved path in the bundle.
+
+Error: Build failed with 152 errors:
+error: Cannot read directory "node_modules/react-dom": Access is denied.
+error: Cannot read directory "node_modules/react-dom": Access is denied.
+error: Cannot read directory "node_modules/react": Access is denied.
+error: Cannot read directory "node_modules/react-native-safe-area-context": Access is denied.
+error: Cannot read directory "node_modules/react": Access is denied.
+...
+    at failureErrorWithLog (<home>\Documents\ChatGPT\앱\play-ui-refresh\.qa-web\node_modules\esbuild\lib\main.js:1752:15)
+    at <home>\Documents\ChatGPT\앱\play-ui-refresh\.qa-web\node_modules\esbuild\lib\main.js:1211:25
+    at runOnEndCallbacks (<home>\Documents\ChatGPT\앱\play-ui-refresh\.qa-web\node_modules\esbuild\lib\main.js:1592:45)
+    at buildResponseToResult (<home>\Documents\ChatGPT\앱\play-ui-refresh\.qa-web\node_modules\esbuild\lib\main.js:1209:7)
+    at <home>\Documents\ChatGPT\앱\play-ui-refresh\.qa-web\node_modules\esbuild\lib\main.js:1236:16
+    at responseCallbacks.<computed> (<home>\Documents\ChatGPT\앱\play-ui-refresh\.qa-web\node_modules\esbuild\lib\main.js:886:9)
+    at handleIncomingPacket (<home>\Documents\ChatGPT\앱\play-ui-refresh\.qa-web\node_modules\esbuild\lib\main.js:941:12)
+    at Socket.readFromStdout (<home>\Documents\ChatGPT\앱\play-ui-refresh\.qa-web\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12) {
+  errors: [Getter/Setter],
+  warnings: [Getter/Setter]
+}

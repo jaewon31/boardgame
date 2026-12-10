@@ -1,0 +1,1 @@
+Normalized legacy fixture equals HEAD: True

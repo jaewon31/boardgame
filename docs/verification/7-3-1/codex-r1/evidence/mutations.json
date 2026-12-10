@@ -1,0 +1,68 @@
+[
+  {
+    "id": "M1",
+    "file": "apps/server/src/lobby.ts",
+    "before": "1f5311c41ca28aeed3ae0f7d705b196568c147490a39f9679ac60720625577f0",
+    "mutated": "fe1817fc16a2f20ddbb0a24da1c3b41c628d1f1c1d0937229ea5198972a4b889",
+    "from": "if(stopping || authRefused || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket))",
+    "to": "if(stopping || authRefused || socket.readyState!==WebSocket.OPEN)",
+    "status": 1,
+    "killed": true,
+    "expected": "latest membership must survive"
+  },
+  {
+    "id": "M2",
+    "file": "apps/server/src/lobby.ts",
+    "before": "1f5311c41ca28aeed3ae0f7d705b196568c147490a39f9679ac60720625577f0",
+    "mutated": "547410d40b4b98f778a28744c034cee2d2dac54c776c06cf4939c7ce3b349c7d",
+    "from": "markOffline(room, member, true);\n          const closedAt",
+    "to": "remove(room, member);\n          const closedAt",
+    "status": 1,
+    "killed": true,
+    "expected": "invalid auth must not remove host"
+  },
+  {
+    "id": "M3",
+    "file": "apps/server/src/lobby.ts",
+    "before": "1f5311c41ca28aeed3ae0f7d705b196568c147490a39f9679ac60720625577f0",
+    "mutated": "9a9714ea5d28565f6e41ce7dfdbcde5a57b9462dea1c3df61c5b629ffc7a876f",
+    "from": "function markOffline(room: Room, member: Member, confirmed: boolean) {\n    member.socket = undefined;",
+    "to": "function markOffline(room: Room, member: Member, confirmed: boolean) {\n    // mutation: retain socket",
+    "status": 1,
+    "killed": true,
+    "expected": "detached invalid socket"
+  },
+  {
+    "id": "M4",
+    "file": "apps/mobile/src/services/RoomClient.ts",
+    "before": "e8c294ec2c7fe6bd2d018a78a37fb357757883e84ada0aafbc3903d264bdb1a3",
+    "mutated": "e386b7d52126ffea43b82b317bf2947f27bf31bac8ad82c5523d7d2e2c76ed45",
+    "from": "&& this.reauth !== 'used'",
+    "to": "&& true",
+    "status": 1,
+    "killed": true,
+    "expected": "2 !== 1"
+  },
+  {
+    "id": "M5",
+    "file": "apps/mobile/src/services/RoomClient.ts",
+    "before": "e8c294ec2c7fe6bd2d018a78a37fb357757883e84ada0aafbc3903d264bdb1a3",
+    "mutated": "44ec51c880685d7f416898c296c6c5fdaf06b175594316d6e03180a0eaf419f9",
+    "from": "if (generation !== this.generation || this.disposed || this.replaced) return; // cancelled",
+    "to": "if (this.disposed || this.replaced) return; // cancelled",
+    "status": 1,
+    "killed": true,
+    "expected": "late refresh must not reconnect"
+  },
+  {
+    "id": "M6",
+    "file": "apps/server/src/lobby.ts",
+    "before": "1f5311c41ca28aeed3ae0f7d705b196568c147490a39f9679ac60720625577f0",
+    "mutated": "6a9788c0d5817ed1f9adb306df8baef6685e0033dc07dae7ea45bf83926ff421",
+    "from": "/catch \\(error\\) \\{ const reason = error instanceof AuthUnavailableError[^\\n]+return; \\}/",
+    "to": "catch (error) { accountId=membership?.member.accountId; loginId=membership?.member.loginId; }",
+    "status": 1,
+    "killed": true,
+    "expected": "AssertionError"
+  }
+]

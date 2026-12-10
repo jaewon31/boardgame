@@ -1,0 +1,29 @@
+✔ S01 A. RPC timeout once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged)
+✔ S02 B. Supabase 503 once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged)
+✔ S03 DNS/TLS/refused/reset once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged)
+✔ S04 HTTP 429 once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged)
+✔ S05 HTTP 502 once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged)
+✔ S06 200 non-JSON: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged)
+✔ S07 HTTP 404 once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged)
+✔ S08 C. three 503s on an own-turn call, then recovery: applied once, stale replay ignored (unchanged)
+✔ S09 G/D. 401 on heartbeat, not own turn: 4004 + seat hold (no remove, no fold)
+✔ S10 403 on heartbeat: AUTH_UNAVAILABLE, nothing removed
+✔ S11 408 on heartbeat: AUTH_UNAVAILABLE, nothing removed
+✔ S12 400 on heartbeat: AUTH_UNAVAILABLE, nothing removed
+✔ S13 H. RPC 200 null (session ended): 4004 + seat hold (no remove, no fold)
+✔ S14 200 wrong RPC shape: AUTH_UNAVAILABLE, nothing removed
+✔ S19 missing token on a member request: 4004 + seat hold (no remove, no fold)
+✔ S15 E. own-turn call with 401: not applied, no immediate fold; offline rule acts after the grace
+✔ S16 E2. own-turn call with 503 (unchanged)
+✔ S17 G. 401, then the refreshed token of the same session: seat, chips and hand back (no approval)
+✔ S18 J. other device signs in, old device heartbeat first: the new device still takes over seat and chips
+✔ S18b J control: new device first (unchanged)
+✔ S20 entry during 503 (unchanged)
+✔ S21 host 401: host stays host and is held (no immediate transfer)
+✔ S22 B (client). persistent 503: client reconnects, hold, recovery (unchanged)
+✔ S23 G (client). 401 on heartbeat: one refresh, back in the same seat (no terminal error)
+✔ L1 old client + 4004, Supabase already holds a refreshed token: unknown close -> ordinary retry -> back in its seat
+✔ L2 old client + 4004, login really ended: one retry, then the old terminal error; no reconnect loop
+✔ L3 old client and 4003 (another device took over) unchanged
+ℹ pass 27
+ℹ fail 0

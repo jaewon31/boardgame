@@ -1,0 +1,41 @@
+(node:38416) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<codex-review>/copy/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<codex-review>\copy\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ independent race 401: deferred RPC, takeover, queued act, delayed close (144.2581ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.2332
+
+✖ failing tests:
+
+test at apps\server\test\codex-independent.test.ts:20:48
+✖ independent race 401: deferred RPC, takeover, queued act, delayed close (144.2581ms)
+  AssertionError [ERR_ASSERTION]: latest membership must survive stale authorization
+  + actual - expected
+  
+    [
+  +   false,
+      true,
+  -   false,
+      0,
+      1000,
+      0
+    ]
+  
+      at TestContext.<anonymous> (file:///<codex-review>/copy/apps/server/test/codex-independent.test.ts:34:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ false, true, 0, 1000, 0 ],
+    expected: [ true, false, 0, 1000, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

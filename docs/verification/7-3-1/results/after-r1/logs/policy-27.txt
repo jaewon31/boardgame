@@ -1,0 +1,42 @@
+(node:55608) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo>/docs/verification/7-3-1/scripts/auth-failure-after.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<repo>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55608) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///<repo>/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\<repo>\apps\mobile\package.json.
+✔ S01 A. RPC timeout once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged) (448.4239ms)
+✔ S02 B. Supabase 503 once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged) (432.1713ms)
+✔ S03 DNS/TLS/refused/reset once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged) (421.4411ms)
+✔ S04 HTTP 429 once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged) (418.5076ms)
+✔ S05 HTTP 502 once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged) (419.1731ms)
+✔ S06 200 non-JSON: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged) (423.3402ms)
+✔ S07 HTTP 404 once: AUTH_UNAVAILABLE, connection, seat, chips and hand kept (unchanged) (417.8677ms)
+✔ S08 C. three 503s on an own-turn call, then recovery: applied once, stale replay ignored (unchanged) (202.8135ms)
+✔ S09 G/D. 401 on heartbeat, not own turn: 4004 + seat hold (no remove, no fold) (29.8134ms)
+✔ S10 403 on heartbeat: AUTH_UNAVAILABLE, nothing removed (419.2364ms)
+✔ S11 408 on heartbeat: AUTH_UNAVAILABLE, nothing removed (419.141ms)
+✔ S12 400 on heartbeat: AUTH_UNAVAILABLE, nothing removed (421.6129ms)
+✔ S13 H. RPC 200 null (session ended): 4004 + seat hold (no remove, no fold) (30.134ms)
+✔ S14 200 wrong RPC shape: AUTH_UNAVAILABLE, nothing removed (431.7322ms)
+✔ S19 missing token on a member request: 4004 + seat hold (no remove, no fold) (30.9316ms)
+✔ S15 E. own-turn call with 401: not applied, no immediate fold; offline rule acts after the grace (343.4483ms)
+✔ S16 E2. own-turn call with 503 (unchanged) (415.9317ms)
+✔ S17 G. 401, then the refreshed token of the same session: seat, chips and hand back (no approval) (31.3668ms)
+✔ S18 J. other device signs in, old device heartbeat first: the new device still takes over seat and chips (30.8438ms)
+✔ S18b J control: new device first (unchanged) (29.2143ms)
+✔ S20 entry during 503 (unchanged) (16.5105ms)
+✔ S21 host 401: host stays host and is held (no immediate transfer) (30.953ms)
+✔ S22 B (client). persistent 503: client reconnects, hold, recovery (unchanged) (616.9118ms)
+✔ S23 G (client). 401 on heartbeat: one refresh, back in the same seat (no terminal error) (107.8996ms)
+✔ L1 old client + 4004, Supabase already holds a refreshed token: unknown close -> ordinary retry -> back in its seat (184.71ms)
+✔ L2 old client + 4004, login really ended: one retry, then the old terminal error; no reconnect loop (776.3046ms)
+✔ L3 old client and 4003 (another device took over) unchanged (62.725ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7775.5564

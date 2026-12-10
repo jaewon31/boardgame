@@ -1,0 +1,66 @@
+# run 1 2026-12-10T10:11:31+09:00 HEAD 74540cf node v24.19.0
+✔ S01 A. RPC timeout once (heartbeat ping, not own turn): request rejected, membership/seat/hand untouched
+✔ S02 B. Supabase 503 once (heartbeat ping, not own turn): request rejected, membership/seat/hand untouched
+✔ S03 DNS/TLS/refused/reset (fetch TypeError) once: request rejected, membership/seat/hand untouched
+✔ S04 HTTP 429 once: request rejected, membership/seat/hand untouched
+✔ S05 HTTP 502 once: request rejected, membership/seat/hand untouched
+✔ S06 malformed body: 200 with non-JSON (proxy page): request rejected, membership/seat/hand untouched
+✔ S07 HTTP 404 (RPC missing) once: request rejected, membership/seat/hand untouched
+✔ S08 C. three consecutive 503s then recovery: own-turn action rejected each time, then applied once
+✔ S09 G/D. access token expired (401) on heartbeat ping, NOT own turn
+✔ S10 403 on heartbeat ping
+✔ S11 408 Request Timeout on ping (transient by meaning)
+✔ S12 400 on ping
+✔ S13 H. RPC 200 null (session revoked / replaced / signed out)
+✔ S14 parseable but wrong RPC shape (200 object)
+✔ S15 E. own-turn act with 401: the action is NOT applied, but the player is folded by departure at once
+✔ S16 E2. own-turn act with 503: refused, turn stays with the player, timer keeps running
+✔ S17 G. after a 401 removal, a refreshed valid token for the same session cannot get the seat back
+✔ S18 J. same account, another device: old device pings before the new device connects -> seat lost
+✔ S18b J control: new device connects first -> takeover keeps seat and chips (existing policy path)
+✔ S19 missing token on a member request (fail-closed): removed like an invalid token
+✔ S20 entry (no membership) during 503: closed 1013, nothing created
+✔ S21 host token expired (401) on ping: host removed, host role moves or room keeps going
+✔ S22 B (client). persistent 503 longer than the client pong timeout: client reconnects, server holds the seat, recovery restores it
+✔ S23 G (client). server answers a member request with 401: client shows a terminal error and does not retry
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9939.9512
+# run 2
+✔ S01 A. RPC timeout once (heartbeat ping, not own turn): request rejected, membership/seat/hand untouched
+✔ S02 B. Supabase 503 once (heartbeat ping, not own turn): request rejected, membership/seat/hand untouched
+✔ S03 DNS/TLS/refused/reset (fetch TypeError) once: request rejected, membership/seat/hand untouched
+✔ S04 HTTP 429 once: request rejected, membership/seat/hand untouched
+✔ S05 HTTP 502 once: request rejected, membership/seat/hand untouched
+✔ S06 malformed body: 200 with non-JSON (proxy page): request rejected, membership/seat/hand untouched
+✔ S07 HTTP 404 (RPC missing) once: request rejected, membership/seat/hand untouched
+✔ S08 C. three consecutive 503s then recovery: own-turn action rejected each time, then applied once
+✔ S09 G/D. access token expired (401) on heartbeat ping, NOT own turn
+✔ S10 403 on heartbeat ping
+✔ S11 408 Request Timeout on ping (transient by meaning)
+✔ S12 400 on ping
+✔ S13 H. RPC 200 null (session revoked / replaced / signed out)
+✔ S14 parseable but wrong RPC shape (200 object)
+✔ S15 E. own-turn act with 401: the action is NOT applied, but the player is folded by departure at once
+✔ S16 E2. own-turn act with 503: refused, turn stays with the player, timer keeps running
+✔ S17 G. after a 401 removal, a refreshed valid token for the same session cannot get the seat back
+✔ S18 J. same account, another device: old device pings before the new device connects -> seat lost
+✔ S18b J control: new device connects first -> takeover keeps seat and chips (existing policy path)
+✔ S19 missing token on a member request (fail-closed): removed like an invalid token
+✔ S20 entry (no membership) during 503: closed 1013, nothing created
+✔ S21 host token expired (401) on ping: host removed, host role moves or room keeps going
+✔ S22 B (client). persistent 503 longer than the client pong timeout: client reconnects, server holds the seat, recovery restores it
+✔ S23 G (client). server answers a member request with 401: client shows a terminal error and does not retry
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9925.4139
