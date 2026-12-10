@@ -296,7 +296,8 @@
 | [x] | FT-BUG-031 | 진단 로그 발생량·생성 비용(7-2-3, R71-12): 서버 `ws_*` 요청 단위·heartbeat 진단이 항상 출력(액션당 5.6~7.3줄, 멀티룸 분당 4,486줄), 클라이언트 heartbeat·전송·오디오 trace가 항상 출력(진행 게임 분당 약 470~645 console 호출), 연결 장애 중 재시도마다 6줄, timing 옵트인 시 끊긴 동안 `client_board_restore` 초당 4회 | P2 | VERIFIED(2026-12-09 사용자 최종 승인 · Codex 최종 CONDITIONAL PASS(R2-01·02 PASS) · 잔존 조건 승인: C03 정상 protocol 수용·C04 FT-BUG-032 BACKLOG·실기기/운영 미검증 · 커밋 `perf: reduce repetitive diagnostic logging`. 이력: Codex 1차 FAIL(R723-C) → 보완 → 2차 FAIL(R723-R2) → 재보완. 로컬 측정: 서버 줄 97~99% 감소·클라이언트 게임 중 console 0, CPU 개선 미확인. 근거 [testing.md 7-2-3](testing.md#2026-12-09-7-2-3-ft-bug-031-진단-로그-최적화-claude-code)·[검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09)) | Claude Code | FT-BUG-030 |
 | [ ] | FT-BUG-032 | 로그에 기록되는 외부 예외 문자열의 민감정보 노출 가능성(R723-C04): `room_error.errorMessage`·`errorAt`과 오디오 `create_failed`의 오류 설명이 예외 message·stack을 그대로 출력 — 예외가 인증값·이메일을 담으면 로그에 남음(Codex가 가짜 JWT·이메일로 HEAD에서도 재현, 7-2-3 회귀 아님, 실제 운영 유출 증거 없음) | P2 | BACKLOG(2026-12-09 등록. 7-3 인증·네트워크 안정화에서 검토) | 미지정 | FT-BUG-027 · FT-BUG-030 |
 | [x] | FT-TEST-017 | 7-2-4 checkpoint·브로드캐스트 병목 조사(측정 전용, R71-08): 저장·전송 호출 경로, FT-BUG-027 제약, 실제 SQLite·WebSocket 멀티룸 측정, 최적화 후보 비교 | P2 | VERIFIED(2026-12-09 조사·측정 완료 + **사용자 A안 승인**: 현재 규모에서 최적화 보류, 제품 무변경. 완료 조건 = 조사·측정 자료와 사용자 결정. Codex 독립 검증·운영 볼륨 측정은 없음. R71-08 구조적 위험은 해결이 아니라 **보류**, 재평가 조건은 FT-TEST-018. 근거 [검증 자료](verification/7-2-4/README.md)) | Claude Code | FT-BUG-027 |
-| [ ] | FT-TEST-018 | 7-4 checkpoint 저장 성능·장시간 부하 재평가(FT-TEST-017 후속): 테스트 Railway 볼륨의 SQLite 저장 시간과 soak 부하를 측정해 7-2-4 A안 유지 여부를 재평가. 재평가 조건: 테스트 Railway 볼륨 SQLite 저장 p95 ≥ 10 ms · 동시 진행 방 ≥ 10 · 유휴 방 누적에 따른 checkpoint 크기·지연 증가 · event loop 지연·액션 응답 시간의 지속적 악화 | P2 | BACKLOG(2026-12-09 등록. 7-4에서 검토. **조건 충족은 추가 조사 시작 조건이며 제품 구조 변경 승인이 아니다.** 원격 측정은 7-4 단계에서 별도 사용자 승인. 도구 `docs/verification/7-2-4/scripts/` 재사용) | 미지정 | FT-TEST-017 |
+| [ ] | FT-TEST-018 | 7-4 checkpoint 저장 성능·장시간 부하 재평가(FT-TEST-017 후속): 테스트 Railway 볼륨의 SQLite 저장 시간과 soak 부하를 측정해 7-2-4 A안 유지 여부를 재평가. 재평가 조건: 테스트 Railway 볼륨 SQLite 저장 p95 ≥ 10 ms · 동시 진행 방 ≥ 10 · 유휴 방 누적에 따른 checkpoint 크기·지연 증가 · event loop 지연·액션 응답 시간의 지속적 악화 | P2 | BACKLOG(2026-12-09 등록. 7-4에서 검토. **조건 충족은 추가 조사 시작 조건이며 제품 구조 변경 승인이 아니다.** 원격 측정은 7-4 단계에서 별도 사용자 승인. 도구 `docs/verification/7-2-4/scripts/` 재사용. 2026-12-10 7-2-6 연결: 로컬 서버 CPU 계측 켬 +8~17%·계측 끔 겹침으로 미확정 → 장시간 부하에서 재확인, 코드 변경 범위만으로 CPU 회귀 가능성을 배제하지 않음. 7-2-4·7-2-5 재평가 조건 유지) | 미지정 | FT-TEST-017·019 |
+| [x] | FT-TEST-019 | 7-2-6 누적 성능 개선 효과 및 최종 회귀 검증(측정·검증 전용, 7-2-1~7-2-5 종합) | P2 | VERIFIED(2026-12-10 사용자 **CONDITIONAL PASS 승인** · 7-2-6 완료 · **7-2 전체 완료** · 조사·검증 완료 · 제품 코드 무변경. 완료 조건 = 동일 조건 직접 비교 자료와 사용자 판정. Codex 독립 재검증 없음. 잔존 조건: 서버 CPU 차이 미확정(FT-TEST-018·7-4), CPU×4 응답 p95 보류, 실기기·PWA·운영 Railway·실제 인증·DNS/TLS·soak 미검증(FT-TEST-013·7-5), 계측 오버헤드 미분리. 근거 [검증 자료](verification/7-2-6/README.md). 이전: 2026-12-10 IMPLEMENTED) | Claude Code | FT-BUG-029·030·031, FT-TEST-016·017 |
 
 ---
 
@@ -845,6 +846,8 @@
 
 | 일시 (KST) | 작업자 | 내용 | 커밋 |
 | --- | --- | --- | --- |
+| 2026-12-10 | Claude Code | 7-2-6·7-2 전체 마감: 사용자 CONDITIONAL PASS 승인으로 FT-TEST-019 VERIFIED(조사·검증 완료·제품 무변경), 잔존 조건·후속 인계(7-3·7-4·7-5·8단계) 기록, 서버 CPU 차이를 FT-TEST-018에 연결, decisions 기록. 커밋 `docs: complete cumulative performance verification` | 본 커밋 |
+| 2026-12-10 | Claude Code | 7-2-6 FT-TEST-019 등록·누적 성능 및 최종 회귀 검증(측정 전용, 제품 무변경): Before `1ea3831`/After `c17f5e9` 격리 사본(shared 해석 확인), 클라이언트·서버·로그 ABBA, 상호 회귀·수명 주기·장애 복구, 판정 제안 CONDITIONAL PASS | 본 커밋 |
 | 2026-12-10 | Claude Code | 7-2-5 마감: 사용자 A안 승인으로 FT-TEST-016 VERIFIED(조사 완료·제품 무변경·최적화 미적용), 재평가 조건 확정(FT-TEST-018 연결), 메시지 상한 관찰을 7-3 R71-06 검토 자료로 기록, decisions 기록. 커밋 `docs: complete settlement performance assessment` | 본 커밋 |
 | 2026-12-10 | Claude Code | 7-2-5 FT-TEST-016 상태 복제·정산 저장 비용 조사(측정 전용, 제품 무변경): 정산 호출 경로·두 DB 순서·멱등 경계 정리, 측정 도구(작업 1건 배타 구간 분해), 5장면 × 2표본·정산 320건, BigInt 마이크로벤치마크, 후보 7개 비교, 권고 A안 | 본 커밋 |
 | 2026-12-09 | Claude Code | 7-2-4 마감: 사용자 A안 승인으로 FT-TEST-017 VERIFIED(제품 무변경, R71-08 보류), FT-TEST-018(7-4 재평가 조건) 등록, FT-TEST-014에 구버전 복기 payload 연결, 결정 기록. 7-2-5 승인 대기 | `docs: complete checkpoint and broadcast performance assessment` |
@@ -1343,6 +1346,18 @@
 - 제약: 정산·quarantine·오디오 오류 처리 구조를 광범위하게 바꾸지 않는다. 7-2-3 신규 로그(장애 요약·원인 판별)에는 이 경로가 없다(가짜 marker 테스트).
 - 완료 조건: 정제 규칙·테스트(가짜 marker) → Codex 검증 → 사용자 승인.
 
+### FT-TEST-019 · 누적 성능 개선 효과 및 최종 회귀 검증 (7-2-6)
+
+- P2 · **VERIFIED(2026-12-10 사용자 CONDITIONAL PASS 승인 · 7-2-6 완료 · 7-2 전체 완료 · 제품 무변경)**. 이전: IMPLEMENTED(검증 완료, 2026-12-10 Claude Code) · 기준 `c17f5e9` · **제품 코드 무변경**(추적 334파일 sha256 전후 동일). 마감 선례: FT-TEST-016·017(조사·검증 자료 + 사용자 결정). 추가 최적화·Codex 독립 재검증은 진행하지 않음(사용자 결정).
+- **최종 결정(2026-12-10 사용자): CONDITIONAL PASS 수용.** 7-2-1~7-2-3 누적 개선 유지, 신규 기능 회귀 미검출, 처리량 유지, 정산·저장 정책 유지, 정상 게임 로그 감소 유지, 7-2-4·7-2-5 A안 유지.
+- 승인된 잔존 조건: 서버 CPU 개선·회귀 확정 불가(FT-TEST-018·7-4 장시간 부하에서 재확인, 코드 변경 범위만으로 배제하지 않음) · CPU×4 응답 p95 표본 부족 판단 보류 · 실제 iOS·Android·Safari·PWA 미검증 · 실제 Railway 볼륨·인증 RPC 지연 미검증 · 실제 DNS/TLS 장애 연쇄 미검증 · 장시간 부하 미검증 · 계측 오버헤드 정량 분리 미완료 · 7-2-2 오디오 콜드 로딩·최대 30초 backoff 조건 유지 · FT-BUG-032 예외 문자열 위험 미해결 · C03 정상 protocol 불변성 전제 유지. CPU proxy는 실제 모바일 전력·배터리·발열 감소율로 해석하지 않는다. 단계별 개선율은 합산하지 않는다.
+- 방법: 두 커밋을 `git archive` 격리 사본으로 만들고 사본마다 자기 `packages/shared`를 가리키는 junction을 둔 뒤, 실제 로드 파일을 확인(제품 파일 사본 밖 로드 0, 의존성 집합 동일). 기존 측정 도구(수정 없음)로 클라이언트 6장면 + CPU×4, 서버 1방·5방(실제 SQLite, 계측 켬·끔), 서버 로그 2장면을 ABBA(버전별 2표본) 측정. 상호 회귀 5장면, 수명 주기(두 버전), 장애·복구 수명 주기. 21단계 모두 exit 0.
+- 결과: Before `1ea3831` → After `c17f5e9` 동일 조건 ABBA 직접 비교(소스·`@boardgame/shared` 격리 확인): 유휴 화면 App 루트 렌더 245~485/분 → 0, 홈 CPU proxy 1.23 → 0.03%·대기실 1.77 → 0.04%, 게임 밖 오디오 16개·1,221KB → 0, 유휴 16ms tick 3,750/분 → 0, 진행 GameScreen 약 −50%(액션당 3.18 → 1.62), 6인 진행 CPU 10.5 → 7.5%(×4 44 → 32%), 정상 console 554~628/분 → 0, 서버 로그 −99%. 처리량·응답·event loop·checkpoint 저장(액션당 1.073)·효과음 수 동일, pageerror·치명 오류·stderr 0. 서버 CPU는 계측 켬 +8~17%·계측 끔 겹침으로 차이 단정 안 함.
+- 상호 회귀: 진행 중 입장·재접속 복원, 효과음 누락 0, 같은 계정 재입장 오디오 재사용(생성 16 유지), 홈 복귀 시 16ms·250ms interval 정지, 음소거, 백그라운드, 장애 취소·복구·요약 1회, unmount 후 타이머·오디오 0 — **신규 회귀 없음**.
+- FT-BUG-027: `1ea3831..c17f5e9` 서버 변경은 `lobby.ts`·`config.ts`·`index.ts`의 진단 로그 수준뿐(엔진·`hand.ts`·저장소·전적 무변경). 엔진·fault-injection 재실행 안 함(재사용).
+- 재사용: CI `c17f5e9` 서버 561/561·모바일 225/225·Expo export·Pages release·서버 이미지, 7-2-3 E2E(`d518e03` = After 제품), 각 단계 Codex 검증, 7-2-4·7-2-5 측정.
+- 미검증: 실기기(iOS·Android·Safari·PWA)·운영 환경(Railway 볼륨·실제 인증·네트워크)·배터리·soak·서버 CPU 작은 차이(7-4). 잔존 위험 연결은 검증 자료 9절(7-3·7-4·7-5·8단계).
+
 ### FT-TEST-016 · 상태 복제·정산 저장 비용 조사 (7-2-5)
 
 - P2 · **VERIFIED(2026-12-10 사용자 A안 승인 · 7-2-5 완료 · 제품 무변경)**. 이전: IMPLEMENTED(조사·측정 완료, 2026-12-10 Claude Code) · 기준 `6f0adbc` · **제품 코드 무변경**(추적 334파일 sha256 전후 동일).
@@ -1380,7 +1395,9 @@
 - **7-2-2 FT-BUG-030 완료(2026-12-09 사용자 최종 승인, VERIFIED · Codex 최종 CONDITIONAL PASS · 잔존 위험 승인):** 오디오 지연 준비·계정 단위 재사용·유휴 scheduler 정지. 실기기 후속은 [실기기 체크리스트 10절](seat-playtest-checklist.md#10-효과음오디오-7-2-2-후속-실)(7-5, 미실행). 다음 7-2-3은 아래 항목.
 - **7-2-3 FT-BUG-031 완료(2026-12-09 사용자 최종 승인, VERIFIED · Codex 최종 CONDITIONAL PASS · 잔존 조건 승인):** 진단 로그 수준 정책(debug 기본 꺼짐)·반복 로그 억제·비활성 로그 생성 비용 제거, R71-12 완료. 실기기·실제 네트워크 후속은 [실기기 체크리스트 11절](seat-playtest-checklist.md#11-연결-장애-진단-로그-7-2-3-후속-실)(7-3·7-5, 미실행), FT-BUG-032 BACKLOG(7-3). **다음 7-2-4는 사용자 승인 대기(미착수).**
 - **7-2-4 FT-TEST-017 완료(2026-12-09 사용자 A안 승인, VERIFIED · 제품 무변경):** checkpoint·브로드캐스트 구조 유지, 최적화 보류(R71-08 해결 아님). 재평가 조건 FT-TEST-018(7-4, 원격 측정 별도 승인), 구버전 복기 payload FT-TEST-014(7-5). 7-2-4-2 미진행. [검증 자료](verification/7-2-4/README.md).
-- **7-2-5 FT-TEST-016 완료(2026-12-10 사용자 A안 승인, VERIFIED · 제품 무변경):** 상태 복제·정산 저장 구조 유지, 최적화 미적용. 재평가 조건 FT-TEST-018(7-4), 메시지 상한 관찰은 7-3 R71-06 검토 자료. **다음: 7-2-6 사용자 승인 대기·미착수.** [검증 자료](verification/7-2-5/README.md).
+- **7-2-5 FT-TEST-016 완료(2026-12-10 사용자 A안 승인, VERIFIED · 제품 무변경):** 상태 복제·정산 저장 구조 유지, 최적화 미적용. 재평가 조건 FT-TEST-018(7-4), 메시지 상한 관찰은 7-3 R71-06 검토 자료. [검증 자료](verification/7-2-5/README.md).
+- **7-2-6 FT-TEST-019 완료(2026-12-10 사용자 CONDITIONAL PASS 승인, VERIFIED · 제품 무변경):** 누적 성능 개선 효과 유지·신규 회귀 없음. 잔존 조건은 FT-TEST-019 절. [검증 자료](verification/7-2-6/README.md).
+- **7-2 전체 완료(2026-12-10 사용자 승인).** 7-2-1~7-2-6 마감. 후속 인계(중복 없이 기존 항목에 연결): 7-3 인증·네트워크 안정화(R71-06 rate limit 검토 자료, FT-BUG-032, heartbeat·연결 장애 진단, DEBUG 활성화 방법) · 7-4 FT-TEST-018(테스트 Railway 저장 성능, 장시간 부하·복구, 서버 CPU 차이 재확인, 유휴 방 누적, checkpoint·정산 재평가 기준) · 7-5 FT-TEST-013·010·FT-ANIM-016·FT-TEST-014(실제 모바일·설치형 PWA, 오디오 후속, `reviewIndex` 호환성, 실제 background throttling, 실기기 장애 진단) · 8단계 FT-ANIM-018·019(사운드·애니메이션 품질, 중복 오디오 다운로드·에셋 최적화 후보). **7-3은 사용자 별도 승인 전 미착수.**
 - **7단계 FT-TEST-013:** 안정화·실기기(FT-BUG-025 동일 닉네임 접근성 이름·FT-BUG-026 비교 슬롯 선택 상태 포함, iOS Safari·설치형 PWA·Android·저사양·터치 영역·스크린리더·OS 동작 줄이기·카드 공개 효과음 청취·기존 PWA 업데이트·카드 뒷면 렌더링·메모리·오프라인).
 - **8단계:** FT-ANIM-017 공통 버튼 터치음, FT-ANIM-018 전체 효과음 재생 정책(연속·동시·중첩·중단·재시작·우선순위, 카드 뒤집기 효과음 페이드아웃 검토, 웹/PWA·모바일 오디오 호환), FT-ANIM-019 배경 음악·UI 효과음의 ON/OFF 재생 연결 및 내부 gain·미리 듣기 검증. 현재 카드 공개 효과음의 이벤트 단위 재생은 유지.
 - **별도:** FT-UI-024 플레이어별 마지막 액션 표시(READY, 서버·프로토콜 변경은 별도 착수), FT-BUG-024 모바일 가로 최적화(DEFERRED, 출시 이후), FT-OPS-012 운영 방향과 인증 구현 차이(확인 필요), FT-OPS-002 007 SQL(BLOCKED, 미적용).

@@ -1652,3 +1652,19 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 서버 561·모바일 225·엔진 2,000핸드·정산 재시작 fault-injection·E2E·7-2-4 부하 측정은 제품 코드가 바뀌지 않아 재실행하지 않았다.
 
 마감(2026-12-10 사용자 A안 승인, FT-TEST-016 VERIFIED): 유효 10회·무효 4회(합산 제외)·정산 320건 결과를 그대로 보존한다. 마감 시 확인: 제품 파일 334개 sha256 무변경, `git diff --check`, 측정 스크립트 `node --check` 통과. 이 성능 측정은 FT-BUG-027 기능 검증(7-1-1)과 별개다.
+
+## 2026-12-10 7-2-6 누적 성능 개선 효과 및 최종 회귀 검증 (Claude Code, FT-TEST-019)
+
+측정·검증 전용, 제품 코드 무변경(기준 `c17f5e9`, 추적 334파일 sha256 전후 동일). Before `1ea3831` / After `c17f5e9`. 상세·수치·한계는 [검증 자료](verification/7-2-6/README.md), 표는 [SUMMARY](verification/7-2-6/results/SUMMARY.md).
+
+| 명령 | 결과 |
+| --- | --- |
+| `node docs/verification/7-2-6/scripts/prepare-versions.cjs before=1ea3831 after=c17f5e9 --harness c17f5e9` | 격리 사본 2개, blob 대조 일치(OFL.txt 줄 끝 필터 1건 제외, 바이트 동일) |
+| `node docs/verification/7-2-6/scripts/verify-resolution.cjs before after` | 제품 파일 사본 밖 로드 0, shared 각 사본, 의존성 집합 동일 |
+| `node docs/verification/7-2-6/scripts/run-726.cjs --phase all --seconds 25` | 17단계 exit 0(클라이언트·CPU×4·서버 ABBA, 서버 로그 ABBA, 상호 회귀, 수명 주기, 장애 복구) |
+| `node docs/verification/7-2-6/scripts/run-726.cjs --phase serveroff` | 4단계 exit 0(서버 계측 끔 ABBA) |
+| `git diff --check`, `node --check`(신규 스크립트 4개) | 통과 |
+
+재사용: CI `c17f5e9`(서버 561/561·모바일 225/225·Expo export·Pages release·서버 이미지), 7-2-3 E2E, 각 단계 Codex 검증, 7-1-1 FT-BUG-027 검증. 재실행하지 않음: 전체 회귀·엔진 2,000핸드·fault-injection·7-2-4 12장면·7-2-5 정산 측정. 실기기·운영 환경 미검증.
+
+마감(2026-12-10 사용자 CONDITIONAL PASS 승인, FT-TEST-019 VERIFIED, 7-2 전체 완료): 원시 집계 21개·runs.json·SUMMARY·실행 로그·소스 확인 결과를 보존한다. 마감 시 확인: 제품 파일 334개 sha256 무변경, `git diff --check`, 신규 스크립트 4개 `node --check` 통과. 전체 성능 측정·로컬 회귀는 반복하지 않았다. 잔존 조건은 [검증 자료 14절](verification/7-2-6/README.md#14-최종-마감-2026-12-10-사용자-conditional-pass-승인--ft-test-019-verified--7-2-전체-완료).

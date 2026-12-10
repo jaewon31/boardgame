@@ -1,0 +1,3 @@
+game6-active       x1 25.13s Screens=106 Game=124 Table=112 Seat=560 commits=1028 cpu=7.54% script=1116ms heap=13.18MB timers=[16,250,250,5000,10000]/0/3 act=[37.2,13.7,12.2,13.2,30,14.5] audio=16/16 req=16(1221KB) tick16=1504 plays=111 unloaded=1 first={"src":"deal-user.wav","sinceWsMs":9,"playingMs":114.8,"loaded":false}
+game6-active       x4 25.19s Screens=100 Game=115 Table=105 Seat=525 commits=832 cpu=31.97% script=5182ms heap=13.28MB timers=[16,250,250,5000,10000]/0/0 act=[183.3,83.3,67.7,61.8,145.2,72] audio=16/16 req=16(1221KB) tick16=835 plays=105 unloaded=0 first={"src":"deal-user.wav","sinceWsMs":8.3,"playingMs":7.2,"loaded":true}
+saved .qa-web\perf-7-2-2\726t-after-B2-2026-12-09T22-53-15-639Z.json

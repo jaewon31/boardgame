@@ -1,0 +1,227 @@
+[
+ {
+  "name": "client-before-A1",
+  "kind": "client",
+  "version": "before",
+  "slot": "A1",
+  "exit": 0,
+  "seconds": 172,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/client-726-before-A1-2026-12-09T22-36-33-777Z.json"
+  ]
+ },
+ {
+  "name": "throttle-before-A1",
+  "kind": "throttle",
+  "version": "before",
+  "slot": "A1",
+  "exit": 0,
+  "seconds": 59,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/726t-before-A1-2026-12-09T22-39-26-228Z.json"
+  ]
+ },
+ {
+  "name": "server-before-A1",
+  "kind": "server",
+  "version": "before",
+  "slot": "A1",
+  "exit": 0,
+  "seconds": 184,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/scenes-726-before-A1-2026-12-09T22-40-24-362Z.json"
+  ]
+ },
+ {
+  "name": "client-after-B1",
+  "kind": "client",
+  "version": "after",
+  "slot": "B1",
+  "exit": 0,
+  "seconds": 172,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/client-726-after-B1-2026-12-09T22-43-28-805Z.json"
+  ]
+ },
+ {
+  "name": "throttle-after-B1",
+  "kind": "throttle",
+  "version": "after",
+  "slot": "B1",
+  "exit": 0,
+  "seconds": 58,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/726t-after-B1-2026-12-09T22-46-21-006Z.json"
+  ]
+ },
+ {
+  "name": "server-after-B1",
+  "kind": "server",
+  "version": "after",
+  "slot": "B1",
+  "exit": 0,
+  "seconds": 184,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/scenes-726-after-B1-2026-12-09T22-47-18-860Z.json"
+  ]
+ },
+ {
+  "name": "client-after-B2",
+  "kind": "client",
+  "version": "after",
+  "slot": "B2",
+  "exit": 0,
+  "seconds": 172,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/client-726-after-B2-2026-12-09T22-50-23-264Z.json"
+  ]
+ },
+ {
+  "name": "throttle-after-B2",
+  "kind": "throttle",
+  "version": "after",
+  "slot": "B2",
+  "exit": 0,
+  "seconds": 58,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/726t-after-B2-2026-12-09T22-53-15-639Z.json"
+  ]
+ },
+ {
+  "name": "server-after-B2",
+  "kind": "server",
+  "version": "after",
+  "slot": "B2",
+  "exit": 0,
+  "seconds": 184,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/scenes-726-after-B2-2026-12-09T22-54-13-479Z.json"
+  ]
+ },
+ {
+  "name": "client-before-A2",
+  "kind": "client",
+  "version": "before",
+  "slot": "A2",
+  "exit": 0,
+  "seconds": 173,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/client-726-before-A2-2026-12-09T22-57-18-117Z.json"
+  ]
+ },
+ {
+  "name": "throttle-before-A2",
+  "kind": "throttle",
+  "version": "before",
+  "slot": "A2",
+  "exit": 0,
+  "seconds": 58,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/726t-before-A2-2026-12-09T23-00-10-627Z.json"
+  ]
+ },
+ {
+  "name": "server-before-A2",
+  "kind": "server",
+  "version": "before",
+  "slot": "A2",
+  "exit": 0,
+  "seconds": 184,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/scenes-726-before-A2-2026-12-09T23-01-08-476Z.json"
+  ]
+ },
+ {
+  "name": "serverlogs-abba",
+  "kind": "serverlogs",
+  "exit": 0,
+  "seconds": 372,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/server-726-2026-12-09T23-10-21-456Z.json"
+  ]
+ },
+ {
+  "name": "reg-scenes-after",
+  "kind": "regression",
+  "version": "after",
+  "exit": 0,
+  "seconds": 120,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/client-726reg-after-2026-12-09T23-10-24-808Z.json"
+  ]
+ },
+ {
+  "name": "life-before",
+  "kind": "lifecycle",
+  "version": "before",
+  "exit": 0,
+  "seconds": 44,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/726life-before-2026-12-09T23-12-24-603Z.json"
+  ]
+ },
+ {
+  "name": "life-after",
+  "kind": "lifecycle",
+  "version": "after",
+  "exit": 0,
+  "seconds": 44,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/726life-after-2026-12-09T23-13-08-791Z.json"
+  ]
+ },
+ {
+  "name": "outage-after",
+  "kind": "outage",
+  "version": "after",
+  "exit": 0,
+  "seconds": 159,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/client-726outage-after-2026-12-09T23-13-52-858Z.json"
+  ]
+ },
+ {
+  "name": "serveroff-before-A1",
+  "kind": "serveroff",
+  "version": "before",
+  "slot": "A1",
+  "exit": 0,
+  "seconds": 184,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/scenes-726off-before-A1-2026-12-09T23-17-14-726Z.json"
+  ]
+ },
+ {
+  "name": "serveroff-after-B1",
+  "kind": "serveroff",
+  "version": "after",
+  "slot": "B1",
+  "exit": 0,
+  "seconds": 184,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/scenes-726off-after-B1-2026-12-09T23-20-18-693Z.json"
+  ]
+ },
+ {
+  "name": "serveroff-after-B2",
+  "kind": "serveroff",
+  "version": "after",
+  "slot": "B2",
+  "exit": 0,
+  "seconds": 184,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/scenes-726off-after-B2-2026-12-09T23-23-22-526Z.json"
+  ]
+ },
+ {
+  "name": "serveroff-before-A2",
+  "kind": "serveroff",
+  "version": "before",
+  "slot": "A2",
+  "exit": 0,
+  "seconds": 184,
+  "saved": [
+   "docs/verification/7-2-6/results/raw/scenes-726off-before-A2-2026-12-09T23-26-26-748Z.json"
+  ]
+ }
+]

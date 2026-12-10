@@ -1,0 +1,563 @@
+{
+ "label": "726",
+ "startedAt": "2026-12-09T23:04:12.348Z",
+ "node": "v24.19.0",
+ "platform": "win32 x64",
+ "versions": [
+  {
+   "name": "before",
+   "src": ".qa-web\\v726\\before"
+  },
+  {
+   "name": "after",
+   "src": ".qa-web\\v726\\after"
+  }
+ ],
+ "order": "ABBA",
+ "runs": [
+  {
+   "version": "before",
+   "scene": "game6-active",
+   "desc": "6 players check/call after 300 ms",
+   "seconds": 40,
+   "env": {},
+   "type": "report",
+   "wallMs": 40007.525499999996,
+   "eventLoopUtilization": 0.01332778041654873,
+   "cpuUserMs": 578,
+   "cpuSystemMs": 31,
+   "cpuPercent": 1.5222136145360954,
+   "loopMeanMs": 15.479778267131243,
+   "loopP99Ms": 16.228351,
+   "loopMaxMs": 20.234239,
+   "rssMB": 99.295232,
+   "log": {
+    "lines": 599,
+    "bytes": 197551,
+    "byEvent": {
+     "ws_message_enqueued": {
+      "n": 153,
+      "bytes": 49241
+     },
+     "ws_request_started": {
+      "n": 153,
+      "bytes": 54407
+     },
+     "ws_auth_completed": {
+      "n": 153,
+      "bytes": 51041
+     },
+     "chip_audit": {
+      "n": 5,
+      "bytes": 1135
+     },
+     "ws_app_ping_received": {
+      "n": 48,
+      "bytes": 16122
+     },
+     "ws_app_pong_sent": {
+      "n": 48,
+      "bytes": 14496
+     },
+     "server_event_loop": {
+      "n": 3,
+      "bytes": 615
+     },
+     "ws_transport_ping": {
+      "n": 18,
+      "bytes": 5076
+     },
+     "ws_transport_pong": {
+      "n": 18,
+      "bytes": 5418
+     }
+    },
+    "byLevel": {
+     "info": 599
+    },
+    "byStream": {
+     "stdout": 599,
+     "stderr": 0
+    }
+   },
+   "stderrSample": [],
+   "acceptedActions": 105,
+   "completedHands": 5,
+   "reconnects": 0,
+   "perMinute": {
+    "lines": 898.5,
+    "bytes": 296326.5
+   },
+   "perAction": {
+    "lines": 5.704761904761905,
+    "bytes": 1881.4380952380952
+   },
+   "perHand": {
+    "lines": 119.8,
+    "bytes": 39510.2
+   }
+  },
+  {
+   "version": "after",
+   "scene": "game6-active",
+   "desc": "6 players check/call after 300 ms",
+   "seconds": 40,
+   "env": {},
+   "type": "report",
+   "wallMs": 40009.8855,
+   "eventLoopUtilization": 0.013105912004438182,
+   "cpuUserMs": 453,
+   "cpuSystemMs": 125,
+   "cpuPercent": 1.444642974546878,
+   "loopMeanMs": 15.501884328682172,
+   "loopP99Ms": 16.236543,
+   "loopMaxMs": 22.085631,
+   "rssMB": 98.451456,
+   "log": {
+    "lines": 8,
+    "bytes": 1750,
+    "byEvent": {
+     "chip_audit": {
+      "n": 5,
+      "bytes": 1135
+     },
+     "server_event_loop": {
+      "n": 3,
+      "bytes": 615
+     }
+    },
+    "byLevel": {
+     "info": 8
+    },
+    "byStream": {
+     "stdout": 8,
+     "stderr": 0
+    }
+   },
+   "stderrSample": [],
+   "acceptedActions": 104,
+   "completedHands": 5,
+   "reconnects": 0,
+   "perMinute": {
+    "lines": 12,
+    "bytes": 2625
+   },
+   "perAction": {
+    "lines": 0.07692307692307693,
+    "bytes": 16.826923076923077
+   },
+   "perHand": {
+    "lines": 1.6,
+    "bytes": 350
+   }
+  },
+  {
+   "version": "after",
+   "scene": "game6-active",
+   "desc": "6 players check/call after 300 ms",
+   "seconds": 40,
+   "env": {},
+   "type": "report",
+   "wallMs": 40007.1038,
+   "eventLoopUtilization": 0.012636323689872804,
+   "cpuUserMs": 688,
+   "cpuSystemMs": 140,
+   "cpuPercent": 2.0696324436261744,
+   "loopMeanMs": 15.530643336699029,
+   "loopP99Ms": 16.211967,
+   "loopMaxMs": 22.298623,
+   "rssMB": 98.680832,
+   "log": {
+    "lines": 8,
+    "bytes": 1750,
+    "byEvent": {
+     "chip_audit": {
+      "n": 5,
+      "bytes": 1135
+     },
+     "server_event_loop": {
+      "n": 3,
+      "bytes": 615
+     }
+    },
+    "byLevel": {
+     "info": 8
+    },
+    "byStream": {
+     "stdout": 8,
+     "stderr": 0
+    }
+   },
+   "stderrSample": [],
+   "acceptedActions": 104,
+   "completedHands": 5,
+   "reconnects": 0,
+   "perMinute": {
+    "lines": 12,
+    "bytes": 2625
+   },
+   "perAction": {
+    "lines": 0.07692307692307693,
+    "bytes": 16.826923076923077
+   },
+   "perHand": {
+    "lines": 1.6,
+    "bytes": 350
+   }
+  },
+  {
+   "version": "before",
+   "scene": "game6-active",
+   "desc": "6 players check/call after 300 ms",
+   "seconds": 40,
+   "env": {},
+   "type": "report",
+   "wallMs": 40001.298,
+   "eventLoopUtilization": 0.013810028442152348,
+   "cpuUserMs": 765,
+   "cpuSystemMs": 110,
+   "cpuPercent": 2.187429017928368,
+   "loopMeanMs": 15.504480483908491,
+   "loopP99Ms": 16.220159,
+   "loopMaxMs": 22.806527,
+   "rssMB": 98.668544,
+   "log": {
+    "lines": 591,
+    "bytes": 194881,
+    "byEvent": {
+     "ws_message_enqueued": {
+      "n": 151,
+      "bytes": 48597
+     },
+     "ws_request_started": {
+      "n": 151,
+      "bytes": 53691
+     },
+     "ws_auth_completed": {
+      "n": 151,
+      "bytes": 50369
+     },
+     "chip_audit": {
+      "n": 5,
+      "bytes": 1135
+     },
+     "ws_app_ping_received": {
+      "n": 47,
+      "bytes": 15786
+     },
+     "ws_app_pong_sent": {
+      "n": 47,
+      "bytes": 14194
+     },
+     "server_event_loop": {
+      "n": 3,
+      "bytes": 615
+     },
+     "ws_transport_ping": {
+      "n": 18,
+      "bytes": 5076
+     },
+     "ws_transport_pong": {
+      "n": 18,
+      "bytes": 5418
+     }
+    },
+    "byLevel": {
+     "info": 591
+    },
+    "byStream": {
+     "stdout": 591,
+     "stderr": 0
+    }
+   },
+   "stderrSample": [],
+   "acceptedActions": 104,
+   "completedHands": 5,
+   "reconnects": 0,
+   "perMinute": {
+    "lines": 886.5,
+    "bytes": 292321.5
+   },
+   "perAction": {
+    "lines": 5.6826923076923075,
+    "bytes": 1873.8557692307693
+   },
+   "perHand": {
+    "lines": 118.2,
+    "bytes": 38976.2
+   }
+  },
+  {
+   "version": "before",
+   "scene": "multiroom",
+   "desc": "5 rooms x 6 active players",
+   "seconds": 40,
+   "env": {},
+   "type": "report",
+   "wallMs": 40013.2543,
+   "eventLoopUtilization": 0.05238661965029378,
+   "cpuUserMs": 2125,
+   "cpuSystemMs": 297,
+   "cpuPercent": 6.052994294942914,
+   "loopMeanMs": 15.513657197827774,
+   "loopP99Ms": 16.523263,
+   "loopMaxMs": 21.561343,
+   "rssMB": 109.9776,
+   "log": {
+    "lines": 2980,
+    "bytes": 984309,
+    "byEvent": {
+     "ws_message_enqueued": {
+      "n": 764,
+      "bytes": 245889
+     },
+     "ws_request_started": {
+      "n": 764,
+      "bytes": 271689
+     },
+     "ws_auth_completed": {
+      "n": 764,
+      "bytes": 254881
+     },
+     "chip_audit": {
+      "n": 25,
+      "bytes": 5675
+     },
+     "ws_app_ping_received": {
+      "n": 240,
+      "bytes": 80610
+     },
+     "ws_app_pong_sent": {
+      "n": 240,
+      "bytes": 72480
+     },
+     "server_event_loop": {
+      "n": 3,
+      "bytes": 615
+     },
+     "ws_transport_ping": {
+      "n": 90,
+      "bytes": 25380
+     },
+     "ws_transport_pong": {
+      "n": 90,
+      "bytes": 27090
+     }
+    },
+    "byLevel": {
+     "info": 2980
+    },
+    "byStream": {
+     "stdout": 2980,
+     "stderr": 0
+    }
+   },
+   "stderrSample": [],
+   "acceptedActions": 524,
+   "completedHands": 25,
+   "reconnects": 0,
+   "perMinute": {
+    "lines": 4470,
+    "bytes": 1476463.5
+   },
+   "perAction": {
+    "lines": 5.687022900763359,
+    "bytes": 1878.4522900763359
+   },
+   "perHand": {
+    "lines": 119.2,
+    "bytes": 39372.36
+   }
+  },
+  {
+   "version": "after",
+   "scene": "multiroom",
+   "desc": "5 rooms x 6 active players",
+   "seconds": 40,
+   "env": {},
+   "type": "report",
+   "wallMs": 40009.978800000004,
+   "eventLoopUtilization": 0.04946973893465444,
+   "cpuUserMs": 2094,
+   "cpuSystemMs": 234,
+   "cpuPercent": 5.818548446718997,
+   "loopMeanMs": 15.505266649088794,
+   "loopP99Ms": 16.277503,
+   "loopMaxMs": 22.757375,
+   "rssMB": 109.248512,
+   "log": {
+    "lines": 28,
+    "bytes": 6290,
+    "byEvent": {
+     "chip_audit": {
+      "n": 25,
+      "bytes": 5675
+     },
+     "server_event_loop": {
+      "n": 3,
+      "bytes": 615
+     }
+    },
+    "byLevel": {
+     "info": 28
+    },
+    "byStream": {
+     "stdout": 28,
+     "stderr": 0
+    }
+   },
+   "stderrSample": [],
+   "acceptedActions": 523,
+   "completedHands": 25,
+   "reconnects": 0,
+   "perMinute": {
+    "lines": 42,
+    "bytes": 9435
+   },
+   "perAction": {
+    "lines": 0.05353728489483748,
+    "bytes": 12.026768642447419
+   },
+   "perHand": {
+    "lines": 1.12,
+    "bytes": 251.6
+   }
+  },
+  {
+   "version": "after",
+   "scene": "multiroom",
+   "desc": "5 rooms x 6 active players",
+   "seconds": 40,
+   "env": {},
+   "type": "report",
+   "wallMs": 40015.6745,
+   "eventLoopUtilization": 0.04963721008850927,
+   "cpuUserMs": 1922,
+   "cpuSystemMs": 281,
+   "cpuPercent": 5.505342662660853,
+   "loopMeanMs": 15.504276837209304,
+   "loopP99Ms": 17.465343,
+   "loopMaxMs": 22.822911,
+   "rssMB": 109.4656,
+   "log": {
+    "lines": 28,
+    "bytes": 6290,
+    "byEvent": {
+     "chip_audit": {
+      "n": 25,
+      "bytes": 5675
+     },
+     "server_event_loop": {
+      "n": 3,
+      "bytes": 615
+     }
+    },
+    "byLevel": {
+     "info": 28
+    },
+    "byStream": {
+     "stdout": 28,
+     "stderr": 0
+    }
+   },
+   "stderrSample": [],
+   "acceptedActions": 525,
+   "completedHands": 25,
+   "reconnects": 0,
+   "perMinute": {
+    "lines": 42,
+    "bytes": 9435
+   },
+   "perAction": {
+    "lines": 0.05333333333333334,
+    "bytes": 11.980952380952381
+   },
+   "perHand": {
+    "lines": 1.12,
+    "bytes": 251.6
+   }
+  },
+  {
+   "version": "before",
+   "scene": "multiroom",
+   "desc": "5 rooms x 6 active players",
+   "seconds": 40,
+   "env": {},
+   "type": "report",
+   "wallMs": 40007.5259,
+   "eventLoopUtilization": 0.049651952484003184,
+   "cpuUserMs": 1937,
+   "cpuSystemMs": 156,
+   "cpuPercent": 5.231515703399195,
+   "loopMeanMs": 15.48320983662408,
+   "loopP99Ms": 16.482303,
+   "loopMaxMs": 21.856255,
+   "rssMB": 110.854144,
+   "log": {
+    "lines": 2980,
+    "bytes": 984312,
+    "byEvent": {
+     "ws_message_enqueued": {
+      "n": 764,
+      "bytes": 245890
+     },
+     "ws_request_started": {
+      "n": 764,
+      "bytes": 271690
+     },
+     "ws_auth_completed": {
+      "n": 764,
+      "bytes": 254882
+     },
+     "chip_audit": {
+      "n": 25,
+      "bytes": 5675
+     },
+     "ws_app_ping_received": {
+      "n": 240,
+      "bytes": 80610
+     },
+     "ws_app_pong_sent": {
+      "n": 240,
+      "bytes": 72480
+     },
+     "server_event_loop": {
+      "n": 3,
+      "bytes": 615
+     },
+     "ws_transport_ping": {
+      "n": 90,
+      "bytes": 25380
+     },
+     "ws_transport_pong": {
+      "n": 90,
+      "bytes": 27090
+     }
+    },
+    "byLevel": {
+     "info": 2980
+    },
+    "byStream": {
+     "stdout": 2980,
+     "stderr": 0
+    }
+   },
+   "stderrSample": [],
+   "acceptedActions": 524,
+   "completedHands": 25,
+   "reconnects": 0,
+   "perMinute": {
+    "lines": 4470,
+    "bytes": 1476468
+   },
+   "perAction": {
+    "lines": 5.687022900763359,
+    "bytes": 1878.4580152671756
+   },
+   "perHand": {
+    "lines": 119.2,
+    "bytes": 39372.48
+   }
+  }
+ ]
+}

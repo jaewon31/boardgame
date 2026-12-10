@@ -1,0 +1,9 @@
+game6-active   before  lines/min=899 KB/min=289.4 cpu=1.52% elu=1.33% loop mean/p99/max=15.5/16.2/20.2ms actions=105 hands=5 lines/action=5.70
+game6-active   after   lines/min=12 KB/min=2.6 cpu=1.44% elu=1.31% loop mean/p99/max=15.5/16.2/22.1ms actions=104 hands=5 lines/action=0.08
+game6-active   after   lines/min=12 KB/min=2.6 cpu=2.07% elu=1.26% loop mean/p99/max=15.5/16.2/22.3ms actions=104 hands=5 lines/action=0.08
+game6-active   before  lines/min=887 KB/min=285.5 cpu=2.19% elu=1.38% loop mean/p99/max=15.5/16.2/22.8ms actions=104 hands=5 lines/action=5.68
+multiroom      before  lines/min=4470 KB/min=1441.9 cpu=6.05% elu=5.24% loop mean/p99/max=15.5/16.5/21.6ms actions=524 hands=25 lines/action=5.69
+multiroom      after   lines/min=42 KB/min=9.2 cpu=5.82% elu=4.95% loop mean/p99/max=15.5/16.3/22.8ms actions=523 hands=25 lines/action=0.05
+multiroom      after   lines/min=42 KB/min=9.2 cpu=5.51% elu=4.96% loop mean/p99/max=15.5/17.5/22.8ms actions=525 hands=25 lines/action=0.05
+multiroom      before  lines/min=4470 KB/min=1441.9 cpu=5.23% elu=4.97% loop mean/p99/max=15.5/16.5/21.9ms actions=524 hands=25 lines/action=5.69
+saved .qa-web\logs-723\server-726-2026-12-09T23-10-21-456Z.json

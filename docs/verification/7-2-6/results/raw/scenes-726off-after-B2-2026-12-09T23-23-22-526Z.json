@@ -1,0 +1,300 @@
+{
+ "kind": "scenes",
+ "label": "726off-after-B2",
+ "startedAt": "2026-12-09T23:23:22.527Z",
+ "env": {
+  "node": "v24.19.0",
+  "platform": "win32 x64",
+  "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+  "cpus": 24,
+  "memGB": 34
+ },
+ "options": {
+  "seconds": 40,
+  "warmHands": 10,
+  "warmCapSec": 90,
+  "delay": 300,
+  "warmDelay": 120,
+  "mode": "off"
+ },
+ "runs": [
+  {
+   "scene": "s1x6",
+   "desc": "1 room x 6 players",
+   "durable": true,
+   "mode": "off",
+   "seconds": 40,
+   "timing": {
+    "turnMs": 20000,
+    "nextHandMs": 1500,
+    "runoutMs": 1500
+   },
+   "tick": null,
+   "legacy": false,
+   "rooms": 1,
+   "members": 6,
+   "connections": 6,
+   "warmedHands": [
+    10
+   ],
+   "progress": {
+    "actsSentByBots": 109,
+    "rejectedByServer": 0,
+    "completedHandsSeen": 4,
+    "handsPerRoom": [
+     4
+    ],
+    "acceptedActsServer": null,
+    "actsPerSec": null,
+    "reconnects": 0
+   },
+   "clientLatencyMs": {
+    "n": 110,
+    "mean": 6.392,
+    "p50": 6.45,
+    "p95": 7.966,
+    "p99": 10.358,
+    "max": 13.096,
+    "sum": 703.16
+   },
+   "clientLatencyProbeRoom0": {
+    "n": 110,
+    "mean": 6.392,
+    "p50": 6.45,
+    "p95": 7.966,
+    "p99": 10.358,
+    "max": 13.096,
+    "sum": 703.16
+   },
+   "clientLatencyByRoom": [
+    {
+     "n": 110,
+     "mean": 6.392,
+     "p50": 6.45,
+     "p95": 7.966,
+     "p99": 10.358,
+     "max": 13.096,
+     "sum": 703.16
+    }
+   ],
+   "clientRecv": {
+    "player": {
+     "avgRoomMsgBytes": 5450.977,
+     "maxRoomMsgBytes": 6306,
+     "roomMsgs": 2280
+    },
+    "spectator": {
+     "avgRoomMsgBytes": null,
+     "maxRoomMsgBytes": 0,
+     "roomMsgs": 0
+    }
+   },
+   "clientErrors": {},
+   "parentLoopDelayMs": {
+    "p99": 16.45,
+    "max": 21.873
+   },
+   "files": {
+    "before": {
+     "state.sqlite": 212992,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 49152
+    },
+    "after": {
+     "state.sqlite": 212992,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 49152
+    },
+    "max": {
+     "state.sqlite": 212992,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 49152
+    }
+   },
+   "childStdoutLines": 43,
+   "childStderr": [],
+   "server": {
+    "wallMs": 40004.321,
+    "cpuPercent": 1.017,
+    "cpuUserMs": 344,
+    "cpuSystemMs": 63,
+    "eventLoopUtilization": 0.019,
+    "loopDelayMs": {
+     "mean": 15.464,
+     "p50": 15.376,
+     "p95": 16.097,
+     "p99": 16.245,
+     "max": 22.79
+    },
+    "rssMB": 102.912,
+    "heapUsedMB": 22.348,
+    "rssMaxMB": 104.264,
+    "heapMaxMB": 23.822,
+    "fatal": 0,
+    "instrumentation": "off"
+   },
+   "sample": 1
+  },
+  {
+   "scene": "s5x6",
+   "desc": "5 rooms x 6 players",
+   "durable": true,
+   "mode": "off",
+   "seconds": 40,
+   "timing": {
+    "turnMs": 20000,
+    "nextHandMs": 1500,
+    "runoutMs": 1500
+   },
+   "tick": null,
+   "legacy": false,
+   "rooms": 5,
+   "members": 30,
+   "connections": 30,
+   "warmedHands": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "progress": {
+    "actsSentByBots": 542,
+    "rejectedByServer": 0,
+    "completedHandsSeen": 20,
+    "handsPerRoom": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "acceptedActsServer": null,
+    "actsPerSec": null,
+    "reconnects": 0
+   },
+   "clientLatencyMs": {
+    "n": 542,
+    "mean": 8.862,
+    "p50": 8.174,
+    "p95": 16.412,
+    "p99": 20.111,
+    "max": 22.652,
+    "sum": 4802.966
+   },
+   "clientLatencyProbeRoom0": {
+    "n": 109,
+    "mean": 10.511,
+    "p50": 9.307,
+    "p95": 19.278,
+    "p99": 22.59,
+    "max": 22.652,
+    "sum": 1145.702
+   },
+   "clientLatencyByRoom": [
+    {
+     "n": 109,
+     "mean": 10.511,
+     "p50": 9.307,
+     "p95": 19.278,
+     "p99": 22.59,
+     "max": 22.652,
+     "sum": 1145.702
+    },
+    {
+     "n": 109,
+     "mean": 9.067,
+     "p50": 7.887,
+     "p95": 15.456,
+     "p99": 19.332,
+     "max": 20.111,
+     "sum": 988.258
+    },
+    {
+     "n": 108,
+     "mean": 8.246,
+     "p50": 8.059,
+     "p95": 12.259,
+     "p99": 15.713,
+     "max": 16.4,
+     "sum": 890.543
+    },
+    {
+     "n": 108,
+     "mean": 8.357,
+     "p50": 5.921,
+     "p95": 16.152,
+     "p99": 20.352,
+     "max": 21.481,
+     "sum": 902.506
+    },
+    {
+     "n": 108,
+     "mean": 8.111,
+     "p50": 8.006,
+     "p95": 12.778,
+     "p99": 14.598,
+     "max": 14.683,
+     "sum": 875.958
+    }
+   ],
+   "clientRecv": {
+    "player": {
+     "avgRoomMsgBytes": 5452.834,
+     "maxRoomMsgBytes": 6333,
+     "roomMsgs": 11430
+    },
+    "spectator": {
+     "avgRoomMsgBytes": null,
+     "maxRoomMsgBytes": 0,
+     "roomMsgs": 0
+    }
+   },
+   "clientErrors": {},
+   "parentLoopDelayMs": {
+    "p99": 21.447,
+    "max": 25.002
+   },
+   "files": {
+    "before": {
+     "state.sqlite": 1048576,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 110592
+    },
+    "after": {
+     "state.sqlite": 1048576,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 143360
+    },
+    "max": {
+     "state.sqlite": 1048576,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 143360
+    }
+   },
+   "childStdoutLines": 196,
+   "childStderr": [],
+   "server": {
+    "wallMs": 39999.539,
+    "cpuPercent": 7.46,
+    "cpuUserMs": 2281,
+    "cpuSystemMs": 703,
+    "eventLoopUtilization": 0.096,
+    "loopDelayMs": {
+     "mean": 15.495,
+     "p50": 15.426,
+     "p95": 18.481,
+     "p99": 22.184,
+     "max": 26.067
+    },
+    "rssMB": 156.115,
+    "heapUsedMB": 52.35,
+    "rssMaxMB": 145.236,
+    "heapMaxMB": 46.33,
+    "fatal": 0,
+    "instrumentation": "off"
+   },
+   "sample": 1
+  }
+ ]
+}

@@ -2,7 +2,11 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-10) · 7-2-5 마감: 사용자 A안 승인 · FT-TEST-016 VERIFIED · 제품 코드 무변경 · 커밋 `docs: complete settlement performance assessment`(feature/seat-management push, 배포 없음)** 상태 복제·정산 저장 구조 유지, 최적화 미적용. 재평가 조건 FT-TEST-018(7-4), 메시지 상한 관찰은 7-3 R71-06 검토 자료. 9절 첫 기록과 [검증 자료](../verification/7-2-5/README.md) 13절을 먼저 본다. **7-2-6은 사용자 승인 전 미착수.**
+**최신 인계 (2026-12-10) · 7-2-6·7-2 전체 마감: 사용자 CONDITIONAL PASS 승인 · FT-TEST-019 VERIFIED · 제품 코드 무변경 · 커밋 `docs: complete cumulative performance verification`(feature/seat-management push, 배포 없음)** 잔존 조건과 7-3·7-4·7-5·8단계 인계는 [체크리스트](../DEVELOPMENT_CHECKLIST.md) FT-TEST-019 절·9절과 [검증 자료](../verification/7-2-6/README.md) 9·14절. 9절 첫 기록을 먼저 본다. **7-3은 사용자 별도 승인 전 미착수.**
+
+**이전 인계 (2026-12-10) · 7-2-6 검증 완료(FT-TEST-019 IMPLEMENTED → 같은 날 사용자 승인으로 VERIFIED)** [검증 자료](../verification/7-2-6/README.md).
+
+**이전 인계 (2026-12-10) · 7-2-5 마감: 사용자 A안 승인 · FT-TEST-016 VERIFIED · 제품 코드 무변경 · 커밋 `docs: complete settlement performance assessment`(feature/seat-management push, 배포 없음)** 상태 복제·정산 저장 구조 유지, 최적화 미적용. 재평가 조건 FT-TEST-018(7-4), 메시지 상한 관찰은 7-3 R71-06 검토 자료. 9절 첫 기록과 [검증 자료](../verification/7-2-5/README.md) 13절을 먼저 본다. **7-2-6은 사용자 승인 전 미착수.**
 
 **이전 인계 (2026-12-09) · 7-2-4 마감: 사용자 A안 승인 · FT-TEST-017 VERIFIED · 제품 코드 무변경 · 커밋 `docs: complete checkpoint and broadcast performance assessment`(feature/seat-management push, 배포 없음)** checkpoint·브로드캐스트 구조 유지, 최적화 보류(R71-08 해결 아님). 재평가 조건 FT-TEST-018(7-4), 구버전 복기 payload FT-TEST-014(7-5). 9절 첫 기록과 [검증 자료](../verification/7-2-4/README.md). **7-2-5는 사용자 승인 전 미착수.**
 
@@ -54,7 +58,7 @@
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | **7-2-5 완료(A안, FT-TEST-016 VERIFIED). 7-2-6 사용자 승인 대기·미착수.** 7-3에서 R71-06 메시지 상한 검토 시 7-2-5 13절 관찰 자료 참고. |
+| 다음 단계 | **7-2-6 검증 완료(FT-TEST-019, 제품 무변경·미커밋) → 사용자 최종 승인 대기(판정 제안 CONDITIONAL PASS). 7-3 미착수.** |
 
 ## 2. 기술 스택·구조·실행
 
@@ -136,6 +140,22 @@
 - 승인 대기:
 ```
 
+### 2026-12-10 KST · Claude Code · 마감(7-2-6 FT-TEST-019 사용자 CONDITIONAL PASS 승인 · 7-2 전체 완료)
+- 브랜치/HEAD/dirty: feature/seat-management · 커밋 `docs: complete cumulative performance verification`(부모 c17f5e9) · 미추적 `.agents/`·007 SQL(보존, staging 제외) · `.qa-web/v726/` 측정 사본(git 제외, junction 포함 — 지울 때는 junction부터 unlink)
+- 한 일: FT-TEST-019 VERIFIED(FT-TEST-016·017 마감 선례: 조사·검증 자료 + 사용자 판정, Codex 독립 재검증 없음), 7-2 전체 완료 기록, 승인된 잔존 조건·후속 인계(7-3·7-4·7-5·8단계) 기록, 서버 CPU 차이를 FT-TEST-018에 연결, decisions·README 14절 기록
+- 실행한 테스트와 결과: 제품 파일 334개 sha256 무변경, `git diff --check`, 신규 스크립트 4개 `node --check` 통과. 전체 성능 측정·로컬 회귀 재실행 안 함(지시)
+- 미실행·실패·미검증: 실기기·PWA·운영 Railway·실제 인증·DNS/TLS·soak, 서버 CPU 차이(7-4), CPU×4 응답 p95, 계측 오버헤드 분리
+- 검수 요청 사항: 없음
+- 승인 대기: 7-3 착수
+
+### 2026-12-10 KST · Claude Code · 검증(7-2-6 FT-TEST-019 누적 성능·최종 회귀, 측정 전용)
+- 브랜치/HEAD/dirty: feature/seat-management · c17f5e9 · 미추적 `.agents/`·007 SQL(보존) + 신규 `docs/verification/7-2-6/`, 문서 갱신(체크리스트·PROJECT_STATUS·HANDOFF·testing). 측정 사본 `.qa-web/v726/`(git 제외, junction 포함 — 지울 때는 `prepare-versions.cjs`처럼 junction부터 unlink)
+- 한 일: Before `1ea3831`/After `c17f5e9` 격리 사본·shared 해석 확인(`prepare-versions.cjs`·`verify-resolution.cjs`), 기존 측정 도구 ABBA 실행(`run-726.cjs`), 서버 CPU 차이 대조(계측 끔), 표 생성(`summarize-726.cjs`), README(판정 제안 CONDITIONAL PASS). 제품 코드 무변경(334파일 sha256 동일)
+- 실행한 테스트와 결과: 측정 21단계 exit 0, 상호 회귀 신규 결함 0, `git diff --check`·신규 스크립트 `node --check` 통과. CI `c17f5e9`(서버 561·모바일 225·export·release) 재사용, 전체 회귀·엔진·fault-injection 재실행 안 함(지시)
+- 미실행·실패·미검증: 실기기·운영 환경·배터리·soak, 서버 CPU 작은 차이(계측 켬 +8~17%, 끔 겹침 → 7-4)
+- 검수 요청 사항: 사본 격리 방식(README 1절), CPU 해석(5절), 판정(12절)
+- 승인 대기: 7-2-6 최종 판정, 커밋 (→ 같은 날 승인, 위 기록)
+
 ### 2026-12-10 KST · Claude Code · 마감(7-2-5 FT-TEST-016 사용자 A안 승인)
 - 브랜치/HEAD/dirty: feature/seat-management · 커밋 `docs: complete settlement performance assessment`(부모 6f0adbc) · 미추적 `.agents/`·007 SQL(보존, staging 제외)
 - 한 일: FT-TEST-016 VERIFIED(조사 완료·사용자 승인·제품 무변경), 최종 정책·적용하지 않을 최적화·재평가 조건 기록(decisions·체크리스트·README 13절), 대기 산출 방식·한계 명시(README 7절), 메시지 상한 관찰을 7-3 R71-06 검토 자료로 기록(저장소에 R71-06 전용 항목 없음 → 새 결함 항목 미생성)
@@ -143,19 +163,3 @@
 - 미실행·실패·미검증: 실제 Railway 볼륨 commit, 실제 인증 RPC·네트워크, 폴드 정산, 실패·복구 경로 비용, 5방 초과 정산 집중, soak, 계측 오버헤드 분리
 - 검수 요청 사항: 없음
 - 승인 대기: 7-2-6 착수
-
-### 2026-12-10 KST · Claude Code · 조사(7-2-5 FT-TEST-016 상태 복제·정산 저장 비용, 측정 전용)
-- 브랜치/HEAD/dirty: feature/seat-management · 6f0adbc · 미추적 `.agents/`·007 SQL(보존) + 신규 `docs/verification/7-2-5/`, 문서 갱신(체크리스트·PROJECT_STATUS·HANDOFF·testing)
-- 한 일: 정산 호출 경로·두 DB 순서·멱등 경계 정리(`settlement-path.md`), 측정 도구 `docs/verification/7-2-5/scripts/measure-settlement.cjs`(작업 1건 배타 구간 분해, 실제 SQLite·WebSocket, 운영 연결·메시지 상한 유지)·`summarize-725.cjs`, 5장면 × 2표본(정산 320건), BigInt 마이크로벤치마크, 후보 7개 비교. 7-2-4 측정은 재사용(재실행 안 함). 제품 코드 무변경(추적 334파일 sha256 동일)
-- 실행한 테스트와 결과: 장면 14회(유효 10회 단언 PASS, 첫 all-in 4회는 방장 승인 메시지 상한 초과로 무효·보존·재측정), `git diff --check`, 스크립트 `node --check` 통과. 제품 무변경이라 서버·모바일·엔진·fault-injection 회귀 재실행 안 함(지시)
-- 미실행·실패·미검증: 운영/테스트 볼륨 commit(FT-TEST-018), 폴드 정산, 실패 경로 비용, 5방 초과 동시 정산, soak
-- 검수 요청 사항: 구간 귀속 규칙(README 2절·SUMMARY B 정의), FT-BUG-027 추가분 구분(전적 tx는 2026-10-21 기존 처리)
-- 승인 대기: 최적화 여부 결정(권고 A), 커밋
-
-### 2026-12-09 KST · Claude Code · 마감(7-2-4 FT-TEST-017 사용자 A안 승인)
-- 브랜치/HEAD/dirty: feature/seat-management · 부모 d167a7f → 커밋 `docs: complete checkpoint and broadcast performance assessment` · 미추적 `.agents/`·007 SQL(보존, 스테이징 제외)
-- 한 일: FT-TEST-017 VERIFIED(조사 + 사용자 결정, 제품 무변경), FT-TEST-018(7-4 재평가 조건) 등록, FT-TEST-014에 구버전 복기 payload 연결, decisions·README·PROJECT_STATUS·testing 마감 기록. 유지 구조·미적용 최적화 목록은 decisions 2026-12-09 7-2-4 항목
-- 실행한 테스트와 결과: 제품 추적 334파일 sha256 전후 동일, `git diff --check`, 측정 스크립트 2개 `node --check` 통과. 전체 회귀·부하 측정 재실행 안 함(지시). CI 결과는 커밋 후 확인, 기록용 추가 커밋 없음
-- 미실행·실패·미검증: 운영/테스트 Railway 볼륨 fsync(FT-TEST-018), 인증 RPC, 실제 네트워크, soak, 20방 이상, Codex 독립 검증 없음
-- 검수 요청 사항: 없음(사용자 승인 마감)
-- 승인 대기: 7-2-5 착수

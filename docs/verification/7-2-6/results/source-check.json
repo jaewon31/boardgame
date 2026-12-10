@@ -1,0 +1,163 @@
+{
+ "note": "7-2-6 source isolation check (prepare-versions.cjs + verify-resolution.cjs). Paths relative to the repository root; .qa-web/v726/* copies are not committed.",
+ "harness": "c17f5e95969f0428ad160ac2a43ce1fe4d153ca1",
+ "versions": {
+  "before": {
+   "rev": "1ea3831",
+   "sha": "1ea38314d6b446319a3be9423e9f26fe30a5c0cb",
+   "productFilesChecked": 362,
+   "blobMismatch": [
+    "apps/mobile/assets/brand/OFL.txt"
+   ],
+   "harnessAdded": [
+    "apps/mobile/test/browser/perf-app-fixture.jsx",
+    "docs/verification/7-2-4/scripts/measure-persist-broadcast.cjs"
+   ],
+   "sharedResolvesTo": ".qa-web/v726/before/packages/shared",
+   "sharedSourceBlobs": {
+    "packages/shared/src/capacity.ts": "03e4154b464cd782adecb6f03f7f658ecf1dd3dd",
+    "packages/shared/src/chipTotals.ts": "e0f3602ffed29768b67f81abdafa211985d6528a",
+    "packages/shared/src/connectionDiagnostics.ts": "7682ef3d04d8db41a90fa541cddf81c059d3eb25",
+    "packages/shared/src/handEvaluation.ts": "28c170471337f9abc947a7a87f9f023897f75488",
+    "packages/shared/src/holdem.ts": "43745be405f25b0d0663d428763701e7704eca1a",
+    "packages/shared/src/index.ts": "b721973e0b2adb8104e14f45e187686458d6bdeb",
+    "packages/shared/src/settings.ts": "418e1df476055a63d9c34fe7657377e074d95d81"
+   },
+   "client": {
+    "inputs": 514,
+    "productFromCopy": 134,
+    "productLeaks": [],
+    "sharedFiles": [
+     ".qa-web/v726/before/packages/shared/src/handEvaluation.ts",
+     ".qa-web/v726/before/packages/shared/src/capacity.ts",
+     ".qa-web/v726/before/packages/shared/src/chipTotals.ts",
+     ".qa-web/v726/before/packages/shared/src/settings.ts",
+     ".qa-web/v726/before/packages/shared/src/connectionDiagnostics.ts",
+     ".qa-web/v726/before/packages/shared/src/index.ts"
+    ],
+    "dependencyPackages": [
+     "node_modules/@babel/runtime",
+     "node_modules/css-in-js-utils",
+     "node_modules/expo",
+     "node_modules/expo-asset",
+     "node_modules/expo-audio",
+     "node_modules/expo-crypto",
+     "node_modules/expo-modules-core",
+     "node_modules/expo-status-bar",
+     "node_modules/fbjs",
+     "node_modules/hyphenate-style-name",
+     "node_modules/inline-style-prefixer",
+     "node_modules/invariant",
+     "node_modules/nullthrows",
+     "node_modules/postcss-value-parser",
+     "node_modules/react",
+     "node_modules/react-dom",
+     "node_modules/react-native-safe-area-context",
+     "node_modules/react-native-svg",
+     "node_modules/react-native-web",
+     "node_modules/scheduler",
+     "node_modules/styleq"
+    ]
+   },
+   "server": {
+    "inputs": 38,
+    "productFromCopy": 24,
+    "productLeaks": [],
+    "sharedFiles": [
+     ".qa-web/v726/before/packages/shared/src/index.ts",
+     ".qa-web/v726/before/packages/shared/src/handEvaluation.ts",
+     ".qa-web/v726/before/packages/shared/src/capacity.ts",
+     ".qa-web/v726/before/packages/shared/src/chipTotals.ts",
+     ".qa-web/v726/before/packages/shared/src/settings.ts",
+     ".qa-web/v726/before/packages/shared/src/connectionDiagnostics.ts"
+    ],
+    "dependencyPackages": [
+     "apps/server/node_modules/ws"
+    ]
+   }
+  },
+  "after": {
+   "rev": "c17f5e9",
+   "sha": "c17f5e95969f0428ad160ac2a43ce1fe4d153ca1",
+   "productFilesChecked": 370,
+   "blobMismatch": [
+    "apps/mobile/assets/brand/OFL.txt"
+   ],
+   "harnessAdded": [
+    "docs/verification/7-2-4/scripts/measure-persist-broadcast.cjs"
+   ],
+   "sharedResolvesTo": ".qa-web/v726/after/packages/shared",
+   "sharedSourceBlobs": {
+    "packages/shared/src/capacity.ts": "03e4154b464cd782adecb6f03f7f658ecf1dd3dd",
+    "packages/shared/src/chipTotals.ts": "e0f3602ffed29768b67f81abdafa211985d6528a",
+    "packages/shared/src/connectionDiagnostics.ts": "72eaa5942ad33c80a502c9199acff72ff74ea2e8",
+    "packages/shared/src/handEvaluation.ts": "28c170471337f9abc947a7a87f9f023897f75488",
+    "packages/shared/src/holdem.ts": "43745be405f25b0d0663d428763701e7704eca1a",
+    "packages/shared/src/index.ts": "f574c018d2995fa6dadc840f3f87cf7ab93da713",
+    "packages/shared/src/settings.ts": "418e1df476055a63d9c34fe7657377e074d95d81"
+   },
+   "client": {
+    "inputs": 517,
+    "productFromCopy": 137,
+    "productLeaks": [],
+    "sharedFiles": [
+     ".qa-web/v726/after/packages/shared/src/handEvaluation.ts",
+     ".qa-web/v726/after/packages/shared/src/capacity.ts",
+     ".qa-web/v726/after/packages/shared/src/chipTotals.ts",
+     ".qa-web/v726/after/packages/shared/src/settings.ts",
+     ".qa-web/v726/after/packages/shared/src/connectionDiagnostics.ts",
+     ".qa-web/v726/after/packages/shared/src/index.ts"
+    ],
+    "dependencyPackages": [
+     "node_modules/@babel/runtime",
+     "node_modules/css-in-js-utils",
+     "node_modules/expo",
+     "node_modules/expo-asset",
+     "node_modules/expo-audio",
+     "node_modules/expo-crypto",
+     "node_modules/expo-modules-core",
+     "node_modules/expo-status-bar",
+     "node_modules/fbjs",
+     "node_modules/hyphenate-style-name",
+     "node_modules/inline-style-prefixer",
+     "node_modules/invariant",
+     "node_modules/nullthrows",
+     "node_modules/postcss-value-parser",
+     "node_modules/react",
+     "node_modules/react-dom",
+     "node_modules/react-native-safe-area-context",
+     "node_modules/react-native-svg",
+     "node_modules/react-native-web",
+     "node_modules/scheduler",
+     "node_modules/styleq"
+    ]
+   },
+   "server": {
+    "inputs": 38,
+    "productFromCopy": 24,
+    "productLeaks": [],
+    "sharedFiles": [
+     ".qa-web/v726/after/packages/shared/src/index.ts",
+     ".qa-web/v726/after/packages/shared/src/handEvaluation.ts",
+     ".qa-web/v726/after/packages/shared/src/capacity.ts",
+     ".qa-web/v726/after/packages/shared/src/chipTotals.ts",
+     ".qa-web/v726/after/packages/shared/src/settings.ts",
+     ".qa-web/v726/after/packages/shared/src/connectionDiagnostics.ts"
+    ],
+    "dependencyPackages": [
+     "apps/server/node_modules/ws"
+    ]
+   }
+  }
+ },
+ "dependencyDiff": {
+  "client": {
+   "onlyIn_before": [],
+   "onlyIn_after": []
+  },
+  "server": {
+   "onlyIn_before": [],
+   "onlyIn_after": []
+  }
+ }
+}

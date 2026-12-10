@@ -1,0 +1,872 @@
+{
+ "kind": "scenes",
+ "label": "726-before-A1",
+ "startedAt": "2026-12-09T22:40:24.364Z",
+ "env": {
+  "node": "v24.19.0",
+  "platform": "win32 x64",
+  "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+  "cpus": 24,
+  "memGB": 34
+ },
+ "options": {
+  "seconds": 40,
+  "warmHands": 10,
+  "warmCapSec": 90,
+  "delay": 300,
+  "warmDelay": 120,
+  "mode": "timing"
+ },
+ "runs": [
+  {
+   "scene": "s1x6",
+   "desc": "1 room x 6 players",
+   "durable": true,
+   "mode": "timing",
+   "seconds": 40,
+   "timing": {
+    "turnMs": 20000,
+    "nextHandMs": 1500,
+    "runoutMs": 1500
+   },
+   "tick": null,
+   "legacy": false,
+   "rooms": 1,
+   "members": 6,
+   "connections": 6,
+   "warmedHands": [
+    10
+   ],
+   "progress": {
+    "actsSentByBots": 109,
+    "rejectedByServer": 0,
+    "completedHandsSeen": 4,
+    "handsPerRoom": [
+     4
+    ],
+    "acceptedActsServer": 109,
+    "actsPerSec": 2.725,
+    "reconnects": 0
+   },
+   "clientLatencyMs": {
+    "n": 109,
+    "mean": 6.367,
+    "p50": 6.321,
+    "p95": 8.22,
+    "p99": 13.06,
+    "max": 17.857,
+    "sum": 693.961
+   },
+   "clientLatencyProbeRoom0": {
+    "n": 109,
+    "mean": 6.367,
+    "p50": 6.321,
+    "p95": 8.22,
+    "p99": 13.06,
+    "max": 17.857,
+    "sum": 693.961
+   },
+   "clientLatencyByRoom": [
+    {
+     "n": 109,
+     "mean": 6.367,
+     "p50": 6.321,
+     "p95": 8.22,
+     "p99": 13.06,
+     "max": 17.857,
+     "sum": 693.961
+    }
+   ],
+   "clientRecv": {
+    "player": {
+     "avgRoomMsgBytes": 5450.716,
+     "maxRoomMsgBytes": 6301,
+     "roomMsgs": 2280
+    },
+    "spectator": {
+     "avgRoomMsgBytes": null,
+     "maxRoomMsgBytes": 0,
+     "roomMsgs": 0
+    }
+   },
+   "clientErrors": {},
+   "parentLoopDelayMs": {
+    "p99": 16.417,
+    "max": 21.381
+   },
+   "files": {
+    "before": {
+     "state.sqlite": 212992,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 49152
+    },
+    "after": {
+     "state.sqlite": 212992,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 49152
+    },
+    "max": {
+     "state.sqlite": 212992,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 49152
+    }
+   },
+   "childStdoutLines": 1729,
+   "childStderr": [],
+   "server": {
+    "wallMs": 40010.49,
+    "cpuPercent": 1.172,
+    "cpuUserMs": 297,
+    "cpuSystemMs": 172,
+    "eventLoopUtilization": 0.02,
+    "loopDelayMs": {
+     "mean": 15.514,
+     "p50": 15.483,
+     "p95": 16.105,
+     "p99": 16.302,
+     "max": 24.707
+    },
+    "rssMB": 100.2,
+    "heapUsedMB": 17.492,
+    "rssMaxMB": 105.153,
+    "heapMaxMB": 24.246,
+    "fatal": 0,
+    "checkpoint": {
+     "saves": 117,
+     "savesPerMin": 175.454,
+     "saveFail": 0,
+     "tags": {
+      "plain": 109,
+      "settled_hand": 4,
+      "settlement_commit": 4
+     },
+     "buildMs": {
+      "n": 117,
+      "mean": 0.079,
+      "p50": 0.076,
+      "p95": 0.133,
+      "p99": 0.353,
+      "max": 0.363,
+      "sum": 9.282
+     },
+     "stringifyMs": {
+      "n": 117,
+      "mean": 0.539,
+      "p50": 0.468,
+      "p95": 1.181,
+      "p99": 1.472,
+      "max": 2.797,
+      "sum": 63.037
+     },
+     "sqliteMs": {
+      "n": 117,
+      "mean": 3.189,
+      "p50": 3.195,
+      "p95": 4.223,
+      "p99": 4.589,
+      "max": 9.067,
+      "sum": 373.118
+     },
+     "totalMs": {
+      "n": 117,
+      "mean": 3.807,
+      "p50": 3.806,
+      "p95": 5.181,
+      "p99": 6.583,
+      "max": 9.562,
+      "sum": 445.437
+     },
+     "bytes": {
+      "n": 117,
+      "mean": 99377.085,
+      "p50": 99326,
+      "p95": 102203,
+      "p99": 102325,
+      "max": 102331,
+      "sum": 11627119
+     },
+     "bytesPerMin": 17436105.838,
+     "busyMsPerSec": 11.133,
+     "handCheckpointClones": {
+      "inSave": 117,
+      "inSaveMs": 8.037,
+      "inGameState": 113,
+      "inGameStateMs": 15.536
+     },
+     "loads": 0,
+     "loadMs": {
+      "n": 0
+     }
+    },
+    "stats": {
+     "tx": 4,
+     "ms": {
+      "n": 4,
+      "mean": 2.214,
+      "p50": 2.209,
+      "p95": 2.429,
+      "p99": 2.429,
+      "max": 2.429,
+      "sum": 8.856
+     }
+    },
+    "gameState": {
+     "n": 113,
+     "ms": {
+      "n": 113,
+      "mean": 1.015,
+      "p50": 1.004,
+      "p95": 1.597,
+      "p99": 1.777,
+      "max": 2.662,
+      "sum": 114.668
+     },
+     "bytes": {
+      "n": 113,
+      "mean": 99242.265,
+      "p50": 99241,
+      "p95": 101784,
+      "p99": 102215,
+      "max": 102324,
+      "sum": 11214376
+     },
+     "busyMsPerSec": 2.866
+    },
+    "broadcast": {
+     "n": 113,
+     "perMin": 169.456,
+     "recipients": 678,
+     "snapshotMs": {
+      "n": 113,
+      "mean": 0.153,
+      "p50": 0.15,
+      "p95": 0.222,
+      "p99": 0.284,
+      "max": 0.29,
+      "sum": 17.236
+     },
+     "stringifyMs": {
+      "n": 113,
+      "mean": 0.189,
+      "p50": 0.153,
+      "p95": 0.287,
+      "p99": 0.318,
+      "max": 0.323,
+      "sum": 21.411
+     },
+     "wsSendMs": {
+      "n": 113,
+      "mean": 0.293,
+      "p50": 0.26,
+      "p95": 0.437,
+      "p99": 0.467,
+      "max": 0.484,
+      "sum": 33.129
+     },
+     "totalMs": {
+      "n": 113,
+      "mean": 0.64,
+      "p50": 0.547,
+      "p95": 0.95,
+      "p99": 0.993,
+      "max": 1.025,
+      "sum": 72.295
+     },
+     "perRecipientMs": {
+      "n": 113,
+      "mean": 0.107,
+      "p50": 0.091,
+      "p95": 0.158,
+      "p99": 0.166,
+      "max": 0.171,
+      "sum": 12.049
+     },
+     "msgBytes": {
+      "n": 678,
+      "mean": 6002.711,
+      "p50": 5990,
+      "p95": 6162,
+      "p99": 6209,
+      "max": 6301,
+      "sum": 4069838
+     },
+     "busyMsPerSec": 1.807,
+     "roomSnapshotsOutsideBroadcast": 0,
+     "joined": 0
+    },
+    "ws": {
+     "sends": 726,
+     "sendCallMs": {
+      "n": 726,
+      "mean": 0.051,
+      "p50": 0.043,
+      "p95": 0.129,
+      "p99": 0.152,
+      "max": 0.243,
+      "sum": 36.877
+     },
+     "bytesPerMin": 6104811.998,
+     "byType": {
+      "room": {
+       "n": 678,
+       "bytes": 4069838
+      },
+      "pong": {
+       "n": 48,
+       "bytes": 1104
+      }
+     },
+     "maxBufferedBytes": 0
+    },
+    "stringify": {
+     "calls": {
+      "other": 593,
+      "gameState": 113,
+      "checkpoint": 117,
+      "room": 678,
+      "msg:pong": 48
+     },
+     "ms": {
+      "other": 1.981,
+      "gameState": 99.132,
+      "checkpoint": 63.037,
+      "room": 21.411,
+      "msg:pong": 0.037
+     }
+    },
+    "hand": {
+     "act": {
+      "n": 109,
+      "mean": 0.147,
+      "p50": 0.128,
+      "p95": 0.223,
+      "p99": 0.629,
+      "max": 1.405,
+      "sum": 15.987
+     },
+     "settling_act": {
+      "n": 4,
+      "mean": 0.774,
+      "p50": 0.629,
+      "p95": 1.405,
+      "p99": 1.405,
+      "max": 1.405,
+      "sum": 3.097
+     }
+    },
+    "settles": 4,
+    "nextHandsBuilt": 4,
+    "actRejected": 0,
+    "request": {
+     "window": {
+      "n": 109,
+      "mean": 5.914,
+      "p50": 5.821,
+      "p95": 7.701,
+      "p99": 12.63,
+      "max": 17.094,
+      "sum": 644.584
+     },
+     "otherRooms": {
+      "n": 109,
+      "mean": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "sum": 0
+     },
+     "ownPersist": {
+      "n": 109,
+      "mean": 3.997,
+      "p50": 3.816,
+      "p95": 5.431,
+      "p99": 8.925,
+      "max": 14.146,
+      "sum": 435.682
+     },
+     "ownBroadcastToSender": {
+      "n": 109,
+      "mean": 0.421,
+      "p50": 0.374,
+      "p95": 0.868,
+      "p99": 0.95,
+      "max": 0.993,
+      "sum": 45.914
+     },
+     "residual": {
+      "n": 109,
+      "mean": 1.495,
+      "p50": 1.481,
+      "p95": 2.152,
+      "p99": 3.176,
+      "max": 3.399,
+      "sum": 162.988
+     },
+     "otherSaves": {
+      "n": 109,
+      "mean": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "sum": 0
+     }
+    },
+    "gc": {
+     "n": 43,
+     "ms": 23.671,
+     "max": 1.484
+    }
+   },
+   "sample": 1
+  },
+  {
+   "scene": "s5x6",
+   "desc": "5 rooms x 6 players",
+   "durable": true,
+   "mode": "timing",
+   "seconds": 40,
+   "timing": {
+    "turnMs": 20000,
+    "nextHandMs": 1500,
+    "runoutMs": 1500
+   },
+   "tick": null,
+   "legacy": false,
+   "rooms": 5,
+   "members": 30,
+   "connections": 30,
+   "warmedHands": [
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "progress": {
+    "actsSentByBots": 541,
+    "rejectedByServer": 0,
+    "completedHandsSeen": 20,
+    "handsPerRoom": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "acceptedActsServer": 543,
+    "actsPerSec": 13.575,
+    "reconnects": 0
+   },
+   "clientLatencyMs": {
+    "n": 543,
+    "mean": 10.072,
+    "p50": 9.287,
+    "p95": 18.984,
+    "p99": 24.472,
+    "max": 41.543,
+    "sum": 5469.031
+   },
+   "clientLatencyProbeRoom0": {
+    "n": 109,
+    "mean": 10.715,
+    "p50": 10.034,
+    "p95": 18.984,
+    "p99": 24.472,
+    "max": 41.543,
+    "sum": 1167.91
+   },
+   "clientLatencyByRoom": [
+    {
+     "n": 109,
+     "mean": 10.715,
+     "p50": 10.034,
+     "p95": 18.984,
+     "p99": 24.472,
+     "max": 41.543,
+     "sum": 1167.91
+    },
+    {
+     "n": 108,
+     "mean": 10.132,
+     "p50": 10.02,
+     "p95": 19.546,
+     "p99": 23.039,
+     "max": 26.302,
+     "sum": 1094.209
+    },
+    {
+     "n": 108,
+     "mean": 8.335,
+     "p50": 8.228,
+     "p95": 11.159,
+     "p99": 14.727,
+     "max": 18.623,
+     "sum": 900.167
+    },
+    {
+     "n": 109,
+     "mean": 10.461,
+     "p50": 9.663,
+     "p95": 20.465,
+     "p99": 24.372,
+     "max": 24.837,
+     "sum": 1140.264
+    },
+    {
+     "n": 109,
+     "mean": 10.702,
+     "p50": 9.844,
+     "p95": 20.955,
+     "p99": 26.441,
+     "max": 39.258,
+     "sum": 1166.481
+    }
+   ],
+   "clientRecv": {
+    "player": {
+     "avgRoomMsgBytes": 5451.944,
+     "maxRoomMsgBytes": 6385,
+     "roomMsgs": 11430
+    },
+    "spectator": {
+     "avgRoomMsgBytes": null,
+     "maxRoomMsgBytes": 0,
+     "roomMsgs": 0
+    }
+   },
+   "clientErrors": {},
+   "parentLoopDelayMs": {
+    "p99": 22.659,
+    "max": 25.313
+   },
+   "files": {
+    "before": {
+     "state.sqlite": 1048576,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 110592
+    },
+    "after": {
+     "state.sqlite": 1048576,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 135168
+    },
+    "max": {
+     "state.sqlite": 1048576,
+     "state.sqlite-journal": 16928,
+     "stats.sqlite": 135168
+    }
+   },
+   "childStdoutLines": 8751,
+   "childStderr": [],
+   "server": {
+    "wallMs": 40001.708,
+    "cpuPercent": 6.837,
+    "cpuUserMs": 2047,
+    "cpuSystemMs": 688,
+    "eventLoopUtilization": 0.088,
+    "loopDelayMs": {
+     "mean": 15.511,
+     "p50": 15.376,
+     "p95": 17.547,
+     "p99": 23.658,
+     "max": 38.928
+    },
+    "rssMB": 144.286,
+    "heapUsedMB": 35.28,
+    "rssMaxMB": 174.465,
+    "heapMaxMB": 64.039,
+    "fatal": 0,
+    "checkpoint": {
+     "saves": 583,
+     "savesPerMin": 874.463,
+     "saveFail": 0,
+     "tags": {
+      "plain": 543,
+      "settled_hand": 20,
+      "settlement_commit": 20
+     },
+     "buildMs": {
+      "n": 583,
+      "mean": 0.203,
+      "p50": 0.169,
+      "p95": 0.425,
+      "p99": 0.613,
+      "max": 1.345,
+      "sum": 118.107
+     },
+     "stringifyMs": {
+      "n": 583,
+      "mean": 1.499,
+      "p50": 1.221,
+      "p95": 2.71,
+      "p99": 3.752,
+      "max": 7.522,
+      "sum": 874.098
+     },
+     "sqliteMs": {
+      "n": 583,
+      "mean": 2.953,
+      "p50": 2.768,
+      "p95": 3.967,
+      "p99": 5.015,
+      "max": 6.558,
+      "sum": 1721.539
+     },
+     "totalMs": {
+      "n": 583,
+      "mean": 4.655,
+      "p50": 4.204,
+      "p95": 6.97,
+      "p99": 8.484,
+      "max": 13.13,
+      "sum": 2713.744
+     },
+     "bytes": {
+      "n": 583,
+      "mean": 497960.465,
+      "p50": 497364,
+      "p95": 509923,
+      "p99": 511544,
+      "max": 511597,
+      "sum": 290310951
+     },
+     "bytesPerMin": 435447835.055,
+     "busyMsPerSec": 67.841,
+     "handCheckpointClones": {
+      "inSave": 2915,
+      "inSaveMs": 113.743,
+      "inGameState": 563,
+      "inGameStateMs": 35.702
+     },
+     "loads": 0,
+     "loadMs": {
+      "n": 0
+     }
+    },
+    "stats": {
+     "tx": 20,
+     "ms": {
+      "n": 20,
+      "mean": 2.072,
+      "p50": 1.965,
+      "p95": 2.734,
+      "p99": 2.734,
+      "max": 2.734,
+      "sum": 41.439
+     }
+    },
+    "gameState": {
+     "n": 563,
+     "ms": {
+      "n": 563,
+      "mean": 0.538,
+      "p50": 0.397,
+      "p95": 1.095,
+      "p99": 1.641,
+      "max": 3.338,
+      "sum": 302.831
+     },
+     "bytes": {
+      "n": 563,
+      "mean": 99385.48,
+      "p50": 99361,
+      "p95": 101957,
+      "p99": 102461,
+      "max": 102665,
+      "sum": 55954025
+     },
+     "busyMsPerSec": 7.57
+    },
+    "broadcast": {
+     "n": 563,
+     "perMin": 844.464,
+     "recipients": 3378,
+     "snapshotMs": {
+      "n": 563,
+      "mean": 0.091,
+      "p50": 0.084,
+      "p95": 0.135,
+      "p99": 0.223,
+      "max": 0.34,
+      "sum": 51.164
+     },
+     "stringifyMs": {
+      "n": 563,
+      "mean": 0.124,
+      "p50": 0.117,
+      "p95": 0.162,
+      "p99": 0.274,
+      "max": 0.369,
+      "sum": 69.533
+     },
+     "wsSendMs": {
+      "n": 563,
+      "mean": 0.192,
+      "p50": 0.176,
+      "p95": 0.284,
+      "p99": 0.483,
+      "max": 0.579,
+      "sum": 107.999
+     },
+     "totalMs": {
+      "n": 563,
+      "mean": 0.408,
+      "p50": 0.382,
+      "p95": 0.573,
+      "p99": 0.885,
+      "max": 1.127,
+      "sum": 229.869
+     },
+     "perRecipientMs": {
+      "n": 563,
+      "mean": 0.068,
+      "p50": 0.064,
+      "p95": 0.095,
+      "p99": 0.148,
+      "max": 0.188,
+      "sum": 38.312
+     },
+     "msgBytes": {
+      "n": 3378,
+      "mean": 6003.626,
+      "p50": 5992,
+      "p95": 6163,
+      "p99": 6212,
+      "max": 6334,
+      "sum": 20280250
+     },
+     "busyMsPerSec": 5.746,
+     "roomSnapshotsOutsideBroadcast": 0,
+     "joined": 0
+    },
+    "ws": {
+     "sends": 3617,
+     "sendCallMs": {
+      "n": 3617,
+      "mean": 0.033,
+      "p50": 0.026,
+      "p95": 0.069,
+      "p99": 0.1,
+      "max": 0.325,
+      "sum": 119.979
+     },
+     "bytesPerMin": 30427321.406,
+     "byType": {
+      "room": {
+       "n": 3378,
+       "bytes": 20280250
+      },
+      "pong": {
+       "n": 239,
+       "bytes": 5497
+      }
+     },
+     "maxBufferedBytes": 0
+    },
+    "stringify": {
+     "calls": {
+      "other": 3007,
+      "gameState": 563,
+      "checkpoint": 583,
+      "room": 3378,
+      "msg:pong": 239
+     },
+     "ms": {
+      "other": 5.427,
+      "gameState": 267.13,
+      "checkpoint": 874.098,
+      "room": 69.533,
+      "msg:pong": 0.116
+     }
+    },
+    "hand": {
+     "act": {
+      "n": 543,
+      "mean": 0.073,
+      "p50": 0.049,
+      "p95": 0.16,
+      "p99": 0.451,
+      "max": 1.125,
+      "sum": 39.514
+     },
+     "settling_act": {
+      "n": 20,
+      "mean": 0.378,
+      "p50": 0.298,
+      "p95": 1.125,
+      "p99": 1.125,
+      "max": 1.125,
+      "sum": 7.559
+     }
+    },
+    "settles": 20,
+    "nextHandsBuilt": 20,
+    "actRejected": 0,
+    "request": {
+     "window": {
+      "n": 543,
+      "mean": 5.89,
+      "p50": 5.013,
+      "p95": 9.913,
+      "p99": 14.297,
+      "max": 18.291,
+      "sum": 3198.029
+     },
+     "otherRooms": {
+      "n": 543,
+      "mean": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "sum": 0
+     },
+     "ownPersist": {
+      "n": 543,
+      "mean": 4.896,
+      "p50": 4.214,
+      "p95": 8.214,
+      "p99": 12.177,
+      "max": 15.864,
+      "sum": 2658.664
+     },
+     "ownBroadcastToSender": {
+      "n": 543,
+      "mean": 0.268,
+      "p50": 0.258,
+      "p95": 0.438,
+      "p99": 0.712,
+      "max": 1.127,
+      "sum": 145.741
+     },
+     "residual": {
+      "n": 543,
+      "mean": 0.725,
+      "p50": 0.52,
+      "p95": 1.513,
+      "p99": 2.147,
+      "max": 3.742,
+      "sum": 393.625
+     },
+     "otherSaves": {
+      "n": 543,
+      "mean": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "sum": 0
+     }
+    },
+    "gc": {
+     "n": 38,
+     "ms": 66.329,
+     "max": 4.789
+    }
+   },
+   "sample": 1
+  }
+ ]
+}
