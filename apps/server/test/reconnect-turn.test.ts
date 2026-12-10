@@ -46,7 +46,9 @@ test('messages from the replaced session arriving late cannot change the game', 
   const hand = (await host.room(r => !!r.holdem)).holdem!;
   assert.equal(hand.actorId, hostId);
   // The old phone sends "fold" but its auth is slow; meanwhile the host signs in on a laptop.
-  slow.set('a:s1', 150);
+  // 7-3-2: a refreshed token of the same login, so the fold's check really runs (and is slow) instead of using the
+  // connection's verified result.
+  host.token = 'a:s1:2'; slow.set('a:s1:2', 150);
   host.send({ type: 'act', handId: hand.id, revision: hand.revision, action: 'fold' });
   await sleep(20);
   const laptop = await reconnect(app, 'a:laptop');

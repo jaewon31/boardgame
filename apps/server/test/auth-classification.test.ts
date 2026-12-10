@@ -30,7 +30,7 @@ const status = (code: number) => new Response(JSON.stringify({ code: 'PGRST301',
 
 test('authenticated: 200 UUID with a session claim', async t => {
   mockFetch(t, () => new Response(JSON.stringify(account)));
-  assert.deepEqual(await verify(token), { accountId: account, sessionId: session });
+  assert.deepEqual(await verify(token), { accountId: account, sessionId: session, expiresAt: null });
 });
 
 test('definite rejections: 401, RPC null, missing and oversized token', async t => {
@@ -78,7 +78,7 @@ test('R1 P2-01: only HTTP 200 with a canonical UUID (any version/variant) authen
   for (const id of [account, '00000000-0000-0000-0000-000000000000', 'ffffffff-ffff-ffff-ffff-ffffffffffff', '123e4567-e89b-12d3-a456-426614174000',
     '00000000-0000-0000-c000-000000000000', 'ABCDEF01-2345-6789-ABCD-EF0123456789']) {
     answer = new Response(JSON.stringify(id));
-    assert.deepEqual(await verify(token), { accountId: id, sessionId: session }, id);
+    assert.deepEqual(await verify(token), { accountId: id, sessionId: session, expiresAt: null }, id);
   }
   // Rejected as unproven (never an identity): 36 hex/dash characters that are not 8-4-4-4-12, braces, spaces, short/long.
   for (const id of ['------------------------------------', '000000000000-0000-4000-8000-00000000', '0000000000000000000000000000000000-1',
@@ -97,7 +97,7 @@ test('R1 P2-01: only HTTP 200 with a canonical UUID (any version/variant) authen
 test('R1 P2-01: the session_id claim must be a canonical UUID too', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify(account)));
   const claim = (id: unknown) => 'test.' + Buffer.from(JSON.stringify({ sub: account, session_id: id })).toString('base64url') + '.SECRET-SIGNATURE';
-  assert.deepEqual(await verify(claim(session)), { accountId: account, sessionId: session });
+  assert.deepEqual(await verify(claim(session)), { accountId: account, sessionId: session, expiresAt: null });
   for (const id of ['------------------------------------', '00000000000040008000000000000001', '1000000-0000-4000-8000-0000000000001', 42, null])
     await assert.rejects(verify(claim(id)), (e: unknown) => e instanceof AuthUnavailableError && e.reason === 'malformed', String(id));
 });
@@ -112,7 +112,7 @@ test('real time: a hanging RPC is aborted by the 4 s timeout as "timeout"; a slo
   assert.ok(error instanceof AuthUnavailableError); assert.equal(error.reason, 'timeout');
   assert.ok(Date.now() - started >= 3900, `aborted after ${Date.now() - started} ms`);
   hang = false;
-  assert.deepEqual(await verify(token), { accountId: account, sessionId: session });
+  assert.deepEqual(await verify(token), { accountId: account, sessionId: session, expiresAt: null });
 });
 
 test('accountAuthorizer keeps the earlier contract: identity, null for a definite rejection, throw when unavailable', async t => {

@@ -1,0 +1,933 @@
+✔ authenticated: 200 UUID with a session claim (3.6166ms)
+✔ definite rejections: 401, RPC null, missing and oversized token (1.8397ms)
+✔ every answer that cannot prove the token invalid is "unavailable", with a fixed reason and no response text (2.842ms)
+✔ R1 P2-01: only HTTP 200 with a canonical UUID (any version/variant) authenticates; the session claim likewise (1.7527ms)
+✔ R1 P2-01: the session_id claim must be a canonical UUID too (0.6177ms)
+✔ real time: a hanging RPC is aborted by the 4 s timeout as "timeout"; a slow but answered RPC still verifies (4323.5741ms)
+✔ accountAuthorizer keeps the earlier contract: identity, null for a definite rejection, throw when unavailable (0.6145ms)
+✔ HTTP friend statistics: definite rejection -> 401, undecidable answer (now including 403/408/malformed) -> 503 (26.6673ms)
+✔ what an RPC null means: current_account_session (migrations 001-006) answers null only when no current session exists (1199.3161ms)
+(node:33500) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Codex R2 scene: refresh done, currentRoom pending, retry, server refuses -> no second refresh in the episode (448.9852ms)
+✔ retry x1 during "refreshing", server ok: one refresh, same episode until the end (199.994ms)
+✔ retry x1 during "refreshing", server 401: one refresh, same episode until the end (525.4717ms)
+✔ retry x5 during "refreshing", server ok: one refresh, same episode until the end (216.978ms)
+✔ retry x5 during "refreshing", server 401: one refresh, same episode until the end (528.4339ms)
+✔ retry x1 during "refresh settled", server ok: one refresh, same episode until the end (217.5218ms)
+✔ retry x1 during "refresh settled", server 401: one refresh, same episode until the end (528.6491ms)
+✔ retry x5 during "refresh settled", server ok: one refresh, same episode until the end (219.2954ms)
+✔ retry x5 during "refresh settled", server 401: one refresh, same episode until the end (526.2522ms)
+✔ retry x1 during "refresh handled (new socket connecting)", server ok: one refresh, same episode until the end (213.5376ms)
+✔ retry x1 during "refresh handled (new socket connecting)", server 401: one refresh, same episode until the end (525.8867ms)
+✔ retry x5 during "refresh handled (new socket connecting)", server ok: one refresh, same episode until the end (220.0715ms)
+✔ retry x5 during "refresh handled (new socket connecting)", server 401: one refresh, same episode until the end (530.3389ms)
+✔ retry x1 during "currentRoom pending", server ok: one refresh, same episode until the end (231.1661ms)
+✔ retry x1 during "currentRoom pending", server 401: one refresh, same episode until the end (541.1638ms)
+✔ retry x5 during "currentRoom pending", server ok: one refresh, same episode until the end (234.1228ms)
+✔ retry x5 during "currentRoom pending", server 401: one refresh, same episode until the end (538.9432ms)
+✔ retry x1 during "answer released (joined in flight)", server ok: one refresh, same episode until the end (233.8391ms)
+✔ retry x1 during "answer released (joined in flight)", server 401: one refresh, same episode until the end (545.625ms)
+✔ retry x5 during "answer released (joined in flight)", server ok: one refresh, same episode until the end (231.9574ms)
+✔ retry x5 during "answer released (joined in flight)", server 401: one refresh, same episode until the end (544.0952ms)
+✔ retry right after joined (x5): ordinary connected retry, no refresh, no new episode (419.6538ms)
+✔ a new, independent 4004 after a completed recovery gets its own single refresh (episodes counted) (544.3215ms)
+✔ cancel while the server's answer is pending: the episode ends; the late answer of the old socket changes nothing (697.5348ms)
+✔ dispose while the server's answer is pending: the episode ends; the late answer of the old socket changes nothing (527.9803ms)
+✔ cancel, then explicit retry, then a new refusal: a new episode may refresh once (248.5861ms)
+✔ logout / account change while the server's answer is pending: dispose ends it, nothing reconnects (524.6351ms)
+✔ another device takes over while the server's answer is pending: 4003 ends the episode, no refresh (540.466ms)
+✔ leave during "currentRoom pending": existing leave rule (notice, not sent), recovery continues, then leave is confirmed (246.3138ms)
+(node:52692) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 4004 -> one refresh -> currentRoom: same player, seat and chips; the server saw a held seat in between (249.3041ms)
+✔ refresh fails: recovery stops with a login message (not "another device"), no retries; the seat stays held (726.4399ms)
+✔ refresh succeeds but the server still refuses the login: stops after one refresh (no loop) (695.9336ms)
+✔ cancel while the refresh is running (user cancel / logout / account change / unmount): nothing reconnects (513.3758ms)
+✔ dispose while the refresh is running (user cancel / logout / account change / unmount): nothing reconnects (513.8335ms)
+✔ an explicit retry after a cancelled refresh starts a new episode (one more refresh) and recovers (281.2303ms)
+✔ transient AUTH_UNAVAILABLE never refreshes the login; a recovered client handles a later, independent 4004 again (1874.9779ms)
+✔ 4003 (another device took the account over) is unchanged: no refresh, stops with the other-device message (371.758ms)
+✔ no automatic re-send: an action tapped while the login is being checked is not sent later (418.8702ms)
+✔ race F: the old device finishes its refresh after the new device took over: it cannot come back; the new device keeps everything (401.4273ms)
+(node:25384) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ retry during the refresh joins it: one refresh, back in the same seat (321.8654ms)
+✔ retry tapped repeatedly during the refresh: still one refresh, one recovery (214.4795ms)
+✔ retry right before the refresh succeeds / fails (696.9769ms)
+✔ leave during the refresh: existing leave rule (notice, nothing sent), recovery continues; leave after it is confirmed by the server (232.8024ms)
+✔ leave during a refresh that then fails: clear end state, still a member (no leave shown, none re-sent) (528.4625ms)
+✔ cancel during the refresh: the late refresh result changes nothing (528.3119ms)
+✔ dispose during the refresh: the late refresh result changes nothing (514.1428ms)
+✔ logout / account change: the refresh fails (useRoom) and the client is disposed: no reconnect, no state change (507.2029ms)
+✔ nothing tapped during the refresh is sent afterwards (action, approvals, rebuy, stand up) (371.394ms)
+✔ another device signs in while the refresh is pending: the old login ends, the new device keeps the seat (515.171ms)
+✔ 4003 after a recovery is still "another device" (no refresh); 4001 unchanged (265.4503ms)
+(node:44992) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R2 P1-01 Codex scene: A pending -> B takes over -> B leaves -> A late ok: 4003, no membership revived (76.6299ms)
+✔ R2 P1-01 A pending -> B takes over -> B connection drops (seat held) -> A late ok: 4003 (62.0642ms)
+✔ R2 P1-01 A pending -> B takes over -> B seat protection expires (member removed) -> A late ok: 4003 (370.7304ms)
+✔ R2 P1-01 B leaves, then B and a new device come back normally; only the older check is refused (chips kept) (44.6411ms)
+✔ R2 P1-01 new device joins while the old check is still pending after B left: joins normally; the old one is refused (31.5009ms)
+✔ R2 P1-01 A -> B -> C chain, C (the last member) leaves: A's and B's pending checks are both refused (77.6909ms)
+✔ R2 P1-01 several older checks pending, answered in order a1,a2,x: each refused, record dropped after the last (93.7449ms)
+✔ R2 P1-01 several older checks pending, answered in order x,a2,a1: each refused, record dropped after the last (92.3151ms)
+✔ R2 P1-01 several older checks pending, answered in order a2,x,a1: each refused, record dropped after the last (92.9129ms)
+✔ R2 P1-01 record cleanup: socket closed meanwhile, outage answer, RPC timeout (hang), and no record without a pending check (4188.9204ms)
+✔ R2 P1-01 same-session reconnect of the newer login and other accounts or rooms are not affected (63.2807ms)
+✔ auth refusal in a quarantined room: 4004, no statistics, no chip change, saved state unchanged, member kept for the restart (206.9866ms)
+(node:58536) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ FT-BUG-033 401 (expired, forged or otherwise refused JWT) on a member's heartbeat: refused with 4004, seat, chips and hand kept under the 3-minute hold (449.7072ms)
+✔ FT-BUG-033 RPC 200 null (session signed out, replaced or removed) on a member's heartbeat: refused with 4004, seat, chips and hand kept under the 3-minute hold (400.7248ms)
+✔ FT-BUG-033 missing token on a member's heartbeat: refused with 4004, seat, chips and hand kept under the 3-minute hold (401.9573ms)
+✔ FT-BUG-033 a token of another account on a member socket is refused; the member is held, not taken over (31.6154ms)
+✔ FT-BUG-033 transient/undecidable answer (403): request refused with AUTH_UNAVAILABLE, connection and seat kept (125.2768ms)
+✔ FT-BUG-033 transient/undecidable answer (408): request refused with AUTH_UNAVAILABLE, connection and seat kept (137.9213ms)
+✔ FT-BUG-033 transient/undecidable answer (400): request refused with AUTH_UNAVAILABLE, connection and seat kept (124.4896ms)
+✔ FT-BUG-033 transient/undecidable answer (404): request refused with AUTH_UNAVAILABLE, connection and seat kept (125.5384ms)
+✔ FT-BUG-033 transient/undecidable answer (409): request refused with AUTH_UNAVAILABLE, connection and seat kept (123.6841ms)
+✔ FT-BUG-033 transient/undecidable answer (429): request refused with AUTH_UNAVAILABLE, connection and seat kept (123.9878ms)
+✔ FT-BUG-033 transient/undecidable answer (500): request refused with AUTH_UNAVAILABLE, connection and seat kept (123.8547ms)
+✔ FT-BUG-033 transient/undecidable answer (502): request refused with AUTH_UNAVAILABLE, connection and seat kept (123.6955ms)
+✔ FT-BUG-033 transient/undecidable answer (503): request refused with AUTH_UNAVAILABLE, connection and seat kept (125.1238ms)
+✔ FT-BUG-033 transient/undecidable answer (504): request refused with AUTH_UNAVAILABLE, connection and seat kept (124.5852ms)
+✔ FT-BUG-033 transient/undecidable answer (timeout): request refused with AUTH_UNAVAILABLE, connection and seat kept (125.9759ms)
+✔ FT-BUG-033 transient/undecidable answer (network): request refused with AUTH_UNAVAILABLE, connection and seat kept (124.7513ms)
+✔ FT-BUG-033 transient/undecidable answer (html200): request refused with AUTH_UNAVAILABLE, connection and seat kept (123.6419ms)
+✔ FT-BUG-033 transient/undecidable answer (object200): request refused with AUTH_UNAVAILABLE, connection and seat kept (123.6062ms)
+✔ FT-BUG-033 own turn, call needed: the refused call is not applied; after the grace the turn is folded by the offline rule (337.8306ms)
+✔ FT-BUG-033 own turn, check possible: after the grace the offline rule checks (not folds) (387.5685ms)
+✔ FT-BUG-033 an all-in player refused keeps the right to the pot and is paid while held (47.3365ms)
+✔ FT-BUG-033 the host refused stays host (held, offline); a spectator refused stays a member (28.3233ms)
+✔ FT-BUG-033 within the hold the same account returns with a refreshed token: seat, chips and hand state back, no approval (33.3461ms)
+✔ FT-BUG-033 hold boundary, release, membership expiry, ledger restore once (no double payment) (764.0362ms)
+✔ FT-BUG-033 a session that really ended cannot come back with the same token; the seat stays held, not granted (44.8231ms)
+✔ race A: the old device is refused first, then the new device takes over with seat and chips (32.0944ms)
+✔ race B/C: the old device's auth is in flight when the new device takes over; its late answer (null) changes nothing (139.6314ms)
+✔ race B/C: the old device's auth is in flight when the new device takes over; its late answer (ok) changes nothing (137.9283ms)
+✔ race B/C: the old device's auth is in flight when the new device takes over; its late answer (401) changes nothing (139.5298ms)
+✔ race D: the refused old socket's close event arrives after the new device took over: no offline mark on the new one (123.6901ms)
+✔ race E: queued requests of the old socket handled after the takeover cannot act (140.6865ms)
+✔ FT-BUG-033 after the refusal the socket gets no room update, cards, chat or review while the game goes on (136.69ms)
+✔ FT-BUG-033 a request queued behind the refused one (even with a valid token) is not handled and re-binds nothing (140.2148ms)
+(node:26456) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ P1-01 A's recovery check starts -> B takes over -> A's late ok: B keeps everything, A gets nothing (131.5929ms)
+✔ P1-01 A's recovery check starts -> B takes over -> A's late 401: B keeps everything, A gets nothing (75.7606ms)
+✔ P1-01 A's recovery check starts -> B takes over -> A's late null: B keeps everything, A gets nothing (77.982ms)
+✔ P1-01 stale "create" of the older login does not retire the newer membership (77.1403ms)
+✔ P1-01 inverted answers: B's check starts first, A's answer arrives first -> A returns, then B still takes over (91.6909ms)
+✔ P1-01 chain A -> B -> C: A's late success touches neither B's end nor C (77.3078ms)
+✔ P1-01 existing member's late answer after a takeover stays ignored (no 4004, no state change) (107.8051ms)
+✔ P1-01 kept: the newest device's ordinary reconnect (same session) and the same session's return both work (66.5054ms)
+✔ P1-01 kept: another account's token is refused on a member socket; another account entering is a separate member (45.4845ms)
+✔ P1-01 client: the old device's automatic recovery ends on 4003 (another device), no further refresh or reconnect (538.5066ms)
+(node:46444) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A1 a verified result serves requests (no RPC) until 15 s after its RPC started; then no room data until a new check succeeds, which resyncs (164.5003ms)
+✔ A2 a token close to its exp is trusted only until exp - 5 s, is not re-checked with the same token, and then ends with 4004 (seat held) (1159.265ms)
+✔ A3 a token already inside the 5 s margin gives no validity: a member is refused (seat held), an entry creates nothing (61.6556ms)
+✔ A4 a verified token without a usable exp is not trusted on the WebSocket (unavailable): no membership, no validity (30.8506ms)
+✔ A5 validity runs on the monotonic clock: a wall-clock jump after the check neither ends nor extends it (77.1845ms)
+✔ A6 event loop stall past the validity: data is withheld at send time although the expiry timer had no chance to run (980.1059ms)
+✔ B1 passive seated player and spectator: an ended session is refused by the server re-check (no request needed); seats held (420.6751ms)
+✔ B2 P1 repro with production timing: a passive socket of an ended session stops getting cards and room data within the 15 s validity (10431.8802ms)
+ℹ refused after 10415 ms; data frames before: 15
+✔ B3 outage then recovery before expiry: the connection, seat and data are kept; nothing is extended meanwhile (3622.4426ms)
+✔ B4 persistent outage: at the end of the validity the connection ends with 1013 (seat held, ordinary disconnect path, no refusal message) (3026.2305ms)
+✔ B5 one timer per connection: requests in between do not add RPCs (cache hits) and timers stop with the connection (3102.2641ms)
+✔ B6 re-check spacing follows the configured jitter window (4514.9715ms)
+✔ D1 the old device's re-check is in flight when the new device takes over; its late answer (ok) changes nothing (546.6187ms)
+✔ D1 the old device's re-check is in flight when the new device takes over; its late answer (401) changes nothing (542.2531ms)
+✔ D1 the old device's re-check is in flight when the new device takes over; its late answer (null) changes nothing (544.8833ms)
+✔ D2 the old socket's cached validity ends with the takeover: nothing more is sent to it and its queued requests cannot act (121.8172ms)
+✔ E1 a request after expiry joins the running re-check of the same token: one RPC, one answer for both (886.0543ms)
+✔ E2 entry requests never join a running check (each starts its own RPC) (45.3332ms)
+✔ E3 the last waiter leaving cancels the RPC at once (no wait for the 4 s timeout) (44.1295ms)
+✔ E4 checks are shared only inside one connection; the late end of an older check never removes the newer one (514.9966ms)
+✔ E5 the 4 s timeout also covers a response whose body stalls (real fetch against a local server) (4113.8805ms)
+✔ F1 1013 after a persistent outage: the app reconnects as for any dropped connection (currentRoom, no login refresh) and gets its seat back (1622.0193ms)
+✔ F2 a token that reaches exp - 5 s: 4004 -> one refresh -> currentRoom -> same seat (1735.5321ms)
+✔ one request, one host screen: the seat request carries the buy-in; approval seats and grants once (112.8126ms)
+✔ rejected or cancelled seat requests never grant the attached buy-in (11.8436ms)
+✔ the buy-in is checked before anything changes: over the limit, a pending rebuy or a full table leave no request and no chips (60.5675ms)
+✔ host seat + buy-in is immediate; an invalid host buy-in leaves the host unseated (7.6712ms)
+✔ re-seat with kept chips, with or without more; approval mid-hand adds chips but deals only from the next hand (13.3677ms)
+✔ re-seat with the kept chips only: no buy-in on the request, no chips granted (8.5753ms)
+✔ a buy-in is decided only through its seat request and is dropped when the requester leaves (9.5415ms)
+✔ a pending seat + buy-in survives a restart and is still granted once; an orphaned buy-in is dropped (85.1854ms)
+✔ engine: folded player shows, hides and shows again each card on its own; others never get a hidden card (4.2513ms)
+✔ engine: winner without showdown can show / hide / show again (1.1149ms)
+✔ engine: two cards in one request are one event (one revision); a repeat changes nothing (0.8644ms)
+✔ engine: running hand, showdown winner and all-in cards cannot be hidden; the mucked loser and the legacy reveal can (3.9899ms)
+✔ engine: mucked showdown loser shows, hides and shows again each card; the review keeps what was shown (1.3024ms)
+✔ engine: checkpoints keep the table state; an older checkpoint shows every shown card (1.1962ms)
+✔ room: setShownCards is advertised, own cards only, settled hand only; spectators see the table state (329.2536ms)
+✔ room: fast show / hide sequences are applied in order; reconnect and spectators get the final state (22.9424ms)
+✔ room: rate cap and a late request for the previous hand (408.1648ms)
+✔ room: revealCards from an older client and setShownCards from a newer one agree (both directions) (138.1927ms)
+✔ Railway default stdout has a display body and correlates wire IDs, auth timing and heartbeat termination (145.4133ms)
+✔ JSON event-only output has no Railway display body; normalized records preserve fields (0.2601ms)
+✔ native failure classification cannot disclose the original URL or error text (0.3866ms)
+{"event":"ws_close","serverId":"c27cfd09-89eb-4fcf-8025-979fad77b284","connectionId":"7aeade70-e553-477d-a4bd-68b14e66169e","code":1006,"reason":"empty","durationMs":64,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:05.872Z"}
+{"event":"ws_cleanup","serverId":"c27cfd09-89eb-4fcf-8025-979fad77b284","connectionId":"7aeade70-e553-477d-a4bd-68b14e66169e","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:05.872Z"}
+{"event":"ws_close","serverId":"c27cfd09-89eb-4fcf-8025-979fad77b284","connectionId":"84f88331-1da9-4cd3-b239-dc045c55ca1d","accountRef":"83788faabfe355fe","sessionRef":"69f191f0bee0d046","code":1006,"reason":"empty","durationMs":120,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:05.872Z"}
+{"event":"ws_cleanup","serverId":"c27cfd09-89eb-4fcf-8025-979fad77b284","connectionId":"84f88331-1da9-4cd3-b239-dc045c55ca1d","accountRef":"83788faabfe355fe","sessionRef":"69f191f0bee0d046","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:05.872Z"}
+(node:35156) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ server: DEBUG_LOG off by default; on with DEBUG_LOG=1 (0.9335ms)
+✔ server default: no per-request/heartbeat lines and no serialization for them; lifecycle and failures kept (348.4361ms)
+✔ server default: a slow auth and rate-limit violations are still logged (warn) (1565.4018ms)
+✔ server debugLog: the full ping/pong and request chain is restored at level debug (61.2971ms)
+{"event":"ws_close","serverId":"cbed1cb8-99af-4183-8488-c01d2e4511ef","connectionId":"88c18488-5200-4dd1-b96d-3008388f7cba","accountRef":"f35d1aa91cdbcf39","sessionRef":"dc7d65c32629c317","code":1006,"reason":"empty","durationMs":61,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:07.698Z"}
+{"event":"ws_cleanup","serverId":"cbed1cb8-99af-4183-8488-c01d2e4511ef","connectionId":"88c18488-5200-4dd1-b96d-3008388f7cba","accountRef":"f35d1aa91cdbcf39","sessionRef":"dc7d65c32629c317","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:07.699Z"}
+✔ server: a throwing diagnostic sink never stops requests, pongs or the game (31.495ms)
+✔ client default: on-time heartbeat, ping, pong and sends are not logged (nothing built); late ones are (warn) (1.9658ms)
+✔ client debug: the full heartbeat chain is logged at level debug (0.4641ms)
+✔ client outage: attempts 1-3 and every 10th logged in full, the rest counted; one summary when it ends (1.1518ms)
+✔ client outage with debug: every attempt is logged (0.5555ms)
+✔ client: a throwing logger never stops reconnecting (0.6561ms)
+✔ client_board_restore: an identical repeated restore is reported once; the restore itself always runs (0.3527ms)
+✔ client_board_restore: without an observer nothing is reported (disabled path) (0.0687ms)
+✔ audio trace: per-cue lines only with debug; a playback error is always one warn (0.2241ms)
+✔ client console method follows the entry level (0.0435ms)
+(node:53744) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ enqueue logs distinguish receipt from blocked auth/queue without exposing payload (88.4306ms)
+✔ event loop diagnostics are bounded numeric values and stop with lobby (1.5484ms)
+✔ app state logs whitelist input and delayed JS tick does not alter heartbeat policy (2.042ms)
+(node:59032) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ C01 terminal cancel: one summary, right outcome and duration, no later retries (7.9521ms)
+✔ C01 terminal leave without a room (cancel): one summary, right outcome and duration, no later retries (0.884ms)
+✔ C01 terminal AUTH_REQUIRED: one summary, right outcome and duration, no later retries (0.6502ms)
+✔ C01 terminal SESSION_EXPIRED: one summary, right outcome and duration, no later retries (0.4864ms)
+✔ C01 terminal final rejection: one summary, right outcome and duration, no later retries (0.4936ms)
+✔ C01 terminal noRoom: one summary, right outcome and duration, no later retries (0.4403ms)
+✔ C01 terminal close 4003: one summary, right outcome and duration, no later retries (0.4048ms)
+✔ C01 terminal close 4001: one summary, right outcome and duration, no later retries (0.3584ms)
+✔ C01 terminal dispose (account change / unmount): one summary, right outcome and duration, no later retries (1.6537ms)
+✔ C01 retry window exhausted: gave_up once (warn); a later explicit retry is a new outage from attempt 1 (0.6005ms)
+✔ C01 no saved session: the first failure gives up at once with one summary (0.2977ms)
+✔ C01 initial connection exception during an outage ends it (connect_failed) (0.3031ms)
+✔ C01 cancel → refresh: the next outage starts at attempt 1 (first loss visible) with its own duration (0.3119ms)
+✔ C01 recovered then a new outage: counters restart; dispose ends it once (0.8405ms)
+✔ C01 race: a stale socket (before cancel / before refresh) cannot start, count or end an outage (0.4116ms)
+✔ C01 a throwing summary write still clears the outage (0.3485ms)
+✔ C01 retries and sockets are identical with and without debug (logging changes no network behaviour) (0.8909ms)
+✔ C02 a new TLS failure after repeated closes is logged at once (warn); its repeats are suppressed until attempt 10 (0.3667ms)
+✔ C02 a join timeout during suppression is logged once (timeout and its connection loss), repeats suppressed (0.2959ms)
+✔ C02 a new close code (different cause) is logged at once; severity is part of the cause (0.2771ms)
+✔ C02 alternating causes do not count as new each time; output stays at the attempt rule (1.1459ms)
+✔ C02 many unnormalized close codes share one "other" slot: state stays fixed, output stays at the attempt rule (1.0869ms)
+✔ C02 cause state resets per outage: a cause seen before is new again in the next outage (0.537ms)
+✔ C02 debug restores every line (nothing suppressed) (0.9297ms)
+✔ R2-01 after more distinct causes than the old 16-slot table, the first TLS warning is still logged at once (0.7574ms)
+✔ R2-01 after the same saturation, the first join timeout (warn) and its connection loss are logged (0.5645ms)
+✔ R2-01 every known cause has its own slot and every input maps inside the fixed bitset (0.795ms)
+✔ R2-01 long outage with alternating and many causes: output follows the attempt rule plus one line per new cause (3.5322ms)
+✔ R2-02 stale error and close after cancel → refresh do not consume the live socket's first error and close (0.5162ms)
+✔ R2-02 debug still logs stale lines (separately marked) and suppresses nothing (0.2916ms)
+✔ C03 restore reports: repeat once; revision, new hand, room change (null) and reconnect (prepare) report again (0.368ms)
+✔ C03 protocol invariant: within a hand the board only grows and every board change has a new revision (dedupe key is sound) (325.7348ms)
+✔ C04 fake JWT/email/token markers in close reasons, socket errors and rejections never reach outage logs (1.1954ms)
+✔ comparison HTTP + real permission SQL: all three accepted edges, revocation, deletion, spoofing and fail closed (1593.266ms)
+✔ RPC catalog, JWT identity, direct-call session enforcement and preserved RLS with migrations 001–006 (1299.8348ms)
+✔ real authorizer forwards same user token; RPC failures never read SQLite and alternate HTTP paths cannot bypass checks (272.0583ms)
+✔ shared-hand statistics survive restart, accept an identical replay and refuse a different one; split and multiway pots count explicitly (53.8728ms)
+✔ statistics HTTP requires current login and accepted friendship; errors never appear as zero results (62.6841ms)
+✔ account quotas are independent behind one proxy; sessions, tokens and IPs cannot reset an account quota (10.998ms)
+✔ anonymous requests are limited separately; rotating invalid tokens and spoofed headers cannot bypass an untrusted peer quota (2.1036ms)
+✔ trusted proxy uses rightmost untrusted hop, separating anonymous clients and ignoring forged leading hops (1.6601ms)
+✔ missing, malformed, oversized and array forwarding headers fall back to the proxy peer (1.9174ms)
+✔ proxy trust defaults to none (1.0902ms)
+✔ account and anonymous windows reset at 60 seconds, and rejected requests do not extend them (3.622ms)
+✔ anonymous storage is bounded, does not evict active quotas, and reclaims expired entries (55.9498ms)
+✔ authentication outages consume only anonymous quota and never permit statistics access (1.3981ms)
+✔ concurrent requests cannot exceed the account quota (1.9903ms)
+✔ reconnecting within the grace cancels the scheduled check/fold; seat, chips and hand stay as they were (705.5305ms)
+✔ default grace is 2 s: no action before it, then fold when a bet is faced (2018.2859ms)
+✔ after the grace a disconnected player who may check is checked, not folded (323.1846ms)
+✔ a turn reaching a recently disconnected player waits only for the rest of the grace; a long-gone player is played at once (513.4863ms)
+✔ another device of the same account returning within the grace cancels the automatic action (664.7165ms)
+✔ close and reconnect racing: the reconnect wins in either order, duplicate closes do nothing, and an executed fold is not undone (1241.1867ms)
+✔ restart during the grace: no timer carried over, nothing auto-played in the recovery window, unreturned players played after it (478.6884ms)
+✔ restart: a player who returns inside the recovery window plays normally (511.4872ms)
+✔ default limit is the starting chips; a request above the limit is refused by the server (4.6652ms)
+✔ host sets the limit in room settings: validated, saved, kept across restart; a limit-only change keeps everyone’s chips (7.6076ms)
+✔ starting chips / blinds still reset stacks as before, and a client without maxRebuy keeps the room limit (5.0123ms)
+✔ lowering the limit drops waiting requests above it (with a reason); requests within it stay (5.3145ms)
+✔ a limit-only change keeps balances of players who left (kept balance still restorable) (5.0387ms)
+✔ host rebuy: granted at once without approval, never listed for others, same limit applies (3.98ms)
+✔ host rebuy during a hand the host is in: held, then added once after the hand (6.3319ms)
+✔ duplicate host request (resend, same id) grants once; a reconnect resend grants nothing; player resend makes one request (333.4311ms)
+✔ a player who leaves mid-hand keeps nickname, hand seat, fold state and bets in the hand view until it ends (363.0122ms)
+✔ all-in then leave: still eligible, seat and status kept, chips conserved through settlement (24068.05ms)
+✔ disconnect and stand-up mid-hand keep the member and its seat; hand seats survive a restart (49.9324ms)
+(node:52012) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a paused JS timer probes the OPEN socket before declaring heartbeat failure (23.8029ms)
+✔ a missing pong is bounded and local loss precedes a stale abnormal close (1.4082ms)
+✔ token acquisition stalled before ping send has a bounded, distinguishable failure (0.907ms)
+✔ pong response budget starts at actual send after token acquisition (1.9252ms)
+✔ wire connection IDs are validated, carried to stale close, and never taken from arbitrary strings (0.9834ms)
+✔ heartbeat preserves pending replacement close 4001 in transport state 2 (0.609ms)
+✔ heartbeat preserves pending replacement close 4003 in transport state 2 (0.3642ms)
+✔ heartbeat preserves pending replacement close 4001 in transport state 3 (0.2931ms)
+✔ heartbeat preserves pending replacement close 4003 in transport state 3 (0.3355ms)
+✔ a transport that never delivers close still has bounded recovery (0.5348ms)
+✔ pending ordinary close 1000 immediately schedules only one recovery (0.6161ms)
+✔ pending ordinary close 1006 immediately schedules only one recovery (0.2892ms)
+✔ pending ordinary close 1011 immediately schedules only one recovery (0.3857ms)
+✔ pending ordinary close 1013 immediately schedules only one recovery (0.3ms)
+✔ foreground on OPEN transport reconciles once and ignores the old replacement close (0.3765ms)
+✔ R711-R2-02 everyone leaves a stopped room: no statistics, no chip change, the saved state survives and the restart settles it once (161.7582ms)
+✔ R711-R2-02 disconnects, seat holds and membership expiry never remove members of a stopped room; another room is unaffected (431.3903ms)
+✔ R711-R2-02 a member of a stopped room cannot enter another room (that would retire the membership); others can (50.2431ms)
+✔ R711-R2-03 in a room: a hand whose rollback failed stops that room with its last saved state; another room plays on (34.5779ms)
+✔ request → host sees requester, current chips, amount and expected balance → approve adds once (99.0568ms)
+✔ reject keeps chips; cancel removes the request; one pending request per player; host-only decisions (15.3985ms)
+✔ amount must be a positive integer within the limit; client chip fields are ignored (7.8966ms)
+✔ approval during a hand waits for that hand to end; pot and settlement untouched; next hand uses the new balance (66.9152ms)
+✔ approval during a hand for someone not in it (spectator) applies immediately (12.8607ms)
+✔ seated rebuy, stand-up, unseated rebuy and re-seat with or without extra chips (13.3105ms)
+✔ busted player: rebuy approved, dealt in from the next hand (66.0354ms)
+✔ seat approval, rebuy, stand-up and a disconnect in the same hand settle cleanly at the boundary (107.3995ms)
+✔ pending grants (player and host) and requests survive a restart and are applied once after the restored hand (19.9829ms)
+✔ leaving with an approved-but-unapplied grant keeps it for the same account (7.9717ms)
+✔ rebuy module: removed before anything else, so a decision applies once (0.3126ms)
+✔ same account on another device (new session) gets seat and chips back without approval; the old login is closed (41.6399ms)
+✔ another device can also come back through the invite code while the first device is offline (11.7418ms)
+✔ messages from the replaced session arriving late cannot change the game (301.8504ms)
+✔ a confirmed disconnect folds at once when facing a bet, checks when it may, and plays only on its own turn (31.1396ms)
+✔ a connected but silent player is not folded early (network delay is not a disconnect) (415.7368ms)
+✔ after reconnecting, the player acts normally from the next turn (34.5748ms)
+✔ side pot with a disconnected player: auto-fold keeps pots and payouts exact (121.6703ms)
+✔ membership grace running out mid-hand waits for the hand to end instead of folding the player (267.8748ms)
+✔ RECONNECT_MS below three minutes is raised to 180000 so the seat hold is never shorter (0.7279ms)
+✔ production-like grace of 180000: seat hold is the full three minutes (4.8401ms)
+✔ restart: restored offline players are not auto-folded during the recovery window, and the hold is not extended (222.7326ms)
+✔ each seat event is logged once with hashed refs only (646.3145ms)
+✔ logs never contain nicknames, room codes, account or session ids, tokens or cards (72.8602ms)
+✔ chip audit stays exact through joins, leaves, rejoins, rebuys (held, immediate, host), stand-ups and resets (387.586ms)
+✔ chip audit reports a surplus (e.g. a grant applied twice) and a shortfall as errors (155.0746ms)
+✔ rate limit per room: excess info entries are counted and reported once; errors always pass; no sink costs nothing (0.52ms)
+✔ an older checkpoint without an audit baseline sets it at the first settled hand (92.4951ms)
+{"event":"ws_open","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"9e6bfd0a-79be-44eb-873d-427da6ed9f02","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.039Z"}
+{"event":"ws_admitted","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"9e6bfd0a-79be-44eb-873d-427da6ed9f02","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.040Z"}
+{"event":"ws_authenticated","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"9e6bfd0a-79be-44eb-873d-427da6ed9f02","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.044Z"}
+{"event":"ws_membership","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"9e6bfd0a-79be-44eb-873d-427da6ed9f02","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.045Z"}
+{"event":"ws_open","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"6688aa24-d725-4b7e-a0b5-76b40af258cd","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.048Z"}
+{"event":"ws_admitted","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"6688aa24-d725-4b7e-a0b5-76b40af258cd","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.048Z"}
+{"event":"ws_authenticated","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"6688aa24-d725-4b7e-a0b5-76b40af258cd","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.049Z"}
+{"event":"ws_membership","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"6688aa24-d725-4b7e-a0b5-76b40af258cd","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.049Z"}
+{"event":"ws_close","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"6688aa24-d725-4b7e-a0b5-76b40af258cd","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":3,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.051Z"}
+{"event":"ws_cleanup","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"6688aa24-d725-4b7e-a0b5-76b40af258cd","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.051Z"}
+{"event":"ws_open","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"ff7f0912-94e5-47ce-938a-547e8bfc6a6b","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.053Z"}
+{"event":"ws_admitted","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"ff7f0912-94e5-47ce-938a-547e8bfc6a6b","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.053Z"}
+{"event":"ws_authenticated","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"ff7f0912-94e5-47ce-938a-547e8bfc6a6b","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.054Z"}
+{"event":"ws_membership","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"ff7f0912-94e5-47ce-938a-547e8bfc6a6b","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.054Z"}
+{"event":"ws_request_rejected","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"ff7f0912-94e5-47ce-938a-547e8bfc6a6b","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","reason":"SEAT_UNAVAILABLE","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.054Z"}
+{"event":"ws_open","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"b170fc3a-15a4-4faa-8d2f-b57e5aca8ed6","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.055Z"}
+{"event":"ws_admitted","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"b170fc3a-15a4-4faa-8d2f-b57e5aca8ed6","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.055Z"}
+{"event":"ws_authenticated","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"b170fc3a-15a4-4faa-8d2f-b57e5aca8ed6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.056Z"}
+{"event":"ws_membership","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"b170fc3a-15a4-4faa-8d2f-b57e5aca8ed6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.056Z"}
+{"event":"ws_terminate","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"9e6bfd0a-79be-44eb-873d-427da6ed9f02","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.057Z"}
+{"event":"ws_terminate","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"ff7f0912-94e5-47ce-938a-547e8bfc6a6b","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.057Z"}
+{"event":"ws_terminate","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"b170fc3a-15a4-4faa-8d2f-b57e5aca8ed6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.057Z"}
+✔ within the hold the same account gets its seat and chips back without host approval; default hold is 3 minutes (43.5578ms)
+{"event":"ws_close","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"b170fc3a-15a4-4faa-8d2f-b57e5aca8ed6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":7,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.062Z"}
+{"event":"ws_cleanup","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"b170fc3a-15a4-4faa-8d2f-b57e5aca8ed6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.062Z"}
+{"event":"ws_close","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"ff7f0912-94e5-47ce-938a-547e8bfc6a6b","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":9,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.062Z"}
+{"event":"ws_cleanup","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"ff7f0912-94e5-47ce-938a-547e8bfc6a6b","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.062Z"}
+{"event":"ws_close","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"9e6bfd0a-79be-44eb-873d-427da6ed9f02","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":23,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.062Z"}
+{"event":"ws_cleanup","serverId":"ed0ecf13-e582-4c4b-b24f-667455ff7fb4","connectionId":"9e6bfd0a-79be-44eb-873d-427da6ed9f02","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.062Z"}
+{"event":"ws_open","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"d9a8e2f3-3680-49ad-8794-613789ab271e","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.063Z"}
+{"event":"ws_admitted","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"d9a8e2f3-3680-49ad-8794-613789ab271e","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.063Z"}
+{"event":"ws_authenticated","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"d9a8e2f3-3680-49ad-8794-613789ab271e","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.064Z"}
+{"event":"ws_membership","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"d9a8e2f3-3680-49ad-8794-613789ab271e","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.064Z"}
+{"event":"ws_open","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"e9d30711-12de-4f10-b967-4293d37e3d27","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.065Z"}
+{"event":"ws_admitted","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"e9d30711-12de-4f10-b967-4293d37e3d27","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.065Z"}
+{"event":"ws_authenticated","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"e9d30711-12de-4f10-b967-4293d37e3d27","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.066Z"}
+{"event":"ws_membership","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"e9d30711-12de-4f10-b967-4293d37e3d27","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.066Z"}
+{"event":"ws_close","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"e9d30711-12de-4f10-b967-4293d37e3d27","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":8,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.073Z"}
+{"event":"ws_cleanup","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"e9d30711-12de-4f10-b967-4293d37e3d27","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.073Z"}
+{"event":"ws_open","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"5421f760-6738-46fd-8f9d-9f35f118ba97","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.163Z"}
+{"event":"ws_admitted","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"5421f760-6738-46fd-8f9d-9f35f118ba97","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.163Z"}
+{"event":"ws_authenticated","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"5421f760-6738-46fd-8f9d-9f35f118ba97","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.163Z"}
+{"event":"ws_membership","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"5421f760-6738-46fd-8f9d-9f35f118ba97","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.163Z"}
+{"event":"ws_terminate","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"d9a8e2f3-3680-49ad-8794-613789ab271e","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.165Z"}
+{"event":"ws_terminate","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"5421f760-6738-46fd-8f9d-9f35f118ba97","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.165Z"}
+✔ after the hold expires (no hand) the seat is released, the member stays as a spectator with the same chips and must be approved to sit again (107.5306ms)
+{"event":"ws_close","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"5421f760-6738-46fd-8f9d-9f35f118ba97","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":5,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.168Z"}
+{"event":"ws_cleanup","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"5421f760-6738-46fd-8f9d-9f35f118ba97","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.168Z"}
+{"event":"ws_close","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"d9a8e2f3-3680-49ad-8794-613789ab271e","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":105,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.168Z"}
+{"event":"ws_cleanup","serverId":"089e9845-268a-4a78-834b-c3e9c01aae4a","connectionId":"d9a8e2f3-3680-49ad-8794-613789ab271e","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.168Z"}
+{"event":"ws_open","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"d5d45e7c-627f-4011-a47d-e3af6d5e4aa3","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.168Z"}
+{"event":"ws_admitted","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"d5d45e7c-627f-4011-a47d-e3af6d5e4aa3","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.168Z"}
+{"event":"ws_authenticated","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"d5d45e7c-627f-4011-a47d-e3af6d5e4aa3","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.168Z"}
+{"event":"ws_membership","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"d5d45e7c-627f-4011-a47d-e3af6d5e4aa3","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.168Z"}
+{"event":"ws_open","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"cb0cfb77-b0b8-4512-afbe-9356547ce299","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.169Z"}
+{"event":"ws_admitted","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"cb0cfb77-b0b8-4512-afbe-9356547ce299","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.169Z"}
+{"event":"ws_authenticated","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"cb0cfb77-b0b8-4512-afbe-9356547ce299","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.170Z"}
+{"event":"ws_membership","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"cb0cfb77-b0b8-4512-afbe-9356547ce299","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.170Z"}
+{"event":"ws_close","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"cb0cfb77-b0b8-4512-afbe-9356547ce299","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":2,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.171Z"}
+{"event":"ws_cleanup","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"cb0cfb77-b0b8-4512-afbe-9356547ce299","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.171Z"}
+{"event":"ws_open","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"fc7c20e6-a8e1-42aa-90d9-16c2d5e2a78d","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.256Z"}
+{"event":"ws_admitted","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"fc7c20e6-a8e1-42aa-90d9-16c2d5e2a78d","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.256Z"}
+{"event":"ws_authenticated","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"fc7c20e6-a8e1-42aa-90d9-16c2d5e2a78d","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.257Z"}
+{"event":"ws_membership","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"fc7c20e6-a8e1-42aa-90d9-16c2d5e2a78d","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.257Z"}
+{"event":"ws_terminate","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"d5d45e7c-627f-4011-a47d-e3af6d5e4aa3","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.258Z"}
+{"event":"ws_terminate","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"fc7c20e6-a8e1-42aa-90d9-16c2d5e2a78d","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.258Z"}
+✔ hold expiring mid-hand keeps the seat until the hand ends, then releases it with the settled balance (92.1498ms)
+{"event":"ws_close","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"fc7c20e6-a8e1-42aa-90d9-16c2d5e2a78d","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":4,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.260Z"}
+{"event":"ws_cleanup","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"fc7c20e6-a8e1-42aa-90d9-16c2d5e2a78d","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.260Z"}
+{"event":"ws_close","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"d5d45e7c-627f-4011-a47d-e3af6d5e4aa3","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":92,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.260Z"}
+{"event":"ws_cleanup","serverId":"05b78621-d4e2-4197-9874-6ee5c372dccc","connectionId":"d5d45e7c-627f-4011-a47d-e3af6d5e4aa3","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.260Z"}
+{"event":"ws_open","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"dc3879c5-64b1-4d6b-809b-acd1a9cd72bb","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.260Z"}
+{"event":"ws_admitted","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"dc3879c5-64b1-4d6b-809b-acd1a9cd72bb","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.260Z"}
+{"event":"ws_authenticated","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"dc3879c5-64b1-4d6b-809b-acd1a9cd72bb","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.260Z"}
+{"event":"ws_membership","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"dc3879c5-64b1-4d6b-809b-acd1a9cd72bb","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.260Z"}
+{"event":"ws_open","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c2e68377-150e-4e66-8e1b-349aae8ad8ff","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.261Z"}
+{"event":"ws_admitted","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c2e68377-150e-4e66-8e1b-349aae8ad8ff","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.261Z"}
+{"event":"ws_authenticated","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c2e68377-150e-4e66-8e1b-349aae8ad8ff","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.261Z"}
+{"event":"ws_membership","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c2e68377-150e-4e66-8e1b-349aae8ad8ff","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.261Z"}
+{"event":"ws_close","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c2e68377-150e-4e66-8e1b-349aae8ad8ff","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":2,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.263Z"}
+{"event":"ws_cleanup","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c2e68377-150e-4e66-8e1b-349aae8ad8ff","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.263Z"}
+{"event":"ws_open","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c129d40f-09df-4308-8dc4-6b2aa3419390","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.348Z"}
+{"event":"ws_admitted","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c129d40f-09df-4308-8dc4-6b2aa3419390","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.348Z"}
+{"event":"ws_authenticated","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c129d40f-09df-4308-8dc4-6b2aa3419390","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.348Z"}
+{"event":"ws_membership","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c129d40f-09df-4308-8dc4-6b2aa3419390","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.348Z"}
+{"event":"ws_terminate","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"dc3879c5-64b1-4d6b-809b-acd1a9cd72bb","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.350Z"}
+{"event":"ws_terminate","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c129d40f-09df-4308-8dc4-6b2aa3419390","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.351Z"}
+✔ reconnecting after the hold expired mid-hand does not cancel the release (92.6715ms)
+{"event":"ws_close","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c129d40f-09df-4308-8dc4-6b2aa3419390","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":5,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.353Z"}
+{"event":"ws_cleanup","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"c129d40f-09df-4308-8dc4-6b2aa3419390","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.353Z"}
+{"event":"ws_close","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"dc3879c5-64b1-4d6b-809b-acd1a9cd72bb","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":93,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.353Z"}
+{"event":"ws_cleanup","serverId":"a93a02be-3c8b-4c14-b4cc-b645c3d8043a","connectionId":"dc3879c5-64b1-4d6b-809b-acd1a9cd72bb","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.353Z"}
+{"event":"ws_open","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"3edc74aa-85ba-4141-8035-e421146f696d","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.353Z"}
+{"event":"ws_admitted","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"3edc74aa-85ba-4141-8035-e421146f696d","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.353Z"}
+{"event":"ws_authenticated","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"3edc74aa-85ba-4141-8035-e421146f696d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.353Z"}
+{"event":"ws_membership","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"3edc74aa-85ba-4141-8035-e421146f696d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.353Z"}
+{"event":"ws_open","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"94980ac8-b10e-4771-89fe-5adad9db65b3","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.355Z"}
+{"event":"ws_admitted","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"94980ac8-b10e-4771-89fe-5adad9db65b3","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.356Z"}
+{"event":"ws_authenticated","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"94980ac8-b10e-4771-89fe-5adad9db65b3","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.356Z"}
+{"event":"ws_membership","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"94980ac8-b10e-4771-89fe-5adad9db65b3","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.356Z"}
+{"event":"ws_open","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"55bdb4fa-e086-48c2-87ec-36076bc95a9e","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.357Z"}
+{"event":"ws_admitted","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"55bdb4fa-e086-48c2-87ec-36076bc95a9e","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.357Z"}
+{"event":"ws_authenticated","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"55bdb4fa-e086-48c2-87ec-36076bc95a9e","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.357Z"}
+{"event":"ws_membership","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"55bdb4fa-e086-48c2-87ec-36076bc95a9e","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.357Z"}
+{"event":"ws_request_rejected","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"55bdb4fa-e086-48c2-87ec-36076bc95a9e","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","reason":"SEAT_REQUEST_INVALID","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.359Z"}
+{"event":"ws_terminate","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"3edc74aa-85ba-4141-8035-e421146f696d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.397Z"}
+{"event":"ws_terminate","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"94980ac8-b10e-4771-89fe-5adad9db65b3","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.398Z"}
+{"event":"ws_terminate","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"55bdb4fa-e086-48c2-87ec-36076bc95a9e","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.398Z"}
+✔ voluntary stand-up: immediate when not in a hand, otherwise after the hand; next hand deals only seated players (47.0912ms)
+{"event":"ws_close","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"55bdb4fa-e086-48c2-87ec-36076bc95a9e","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":44,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.401Z"}
+{"event":"ws_cleanup","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"55bdb4fa-e086-48c2-87ec-36076bc95a9e","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.401Z"}
+{"event":"ws_close","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"94980ac8-b10e-4771-89fe-5adad9db65b3","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":46,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.401Z"}
+{"event":"ws_cleanup","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"94980ac8-b10e-4771-89fe-5adad9db65b3","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.401Z"}
+{"event":"ws_close","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"3edc74aa-85ba-4141-8035-e421146f696d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":48,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.401Z"}
+{"event":"ws_cleanup","serverId":"097dda01-29e9-40ac-a11c-e085d076210f","connectionId":"3edc74aa-85ba-4141-8035-e421146f696d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.401Z"}
+{"event":"ws_open","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"97d92183-1f03-4206-927d-cc764596f88c","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.401Z"}
+{"event":"ws_admitted","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"97d92183-1f03-4206-927d-cc764596f88c","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.401Z"}
+{"event":"ws_authenticated","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"97d92183-1f03-4206-927d-cc764596f88c","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.402Z"}
+{"event":"ws_membership","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"97d92183-1f03-4206-927d-cc764596f88c","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.402Z"}
+{"event":"ws_open","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"efdd405b-173d-48d0-9fc7-2a5d75f6ebaf","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.403Z"}
+{"event":"ws_admitted","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"efdd405b-173d-48d0-9fc7-2a5d75f6ebaf","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.403Z"}
+{"event":"ws_authenticated","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"efdd405b-173d-48d0-9fc7-2a5d75f6ebaf","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.404Z"}
+{"event":"ws_membership","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"efdd405b-173d-48d0-9fc7-2a5d75f6ebaf","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.404Z"}
+{"event":"ws_request_rejected","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"efdd405b-173d-48d0-9fc7-2a5d75f6ebaf","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"SEAT_REQUEST_INVALID","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.405Z"}
+{"event":"ws_terminate","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"97d92183-1f03-4206-927d-cc764596f88c","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.405Z"}
+{"event":"ws_terminate","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"efdd405b-173d-48d0-9fc7-2a5d75f6ebaf","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.405Z"}
+✔ standing up outside a hand releases at once; the host re-sits directly, others need approval (7.5262ms)
+{"event":"ws_close","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"efdd405b-173d-48d0-9fc7-2a5d75f6ebaf","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":5,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.408Z"}
+{"event":"ws_cleanup","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"efdd405b-173d-48d0-9fc7-2a5d75f6ebaf","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.408Z"}
+{"event":"ws_close","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"97d92183-1f03-4206-927d-cc764596f88c","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":7,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.408Z"}
+{"event":"ws_cleanup","serverId":"3b0006c3-ba73-41bb-af73-e271bec07450","connectionId":"97d92183-1f03-4206-927d-cc764596f88c","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.408Z"}
+{"event":"ws_open","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"b36e692a-05c6-409b-a23f-fe0cf4407656","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.408Z"}
+{"event":"ws_admitted","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"b36e692a-05c6-409b-a23f-fe0cf4407656","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.408Z"}
+{"event":"ws_authenticated","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"b36e692a-05c6-409b-a23f-fe0cf4407656","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.409Z"}
+{"event":"ws_membership","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"b36e692a-05c6-409b-a23f-fe0cf4407656","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.409Z"}
+{"event":"ws_open","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"984c2e2a-e56b-4895-914a-ac0d39da4d9c","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.410Z"}
+{"event":"ws_admitted","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"984c2e2a-e56b-4895-914a-ac0d39da4d9c","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.410Z"}
+{"event":"ws_authenticated","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"984c2e2a-e56b-4895-914a-ac0d39da4d9c","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.411Z"}
+{"event":"ws_membership","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"984c2e2a-e56b-4895-914a-ac0d39da4d9c","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.411Z"}
+{"event":"ws_close_requested","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"984c2e2a-e56b-4895-914a-ac0d39da4d9c","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1000,"reason":"Left room","message":"ws_close_requested","level":"info","timestamp":"2026-12-10T08:56:06.415Z"}
+{"event":"ws_close","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"984c2e2a-e56b-4895-914a-ac0d39da4d9c","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1000,"reason":"Left room","durationMs":7,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.417Z"}
+{"event":"ws_cleanup","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"984c2e2a-e56b-4895-914a-ac0d39da4d9c","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.417Z"}
+{"event":"ws_open","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"f5b946d9-edba-4518-bcaf-c907c13ab8ad","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.417Z"}
+{"event":"ws_admitted","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"f5b946d9-edba-4518-bcaf-c907c13ab8ad","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.417Z"}
+{"event":"ws_authenticated","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"f5b946d9-edba-4518-bcaf-c907c13ab8ad","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.418Z"}
+{"event":"ws_membership","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"f5b946d9-edba-4518-bcaf-c907c13ab8ad","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.418Z"}
+{"event":"ws_open","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"5846550f-ff13-47db-8d6d-ff33b4e134a6","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.420Z"}
+{"event":"ws_admitted","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"5846550f-ff13-47db-8d6d-ff33b4e134a6","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.420Z"}
+{"event":"ws_authenticated","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"5846550f-ff13-47db-8d6d-ff33b4e134a6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.420Z"}
+{"event":"ws_membership","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"5846550f-ff13-47db-8d6d-ff33b4e134a6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.420Z"}
+{"event":"ws_close_requested","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"5846550f-ff13-47db-8d6d-ff33b4e134a6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1000,"reason":"Left room","message":"ws_close_requested","level":"info","timestamp":"2026-12-10T08:56:06.422Z"}
+{"event":"ws_close","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"5846550f-ff13-47db-8d6d-ff33b4e134a6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1000,"reason":"Left room","durationMs":3,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.423Z"}
+{"event":"ws_cleanup","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"5846550f-ff13-47db-8d6d-ff33b4e134a6","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.424Z"}
+{"event":"ws_open","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"397f6bf7-d8b9-4275-8888-3f4591df59ef","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.424Z"}
+{"event":"ws_admitted","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"397f6bf7-d8b9-4275-8888-3f4591df59ef","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.424Z"}
+{"event":"ws_authenticated","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"397f6bf7-d8b9-4275-8888-3f4591df59ef","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.424Z"}
+{"event":"ws_membership","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"397f6bf7-d8b9-4275-8888-3f4591df59ef","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.424Z"}
+{"event":"ws_terminate","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"b36e692a-05c6-409b-a23f-fe0cf4407656","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.425Z"}
+{"event":"ws_terminate","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"f5b946d9-edba-4518-bcaf-c907c13ab8ad","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.425Z"}
+{"event":"ws_terminate","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"397f6bf7-d8b9-4275-8888-3f4591df59ef","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.426Z"}
+✔ balance survives leaving the room and is restored once for the same account only (20.2762ms)
+{"event":"ws_close","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"397f6bf7-d8b9-4275-8888-3f4591df59ef","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":4,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_cleanup","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"397f6bf7-d8b9-4275-8888-3f4591df59ef","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_close","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"f5b946d9-edba-4518-bcaf-c907c13ab8ad","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":11,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_cleanup","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"f5b946d9-edba-4518-bcaf-c907c13ab8ad","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_close","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"b36e692a-05c6-409b-a23f-fe0cf4407656","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":20,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_cleanup","serverId":"7aae5469-275a-4c0e-9520-b301ba4a35e2","connectionId":"b36e692a-05c6-409b-a23f-fe0cf4407656","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_open","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"ce1c3357-5249-4567-ad5c-e650749c59a0","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_admitted","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"ce1c3357-5249-4567-ad5c-e650749c59a0","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_authenticated","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"ce1c3357-5249-4567-ad5c-e650749c59a0","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_membership","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"ce1c3357-5249-4567-ad5c-e650749c59a0","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.428Z"}
+{"event":"ws_open","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"f2755b0d-cc08-40ed-8f7d-303e6d258c78","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.429Z"}
+{"event":"ws_admitted","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"f2755b0d-cc08-40ed-8f7d-303e6d258c78","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.429Z"}
+{"event":"ws_authenticated","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"f2755b0d-cc08-40ed-8f7d-303e6d258c78","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.429Z"}
+{"event":"ws_membership","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"f2755b0d-cc08-40ed-8f7d-303e6d258c78","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.429Z"}
+{"event":"ws_close_requested","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"f2755b0d-cc08-40ed-8f7d-303e6d258c78","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1000,"reason":"Left room","message":"ws_close_requested","level":"info","timestamp":"2026-12-10T08:56:06.432Z"}
+{"event":"ws_close","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"f2755b0d-cc08-40ed-8f7d-303e6d258c78","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1000,"reason":"Left room","durationMs":4,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.433Z"}
+{"event":"ws_cleanup","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"f2755b0d-cc08-40ed-8f7d-303e6d258c78","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.433Z"}
+{"event":"ws_open","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"fc7d8082-33d4-480b-bb49-0d3daa1fd83e","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.434Z"}
+{"event":"ws_admitted","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"fc7d8082-33d4-480b-bb49-0d3daa1fd83e","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.434Z"}
+{"event":"ws_authenticated","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"fc7d8082-33d4-480b-bb49-0d3daa1fd83e","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.435Z"}
+{"event":"ws_membership","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"fc7d8082-33d4-480b-bb49-0d3daa1fd83e","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.435Z"}
+{"event":"ws_terminate","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"ce1c3357-5249-4567-ad5c-e650749c59a0","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.435Z"}
+{"event":"ws_terminate","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"fc7d8082-33d4-480b-bb49-0d3daa1fd83e","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.435Z"}
+✔ a chip reset or settings change invalidates kept balances of absent accounts (9.7346ms)
+{"event":"ws_close","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"fc7d8082-33d4-480b-bb49-0d3daa1fd83e","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":4,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.438Z"}
+{"event":"ws_cleanup","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"fc7d8082-33d4-480b-bb49-0d3daa1fd83e","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.438Z"}
+{"event":"ws_close","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"ce1c3357-5249-4567-ad5c-e650749c59a0","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":10,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.438Z"}
+{"event":"ws_cleanup","serverId":"81651142-7063-4025-a062-fa5d4eb1cd46","connectionId":"ce1c3357-5249-4567-ad5c-e650749c59a0","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.438Z"}
+{"event":"ws_open","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"90038614-e245-45d5-8e74-1c8a4c51227d","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.438Z"}
+{"event":"ws_admitted","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"90038614-e245-45d5-8e74-1c8a4c51227d","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.438Z"}
+{"event":"ws_authenticated","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"90038614-e245-45d5-8e74-1c8a4c51227d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.438Z"}
+{"event":"ws_membership","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"90038614-e245-45d5-8e74-1c8a4c51227d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.438Z"}
+{"event":"ws_open","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"eed9c727-d10f-4926-aa65-dd3c6456fda2","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.439Z"}
+{"event":"ws_admitted","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"eed9c727-d10f-4926-aa65-dd3c6456fda2","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.440Z"}
+{"event":"ws_authenticated","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"eed9c727-d10f-4926-aa65-dd3c6456fda2","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.440Z"}
+{"event":"ws_membership","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"eed9c727-d10f-4926-aa65-dd3c6456fda2","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.440Z"}
+{"event":"ws_close","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"eed9c727-d10f-4926-aa65-dd3c6456fda2","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":2,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.441Z"}
+{"event":"ws_cleanup","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"eed9c727-d10f-4926-aa65-dd3c6456fda2","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.441Z"}
+{"event":"ws_open","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"8328aecb-9ae9-4966-b20d-e938bbc9dd94","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.442Z"}
+{"event":"ws_admitted","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"8328aecb-9ae9-4966-b20d-e938bbc9dd94","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.442Z"}
+{"event":"ws_authenticated","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"8328aecb-9ae9-4966-b20d-e938bbc9dd94","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.444Z"}
+{"event":"ws_no_room","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"8328aecb-9ae9-4966-b20d-e938bbc9dd94","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","message":"ws_no_room","level":"info","timestamp":"2026-12-10T08:56:06.444Z"}
+{"event":"ws_open","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"32acc349-e371-4bdc-8534-4de1d6d67e35","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.446Z"}
+{"event":"ws_admitted","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"32acc349-e371-4bdc-8534-4de1d6d67e35","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.446Z"}
+{"event":"ws_authenticated","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"32acc349-e371-4bdc-8534-4de1d6d67e35","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.446Z"}
+{"event":"ws_membership","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"32acc349-e371-4bdc-8534-4de1d6d67e35","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.446Z"}
+{"event":"ws_close","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"32acc349-e371-4bdc-8534-4de1d6d67e35","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":1,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.447Z"}
+{"event":"ws_cleanup","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"32acc349-e371-4bdc-8534-4de1d6d67e35","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.447Z"}
+{"event":"ws_open","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"2ce423c8-b31a-4805-9efa-e5f19d39df62","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.448Z"}
+{"event":"ws_admitted","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"2ce423c8-b31a-4805-9efa-e5f19d39df62","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.448Z"}
+{"event":"ws_authenticated","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"2ce423c8-b31a-4805-9efa-e5f19d39df62","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","command":"resume","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.448Z"}
+{"event":"ws_request_rejected","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"2ce423c8-b31a-4805-9efa-e5f19d39df62","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","reason":"SESSION_EXPIRED","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.448Z"}
+{"event":"ws_open","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"f19b09ed-2297-4c14-a22d-eecadf2b2c76","connections":4,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.449Z"}
+{"event":"ws_admitted","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"f19b09ed-2297-4c14-a22d-eecadf2b2c76","connectionsForIp":4,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.449Z"}
+{"event":"ws_authenticated","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"f19b09ed-2297-4c14-a22d-eecadf2b2c76","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.450Z"}
+{"event":"ws_membership","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"f19b09ed-2297-4c14-a22d-eecadf2b2c76","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.450Z"}
+{"event":"ws_terminate","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"90038614-e245-45d5-8e74-1c8a4c51227d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.450Z"}
+{"event":"ws_terminate","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"8328aecb-9ae9-4966-b20d-e938bbc9dd94","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.450Z"}
+{"event":"ws_terminate","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"2ce423c8-b31a-4805-9efa-e5f19d39df62","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.450Z"}
+{"event":"ws_terminate","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"f19b09ed-2297-4c14-a22d-eecadf2b2c76","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.450Z"}
+✔ another account cannot reclaim a held seat by token or by currentRoom (14.8624ms)
+{"event":"ws_close","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"f19b09ed-2297-4c14-a22d-eecadf2b2c76","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":4,"connections":3,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_cleanup","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"f19b09ed-2297-4c14-a22d-eecadf2b2c76","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_close","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"2ce423c8-b31a-4805-9efa-e5f19d39df62","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":5,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_cleanup","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"2ce423c8-b31a-4805-9efa-e5f19d39df62","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_close","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"8328aecb-9ae9-4966-b20d-e938bbc9dd94","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":11,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_cleanup","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"8328aecb-9ae9-4966-b20d-e938bbc9dd94","accountRef":"2d711642b726b044","sessionRef":"e8bc163c82eee187","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_close","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"90038614-e245-45d5-8e74-1c8a4c51227d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":15,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_cleanup","serverId":"0ad75faa-399d-4c92-bb32-d4c4fec91175","connectionId":"90038614-e245-45d5-8e74-1c8a4c51227d","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_open","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"71730d71-6079-4de7-8c41-02618cfa04cd","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_admitted","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"71730d71-6079-4de7-8c41-02618cfa04cd","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.453Z"}
+{"event":"ws_authenticated","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"71730d71-6079-4de7-8c41-02618cfa04cd","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.454Z"}
+{"event":"ws_membership","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"71730d71-6079-4de7-8c41-02618cfa04cd","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.454Z"}
+{"event":"ws_open","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"7c5b7a34-0583-4ba5-854d-55aaa42e8958","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.455Z"}
+{"event":"ws_admitted","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"7c5b7a34-0583-4ba5-854d-55aaa42e8958","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.455Z"}
+{"event":"ws_authenticated","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"7c5b7a34-0583-4ba5-854d-55aaa42e8958","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.455Z"}
+{"event":"ws_membership","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"7c5b7a34-0583-4ba5-854d-55aaa42e8958","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.455Z"}
+{"event":"ws_open","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"c26d66ac-44ee-43fb-8305-67fc596a5513","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.458Z"}
+{"event":"ws_admitted","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"c26d66ac-44ee-43fb-8305-67fc596a5513","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.458Z"}
+{"event":"ws_authenticated","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"c26d66ac-44ee-43fb-8305-67fc596a5513","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.458Z"}
+{"event":"ws_membership","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"c26d66ac-44ee-43fb-8305-67fc596a5513","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.458Z"}
+{"event":"ws_close_requested","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"c26d66ac-44ee-43fb-8305-67fc596a5513","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","code":1000,"reason":"Left room","message":"ws_close_requested","level":"info","timestamp":"2026-12-10T08:56:06.459Z"}
+{"event":"ws_terminate","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"71730d71-6079-4de7-8c41-02618cfa04cd","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.460Z"}
+{"event":"ws_terminate","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"7c5b7a34-0583-4ba5-854d-55aaa42e8958","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.460Z"}
+{"event":"ws_terminate","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"c26d66ac-44ee-43fb-8305-67fc596a5513","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.460Z"}
+{"event":"ws_close","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"c26d66ac-44ee-43fb-8305-67fc596a5513","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":4,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.462Z"}
+{"event":"ws_cleanup","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"c26d66ac-44ee-43fb-8305-67fc596a5513","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.462Z"}
+{"event":"ws_close","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"7c5b7a34-0583-4ba5-854d-55aaa42e8958","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":7,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.462Z"}
+{"event":"ws_cleanup","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"7c5b7a34-0583-4ba5-854d-55aaa42e8958","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.462Z"}
+{"event":"ws_close","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"71730d71-6079-4de7-8c41-02618cfa04cd","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":9,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.462Z"}
+{"event":"ws_cleanup","serverId":"618e565f-b33f-43cc-b711-9ec6af77fb78","connectionId":"71730d71-6079-4de7-8c41-02618cfa04cd","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.462Z"}
+{"event":"ws_open","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"f73d4750-691e-4953-8684-db6f982e731b","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.462Z"}
+{"event":"ws_admitted","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"f73d4750-691e-4953-8684-db6f982e731b","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.462Z"}
+{"event":"ws_authenticated","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"f73d4750-691e-4953-8684-db6f982e731b","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.463Z"}
+{"event":"ws_membership","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"f73d4750-691e-4953-8684-db6f982e731b","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.463Z"}
+{"event":"ws_open","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"8acc2c96-d3d8-4210-9160-454433ee5227","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.464Z"}
+{"event":"ws_admitted","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"8acc2c96-d3d8-4210-9160-454433ee5227","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.464Z"}
+{"event":"ws_authenticated","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"8acc2c96-d3d8-4210-9160-454433ee5227","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.464Z"}
+{"event":"ws_membership","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"8acc2c96-d3d8-4210-9160-454433ee5227","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.464Z"}
+{"event":"ws_terminate","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"f73d4750-691e-4953-8684-db6f982e731b","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.465Z"}
+{"event":"ws_terminate","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"8acc2c96-d3d8-4210-9160-454433ee5227","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.465Z"}
+{"event":"ws_close","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"8acc2c96-d3d8-4210-9160-454433ee5227","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":3,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.467Z"}
+{"event":"ws_cleanup","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"8acc2c96-d3d8-4210-9160-454433ee5227","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.467Z"}
+{"event":"ws_close","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"f73d4750-691e-4953-8684-db6f982e731b","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":5,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.467Z"}
+{"event":"ws_cleanup","serverId":"711fb06f-71a2-4973-a05e-1dcb9f82be4e","connectionId":"f73d4750-691e-4953-8684-db6f982e731b","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.467Z"}
+{"event":"ws_open","serverId":"bd82d43c-8c61-4350-b459-4028ebb37b00","connectionId":"1cf86cae-b7be-438d-a13e-2ea245eec078","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.467Z"}
+{"event":"ws_admitted","serverId":"bd82d43c-8c61-4350-b459-4028ebb37b00","connectionId":"1cf86cae-b7be-438d-a13e-2ea245eec078","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.467Z"}
+{"event":"ws_authenticated","serverId":"bd82d43c-8c61-4350-b459-4028ebb37b00","connectionId":"1cf86cae-b7be-438d-a13e-2ea245eec078","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.468Z"}
+{"event":"ws_membership","serverId":"bd82d43c-8c61-4350-b459-4028ebb37b00","connectionId":"1cf86cae-b7be-438d-a13e-2ea245eec078","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.468Z"}
+{"event":"ws_terminate","serverId":"bd82d43c-8c61-4350-b459-4028ebb37b00","connectionId":"1cf86cae-b7be-438d-a13e-2ea245eec078","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.468Z"}
+✔ server restart keeps held seats (not renewed), stand-up state and kept balances (17.7301ms)
+{"event":"ws_close","serverId":"bd82d43c-8c61-4350-b459-4028ebb37b00","connectionId":"1cf86cae-b7be-438d-a13e-2ea245eec078","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":4,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.471Z"}
+{"event":"ws_cleanup","serverId":"bd82d43c-8c61-4350-b459-4028ebb37b00","connectionId":"1cf86cae-b7be-438d-a13e-2ea245eec078","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.471Z"}
+{"event":"ws_open","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"40b081b7-1bb5-4983-96fd-25c1bdd561f1","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.471Z"}
+{"event":"ws_admitted","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"40b081b7-1bb5-4983-96fd-25c1bdd561f1","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.471Z"}
+{"event":"ws_authenticated","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"40b081b7-1bb5-4983-96fd-25c1bdd561f1","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.471Z"}
+{"event":"ws_membership","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"40b081b7-1bb5-4983-96fd-25c1bdd561f1","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.471Z"}
+{"event":"ws_open","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"e80021d8-1ccb-465e-9dbe-469fe9bd6026","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.473Z"}
+{"event":"ws_admitted","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"e80021d8-1ccb-465e-9dbe-469fe9bd6026","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.473Z"}
+{"event":"ws_authenticated","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"e80021d8-1ccb-465e-9dbe-469fe9bd6026","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.473Z"}
+{"event":"ws_membership","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"e80021d8-1ccb-465e-9dbe-469fe9bd6026","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.473Z"}
+{"event":"ws_open","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"1ffed64a-89fb-4b2b-8562-b084bb6fa073","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.475Z"}
+{"event":"ws_admitted","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"1ffed64a-89fb-4b2b-8562-b084bb6fa073","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.475Z"}
+{"event":"ws_authenticated","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"1ffed64a-89fb-4b2b-8562-b084bb6fa073","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.476Z"}
+{"event":"ws_membership","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"1ffed64a-89fb-4b2b-8562-b084bb6fa073","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.476Z"}
+{"event":"ws_terminate","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"40b081b7-1bb5-4983-96fd-25c1bdd561f1","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.478Z"}
+{"event":"ws_terminate","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"e80021d8-1ccb-465e-9dbe-469fe9bd6026","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.478Z"}
+{"event":"ws_terminate","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"1ffed64a-89fb-4b2b-8562-b084bb6fa073","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.478Z"}
+{"event":"ws_close","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"1ffed64a-89fb-4b2b-8562-b084bb6fa073","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":6,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.481Z"}
+{"event":"ws_cleanup","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"1ffed64a-89fb-4b2b-8562-b084bb6fa073","accountRef":"2e7d2c03a9507ae2","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.481Z"}
+{"event":"ws_close","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"e80021d8-1ccb-465e-9dbe-469fe9bd6026","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":8,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.481Z"}
+{"event":"ws_cleanup","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"e80021d8-1ccb-465e-9dbe-469fe9bd6026","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.481Z"}
+{"event":"ws_close","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"40b081b7-1bb5-4983-96fd-25c1bdd561f1","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":10,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.481Z"}
+{"event":"ws_cleanup","serverId":"3abd3821-1a37-4cd1-bec9-4dcf2b15311c","connectionId":"40b081b7-1bb5-4983-96fd-25c1bdd561f1","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.481Z"}
+{"event":"ws_open","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"06ca6d5f-6a58-4f59-8263-d28a1bf7659b","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.482Z"}
+{"event":"ws_admitted","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"06ca6d5f-6a58-4f59-8263-d28a1bf7659b","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.482Z"}
+{"event":"ws_authenticated","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"06ca6d5f-6a58-4f59-8263-d28a1bf7659b","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.482Z"}
+{"event":"ws_membership","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"06ca6d5f-6a58-4f59-8263-d28a1bf7659b","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.482Z"}
+{"event":"ws_open","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"85820758-9e09-4e36-9499-c3153d2f7f5a","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.485Z"}
+{"event":"ws_admitted","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"85820758-9e09-4e36-9499-c3153d2f7f5a","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.485Z"}
+{"event":"ws_authenticated","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"85820758-9e09-4e36-9499-c3153d2f7f5a","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.485Z"}
+{"event":"ws_membership","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"85820758-9e09-4e36-9499-c3153d2f7f5a","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.485Z"}
+{"event":"ws_terminate","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"06ca6d5f-6a58-4f59-8263-d28a1bf7659b","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.488Z"}
+{"event":"ws_terminate","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"85820758-9e09-4e36-9499-c3153d2f7f5a","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.488Z"}
+✔ a pending stand-up survives a restart mid-hand and still waits for that hand to end (19.494ms)
+✔ seat module: stand-up and release never change a balance (0.2402ms)
+{"event":"ws_close","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"85820758-9e09-4e36-9499-c3153d2f7f5a","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":4,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.489Z"}
+{"event":"ws_cleanup","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"85820758-9e09-4e36-9499-c3153d2f7f5a","accountRef":"3e23e8160039594a","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.489Z"}
+{"event":"ws_close","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"06ca6d5f-6a58-4f59-8263-d28a1bf7659b","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":7,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.489Z"}
+{"event":"ws_cleanup","serverId":"b16a5559-928e-4303-8448-c136de893774","connectionId":"06ca6d5f-6a58-4f59-8263-d28a1bf7659b","accountRef":"ca978112ca1bbdca","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.489Z"}
+{"event":"ws_open","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"c3a28c9b-51ed-4a33-9591-f319790390f5","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.046Z"}
+{"event":"ws_admitted","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"c3a28c9b-51ed-4a33-9591-f319790390f5","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.047Z"}
+{"event":"ws_open","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"5248c4cf-2057-4096-8d49-546a7d9e2d37","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.049Z"}
+{"event":"ws_admitted","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"5248c4cf-2057-4096-8d49-546a7d9e2d37","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.050Z"}
+{"event":"ws_open","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"d45815cd-4277-4f92-8fee-3f6af15bca01","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.051Z"}
+{"event":"ws_admitted","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"d45815cd-4277-4f92-8fee-3f6af15bca01","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.051Z"}
+{"event":"ws_membership","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"c3a28c9b-51ed-4a33-9591-f319790390f5","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.053Z"}
+{"event":"ws_membership","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"5248c4cf-2057-4096-8d49-546a7d9e2d37","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.056Z"}
+{"event":"ws_membership","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"d45815cd-4277-4f92-8fee-3f6af15bca01","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.057Z"}
+{"event":"ws_request_rejected","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"d45815cd-4277-4f92-8fee-3f6af15bca01","reason":"SEAT_UNAVAILABLE","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.058Z"}
+{"event":"ws_request_rejected","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"d45815cd-4277-4f92-8fee-3f6af15bca01","reason":"SEAT_REQUEST_INVALID","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.058Z"}
+{"event":"ws_request_rejected","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"c3a28c9b-51ed-4a33-9591-f319790390f5","reason":"GAME_ERROR","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.059Z"}
+{"event":"ws_terminate","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"c3a28c9b-51ed-4a33-9591-f319790390f5","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.060Z"}
+{"event":"ws_terminate","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"5248c4cf-2057-4096-8d49-546a7d9e2d37","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.060Z"}
+{"event":"ws_terminate","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"d45815cd-4277-4f92-8fee-3f6af15bca01","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.060Z"}
+✔ the host also starts unseated and sits instantly on a chosen seat; joiners need approval and everyone sees the request (37.8044ms)
+{"event":"ws_close","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"d45815cd-4277-4f92-8fee-3f6af15bca01","code":1006,"reason":"empty","durationMs":14,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.065Z"}
+{"event":"ws_cleanup","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"d45815cd-4277-4f92-8fee-3f6af15bca01","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.066Z"}
+{"event":"ws_close","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"5248c4cf-2057-4096-8d49-546a7d9e2d37","code":1006,"reason":"empty","durationMs":17,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.066Z"}
+{"event":"ws_cleanup","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"5248c4cf-2057-4096-8d49-546a7d9e2d37","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.066Z"}
+{"event":"ws_close","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"c3a28c9b-51ed-4a33-9591-f319790390f5","code":1006,"reason":"empty","durationMs":20,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.066Z"}
+{"event":"ws_cleanup","serverId":"f3829602-16de-439b-a6f0-be1a78615afc","connectionId":"c3a28c9b-51ed-4a33-9591-f319790390f5","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.066Z"}
+{"event":"ws_open","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fb962a14-e598-4e78-9a2e-77cbe96d3570","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.067Z"}
+{"event":"ws_admitted","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fb962a14-e598-4e78-9a2e-77cbe96d3570","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.067Z"}
+{"event":"ws_open","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fa0b5c4a-a59b-4d53-aeba-2014f5dc1d4c","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.068Z"}
+{"event":"ws_admitted","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fa0b5c4a-a59b-4d53-aeba-2014f5dc1d4c","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.069Z"}
+{"event":"ws_membership","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fb962a14-e598-4e78-9a2e-77cbe96d3570","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.069Z"}
+{"event":"ws_membership","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fa0b5c4a-a59b-4d53-aeba-2014f5dc1d4c","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.070Z"}
+{"event":"ws_request_rejected","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fb962a14-e598-4e78-9a2e-77cbe96d3570","reason":"SEAT_REQUEST_INVALID","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.071Z"}
+{"event":"ws_request_rejected","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fa0b5c4a-a59b-4d53-aeba-2014f5dc1d4c","reason":"SEAT_REQUEST_INVALID","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.071Z"}
+{"event":"ws_terminate","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fb962a14-e598-4e78-9a2e-77cbe96d3570","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.074Z"}
+{"event":"ws_terminate","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fa0b5c4a-a59b-4d53-aeba-2014f5dc1d4c","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.074Z"}
+✔ host approval assigns the seat on the server and the seated pair can play (12.7622ms)
+{"event":"ws_close","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fa0b5c4a-a59b-4d53-aeba-2014f5dc1d4c","code":1006,"reason":"empty","durationMs":8,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.076Z"}
+{"event":"ws_cleanup","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fa0b5c4a-a59b-4d53-aeba-2014f5dc1d4c","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.076Z"}
+{"event":"ws_close","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fb962a14-e598-4e78-9a2e-77cbe96d3570","code":1006,"reason":"empty","durationMs":10,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.076Z"}
+{"event":"ws_cleanup","serverId":"3272bdbe-df43-4289-816d-6a033874e43b","connectionId":"fb962a14-e598-4e78-9a2e-77cbe96d3570","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.076Z"}
+{"event":"ws_open","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"3bcebb55-ee0e-4130-8fbb-a62197558b13","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.077Z"}
+{"event":"ws_admitted","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"3bcebb55-ee0e-4130-8fbb-a62197558b13","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.077Z"}
+{"event":"ws_open","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"ca6380f7-5cf0-4db6-820c-b4f1b55b4340","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.078Z"}
+{"event":"ws_admitted","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"ca6380f7-5cf0-4db6-820c-b4f1b55b4340","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.078Z"}
+{"event":"ws_membership","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"3bcebb55-ee0e-4130-8fbb-a62197558b13","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.079Z"}
+{"event":"ws_membership","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"ca6380f7-5cf0-4db6-820c-b4f1b55b4340","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.079Z"}
+{"event":"ws_close","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"ca6380f7-5cf0-4db6-820c-b4f1b55b4340","code":1006,"reason":"empty","durationMs":3,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.081Z"}
+{"event":"ws_cleanup","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"ca6380f7-5cf0-4db6-820c-b4f1b55b4340","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.081Z"}
+{"event":"ws_open","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"e0008112-3a1d-44ff-a067-19f5a9eebc09","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.081Z"}
+{"event":"ws_admitted","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"e0008112-3a1d-44ff-a067-19f5a9eebc09","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.081Z"}
+{"event":"ws_membership","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"e0008112-3a1d-44ff-a067-19f5a9eebc09","command":"resume","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.082Z"}
+{"event":"ws_terminate","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"3bcebb55-ee0e-4130-8fbb-a62197558b13","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.083Z"}
+{"event":"ws_terminate","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"e0008112-3a1d-44ff-a067-19f5a9eebc09","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.083Z"}
+✔ rejection releases the reservation and the notice survives a refresh (resume) (9.078ms)
+{"event":"ws_close","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"e0008112-3a1d-44ff-a067-19f5a9eebc09","code":1006,"reason":"empty","durationMs":5,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.086Z"}
+{"event":"ws_cleanup","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"e0008112-3a1d-44ff-a067-19f5a9eebc09","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.086Z"}
+{"event":"ws_close","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"3bcebb55-ee0e-4130-8fbb-a62197558b13","code":1006,"reason":"empty","durationMs":9,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.086Z"}
+{"event":"ws_cleanup","serverId":"bb5c47cf-a104-4bad-8cc5-92d9d4ff80b7","connectionId":"3bcebb55-ee0e-4130-8fbb-a62197558b13","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.086Z"}
+{"event":"ws_open","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"58f6ad38-74c4-41eb-a2dc-7b673f70736d","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.087Z"}
+{"event":"ws_admitted","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"58f6ad38-74c4-41eb-a2dc-7b673f70736d","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.087Z"}
+{"event":"ws_open","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.089Z"}
+{"event":"ws_admitted","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.089Z"}
+{"event":"ws_membership","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"58f6ad38-74c4-41eb-a2dc-7b673f70736d","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.089Z"}
+{"event":"ws_membership","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.090Z"}
+{"event":"ws_request_rejected","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","reason":"SEAT_UNAVAILABLE","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.090Z"}
+{"event":"ws_request_rejected","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","reason":"INVALID_REQUEST","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.090Z"}
+{"event":"ws_request_rejected","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","reason":"INVALID_REQUEST","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.091Z"}
+{"event":"ws_request_rejected","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","reason":"INVALID_REQUEST","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.091Z"}
+{"event":"ws_request_rejected","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","reason":"SEAT_REQUEST_INVALID","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.091Z"}
+{"event":"ws_request_rejected","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","reason":"SEAT_REQUEST_INVALID","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.092Z"}
+{"event":"ws_request_rejected","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"58f6ad38-74c4-41eb-a2dc-7b673f70736d","reason":"SEAT_REQUEST_INVALID","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.092Z"}
+{"event":"ws_terminate","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"58f6ad38-74c4-41eb-a2dc-7b673f70736d","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.092Z"}
+{"event":"ws_terminate","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.092Z"}
+✔ duplicate requests, occupied seats, invalid seats and chip amounts on seat requests are refused (9.1267ms)
+{"event":"ws_close","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","code":1006,"reason":"empty","durationMs":6,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.095Z"}
+{"event":"ws_cleanup","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"775dffbd-0321-488f-b30e-3271354939f8","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.095Z"}
+{"event":"ws_close","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"58f6ad38-74c4-41eb-a2dc-7b673f70736d","code":1006,"reason":"empty","durationMs":8,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.095Z"}
+{"event":"ws_cleanup","serverId":"9071f3f2-ddd8-4b61-aa9f-79524fd5bf97","connectionId":"58f6ad38-74c4-41eb-a2dc-7b673f70736d","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.095Z"}
+{"event":"ws_open","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"c88403f3-9e94-43e9-b7a5-6a6e2f482a63","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.095Z"}
+{"event":"ws_admitted","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"c88403f3-9e94-43e9-b7a5-6a6e2f482a63","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.095Z"}
+{"event":"ws_open","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"3bf66937-041b-46aa-81cb-ee023dbf4a96","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.096Z"}
+{"event":"ws_admitted","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"3bf66937-041b-46aa-81cb-ee023dbf4a96","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.096Z"}
+{"event":"ws_open","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"6ddb4764-2234-4c93-a46b-d5ecdbaba5dc","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.097Z"}
+{"event":"ws_admitted","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"6ddb4764-2234-4c93-a46b-d5ecdbaba5dc","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.097Z"}
+{"event":"ws_membership","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"c88403f3-9e94-43e9-b7a5-6a6e2f482a63","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.097Z"}
+{"event":"ws_membership","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"3bf66937-041b-46aa-81cb-ee023dbf4a96","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.098Z"}
+{"event":"ws_membership","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"6ddb4764-2234-4c93-a46b-d5ecdbaba5dc","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.098Z"}
+{"event":"ws_request_rejected","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"6ddb4764-2234-4c93-a46b-d5ecdbaba5dc","reason":"SEAT_UNAVAILABLE","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.099Z"}
+{"event":"ws_terminate","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"c88403f3-9e94-43e9-b7a5-6a6e2f482a63","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.100Z"}
+{"event":"ws_terminate","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"3bf66937-041b-46aa-81cb-ee023dbf4a96","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.100Z"}
+{"event":"ws_terminate","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"6ddb4764-2234-4c93-a46b-d5ecdbaba5dc","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.100Z"}
+✔ simultaneous requests for one seat leave exactly one pending request (7.5514ms)
+{"event":"ws_close","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"6ddb4764-2234-4c93-a46b-d5ecdbaba5dc","code":1006,"reason":"empty","durationMs":5,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.102Z"}
+{"event":"ws_cleanup","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"6ddb4764-2234-4c93-a46b-d5ecdbaba5dc","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.102Z"}
+{"event":"ws_close","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"3bf66937-041b-46aa-81cb-ee023dbf4a96","code":1006,"reason":"empty","durationMs":6,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.102Z"}
+{"event":"ws_cleanup","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"3bf66937-041b-46aa-81cb-ee023dbf4a96","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.102Z"}
+{"event":"ws_close","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"c88403f3-9e94-43e9-b7a5-6a6e2f482a63","code":1006,"reason":"empty","durationMs":7,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.102Z"}
+{"event":"ws_cleanup","serverId":"fc2ea0b4-c75b-4204-accb-a64def40e396","connectionId":"c88403f3-9e94-43e9-b7a5-6a6e2f482a63","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.102Z"}
+{"event":"ws_open","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"8668b3a3-8a4b-4a56-96f5-65b36b3c72f2","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.102Z"}
+{"event":"ws_admitted","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"8668b3a3-8a4b-4a56-96f5-65b36b3c72f2","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.102Z"}
+{"event":"ws_open","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"236d89f8-e20f-4095-b855-9e890fe52657","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.103Z"}
+{"event":"ws_admitted","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"236d89f8-e20f-4095-b855-9e890fe52657","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.103Z"}
+{"event":"ws_membership","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"8668b3a3-8a4b-4a56-96f5-65b36b3c72f2","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.103Z"}
+{"event":"ws_membership","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"236d89f8-e20f-4095-b855-9e890fe52657","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.104Z"}
+{"event":"ws_close","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"8668b3a3-8a4b-4a56-96f5-65b36b3c72f2","code":1006,"reason":"empty","durationMs":2,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.104Z"}
+{"event":"ws_cleanup","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"8668b3a3-8a4b-4a56-96f5-65b36b3c72f2","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.104Z"}
+{"event":"ws_close","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"236d89f8-e20f-4095-b855-9e890fe52657","code":1006,"reason":"empty","durationMs":3,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.106Z"}
+{"event":"ws_cleanup","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"236d89f8-e20f-4095-b855-9e890fe52657","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.106Z"}
+{"event":"ws_open","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"cf6c1c64-1404-46d0-a7eb-b6b14fa59a84","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.106Z"}
+{"event":"ws_admitted","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"cf6c1c64-1404-46d0-a7eb-b6b14fa59a84","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.106Z"}
+{"event":"ws_membership","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"cf6c1c64-1404-46d0-a7eb-b6b14fa59a84","command":"resume","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.106Z"}
+{"event":"ws_open","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"3ec426c0-5b95-4346-a501-c8b6cd621228","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.107Z"}
+{"event":"ws_admitted","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"3ec426c0-5b95-4346-a501-c8b6cd621228","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.107Z"}
+{"event":"ws_membership","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"3ec426c0-5b95-4346-a501-c8b6cd621228","command":"resume","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.107Z"}
+{"event":"ws_terminate","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"cf6c1c64-1404-46d0-a7eb-b6b14fa59a84","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.108Z"}
+{"event":"ws_terminate","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"3ec426c0-5b95-4346-a501-c8b6cd621228","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.108Z"}
+✔ requests persist while the host is offline and survive both sides refreshing (8.1027ms)
+{"event":"ws_close","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"3ec426c0-5b95-4346-a501-c8b6cd621228","code":1006,"reason":"empty","durationMs":3,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.110Z"}
+{"event":"ws_cleanup","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"3ec426c0-5b95-4346-a501-c8b6cd621228","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.110Z"}
+{"event":"ws_close","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"cf6c1c64-1404-46d0-a7eb-b6b14fa59a84","code":1006,"reason":"empty","durationMs":4,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.110Z"}
+{"event":"ws_cleanup","serverId":"17a5c1a0-5e65-4854-81ab-722af91cb4d1","connectionId":"cf6c1c64-1404-46d0-a7eb-b6b14fa59a84","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.110Z"}
+{"event":"ws_open","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"b1d3abf2-7714-4ac2-b02f-f0506d854630","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.110Z"}
+{"event":"ws_admitted","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"b1d3abf2-7714-4ac2-b02f-f0506d854630","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.111Z"}
+{"event":"ws_open","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"d1866f70-936a-449a-987f-ccfcd5a40003","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.111Z"}
+{"event":"ws_admitted","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"d1866f70-936a-449a-987f-ccfcd5a40003","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.111Z"}
+{"event":"ws_open","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"639d5096-cd01-4f92-80de-cbb46964620a","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.112Z"}
+{"event":"ws_admitted","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"639d5096-cd01-4f92-80de-cbb46964620a","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.112Z"}
+{"event":"ws_membership","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"b1d3abf2-7714-4ac2-b02f-f0506d854630","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.112Z"}
+{"event":"ws_membership","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"d1866f70-936a-449a-987f-ccfcd5a40003","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.113Z"}
+{"event":"ws_membership","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"639d5096-cd01-4f92-80de-cbb46964620a","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.114Z"}
+{"event":"ws_close_requested","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"d1866f70-936a-449a-987f-ccfcd5a40003","code":1000,"reason":"Left room","message":"ws_close_requested","level":"info","timestamp":"2026-12-10T08:56:06.115Z"}
+{"event":"ws_request_rejected","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"b1d3abf2-7714-4ac2-b02f-f0506d854630","reason":"SEAT_REQUEST_INVALID","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.115Z"}
+{"event":"ws_close","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"d1866f70-936a-449a-987f-ccfcd5a40003","code":1000,"reason":"Left room","durationMs":5,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.116Z"}
+{"event":"ws_cleanup","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"d1866f70-936a-449a-987f-ccfcd5a40003","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.116Z"}
+{"event":"ws_terminate","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"b1d3abf2-7714-4ac2-b02f-f0506d854630","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.117Z"}
+{"event":"ws_terminate","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"639d5096-cd01-4f92-80de-cbb46964620a","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.117Z"}
+✔ leaving withdraws the pending request and frees the reserved seat (9.1193ms)
+{"event":"ws_close","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"639d5096-cd01-4f92-80de-cbb46964620a","code":1006,"reason":"empty","durationMs":7,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.119Z"}
+{"event":"ws_cleanup","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"639d5096-cd01-4f92-80de-cbb46964620a","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.120Z"}
+{"event":"ws_close","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"b1d3abf2-7714-4ac2-b02f-f0506d854630","code":1006,"reason":"empty","durationMs":10,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.120Z"}
+{"event":"ws_cleanup","serverId":"9c51a16c-c24a-4694-a8df-b2b95480ba32","connectionId":"b1d3abf2-7714-4ac2-b02f-f0506d854630","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.120Z"}
+{"event":"ws_open","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"b990bcf7-b68b-427a-818d-2f0519a17409","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.120Z"}
+{"event":"ws_admitted","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"b990bcf7-b68b-427a-818d-2f0519a17409","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.120Z"}
+{"event":"ws_open","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"895f7078-49d7-4878-b963-96be20289cad","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.120Z"}
+{"event":"ws_admitted","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"895f7078-49d7-4878-b963-96be20289cad","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.120Z"}
+{"event":"ws_open","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"a8fff397-03ec-441a-b785-f6f8573a59d4","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.121Z"}
+{"event":"ws_admitted","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"a8fff397-03ec-441a-b785-f6f8573a59d4","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.121Z"}
+{"event":"ws_membership","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"b990bcf7-b68b-427a-818d-2f0519a17409","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.121Z"}
+{"event":"ws_membership","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"895f7078-49d7-4878-b963-96be20289cad","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.122Z"}
+{"event":"ws_membership","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"a8fff397-03ec-441a-b785-f6f8573a59d4","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.123Z"}
+{"event":"ws_terminate","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"b990bcf7-b68b-427a-818d-2f0519a17409","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.177Z"}
+{"event":"ws_terminate","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"895f7078-49d7-4878-b963-96be20289cad","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.177Z"}
+{"event":"ws_terminate","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"a8fff397-03ec-441a-b785-f6f8573a59d4","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.178Z"}
+✔ a seat approved during a hand joins from the next hand, not the current one (60.2768ms)
+{"event":"ws_close","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"a8fff397-03ec-441a-b785-f6f8573a59d4","code":1006,"reason":"empty","durationMs":59,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.180Z"}
+{"event":"ws_cleanup","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"a8fff397-03ec-441a-b785-f6f8573a59d4","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.180Z"}
+{"event":"ws_close","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"895f7078-49d7-4878-b963-96be20289cad","code":1006,"reason":"empty","durationMs":60,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.180Z"}
+{"event":"ws_cleanup","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"895f7078-49d7-4878-b963-96be20289cad","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.180Z"}
+{"event":"ws_close","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"b990bcf7-b68b-427a-818d-2f0519a17409","code":1006,"reason":"empty","durationMs":60,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.180Z"}
+{"event":"ws_cleanup","serverId":"996e96e9-57b6-4fa7-b2a0-ec7e045bf452","connectionId":"b990bcf7-b68b-427a-818d-2f0519a17409","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.180Z"}
+{"event":"ws_open","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"23c271ea-7aa7-4918-89b0-4daf5b343178","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.180Z"}
+{"event":"ws_admitted","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"23c271ea-7aa7-4918-89b0-4daf5b343178","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.180Z"}
+{"event":"ws_open","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"08a7375c-ab86-4212-bb10-a92a99aa6909","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.181Z"}
+{"event":"ws_admitted","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"08a7375c-ab86-4212-bb10-a92a99aa6909","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.181Z"}
+{"event":"ws_open","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"da505118-fb51-472d-9876-a5a4639514e9","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.181Z"}
+{"event":"ws_admitted","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"da505118-fb51-472d-9876-a5a4639514e9","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.181Z"}
+{"event":"ws_membership","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"23c271ea-7aa7-4918-89b0-4daf5b343178","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.182Z"}
+{"event":"ws_membership","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"08a7375c-ab86-4212-bb10-a92a99aa6909","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.182Z"}
+{"event":"ws_membership","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"da505118-fb51-472d-9876-a5a4639514e9","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.182Z"}
+{"event":"ws_terminate","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"23c271ea-7aa7-4918-89b0-4daf5b343178","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.183Z"}
+{"event":"ws_terminate","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"08a7375c-ab86-4212-bb10-a92a99aa6909","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.183Z"}
+{"event":"ws_terminate","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"da505118-fb51-472d-9876-a5a4639514e9","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.183Z"}
+{"event":"ws_close","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"da505118-fb51-472d-9876-a5a4639514e9","code":1006,"reason":"empty","durationMs":4,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.185Z"}
+{"event":"ws_cleanup","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"da505118-fb51-472d-9876-a5a4639514e9","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.185Z"}
+{"event":"ws_close","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"08a7375c-ab86-4212-bb10-a92a99aa6909","code":1006,"reason":"empty","durationMs":4,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.185Z"}
+{"event":"ws_cleanup","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"08a7375c-ab86-4212-bb10-a92a99aa6909","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.185Z"}
+{"event":"ws_close","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"23c271ea-7aa7-4918-89b0-4daf5b343178","code":1006,"reason":"empty","durationMs":5,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.185Z"}
+{"event":"ws_cleanup","serverId":"b9f3dc7b-c2ff-46b9-b505-3d233dab8365","connectionId":"23c271ea-7aa7-4918-89b0-4daf5b343178","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.185Z"}
+{"event":"ws_open","serverId":"3cac2692-eba1-4487-af6e-6f3b25332bfd","connectionId":"731555a0-471c-4370-99d7-2670bb2877b2","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.185Z"}
+{"event":"ws_admitted","serverId":"3cac2692-eba1-4487-af6e-6f3b25332bfd","connectionId":"731555a0-471c-4370-99d7-2670bb2877b2","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.185Z"}
+{"event":"ws_membership","serverId":"3cac2692-eba1-4487-af6e-6f3b25332bfd","connectionId":"731555a0-471c-4370-99d7-2670bb2877b2","command":"resume","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.185Z"}
+{"event":"ws_terminate","serverId":"3cac2692-eba1-4487-af6e-6f3b25332bfd","connectionId":"731555a0-471c-4370-99d7-2670bb2877b2","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.186Z"}
+✔ checkpoint keeps nullable seats and pending requests across restart (8.1478ms)
+✔ legacy auto-seat checkpoints map onto fixed seats without changing clockwise order or dealer rotation (1.2258ms)
+{"event":"ws_close","serverId":"3cac2692-eba1-4487-af6e-6f3b25332bfd","connectionId":"731555a0-471c-4370-99d7-2670bb2877b2","code":1006,"reason":"empty","durationMs":4,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.189Z"}
+{"event":"ws_cleanup","serverId":"3cac2692-eba1-4487-af6e-6f3b25332bfd","connectionId":"731555a0-471c-4370-99d7-2670bb2877b2","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.189Z"}
+{"event":"ws_open","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"9809d9bc-e1de-415a-8e4e-e5b3838512a4","connections":1,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.189Z"}
+{"event":"ws_admitted","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"9809d9bc-e1de-415a-8e4e-e5b3838512a4","connectionsForIp":1,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.189Z"}
+{"event":"ws_open","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"eeec6f04-24b3-4575-89ad-be9441d07e5e","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.189Z"}
+{"event":"ws_admitted","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"eeec6f04-24b3-4575-89ad-be9441d07e5e","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.189Z"}
+{"event":"ws_authenticated","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"9809d9bc-e1de-415a-8e4e-e5b3838512a4","accountRef":"92dd39f4d7d21cad","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.190Z"}
+{"event":"ws_membership","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"9809d9bc-e1de-415a-8e4e-e5b3838512a4","accountRef":"92dd39f4d7d21cad","sessionRef":"e8bc163c82eee187","command":"create","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.190Z"}
+{"event":"ws_authenticated","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"eeec6f04-24b3-4575-89ad-be9441d07e5e","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.191Z"}
+{"event":"ws_membership","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"eeec6f04-24b3-4575-89ad-be9441d07e5e","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.191Z"}
+{"event":"ws_close","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"eeec6f04-24b3-4575-89ad-be9441d07e5e","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":4,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.193Z"}
+{"event":"ws_cleanup","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"eeec6f04-24b3-4575-89ad-be9441d07e5e","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.193Z"}
+{"event":"ws_open","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"41fa5993-c1fb-4839-b35b-0e8cac19b026","connections":2,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.193Z"}
+{"event":"ws_admitted","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"41fa5993-c1fb-4839-b35b-0e8cac19b026","connectionsForIp":2,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.193Z"}
+{"event":"ws_authenticated","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"41fa5993-c1fb-4839-b35b-0e8cac19b026","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.194Z"}
+{"event":"ws_membership","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"41fa5993-c1fb-4839-b35b-0e8cac19b026","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","command":"currentRoom","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.194Z"}
+{"event":"ws_open","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"28b0e7ee-4717-4f80-b8b6-55cebb34e0c0","connections":3,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.195Z"}
+{"event":"ws_admitted","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"28b0e7ee-4717-4f80-b8b6-55cebb34e0c0","connectionsForIp":3,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.195Z"}
+{"event":"ws_authenticated","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"28b0e7ee-4717-4f80-b8b6-55cebb34e0c0","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.195Z"}
+{"event":"ws_request_rejected","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"28b0e7ee-4717-4f80-b8b6-55cebb34e0c0","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","reason":"ALREADY_JOINED","message":"ws_request_rejected","level":"info","timestamp":"2026-12-10T08:56:06.195Z"}
+{"event":"ws_open","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"406173ea-41b3-422e-89c5-f9dcd61c8f39","connections":4,"message":"ws_open","level":"info","timestamp":"2026-12-10T08:56:06.196Z"}
+{"event":"ws_admitted","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"406173ea-41b3-422e-89c5-f9dcd61c8f39","connectionsForIp":4,"message":"ws_admitted","level":"info","timestamp":"2026-12-10T08:56:06.196Z"}
+{"event":"ws_authenticated","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"406173ea-41b3-422e-89c5-f9dcd61c8f39","accountRef":"d5c59eae1d5659b9","sessionRef":"ad328846aa18b32a","command":"join","message":"ws_authenticated","level":"info","timestamp":"2026-12-10T08:56:06.196Z"}
+{"event":"ws_replaced","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"406173ea-41b3-422e-89c5-f9dcd61c8f39","accountRef":"d5c59eae1d5659b9","sessionRef":"ad328846aa18b32a","code":4003,"reason":"Account replaced","previousConnectionId":"41fa5993-c1fb-4839-b35b-0e8cac19b026","message":"ws_replaced","level":"info","timestamp":"2026-12-10T08:56:06.196Z"}
+{"event":"ws_close_requested","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"41fa5993-c1fb-4839-b35b-0e8cac19b026","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","code":4003,"reason":"Account replaced","message":"ws_close_requested","level":"info","timestamp":"2026-12-10T08:56:06.196Z"}
+{"event":"ws_membership","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"406173ea-41b3-422e-89c5-f9dcd61c8f39","accountRef":"d5c59eae1d5659b9","sessionRef":"ad328846aa18b32a","command":"join","message":"ws_membership","level":"info","timestamp":"2026-12-10T08:56:06.196Z"}
+{"event":"ws_close","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"41fa5993-c1fb-4839-b35b-0e8cac19b026","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","code":4003,"reason":"Account replaced","durationMs":4,"connections":3,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.197Z"}
+{"event":"ws_cleanup","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"41fa5993-c1fb-4839-b35b-0e8cac19b026","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.197Z"}
+{"event":"ws_terminate","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"9809d9bc-e1de-415a-8e4e-e5b3838512a4","accountRef":"92dd39f4d7d21cad","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.198Z"}
+{"event":"ws_terminate","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"28b0e7ee-4717-4f80-b8b6-55cebb34e0c0","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.198Z"}
+{"event":"ws_terminate","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"406173ea-41b3-422e-89c5-f9dcd61c8f39","accountRef":"d5c59eae1d5659b9","sessionRef":"ad328846aa18b32a","reason":"server_shutdown","message":"ws_terminate","level":"info","timestamp":"2026-12-10T08:56:06.198Z"}
+✔ authenticated reload restores a pending request; a second login of the same account cannot hold a second seat (10.5957ms)
+✔ seat decisions are independent of chips: no path in seating changes a balance (0.3322ms)
+{"event":"ws_close","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"406173ea-41b3-422e-89c5-f9dcd61c8f39","accountRef":"d5c59eae1d5659b9","sessionRef":"ad328846aa18b32a","code":1006,"reason":"empty","durationMs":3,"connections":2,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.199Z"}
+{"event":"ws_cleanup","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"406173ea-41b3-422e-89c5-f9dcd61c8f39","accountRef":"d5c59eae1d5659b9","sessionRef":"ad328846aa18b32a","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.199Z"}
+{"event":"ws_close","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"28b0e7ee-4717-4f80-b8b6-55cebb34e0c0","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":5,"connections":1,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.200Z"}
+{"event":"ws_cleanup","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"28b0e7ee-4717-4f80-b8b6-55cebb34e0c0","accountRef":"d5c59eae1d5659b9","sessionRef":"e8bc163c82eee187","ownsMembership":false,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.200Z"}
+{"event":"ws_close","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"9809d9bc-e1de-415a-8e4e-e5b3838512a4","accountRef":"92dd39f4d7d21cad","sessionRef":"e8bc163c82eee187","code":1006,"reason":"empty","durationMs":11,"connections":0,"message":"ws_close","level":"info","timestamp":"2026-12-10T08:56:06.200Z"}
+{"event":"ws_cleanup","serverId":"cc510365-b211-45ac-aa6d-a90d04d8dd1d","connectionId":"9809d9bc-e1de-415a-8e4e-e5b3838512a4","accountRef":"92dd39f4d7d21cad","sessionRef":"e8bc163c82eee187","ownsMembership":true,"message":"ws_cleanup","level":"info","timestamp":"2026-12-10T08:56:06.200Z"}
+✔ R711-R2-01 crash at hand_settled: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (300.4639ms)
+✔ R711-R2-01 crash at review_saved: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (257.7993ms)
+✔ R711-R2-01 crash at rebuys_applied: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (245.7546ms)
+✔ R711-R2-01 crash at checkpoint_saving: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (249.3286ms)
+✔ R711-R2-01 crash at checkpoint_saved: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (239.2857ms)
+✔ R711-R2-01 crash at before_stats: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (233.7558ms)
+✔ R711-R2-01 crash at stats_recorded: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (229.0138ms)
+✔ R711-R2-01 crash at before_send: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (231.5356ms)
+✔ R711-R2-01 exception at hand_settled: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (258.2133ms)
+✔ R711-R2-01 exception at review_saved: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (238.9066ms)
+✔ R711-R2-01 exception at rebuys_applied: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (244.9775ms)
+✔ R711-R2-01 exception at checkpoint_saving: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (249.1279ms)
+✔ R711-R2-01 exception at checkpoint_saved: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (245.4717ms)
+✔ R711-R2-01 exception at before_stats: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (223.634ms)
+✔ R711-R2-01 exception at stats_recorded: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (240.8802ms)
+✔ R711-R2-01 exception at before_send: balances, payouts, review, today's results and statistics stay one result after a restart and a different action (238.9877ms)
+✔ R711-R2-01 restart recovery itself fails (crash, then exception): the owed result is recorded once, identically (247.4262ms)
+✔ R711-R2-01 a different result already recorded for the hand stops that room instead of being ignored (231.2044ms)
+{"event":"stats_persistence_failed","message":"stats_persistence_failed","level":"error","timestamp":"2026-12-10T08:56:10.541Z"}
+✔ R711-R2-01 a statistics storage failure still stops the server once (onFatal); the saved settlement is final and recorded once after the restart (245.4404ms)
+✔ R711-R2-01 Codex reproduction with a real process: killed right after the statistics write, restarted, a different action is refused and every copy agrees (496.9649ms)
+✔ R711-R3-01 Codex reproduction: the restart copy fails at before_stats, its retry fails right after the first daily row; nothing partial is saved and the next start records A=-10 / B=+10 once (271.8557ms)
+✔ R711-R3-01 copy failing at daily_row #1: a later retry in the same process records once; repeated failures then a clean restart also record once (584.3939ms)
+✔ R711-R3-01 copy failing at daily_row #2: a later retry in the same process records once; repeated failures then a clean restart also record once (574.9605ms)
+✔ R711-R3-01 copy failing at daily_computed: a later retry in the same process records once; repeated failures then a clean restart also record once (577.2433ms)
+✔ R711-R3-01 copy failing at before_stats: a later retry in the same process records once; repeated failures then a clean restart also record once (573.6316ms)
+✔ R711-R3-01 copy failing at stats_recorded: a later retry in the same process records once; repeated failures then a clean restart also record once (575.8513ms)
+✔ R711-R3-01 copy failing at before_commit: a later retry in the same process records once; repeated failures then a clean restart also record once (588.0873ms)
+✔ R711-R3-01 three players, the copy failing at the first, middle and last row: the stopped room keeps its saved state through other rooms' saves, and the restart counts every row once (1116.1743ms)
+✔ R4 existing today's results stay untouched when the copy fails at daily_row #2; the retry adds the hand once beyond the safe-integer range (212.7794ms)
+✔ R4 existing today's results stay untouched when the copy fails at daily_computed; the retry adds the hand once beyond the safe-integer range (217.0104ms)
+✔ R4 existing today's results stay untouched when the copy fails at before_commit; the retry adds the hand once beyond the safe-integer range (229.441ms)
+{"event":"persistence_failed","message":"persistence_failed","level":"error","timestamp":"2026-12-10T08:56:16.942Z"}
+✔ R4 the final checkpoint save failing after the statistics write stops the server once (onFatal), sends nothing and keeps the result owed; the restart completes it once (235.09ms)
+✔ R4 a different recorded result met on the reconnect path stops the room before any room snapshot is sent; other rooms play (208.0054ms)
+✔ R4 a hand integrity failure met on the reconnect path stops the room before any room snapshot is sent; other rooms play (196.1923ms)
+✔ engine: a settlement failing at evaluate leaves the hand exactly as it was, then settles once (3.9587ms)
+✔ engine: a settlement failing at pots leaves the hand exactly as it was, then settles once (1.0103ms)
+✔ engine: a settlement failing at payouts leaves the hand exactly as it was, then settles once (1.0373ms)
+✔ engine: a settlement failing at commit leaves the hand exactly as it was, then settles once (1.0498ms)
+✔ engine: an operation that would create or lose chips is refused and rolled back (1.4901ms)
+✔ R711-R2-03 a snapshot that cannot be taken fails the operation without changes, and the next operation is still protected (0.6029ms)
+✔ R711-R2-03 a failing chip total during preparation fails without changes, and the next operation is still protected (0.4201ms)
+✔ R711-R2-03 a rollback that itself fails is never a normal recovery: the hand refuses every further change (0.4982ms)
+✔ R711-01 repro: a settlement failure in the run-out timer is a recoverable error; the unpaid hand is never saved as complete (509.9123ms)
+✔ class B at hand_settled: the room stops with its last saved state (pre-operation); other rooms play; a restart settles exactly once (61.379ms)
+✔ class B at stats_recorded: the room stops with its last saved state (the saved settlement); other rooms play; a restart settles exactly once (65.2952ms)
+✔ class B at rebuys_applied: the room stops with its last saved state (pre-operation); other rooms play; a restart settles exactly once (57.5464ms)
+✔ class A at the next hand: the room is unchanged, no retry loop, other rooms play, recovery on a real change (405.69ms)
+✔ timer path turn_timeout: an exception is contained to the room and no chip moves (373.5572ms)
+✔ timer path offline_grace: an exception is contained to the room and no chip moves (402.6796ms)
+✔ timer path seat_hold: an exception is contained to the room and no chip moves (407.2944ms)
+✔ timer path membership_expiry: an exception is contained to the room and no chip moves (417.3018ms)
+✔ timer path restart_recovery: an exception is contained to the room and no chip moves (369.8479ms)
+✔ a failure that repeats after a restart is tried once per start: no loop, no crash, chips intact (462.3997ms)
+ℹ tests 365
+ℹ suites 0
+ℹ pass 365
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38707.8273

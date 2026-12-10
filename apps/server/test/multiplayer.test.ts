@@ -11,7 +11,8 @@ const userA = '00000000-0000-4000-8000-000000000001';
 const userB = '00000000-0000-4000-8000-000000000002';
 const sessionA = '10000000-0000-4000-8000-000000000001';
 const sessionB = '10000000-0000-4000-8000-000000000002';
-const jwt = (id: string, session: string) => 'test.' + Buffer.from(JSON.stringify({sub:id, session_id:session, is_anonymous:true})).toString('base64url') + '.test-signature';
+// 7-3-2: real access tokens carry exp (now + 3600 s); the lobby does not trust a verified token without it (D12).
+const jwt = (id: string, session: string) => 'test.' + Buffer.from(JSON.stringify({sub:id, session_id:session, is_anonymous:true, exp: Math.floor(Date.now() / 1000) + 3600})).toString('base64url') + '.test-signature';
 const tokenA = jwt(userA, sessionA), tokenB = jwt(userB, sessionB);
 async function until(predicate: () => boolean) {
   const deadline = Date.now() + 4000;

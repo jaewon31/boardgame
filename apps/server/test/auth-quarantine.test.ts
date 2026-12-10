@@ -25,6 +25,7 @@ test('auth refusal in a quarantined room: 4004, no statistics, no chip change, s
   const guest = s.guests[0].peer;
   assert.match((await guest.next('error') as ErrorMessage).message, SUSPENDED);
   revoked.add('b:s1');
+  guest.token = 'b:s1:2'; // 7-3-2: the next check of the ended login (a refreshed token of it; per-token cache)
   guest.clear();
   const closed = once(guest.socket, 'close');
   guest.send({ type: 'ping', id: 1 });

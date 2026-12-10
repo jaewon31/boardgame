@@ -4,13 +4,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ServerMessage } from '@boardgame/shared';
-import { type App, type Seated, identity, jwt, observerFor, seat, setup, sleep, table, until, view, waitRoom } from './support/auth-harness.ts';
+import { type App, type Seated, identity, jwt, observerFor, refreshed as nextToken, seat, setup, sleep, table, until, view, waitRoom } from './support/auth-harness.ts';
 
+// 7-3-2: within its validity the connection's verified token is not checked again per request, so by default the
+// refused request carries a refreshed token of the same login (a new check that really reaches the RPC). The same
+// refusal coming from the server's own re-check is covered in auth-validity.test.ts.
 async function refuse(app: App, who: Seated, fault: Parameters<App['fake']['next']>[1], request: Record<string, unknown> = { type: 'ping', id: 1 }, token?: string) {
-  if (token === undefined) app.fake.next(who.ident.token, fault); else if (token) app.fake.next(token, fault);
+  token ??= nextToken(app, who.ident, who.ident.token !== undefined && app.fake.accounts.has(who.ident.token));
+  if (token) app.fake.next(token, fault);
   const at = Date.now();
   who.peer.send(request, token);
-  return { at, code: await who.peer.closed() };
+  return { at, code: await who.peer.closed(), token };
 }
 
 for (const [label, fault, token] of [
@@ -22,7 +26,7 @@ for (const [label, fault, token] of [
     const app = await setup(t, { seatRetentionMs: 300_000 });
     const tb = await table(app), who = tb.bystander, obs = observerFor(tb, who);
     const before = await view(obs, who.id);
-    const { at, code } = await refuse(app, who, fault, { type: 'ping', id: 1 }, token);
+    const { at, code, token: sent } = await refuse(app, who, fault, { type: 'ping', id: 1 }, token);
     assert.equal(code, 4004);
     assert.equal(who.peer.closeReason, 'Authentication required');
     const error = who.peer.error()!;
@@ -40,7 +44,7 @@ for (const [label, fault, token] of [
     assert.ok(app.logs.some(e => e.event === 'ws_auth_rejected' && typeof e.reason === 'string'));
     // No token material in diagnostics (FT-BUG-032 not widened): neither the JWT payload nor its signature part.
     const logged = JSON.stringify(app.logs);
-    for (const part of who.ident.token.split('.')) if (part.length > 4) assert.ok(!logged.includes(part), 'token part in logs');
+    for (const part of [...who.ident.token.split('.'), ...sent.split('.')]) if (part.length > 4) assert.ok(!logged.includes(part), 'token part in logs');
     assert.ok(app.logs.filter(e => e.event === 'ws_auth_rejected').every(e => ['invalid', 'session_ended', 'missing', 'session_mismatch'].includes(String(e.reason))));
   });
 }
@@ -63,16 +67,17 @@ for (const fault of [403, 408, 400, 404, 409, 429, 500, 502, 503, 504, 'timeout'
     const app = await setup(t);
     const tb = await table(app), who = tb.bystander, obs = observerFor(tb, who);
     const before = await view(obs, who.id);
-    app.fake.next(who.ident.token, fault);
-    who.peer.send({ type: 'ping', id: 1 });
+    const token = nextToken(app, who.ident); // 7-3-2: a check that really reaches the RPC (see refuse())
+    app.fake.next(token, fault);
+    who.peer.send({ type: 'ping', id: 1 }, token);
     const error = await who.peer.next('error') as Extract<ServerMessage, { type: 'error' }>;
     assert.equal(error.code, 'AUTH_UNAVAILABLE'); assert.equal(error.recoverable, true);
     await sleep(100);
     assert.equal(who.peer.closeCode, undefined, 'connection kept');
     const after = await view(obs, who.id);
     assert.deepEqual([after.member, after.seat, after.stack, after.folded, after.connected, after.held], [true, before.seat, before.stack, false, true, false]);
-    who.peer.send({ type: 'ping', id: 2 });
-    await who.peer.next('pong'); // the next verified request works
+    who.peer.send({ type: 'ping', id: 2 }, token);
+    await who.peer.next('pong'); // the next verified request works (a new RPC for the same token)
     const reason = app.logs.find(e => e.event === 'ws_auth_unavailable')?.reason;
     assert.ok(['http_4xx', 'http_408', 'http_429', 'http_5xx', 'timeout', 'network', 'malformed'].includes(String(reason)), String(reason));
   });
@@ -243,9 +248,10 @@ for (const late of ['null', 'ok', 401] as const) {
     const app = await setup(t);
     const tb = await table(app), who = tb.bystander, obs = observerFor(tb, who);
     const before = await view(obs, who.id);
-    const release = app.fake.gate(who.ident.token);
-    who.peer.send({ type: 'ping', id: 1 });
-    await until(() => (app.fake.started.get(who.ident.token) ?? 0) > 0);
+    const token = nextToken(app, who.ident); // 7-3-2: a check that really reaches the RPC (see refuse())
+    const release = app.fake.gate(token);
+    who.peer.send({ type: 'ping', id: 1 }, token);
+    await until(() => (app.fake.started.get(token) ?? 0) > 0);
     const phone = await newLogin(app, who);
     const { peer } = await takeOverWith(app, phone, tb.code);
     assert.equal(await who.peer.closed(), 4003, 'old login closed as replaced (another device)');
@@ -265,7 +271,7 @@ test('race D: the refused old socket\'s close event arrives after the new device
   const tb = await table(app), who = tb.bystander, obs = observerFor(tb, who);
   const oldConnection = (who.peer.frames.find(f => f.message.type === 'connection')!.message as { connectionId: string }).connectionId;
   const phone = await newLogin(app, who);
-  who.peer.send({ type: 'ping', id: 1 });
+  who.peer.send({ type: 'ping', id: 1 }, nextToken(app, who.ident, false)); // 7-3-2: the ended login's next check
   who.peer.socket.pause(); // the client does not read the close frame: the server's close event waits
   await until(() => app.logs.some(e => e.event === 'ws_auth_rejected' && e.connectionId === oldConnection));
   const { peer, joined } = await takeOverWith(app, phone, tb.code);
@@ -285,10 +291,11 @@ test('race E: queued requests of the old socket handled after the takeover canno
   const app = await setup(t);
   const tb = await table(app), who = tb.actor, obs = observerFor(tb, who);
   const h = tb.hand!;
-  const release = app.fake.gate(who.ident.token);
-  who.peer.send({ type: 'ping', id: 1 });
-  who.peer.send({ type: 'act', handId: h.id, revision: h.revision, action: 'fold' }); // queued behind the ping
-  await until(() => (app.fake.started.get(who.ident.token) ?? 0) > 0);
+  const token = nextToken(app, who.ident); // 7-3-2: a check that really reaches the RPC (see refuse())
+  const release = app.fake.gate(token);
+  who.peer.send({ type: 'ping', id: 1 }, token);
+  who.peer.send({ type: 'act', handId: h.id, revision: h.revision, action: 'fold' }, token); // queued behind the ping
+  await until(() => (app.fake.started.get(token) ?? 0) > 0);
   const phone = await newLogin(app, who);
   const { peer } = await takeOverWith(app, phone, tb.code);
   release('ok');
@@ -303,8 +310,9 @@ test('race E: queued requests of the old socket handled after the takeover canno
 test('FT-BUG-033 after the refusal the socket gets no room update, cards, chat or review while the game goes on', async t => {
   const app = await setup(t);
   const tb = await table(app), who = tb.bystander, obs = observerFor(tb, who);
-  app.fake.next(who.ident.token, 401);
-  who.peer.send({ type: 'ping', id: 1 });
+  const token = nextToken(app, who.ident); // 7-3-2: a check that really reaches the RPC (see refuse())
+  app.fake.next(token, 401);
+  who.peer.send({ type: 'ping', id: 1 }, token);
   // The first broadcast after the refusal already shows the member detached.
   const detached = await waitRoom(obs, r => r.players.find(p => p.id === who.id)?.connected === false);
   assert.equal(detached.players.find(p => p.id === who.id)!.seat, seat(tb.host.lastRoom!, who.id));
@@ -325,15 +333,18 @@ test('FT-BUG-033 after the refusal the socket gets no room update, cards, chat o
 test('FT-BUG-033 a request queued behind the refused one (even with a valid token) is not handled and re-binds nothing', async t => {
   const app = await setup(t);
   const tb = await table(app), who = tb.bystander, obs = observerFor(tb, who);
-  const calls = app.fake.count(who.ident.token);
-  app.fake.next(who.ident.token, 401); // only the first call is refused; the next one would verify
-  who.peer.send({ type: 'ping', id: 1 });
-  who.peer.send({ type: 'currentRoom', previousCode: tb.code });
-  who.peer.send({ type: 'chat', text: 'late' });
+  const token = nextToken(app, who.ident); // 7-3-2: a check that really reaches the RPC (see refuse())
+  const calls = app.fake.count(token), callsOld = app.fake.count(who.ident.token);
+  app.fake.next(token, 401); // only the first call is refused; the next one would verify
+  who.peer.send({ type: 'ping', id: 1 }, token);
+  who.peer.send({ type: 'currentRoom', previousCode: tb.code }, token);
+  who.peer.send({ type: 'chat', text: 'late' }, token);
+  who.peer.send({ type: 'chat', text: 'late, old token' }); // the earlier verified token does not help either
   assert.equal(await who.peer.closed(), 4004);
   await sleep(100);
   assert.ok(!who.peer.queue.some(m => m.type === 'joined' || m.type === 'room' || m.type === 'chat'));
-  assert.equal(app.fake.count(who.ident.token) - calls, 1, 'the queued requests were not even authenticated');
+  assert.equal(app.fake.count(token) - calls, 1, 'the queued requests were not even authenticated');
+  assert.equal(app.fake.count(who.ident.token), callsOld);
   const after = await view(obs, who.id);
   assert.equal(after.connected, false); assert.equal(after.held, true);
 });

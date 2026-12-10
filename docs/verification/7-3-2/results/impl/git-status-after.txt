@@ -1,0 +1,21 @@
+ M apps/server/src/accountSession.ts
+ M apps/server/src/lobby.ts
+ M apps/server/test/auth-classification.test.ts
+ M apps/server/test/auth-client-episode.test.ts
+ M apps/server/test/auth-client-recovery.test.ts
+ M apps/server/test/auth-client-retry.test.ts
+ M apps/server/test/auth-quarantine.test.ts
+ M apps/server/test/auth-recovery.test.ts
+ M apps/server/test/auth-takeover-race.test.ts
+ M apps/server/test/diagnostic-log-level.test.ts
+ M apps/server/test/diagnostic-observability.test.ts
+ M apps/server/test/lobby.test.ts
+ M apps/server/test/multiplayer.test.ts
+ M apps/server/test/quarantine-leave.test.ts
+ M apps/server/test/reconnect-turn.test.ts
+ M apps/server/test/support/auth-harness.ts
+ M apps/server/test/support/seat-harness.ts
+?? .agents/
+?? apps/server/test/auth-validity.test.ts
+?? docs/verification/7-3-2/
+?? supabase/migrations/007_friend_stats_permission.sql

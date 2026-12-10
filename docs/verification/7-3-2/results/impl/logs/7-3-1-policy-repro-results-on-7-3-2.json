@@ -1,0 +1,137 @@
+{
+  "generatedBy": "auth-failure-after.test.ts",
+  "note": "no tokens, account ids or payloads",
+  "results": [
+    {
+      "id": "S19",
+      "condition": "missing token on a member request",
+      "request": "ping",
+      "fault": "ok",
+      "errorCode": "AUTH_REQUIRED",
+      "recoverable": true,
+      "closeCode": 4004,
+      "pong": false,
+      "before": {
+        "member": true,
+        "seat": 1,
+        "connected": true,
+        "held": false,
+        "stack": 990,
+        "standingUp": false,
+        "folded": false,
+        "street": "preflop",
+        "revision": 0,
+        "actorId": "faae0310-9c46-41cf-975d-20192d168e13",
+        "players": 3,
+        "lastEvent": "개인 패를 배분하고 블라인드를 냈습니다."
+      },
+      "after": {
+        "member": true,
+        "seat": 1,
+        "connected": false,
+        "held": true,
+        "stack": 990,
+        "standingUp": false,
+        "folded": false,
+        "street": "preflop",
+        "revision": 0,
+        "actorId": "faae0310-9c46-41cf-975d-20192d168e13",
+        "players": 3,
+        "lastEvent": "개인 패를 배분하고 블라인드를 냈습니다."
+      },
+      "hostKept": true,
+      "expectation": "D1/D7: access ended (4004), member held 3 min, no fold"
+    },
+    {
+      "id": "S17",
+      "condition": "G. 401 then refreshed token",
+      "first": {
+        "errorCode": null,
+        "closeCode": null
+      },
+      "rejoin": {
+        "samePlayerId": true,
+        "seat": 1,
+        "stack": 990,
+        "folded": false
+      },
+      "expectation": "FT-FEAT-003: same account within 3 min gets seat and chips back"
+    },
+    {
+      "id": "S18b",
+      "condition": "J control",
+      "oldClose": 4003,
+      "samePlayerId": true,
+      "expectation": "unchanged (4003 = account taken over by another device)"
+    },
+    {
+      "id": "S20",
+      "condition": "entry during 503",
+      "closeCode": 1013,
+      "errorCode": "AUTH_UNAVAILABLE",
+      "expectation": "unchanged"
+    },
+    {
+      "id": "S22",
+      "condition": "B (RoomClient). persistent 503",
+      "clientStatuses": [
+        "connecting",
+        "idle",
+        "connecting",
+        "connected",
+        "reconnecting",
+        "connected"
+      ],
+      "refreshCalls": 0,
+      "expectation": "unchanged; no login refresh on transient failures"
+    },
+    {
+      "id": "S23",
+      "condition": "G (RoomClient). 401 on heartbeat",
+      "clientStatuses": [
+        "connecting",
+        "idle",
+        "connecting",
+        "connected",
+        "reconnecting",
+        "connected"
+      ],
+      "refreshCalls": 1,
+      "seatKept": true,
+      "expectation": "D7: 4004 -> one refresh -> currentRoom"
+    },
+    {
+      "id": "L2",
+      "condition": "old client, 4004, session ended",
+      "statuses": [
+        "connecting",
+        "idle",
+        "connecting",
+        "connected",
+        "reconnecting",
+        "error"
+      ],
+      "errors": [
+        "연결이 끊어졌어요. 다시 연결하고 있어요.",
+        "다른 기기에서 로그인했거나 로그인이 만료됐어요. 다시 로그인해 주세요."
+      ],
+      "rpcCallsAfterStop": 0,
+      "expectation": "bounded: stops on AUTH_REQUIRED (non-recoverable) after one retry; seat held server-side"
+    },
+    {
+      "id": "L3",
+      "condition": "old client, 4003",
+      "statuses": [
+        "connecting",
+        "idle",
+        "connecting",
+        "connected",
+        "error"
+      ],
+      "errors": [
+        "다른 기기에서 로그인하여 접속이 종료됐어요."
+      ],
+      "expectation": "unchanged"
+    }
+  ]
+}

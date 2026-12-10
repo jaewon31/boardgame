@@ -1,0 +1,148 @@
+{
+ "startedAt": "2026-12-10T09:00:10.352Z",
+ "tests": [
+  "test/auth-validity.test.ts",
+  "test/auth-recovery.test.ts",
+  "test/auth-takeover-race.test.ts",
+  "test/auth-client-episode.test.ts",
+  "test/auth-client-recovery.test.ts",
+  "test/auth-client-retry.test.ts",
+  "test/auth-handover-lifetime.test.ts",
+  "../../docs/verification/7-3-2/scripts/codex-r1-independent-adapted.test.ts"
+ ],
+ "control": {
+  "tests": 141,
+  "pass": 140,
+  "fail": 1,
+  "failed": [
+   "independent leave while refresh pending must not strand reconnecting forever"
+  ],
+  "seconds": 38
+ },
+ "mutations": [
+  {
+   "id": "M1",
+   "name": "send-time validity check removed",
+   "file": "apps/server/src/lobby.ts",
+   "tests": 141,
+   "pass": 137,
+   "fail": 4,
+   "failed": [
+    "independent leave while refresh pending must not strand reconnecting forever",
+    "A1 a verified result serves requests (no RPC) until 15 s after its RPC started; then no room data until a new check succeeds, which resyncs",
+    "A5 validity runs on the monotonic clock: a wall-clock jump after the check neither ends nor extends it",
+    "A6 event loop stall past the validity: data is withheld at send time although the expiry timer had no chance to run"
+   ],
+   "seconds": 38,
+   "caught": [
+    "A1 a verified result serves requests (no RPC) until 15 s after its RPC started; then no room data until a new check succeeds, which resyncs",
+    "A5 validity runs on the monotonic clock: a wall-clock jump after the check neither ends nor extends it",
+    "A6 event loop stall past the validity: data is withheld at send time although the expiry timer had no chance to run"
+   ],
+   "detected": true
+  },
+  {
+   "id": "M2",
+   "name": "a cache hit extends the validity",
+   "file": "apps/server/src/lobby.ts",
+   "tests": 141,
+   "pass": 138,
+   "fail": 3,
+   "failed": [
+    "independent leave while refresh pending must not strand reconnecting forever",
+    "F1 1013 after a persistent outage: the app reconnects as for any dropped connection (currentRoom, no login refresh) and gets its seat back",
+    "F2 a token that reaches exp - 5 s: 4004 -> one refresh -> currentRoom -> same seat"
+   ],
+   "seconds": 44,
+   "caught": [
+    "F1 1013 after a persistent outage: the app reconnects as for any dropped connection (currentRoom, no login refresh) and gets its seat back",
+    "F2 a token that reaches exp - 5 s: 4004 -> one refresh -> currentRoom -> same seat"
+   ],
+   "detected": true
+  },
+  {
+   "id": "M3",
+   "name": "previous-connection ownership check removed (late answers of a replaced socket)",
+   "file": "apps/server/src/lobby.ts",
+   "tests": 141,
+   "pass": 137,
+   "fail": 4,
+   "failed": [
+    "independent race 401: deferred RPC, takeover, queued act, delayed close",
+    "independent race null: deferred RPC, takeover, queued act, delayed close",
+    "independent race ok: deferred RPC, takeover, queued act, delayed close",
+    "independent leave while refresh pending must not strand reconnecting forever"
+   ],
+   "seconds": 39,
+   "caught": [
+    "independent race 401: deferred RPC, takeover, queued act, delayed close",
+    "independent race null: deferred RPC, takeover, queued act, delayed close",
+    "independent race ok: deferred RPC, takeover, queued act, delayed close"
+   ],
+   "detected": true
+  },
+  {
+   "id": "M4",
+   "name": "no cancel when the last waiter of a shared RPC leaves",
+   "file": "apps/server/src/lobby.ts",
+   "tests": 141,
+   "pass": 139,
+   "fail": 2,
+   "failed": [
+    "independent leave while refresh pending must not strand reconnecting forever",
+    "E3 the last waiter leaving cancels the RPC at once (no wait for the 4 s timeout)"
+   ],
+   "seconds": 40,
+   "caught": [
+    "E3 the last waiter leaving cancels the RPC at once (no wait for the 4 s timeout)"
+   ],
+   "detected": true
+  },
+  {
+   "id": "M5",
+   "name": "a stale shared check's cleanup deletes the newer check",
+   "file": "apps/server/src/lobby.ts",
+   "tests": 141,
+   "pass": 139,
+   "fail": 2,
+   "failed": [
+    "independent leave while refresh pending must not strand reconnecting forever",
+    "E4 checks are shared only inside one connection; the late end of an older check never removes the newer one"
+   ],
+   "seconds": 38,
+   "caught": [
+    "E4 checks are shared only inside one connection; the late end of an older check never removes the newer one"
+   ],
+   "detected": true
+  },
+  {
+   "id": "M6",
+   "name": "recovery episode reset before the server confirms the return",
+   "file": "apps/mobile/src/services/RoomClient.ts",
+   "tests": null,
+   "pass": null,
+   "fail": null,
+   "failed": [
+    "independent one refresh per episode; no completion before joined; no action replay",
+    "independent leave while refresh pending must not strand reconnecting forever",
+    "Codex R2 scene: refresh done, currentRoom pending, retry, server refuses -> no second refresh in the episode",
+    "retry x1 during \"refreshing\", server 401: one refresh, same episode until the end",
+    "retry x5 during \"refreshing\", server 401: one refresh, same episode until the end",
+    "retry x1 during \"refresh settled\", server 401: one refresh, same episode until the end",
+    "retry x5 during \"refresh settled\", server 401: one refresh, same episode until the end"
+   ],
+   "seconds": 900,
+   "caught": [
+    "independent one refresh per episode; no completion before joined; no action replay",
+    "Codex R2 scene: refresh done, currentRoom pending, retry, server refuses -> no second refresh in the episode",
+    "retry x1 during \"refreshing\", server 401: one refresh, same episode until the end",
+    "retry x5 during \"refreshing\", server 401: one refresh, same episode until the end",
+    "retry x1 during \"refresh settled\", server 401: one refresh, same episode until the end",
+    "retry x5 during \"refresh settled\", server 401: one refresh, same episode until the end"
+   ],
+   "detected": true
+  }
+ ],
+ "restored": true,
+ "productUntouched": true
+}

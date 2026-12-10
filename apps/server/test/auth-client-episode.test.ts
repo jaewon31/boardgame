@@ -7,12 +7,15 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { type Fault, deferred, identity, jwt, setup, sleep, until } from './support/auth-harness.ts';
+// 7-3-2: the server re-checks the login itself (D0); within the validity a heartbeat with the same token is not
+// checked again. Brought forward to 150 ms here, so a refused login reaches the client as fast as before.
+const FAST_RECHECK = { authRecheckMs: 150, authRecheckJitterMs: [0, 0] as const };
 
 const NON_MEMBER = '다른 기기에서 로그인했거나 로그인이 만료됐어요. 다시 로그인해 주세요.';
 type Internals = { reauth: string; reauthEpisode: number; socket: WebSocket | null };
 
 async function room(tc: TestContext) {
-  const app = await setup(tc, { autoSeat: true, offlineGraceMs: 5000 });
+  const app = await setup(tc, { autoSeat: true, offlineGraceMs: 5000, ...FAST_RECHECK });
   const a = app.fake.register(identity(1)), b = app.fake.register(identity(2));
   const host = app.client(a), guest = app.client(b, { heartbeatMs: 60, heartbeatTimeoutMs: 1500, retryMs: 30 });
   await Promise.all([host.c.restore(), guest.c.restore()]);
@@ -53,7 +56,7 @@ async function room(tc: TestContext) {
 }
 
 test('Codex R2 scene: refresh done, currentRoom pending, retry, server refuses -> no second refresh in the episode', async tc => {
-  const app = await setup(tc, { autoSeat: true });
+  const app = await setup(tc, { autoSeat: true, ...FAST_RECHECK });
   const id = app.fake.register(identity(55));
   const c = app.client(id, { heartbeatMs: 50, heartbeatTimeoutMs: 1500, retryMs: 30 });
   let count = 0, gate!: () => void;

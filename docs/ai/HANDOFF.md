@@ -58,7 +58,7 @@
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | **7-3-1 완료 · FT-BUG-033(P0) VERIFIED(Codex 3차 CONDITIONAL PASS, 사용자 승인, 커밋 `fix: preserve seats and recover safely after authentication failure`). 7-3-2 착수 대기(사용자 별도 승인 전 착수 금지).** 7-3-2 출시 전 필수 해결 4건은 [codex-r3](../verification/7-3-1/codex-r3/REPORT.md)·체크리스트 FT-BUG-033 절. 이전: [R2 자료](../verification/7-3-1/R2-FIX.md) · [R1 자료](../verification/7-3-1/R1-FIX.md) |
+| 다음 단계 | **7-3-2 완료 · FT-BUG-005 VERIFIED(Codex CONDITIONAL PASS 사용자 수용, 커밋 `perf: optimize authentication RPCs and enforce session validity`, push, 배포 없음).** 다음 작업은 사용자 지시를 기다린다(7-3-3 미착수, 7-3-7·7-4 통합 검증 검토). 운영 목표는 3절 끝. [마감 자료](../verification/7-3-2/IMPLEMENTATION.md) 이전: 7-3-1 완료 · FT-BUG-033(P0) VERIFIED(Codex 3차 CONDITIONAL PASS, 사용자 승인, 커밋 `fix: preserve seats and recover safely after authentication failure`). 7-3-2 출시 전 필수 해결 4건은 [codex-r3](../verification/7-3-1/codex-r3/REPORT.md)·체크리스트 FT-BUG-033 절. 이전: [R2 자료](../verification/7-3-1/R2-FIX.md) · [R1 자료](../verification/7-3-1/R1-FIX.md) |
 
 ## 2. 기술 스택·구조·실행
 
@@ -76,6 +76,16 @@
 
 - 관리자가 승인한 인증된 지인만 이용하는 **폐쇄형 무료 홀덤**(가상 칩). 공개 홍보·광고·결제·후원·수익화 없음. GTO 학습 서비스·공개 서비스 확장은 현재 범위 밖(FT-FEAT-012 CANCELLED). 모바일 웹/PWA 우선, Android/iOS 호환 유지.
 - **구현과의 차이(잔여 작업 FT-OPS-012, 확인 필요):** 계정은 익명 자동 생성 + 닉네임, 방 입장은 초대 코드(친구 관계 강제 없음)이며 관리자 승인 절차가 없다. 이번에는 인증·운영 정책을 바꾸지 않았다. [web-ad-monetization.md](../web-ad-monetization.md)는 과거 분석 기록(현재 계획 아님).
+
+- **2026-12-10 운영 목표(사용자 결정, 조기 배포):**
+  - 승인된 지인만 이용하는 완전 폐쇄형 무료 서비스. 목표는 조기 배포다.
+  - 동시 플레이 최대 10명. 안정성 검증은 관전자·여유분을 포함해 최대 20명 수준, 대표 다중 방 검증은 2개 방 수준, 연속 플레이 검증은 2~3시간.
+  - 제외: 대규모 트래픽 대응, 서버 확장 최적화, 불필요한 추가 최적화와 반복 검증.
+  - 우선: 출시 차단 결함과 실제 플레이에 영향을 주는 문제.
+  - 최소화: 고급 UI·사운드·애니메이션 개선.
+  - 유지: 기존 인프라, 제품의 핵심 안전성·칩 정산 검증.
+  - 7-3-7과 7-4 통합 검증을 검토한다(사용자 결정 대기).
+  - 기존 완료 작업과 검증 자료는 삭제하지 않는다.
 
 ## 4. 확정 게임 정책 (원본 문서가 기준)
 
@@ -113,7 +123,7 @@
 - `supabase/migrations/007_friend_stats_permission.sql`: 미추적·미적용(FT-OPS-002 BLOCKED). 수정·삭제·커밋·적용 금지.
 - 6-5 조사에서 보고만 한 화면 결함 후보(6-5-2·6-5-3 대상): 참여 안내–채팅 버튼 겹침, 오늘 결과 창 안 히스토리 탭 겹침, 경기 종료 시 "다음 판 대기" 문구 동시 표시, 양쪽 올인 뒤 예약 버튼 표시, 없는 방 코드 입력 시 메인 전체 오류 상태, 정원 밖 좌석 표시. 목록 `.qa-web/ui-audit-65/ANALYSIS.md`(로컬).
 - 운영 방향과 인증 구현 차이(FT-OPS-012).
-- FT-BUG-033(7-3-1, VERIFIED · CONDITIONAL PASS) 7-3-2 출시 전 필수 해결: 메시지를 보내지 않는 연결의 수동 게임 데이터 수신, 서버 주도 인증 유효기간 부재, 일시적 인증 장애 분류 확대에 따른 데이터 수신 유지 범위 증가, heartbeat 5초가 보안 유효기간을 보장하지 않는 문제. 추가 후속: 종료된 소켓의 진행 중 인증 RPC가 완료까지 남는 구조, 동시 연결 상한(240)과 대기 인증 RPC 개수 상한이 서로 다름, 인증 작업 취소·동시 인증 요청량 관리(7-3-2 인증 RPC 최적화·7-3-3 연결 제한 검토로 연결, 메모리 누수 확인 아님). 서버 카운터는 Supabase 로그인 최신성의 증거가 아님.
+- (2026-12-10 7-3-2 FT-BUG-005 VERIFIED로 로컬 검증 범위 해결. 실제 Supabase·Railway·실기기는 후속 통합 테스트) FT-BUG-033(7-3-1, VERIFIED · CONDITIONAL PASS) 7-3-2 출시 전 필수 해결: 메시지를 보내지 않는 연결의 수동 게임 데이터 수신, 서버 주도 인증 유효기간 부재, 일시적 인증 장애 분류 확대에 따른 데이터 수신 유지 범위 증가, heartbeat 5초가 보안 유효기간을 보장하지 않는 문제. 추가 후속: 종료된 소켓의 진행 중 인증 RPC가 완료까지 남는 구조, 동시 연결 상한(240)과 대기 인증 RPC 개수 상한이 서로 다름, 인증 작업 취소·동시 인증 요청량 관리(7-3-2 인증 RPC 최적화·7-3-3 연결 제한 검토로 연결, 메모리 누수 확인 아님). 서버 카운터는 Supabase 로그인 최신성의 증거가 아님.
 - FT-BUG-033(7-3-1) 실제 Supabase 토큰 갱신·만료·시계 오차, 실제 네트워크 장애, 실기기·설치형 PWA 미검증. heartbeat 미전송 소켓이 세션 종료 뒤에도 방 데이터를 받는 수동 수신 위험(heartbeat는 보안 유효기간 아님), 서버 주도 인증 유효기간 부재, 일시 장애 분류에 따른 연결 유지 범위 확대는 7-3-2 필수 검토·출시 전 해결 조건(R2에서도 유지, 인증 캐시·TTL 미구현).
 
 ## 8. 디자인 자료·산출물 위치
@@ -141,6 +151,22 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-10 KST · Claude Code · 마감(7-3-2 FT-BUG-005 VERIFIED, Codex CONDITIONAL PASS)
+- 브랜치/HEAD/dirty: feature/seat-management · 커밋 `perf: optimize authentication RPCs and enforce session validity`(기준 `540a8a6`) · push · 배포 없음 · `.agents/`·007 SQL 미스테이징 보존
+- 한 일: Codex CONDITIONAL PASS 수용 기록, FT-BUG-005 VERIFIED, M3 방어 장면 3개를 `apps/server/test/auth-takeover-race.test.ts`로 편입(제품 코드 무변경), 출시 차단 조건 마감, 운영 목표 갱신(3절·PROJECT_STATUS)
+- 실행한 테스트와 결과: `auth-takeover-race` 13/13, 서버 tsc 통과, 격리 사본 M3 변이 시 신규 3건 실패(검출), manifest 39개 `sha256sum -c` 일치, `git diff --check`. 서버 전체(701)는 다시 실행하지 않음(마감 지시)
+- 미실행·실패·미검증: 실제 Supabase·Railway·실기기·설치형 PWA, 운영 성능. M6 결함 주입은 900초 timeout(전체 완료 아님). 재사용 로그는 manifest 밖. FT-BUG-032·요청량 제한 미해결
+- 검수 요청 사항: 없음(제품 코드 무변경이라 추가 Codex 검증 생략)
+- 승인 대기: 다음 단계 지시. main 병합·배포 금지 유지
+
+### 2026-12-10 KST · Claude Code · 구현(7-3-2 FT-BUG-005 인증 RPC 최적화·인증 유효기간 관리, D0~D15)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `540a8a6` · 수정 `accountSession.ts`·`lobby.ts`·테스트 13·harness 2 · 신규 `apps/server/test/auth-validity.test.ts`·`docs/verification/7-3-2/`(IMPLEMENTATION·APPROVED-POLICY·results/impl·scripts) · `.agents/`·007 SQL 보존(해시 동일) · 미커밋
+- 한 일: 승인 정책 D0~D15 구현(연결별 인증 상태·서버 재인증·송신 시점 검사·1013/4004·연결 내 병합·취소·정리), 기존 테스트 장애 주입 경로 조정(성질 유지), 전후 교차 측정 2회씩·probe, 결함 주입 6종, 7-3-1 검증 스크립트 조정본(원본 무수정)
+- 실행한 테스트와 결과: typecheck · 서버 698/698 · 모바일 225/225 · auth-validity 23/23(3회) · 집중 29파일 365/365 · deep 8/8 · 7-3-1 정책 원본 8/27(주입 방식 사유)·조정본 27/27 · Codex R1 묶음 18/26·조정본 13/14(기존 1건) · R2 2/2 · R3 3/3 · 실제 Chrome 2/2·2/2 · 결함 주입 6/6 검출 · export:web·check-web-release·checkPages·export:mobile·`git diff --check` 통과
+- 미실행·실패·미검증: 실제 Supabase(exp·자동 갱신·시계 오차)·실제 네트워크·실기기·설치형 PWA·운영. FT-BUG-032 미해결. 결함 주입 M6 실행은 걸린 테스트로 900초 제한에서 종료(종료 전 6건 검출 기록)
+- 검수 요청 사항: [IMPLEMENTATION.md](../verification/7-3-2/IMPLEMENTATION.md) 13절 편차(D6 연결별 범위로 정정, heartbeat 감지 시간 증가, 테스트 조정 타당성, M3 방어 장면이 `npm test` 밖), 4절 만료 결정 순서·대기 종료 후 재예약, 8절 인계 안전성
+- 승인 대기: Codex 독립 검증 → 사용자 최종 승인 → 커밋. push·배포 별도 승인. 7-3-3 착수
 
 ### 2026-12-10 KST · Claude Code · 마감(7-3-1 FT-BUG-033 VERIFIED, Codex 3차 CONDITIONAL PASS)
 - 브랜치/HEAD/dirty: feature/seat-management · 부모 `74540cf` · 커밋 `fix: preserve seats and recover safely after authentication failure` · 미추적 유지 `.agents/`·007 SQL

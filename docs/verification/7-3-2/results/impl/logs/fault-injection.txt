@@ -1,0 +1,9 @@
+control: tests 141 pass 140 fail 1 (38 s)
+M1: tests 141 pass 137 fail 4 (38 s)
+M2: tests 141 pass 138 fail 3 (44 s)
+M3: tests 141 pass 137 fail 4 (39 s)
+M4: tests 141 pass 139 fail 2 (40 s)
+M5: tests 141 pass 139 fail 2 (38 s)
+M6: tests NaN pass NaN fail NaN (900 s)
+control known failures: ["independent leave while refresh pending must not strand reconnecting forever"]
+[{"id":"M1","newFailures":3,"detected":true},{"id":"M2","newFailures":2,"detected":true},{"id":"M3","newFailures":3,"detected":true},{"id":"M4","newFailures":1,"detected":true},{"id":"M5","newFailures":1,"detected":true},{"id":"M6","newFailures":6,"detected":true}]

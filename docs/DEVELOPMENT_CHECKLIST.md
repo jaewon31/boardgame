@@ -138,7 +138,7 @@
 ### 2.4 미해결 버그·결정 대기
 
 - `FT-BUG-004` 끊긴 플레이어 차례 처리 — 2026-11-24 사용자 결정(연결 종료 확정 시 즉시 체크/폴드)으로 구현(IMPLEMENTED), 실플레이 대기
-- `FT-BUG-005` WebSocket 메시지마다 Supabase 인증 RPC 호출(측정 `authMs` p50 53.7 · p95 163.4 · max 330.2 ms)
+- `FT-BUG-005` WebSocket 메시지마다 Supabase 인증 RPC 호출(측정 `authMs` p50 53.7 · p95 163.4 · max 330.2 ms) — 2026-12-10 7-3-2 VERIFIED
 - `FT-BUG-007` 앱 화면 클릭 중 OS 클립보드 쓰기 경고 1회 관찰(원인 미확인)
 - `FT-BUG-001~003, 006` 구현 완료, 실기기 검증 대기
 
@@ -176,7 +176,7 @@
 | [ ] | FT-TEST-010 | 모바일 브라우저·PWA 검증 | P1 | READY | 사용자 | — |
 | [ ] | FT-BUG-003 | 초대 링크 `/join/*` 404 | P1 | IMPLEMENTED | — | — |
 | [ ] | FT-BUG-004 | 연결 끊긴 플레이어 차례 처리 | P1 | IMPLEMENTED | Claude Code | 정책 결정 완료(2026-11-24) |
-| [ ] | FT-BUG-005 | WS 메시지별 Supabase 인증 지연 | P1 | BACKLOG | 미지정 | 설계 결정 |
+| [x] | FT-BUG-005 | WS 메시지별 Supabase 인증 지연 | P1 | VERIFIED | Claude Code | 7-3-2 D0~D15 승인 · Codex CONDITIONAL PASS 사용자 수용(2026-12-10) |
 | [ ] | FT-BUG-006 | 재접속 교체 경쟁(4001) | P0 | IMPLEMENTED | — | — |
 | [ ] | FT-BUG-007 | 앱 화면 클릭 중 OS 클립보드 쓰기 경고 | P2 | BACKLOG | 미지정 | 재현 |
 | [ ] | FT-TEST-011 | 친구 전적 비교 실제 JWT E2E | P2 | BACKLOG | 미지정 | FT-OPS-002 |
@@ -396,11 +396,16 @@
 - 검증 결과: 서버 테스트 `reconnect-turn.test.ts`(즉시 폴드·체크·차례 아닐 때 미처리·연결 유지 시 미처리·재접속 후 정상 조작·사이드팟 정산·재시작 복구 구간) 통과, 브라우저 E2E에서 차례 중 탭 이탈 시 83 ms 만에 자동 처리. 실플레이 미검증. 상세는 FT-FEAT-005 블록 검증 결과
 
 ### FT-BUG-005 · WebSocket 메시지별 Supabase 인증 지연
-- P1 · BACKLOG(설계 결정 필요) · 관련 `apps/server/src/accountSession.ts`, `lobby.ts`(`handle`)
+- **P1 · VERIFIED(2026-12-10 사용자 최종 승인 · 커밋 `perf: optimize authentication RPCs and enforce session validity` · 배포 없음).** Codex 독립 검증 CONDITIONAL PASS 사용자 수용 → VERIFIED(2026-12-10). 신규 P0/P1 없음. Codex 직접: 인증 집중 23/23·복구 회차 1/1. 재사용: 서버 698/698·모바일 225/225·집중 365/365·deep 8/8·FT-BUG-033 정책 조정본 27/27(7-3-1 원본 8/27과 별도, 실패 이력 보존)·Chrome. manifest 20개 파일 해시 일치(재사용 로그는 manifest 밖이라는 한계 있음). M3 방어 장면을 `auth-takeover-race.test.ts`로 편입(13/13, M3 변이 3건 검출). M6 결함 주입은 900초 timeout으로 전체 완료가 아니다. 이력: BACKLOG → IMPLEMENTED(Claude Code, 기준 `540a8a6`) → VERIFIED. [마감 16절](verification/7-3-2/IMPLEMENTATION.md) 관련 `apps/server/src/accountSession.ts`, `lobby.ts`(`handle`)
+- 승인 정책(2026-12-10 사용자, D0~D15): 서버 주도 재인증 + 송신 시점 만료 검사, 유효기간 15초(RPC 시작 기준, `exp − 5초` 상한), 재확인 약 10초 + 지터, 만료 후 요청은 재확인 성공 후에만, 만료 후 송신 즉시 차단, 유효기간 넘는 장애는 1013 종료(기존 3분 보호·2초 유예), 같은 연결·같은 토큰 RPC 병합, 대기자 없는 RPC 취소, 모든 종료 경로 정리, `current_account_session` 유지, 친구 통계 캐시 없음, 신규 UI 없음, 입장·인계는 캐시만으로 승인하지 않음.
+- 구현: 연결별 인증 상태(유효기간·재확인/만료 타이머·대기)와 공유 확인(AbortController 취소), `send()` 허용 목록 방식 송신 검사, 4004/1013 종료 경로 통합(`detachForAuth`), `stats().auth` 집계 카운터만(토큰·계정·로그 없음). 클라이언트·UI 무변경.
+- 검증(로컬): typecheck, 서버 698/698(신규 `auth-validity` 23), 모바일 225/225, 집중 회귀 29파일 365/365, deep 8/8, FT-BUG-033 정책 조정본 27/27(원본 8/27은 주입 방식 사유), Codex 1차 조정본 13/14(기존 1건)·2차 2/2·3차 3/3, 실제 앱 headless Chrome 2/2 + 2/2, 결함 주입 6/6 검출, web/native export·release·`git diff --check`. 성능(로컬·가상 인증, 교차 2회): 6인 활성 인증 RPC 129 → 39.5회/분(−69.4%), 게임 요청 p50 61.6 → 1.6 ms, 수동 소켓 P1 snapshot 8 → 0, 닫힌 소켓 대기 RPC 60 → 0.
+- 편차·확인 필요: heartbeat 연결의 외부 세션 종료 감지 1.3초 → 약 6~10초(D10 범위), 기존 테스트·7-3-1 검증 스크립트의 장애 주입 경로 조정(7-3-1 원본은 무수정), 소유권 검사 누락 방어 장면이 `npm test` 밖. [IMPLEMENTATION.md 13절](verification/7-3-2/IMPLEMENTATION.md)
+- 미검증(후속 통합 테스트): 실제 Supabase 토큰 exp·갱신·시계 오차, 실제 네트워크 장애, 실기기·설치형 PWA, 운영 Railway. 실제 운영 성능은 검증하지 않았다(성능 수치는 로컬 가상 인증 기준).
 - 현상: ping 포함 모든 메시지가 `current_account_session` RPC를 캐시 없이 호출, 소켓별 직렬 처리. Preview 측정 `game_request_done` total p50 61.6·p95 167 ms, 대부분 `authMs`
 - 제약: 단일 세션 강제·권한 검증 유지(완화 금지). 설계안(짧은 TTL 캐시, 입장 시 검증 + 주기 재검증 등)은 [결정 기록](decisions.md) 대상
 - 완료 조건: 설계 승인 → 서버 테스트(세션 교체·만료 포함) → 지연 재측정
-- 검증 결과: 미착수
+- 검증 결과: 7-3-2 구현 로컬 검증 완료(위). 실환경 지연 재측정 미실행. [7-3-2 구현](verification/7-3-2/IMPLEMENTATION.md)
 
 ### FT-BUG-006 · 재접속 교체 경쟁 상태(close 4001)
 - P0 · IMPLEMENTED · 관련 `RoomClient.ts`
@@ -1364,6 +1369,7 @@
 - **R2(2026-12-10) Codex 2차 FAIL 보완:** P1-01 최신 기기 B가 인계 후 퇴장·끊김·보호 만료하면 R1의 멤버 기반 인계 번호가 사라져 이전 기기 A의 늦은 성공이 `joined` → 계정별 인계 기록(`loginChanges`)을 멤버 수명과 분리, 그보다 먼저 시작한 확인이 대기 중인 동안만 유지(확인 종료·RPC 4초 timeout 시 정리, TTL 없음). P1-02 갱신 완료 후 서버 확인 전 재시도가 회차를 초기화해 refreshSession 2회 → 복구 회차를 `refreshing`→`rejoining`으로 나누고 outage 종료(`endOutage`)에서만 끝냄. 나가기 정책·P2 무변경. 서버 675/675·모바일 225/225·Codex 2차 원본 2/2·결함 주입 2/2 검출·실제 Chrome 2/2. [R2-FIX.md](verification/7-3-1/R2-FIX.md)
 - **최종(2026-12-10) Codex 3차 CONDITIONAL PASS → VERIFIED:** P1-01·P1-02·P2-01 해결, 2차 원본 실패 2/2, 독립 경계 3/3, Codex 집중 104/104, 실제 Chrome 2/2, Claude 실행 대상 29파일·원본 1,406파일 SHA-256 일치, 신규 P0/P1 없음. 1차·2차 FAIL과 최종 CONDITIONAL PASS 이력 유지. [codex-r3](verification/7-3-1/codex-r3/REPORT.md)
   - 7-3-2 출시 전 필수 해결(해결 완료 아님): 메시지를 보내지 않는 연결의 수동 게임 데이터 수신, 서버 주도 인증 유효기간 부재, 일시적 인증 장애 분류 확대에 따른 데이터 수신 유지 범위 증가, heartbeat 5초가 보안 유효기간을 보장하지 않는 문제.
+  - 2026-12-10 마감: 7-3-2(FT-BUG-005 VERIFIED)로 다음 4개를 **로컬 검증 범위에서 해결**했다. 메시지를 보내지 않는 연결의 무기한 게임 데이터 수신, 서버 주도 인증 유효기간 부재, 유효기간 만료 뒤 신규 데이터 송신, 닫힌 연결에 남는 불필요한 인증 작업. 실제 Supabase 토큰 갱신·시계 오차, 운영 Railway, 실기기·설치형 PWA는 후속 통합 테스트 항목이다. FT-BUG-032와 요청량 제한 문제는 미해결이다. [7-3-2 구현](verification/7-3-2/IMPLEMENTATION.md)
   - 추가 후속 검토: 종료된 소켓의 진행 중 인증 RPC가 완료까지 남는 구조, 동시 연결 상한(240)과 대기 인증 RPC 개수 상한이 서로 다름, 인증 작업 취소·동시 인증 요청량 관리(7-3-2 인증 RPC 최적화·7-3-3 연결 제한 검토로 연결, 메모리 누수 확인 아님).
   - 서버 카운터는 서버가 관측한 요청·인계 순서일 뿐 실제 Supabase 로그인 최신성의 증거가 아니다. FT-BUG-032는 7-3-6까지 미해결. 실제 Supabase·운영 Railway·실제 네트워크·실기기·설치형 PWA 미검증.
 - 완료 조건: Codex 2차 독립 검증 → 사용자 최종 승인 → 커밋.

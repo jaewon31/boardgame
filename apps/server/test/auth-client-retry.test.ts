@@ -5,12 +5,15 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { deferred, identity, jwt, setup, sleep, until } from './support/auth-harness.ts';
+// 7-3-2: the server re-checks the login itself (D0); within the validity a heartbeat with the same token is not
+// checked again. Brought forward to 150 ms here, so a refused login reaches the client as fast as before.
+const FAST_RECHECK = { authRecheckMs: 150, authRecheckJitterMs: [0, 0] as const };
 
 const EXPIRED = '로그인이 만료됐어요. 다시 로그인해 주세요.';
 const LEAVE_LATER = '서버에 연결한 뒤 방 나가기를 다시 눌러 주세요. 참여 상태는 유지됩니다.';
 
 async function room(tc: TestContext) {
-  const app = await setup(tc, { autoSeat: true, offlineGraceMs: 5000 });
+  const app = await setup(tc, { autoSeat: true, offlineGraceMs: 5000, ...FAST_RECHECK });
   const a = app.fake.register(identity(1)), b = app.fake.register(identity(2));
   const host = app.client(a), guest = app.client(b, { heartbeatMs: 60, heartbeatTimeoutMs: 1500, retryMs: 30 });
   await Promise.all([host.c.restore(), guest.c.restore()]);

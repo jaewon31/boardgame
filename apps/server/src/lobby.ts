@@ -1,4 +1,4 @@
-import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import type { AccountResult } from './FriendStatsStore.ts';
 import { saveReview, reviewFor } from './holdem/review.ts';
 import type { SavedReview } from './holdem/review.ts';
@@ -201,8 +201,20 @@ interface LobbyOptions {
   /** Opt-in game progression timing sink (GAME_TIMING_LOG=1). Absent = disabled. */
   gameTiming?: GameTimingSink;
   recordHand?: (id:string,players:AccountResult[])=>void;
-  /** Throws when the check is unavailable; `null` or `{rejected}` is a definite rejection (FT-BUG-033). */
-  authorize?: (token:string)=>Promise<string|AuthResult|null>;
+  /**
+   * Throws when the check is unavailable; `null` or `{rejected}` is a definite rejection (FT-BUG-033).
+   * 7-3-2: `signal` aborts a check nobody waits for any more (D7); an authorizer may ignore it.
+   */
+  authorize?: (token:string, signal?: AbortSignal)=>Promise<string|AuthResult|null>;
+  /**
+   * 7-3-2 test hooks (production uses the approved values: D1 15 000 ms validity, D2 re-check at 10 000 ms with a
+   * jitter of [-1 000, +500] ms). The validity can only be shortened (never above 15 s).
+   */
+  authValidityMs?: number;
+  authRecheckMs?: number;
+  authRecheckJitterMs?: readonly [number, number];
+  /** Test hook: clocks for the auth validity (monotonic for durations, wall for the token's exp). */
+  authClock?: { monotonic?: () => number; wall?: () => number };
   store?: StateStore;
   trustedProxies?: string[];
   maxConnections?: number;
@@ -425,6 +437,86 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       if (kept.length === 0) loginChanges.delete(accountId); else if (kept.length !== changes.length) loginChanges.set(accountId, kept);
     }
   }
+  // ------------------------------------------------------------------------------------------------------------------
+  // 7-3-2 (FT-BUG-005, D0-D15): connection auth validity, server-driven re-check and shared auth checks.
+  // A verified result belongs to one socket and one exact token. It is valid from the moment its RPC STARTED for at
+  // most 15 s and never past the token's exp minus 5 s. Only an RPC success creates or renews it (a cache hit, a
+  // re-check in progress, an outage or a retry never extends it). Protected room data is sent only while it is valid
+  // (checked in send() with the monotonic clock, so a late timer or a stalled event loop cannot leak data).
+  // Nothing here is persisted, logged or put into a snapshot; counters only.
+  const AUTH_VALIDITY_MAX_MS = 15_000;
+  const AUTH_EXPIRY_MARGIN_MS = 5_000; // D12
+  /** A re-check must start at least this long before expiry to finish in time (4 s RPC timeout + 0.5 s). */
+  const AUTH_RECHECK_LEAD_MS = 4_500;
+  const authValidityMs = Math.min(AUTH_VALIDITY_MAX_MS, Math.max(1, options.authValidityMs ?? AUTH_VALIDITY_MAX_MS));
+  const authRecheckMs = options.authRecheckMs ?? Math.round(authValidityMs * 2 / 3);
+  const [authJitterLow, authJitterHigh] = options.authRecheckJitterMs ?? [-1_000, 500];
+  const authLeadMs = Math.min(AUTH_RECHECK_LEAD_MS, Math.round(authValidityMs * 0.3));
+  const monotonicNow = options.authClock?.monotonic ?? (() => performance.now());
+  const wallNow = options.authClock?.wall ?? (() => Date.now());
+  /**
+   * One RPC for one exact token, shared by the waiters of ONE connection that joined it (D6: same token, same
+   * WebSocket; a request and the server re-check). `home` is that connection's token -> newest joinable check map.
+   */
+  interface AuthCheck {
+    token: string; order: number; startedMono: number; startedWall: number; controller: AbortController; home: Map<string, AuthCheck>;
+    waiters: Set<object>; promise: Promise<string | AuthResult | null>; settled: boolean; cancelled: boolean; cleaned: boolean;
+  }
+  /** Unsettled checks of all connections (for stop() and the counters only). Memory only. */
+  const liveChecks = new Set<AuthCheck>();
+  /** Every socket that has auth state (so send() can check it and stop() can end it). */
+  const authStates = new Map<WebSocket, { validUntil: number; ended: boolean; missed: boolean; end: (why: string) => void }>();
+  const authCounters = { rpcStarted: 0, cacheHit: 0, cacheMiss: 0, merged: 0, cancelled: 0, rechecks: 0, recheckOk: 0,
+    recheckUnavailable: 0, recheckRejected: 0, expired: 0, expiredUnavailable: 0, expiredToken: 0, sendBlocked: 0, resynced: 0 };
+  function startAuthCheck(home: Map<string, AuthCheck>, token: string): AuthCheck {
+    const check: AuthCheck = { token, order: ++loginOrder, startedMono: monotonicNow(), startedWall: wallNow(), controller: new AbortController(), home,
+      waiters: new Set(), promise: undefined as unknown as AuthCheck['promise'], settled: false, cancelled: false, cleaned: false };
+    authPending.add(check.order); // R2 P1-01: login changes after this order are kept while the check (or a waiter) needs them
+    authCounters.rpcStarted++; liveChecks.add(check);
+    check.promise = Promise.resolve().then(() => options.authorize!(token, check.controller.signal));
+    // Registered first, so it runs before every waiter's continuation.
+    check.promise.then(() => {}, () => {}).then(() => {
+      check.settled = true; liveChecks.delete(check);
+      if (home.get(token) === check) home.delete(token); // never a newer check of the same token
+      if (check.waiters.size === 0) cleanAuthCheck(check);
+    });
+    return check;
+  }
+  /** Join the running check of this token (when allowed) or start one. Entry requests never join (D15). */
+  function acquireAuthCheck(home: Map<string, AuthCheck>, token: string, waiter: object, joinable: boolean): AuthCheck {
+    let check = joinable ? home.get(token) : undefined;
+    if (check && (check.settled || check.cancelled)) check = undefined;
+    if (check) authCounters.merged++;
+    else { check = startAuthCheck(home, token); home.set(token, check); }
+    check.waiters.add(waiter);
+    return check;
+  }
+  /** A waiter is done with the result (or gone). The last one cancels an unfinished check (D7). */
+  function releaseAuthCheck(check: AuthCheck, waiter: object) {
+    if (!check.waiters.delete(waiter) || check.waiters.size > 0) return;
+    if (check.settled) { cleanAuthCheck(check); return; }
+    check.cancelled = true; authCounters.cancelled++;
+    if (check.home.get(check.token) === check) check.home.delete(check.token);
+    check.controller.abort(); // the settle handler cleans up once the authorizer returns
+  }
+  function cleanAuthCheck(check: AuthCheck) {
+    if (check.cleaned) return;
+    check.cleaned = true;
+    authPending.delete(check.order);
+    pruneLogins();
+  }
+  /** Monotonic end of a result's validity: from the RPC start, at most 15 s, never past exp - 5 s (D1, D12). */
+  function authValidUntil(check: AuthCheck, expiresAt: number | undefined) {
+    const capped = check.startedMono + authValidityMs;
+    return expiresAt === undefined ? capped : Math.min(capped, check.startedMono + (expiresAt - AUTH_EXPIRY_MARGIN_MS - check.startedWall));
+  }
+  /** Frames that carry no room data: connection control, errors, app pong, leave/no-room answers. */
+  const AUTH_FREE_MESSAGES = new Set<ServerMessage['type']>(['connection', 'error', 'pong', 'left', 'noRoom']);
+  function roomDataAllowed(socket: WebSocket) {
+    if (!options.authorize) return true;
+    const state = authStates.get(socket);
+    return !!state && !state.ended && state.validUntil > monotonicNow();
+  }
   const serverId = randomUUID();
   const debugLog = options.debugLog === true;
   const loopDelay = monitorEventLoopDelay({resolution: 20});
@@ -528,10 +620,19 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   function replaceSocket(old: WebSocket | undefined, next: WebSocket, code: number, reason: string) {
     if (!old) return;
     diagnostic(next, 'ws_replaced', {code, reason, previousConnectionId: connections.get(old)?.connectionId});
+    // 7-3-2 (D8): the previous connection's validity, timers and waits end now, not when its close handshake finishes.
+    authStates.get(old)?.end('replaced');
     closeSocket(old, code, reason);
   }
 
   function send(socket: WebSocket, message: ServerMessage) {
+    // 7-3-2 (D4): room data only to a connection whose verified auth is still valid at this very moment.
+    if (!AUTH_FREE_MESSAGES.has(message.type) && !roomDataAllowed(socket)) {
+      authCounters.sendBlocked++;
+      const state = authStates.get(socket);
+      if (state && !state.ended) state.missed = true;
+      return;
+    }
     if (socket.bufferedAmount > 256 * 1024) { terminateSocket(socket, 'backpressure'); return; }
     if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
   }
@@ -1236,8 +1337,32 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
      * the connection had dropped, and the same account can come back with a valid login (4004 = check login again).
      */
     function refuseAuthentication(cause: string, command: string) {
-      authRefused = true;
       diagnostic(socket, 'ws_auth_rejected', {command, reason: cause}, 'warn');
+      const owned = detachForAuth('refused');
+      // A member may retry with a refreshed login (recoverable); a non-member is told to sign in again.
+      send(socket, owned ? { type: 'error', code: 'AUTH_REQUIRED', message: '로그인을 다시 확인하고 있어요.', recoverable: true }
+        : { type: 'error', code: 'AUTH_REQUIRED', message: '다른 기기에서 로그인했거나 로그인이 만료됐어요. 다시 로그인해 주세요.', recoverable: false });
+      closeSocket(socket, 4004, 'Authentication required');
+    }
+    /**
+     * 7-3-2 (D5, D13): the verified validity ran out while the auth service could not answer. Same seat path as a
+     * dropped connection (3-minute hold, 2 s turn grace, check-else-fold); 1013 = the app's ordinary reconnect
+     * (no login refresh). Never a reason to keep sending, never an extension.
+     */
+    function expireUnavailable() {
+      authCounters.expiredUnavailable++;
+      diagnostic(socket, 'ws_auth_expired', {reason: 'unavailable'}, 'warn');
+      detachForAuth('expired');
+      closeSocket(socket, 1013, 'Authentication unavailable');
+    }
+    /**
+     * FT-BUG-033 + 7-3-2: this socket loses access now. It stops being the member's socket before anything else is
+     * sent, its auth state ends (timers, waits), and none of its later requests or late answers are handled. The member
+     * itself is NOT removed: it takes the ordinary disconnect path. Returns the membership it owned, if any.
+     */
+    function detachForAuth(why: string) {
+      authRefused = true;
+      auth.end(why);
       const owned = membership;
       membership = undefined;
       if (owned) {
@@ -1250,11 +1375,140 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           roomOperation(room, 'disconnect', () => withTrace(timing.enabled ? { trace: `auth.${connections.get(socket)?.connectionId.slice(0, 8) ?? 'conn'}`, cause: 'disconnect', startedAt: closedAt } : undefined, () => syncGame(room)));
         }
       }
-      // A member may retry with a refreshed login (recoverable); a non-member is told to sign in again.
-      send(socket, owned ? { type: 'error', code: 'AUTH_REQUIRED', message: '로그인을 다시 확인하고 있어요.', recoverable: true }
-        : { type: 'error', code: 'AUTH_REQUIRED', message: '다른 기기에서 로그인했거나 로그인이 만료됐어요. 다시 로그인해 주세요.', recoverable: false });
-      closeSocket(socket, 4004, 'Authentication required');
+      return owned;
     }
+
+    // ---------------------------------------------------------------- 7-3-2: this connection's auth state
+    type Verdict = { kind: 'ok'; accountId: string; loginId: string; expiresAt: number | undefined; superseded: boolean }
+      | { kind: 'rejected'; reason: string } | { kind: 'unavailable'; reason: string };
+    const auth = {
+      /** Newest token this client presented (re-checks use it). */
+      presented: undefined as string | undefined,
+      /** Last applied verified result (exact token, identity, start order). */
+      token: undefined as string | undefined, accountId: undefined as string | undefined, loginId: undefined as string | undefined,
+      order: 0, validUntil: -Infinity, startedMono: 0, expLimited: false,
+      /** The last check for the current token could not be completed (outage): expiry then ends the connection. */
+      unavailable: false,
+      ended: false, missed: false,
+      recheckTimer: undefined as ReturnType<typeof setTimeout> | undefined,
+      expiryTimer: undefined as ReturnType<typeof setTimeout> | undefined,
+      /** Checks this socket is waiting on (request or re-check), each with its own waiter key. */
+      waits: new Map<object, AuthCheck>(),
+      /** This connection's joinable checks (token -> newest unsettled check): merging never crosses connections. */
+      checks: new Map<string, AuthCheck>(),
+      end(why: string) {
+        if (auth.ended) return;
+        auth.ended = true; auth.validUntil = -Infinity;
+        clearTimeout(auth.recheckTimer); clearTimeout(auth.expiryTimer); auth.recheckTimer = auth.expiryTimer = undefined;
+        for (const [waiter, check] of auth.waits) releaseAuthCheck(check, waiter);
+        auth.waits.clear();
+        authStates.delete(socket);
+        void why;
+      },
+    };
+    if (options.authorize) authStates.set(socket, auth);
+    /**
+     * Start or join (when `joinable`) the check of `token` and wait for it. The waiter is released only here, after the
+     * takeover order was read with the SHARED check's start order (R2 P1-01, invariant 6), or by auth.end().
+     */
+    async function verifyToken(token: string, joinable: boolean): Promise<{ check: AuthCheck; verdict: Verdict }> {
+      const waiter = {};
+      const check = acquireAuthCheck(auth.checks, token, waiter, joinable);
+      auth.waits.set(waiter, check);
+      const verdict = await awaitCheck(check, waiter);
+      // Expiry deferred to this wait (onAuthExpiry saw it in flight). If its answer does not renew the validity (e.g. it
+      // was for an older token), decide again once the caller has acted on it: re-check, 1013 or 4004. Never stuck.
+      if (!auth.ended && auth.waits.size === 0 && !auth.expiryTimer && auth.validUntil <= monotonicNow()) {
+        auth.expiryTimer = setTimeout(onAuthExpiry, 0); auth.expiryTimer.unref?.();
+      }
+      return { check, verdict };
+    }
+    async function awaitCheck(check: AuthCheck, waiter: object): Promise<Verdict> {
+      try {
+        const identity = await check.promise;
+        if (isAuthRejection(identity)) return { kind: 'rejected', reason: identity.rejected };
+        const accountId = typeof identity === 'string' ? identity : identity?.accountId;
+        if (!accountId) return { kind: 'rejected', reason: 'invalid' };
+        const loginId = typeof identity === 'string' ? identity : identity!.sessionId;
+        const expiresAt = typeof identity === 'string' ? undefined : identity!.expiresAt;
+        if (expiresAt === null) return { kind: 'unavailable', reason: 'malformed' }; // exp unusable: not trusted (D12)
+        return { kind: 'ok', accountId, loginId, expiresAt, superseded: supersededLogin(accountId, loginId, check.order) };
+      } catch (error) {
+        return { kind: 'unavailable', reason: error instanceof AuthUnavailableError ? error.reason : 'unknown' };
+      } finally {
+        auth.waits.delete(waiter);
+        releaseAuthCheck(check, waiter);
+      }
+    }
+    /** A success becomes this socket's validity only for its current token and only if it started later (invariants 3, 5, 6). */
+    function applyVerified(check: AuthCheck, verdict: Extract<Verdict, { kind: 'ok' }>) {
+      if (auth.ended || check.token !== auth.presented || check.order <= auth.order) return false;
+      const wasValid = auth.validUntil > monotonicNow();
+      Object.assign(auth, { token: check.token, accountId: verdict.accountId, loginId: verdict.loginId, order: check.order,
+        startedMono: check.startedMono, validUntil: authValidUntil(check, verdict.expiresAt), unavailable: false });
+      auth.expLimited = auth.validUntil < check.startedMono + authValidityMs;
+      scheduleAuthTimers();
+      // Room data was withheld while expired: send the current room once (state frames are full snapshots).
+      if (!wasValid && auth.missed && membership && membership.member.socket === socket && auth.validUntil > monotonicNow()) {
+        auth.missed = false; authCounters.resynced++;
+        send(socket, { type: 'room', room: snapshot(membership.room, membership.member.id) });
+        send(socket, chatPage(membership.room));
+      }
+      return true;
+    }
+    function scheduleAuthTimers() {
+      clearTimeout(auth.recheckTimer); clearTimeout(auth.expiryTimer); auth.recheckTimer = undefined;
+      const now = monotonicNow();
+      auth.expiryTimer = setTimeout(onAuthExpiry, Math.max(0, auth.validUntil - now));
+      auth.expiryTimer.unref?.();
+      // A token-limited result cannot be extended with the same token: only a newer token (a request) can (D12).
+      if (auth.expLimited) return;
+      const jitter = authJitterLow + Math.random() * (authJitterHigh - authJitterLow);
+      const due = Math.min(auth.startedMono + authRecheckMs + jitter, auth.validUntil - authLeadMs);
+      armRecheck(Math.max(0, due - now));
+    }
+    function armRecheck(delay: number) {
+      clearTimeout(auth.recheckTimer);
+      auth.recheckTimer = setTimeout(() => { auth.recheckTimer = undefined; void recheck(); }, delay);
+      auth.recheckTimer.unref?.();
+    }
+    /** D0/D2: the server checks the login again, whether or not the client sends anything. */
+    async function recheck() {
+      if (auth.ended || authRefused || stopping || !membership || membership.member.socket !== socket || !auth.presented) return;
+      if ([...auth.waits.values()].some(c => c.token === auth.presented)) return; // already being checked
+      authCounters.rechecks++;
+      const { check, verdict } = await verifyToken(auth.presented, true);
+      // Late answer: only for this still-open socket that still owns its membership (invariants 3, 4).
+      if (auth.ended || authRefused || stopping || socket.readyState !== WebSocket.OPEN || !membership || membership.member.socket !== socket) return;
+      if (check.token !== auth.presented) return; // a newer token arrived; its own request decides
+      if (verdict.kind === 'ok') {
+        if (verdict.accountId !== membership.member.accountId || verdict.loginId !== membership.member.loginId) { authCounters.recheckRejected++; refuseAuthentication('session_mismatch', 'recheck'); return; }
+        authCounters.recheckOk++;
+        applyVerified(check, verdict);
+        return;
+      }
+      if (verdict.kind === 'rejected') { authCounters.recheckRejected++; refuseAuthentication(verdict.reason, 'recheck'); return; } // D10: at once
+      authCounters.recheckUnavailable++;
+      auth.unavailable = true;
+      const left = auth.validUntil - monotonicNow();
+      if (left <= 0) { expireUnavailable(); return; }
+      // One more try only if it can still finish before expiry; never an extension.
+      if (left >= authLeadMs + 500) armRecheck(500);
+    }
+    /** D4/D5: validity ran out. Data is already blocked by send(); decide what happens to the connection. */
+    function onAuthExpiry() {
+      auth.expiryTimer = undefined;
+      if (auth.ended || authRefused || stopping) return;
+      const left = auth.validUntil - monotonicNow();
+      if (left > 0) { auth.expiryTimer = setTimeout(onAuthExpiry, left); auth.expiryTimer.unref?.(); return; }
+      authCounters.expired++;
+      if (!membership || membership.member.socket !== socket) return; // not a member: no room data to protect
+      if (auth.waits.size > 0) return; // a check is in flight: its answer decides (success resumes, outage → 1013)
+      if (auth.unavailable) { expireUnavailable(); return; }
+      if (auth.expLimited) { authCounters.expiredToken++; refuseAuthentication('token_expired', 'expiry'); return; }
+      void recheck(); // the re-check did not run (late timers): check now, data stays blocked meanwhile
+    }
+
     async function handle(data:import('ws').RawData,isBinary:boolean,receivedAt:number,sequence:number,receivedMono=0) {
       if (stopping || socket.readyState!==WebSocket.OPEN || authRefused) return;
       if (membership && membership.member.socket !== socket) return;
@@ -1284,39 +1538,61 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       const requestDone = (outcome: string) => { if (traced) timing.emit('game_request_done', { trace: traceId, command: input.type, outcome,
         queueWaitMs: elapsed(receivedMono, startedMono), authMs: authMono, handleMs: elapsed(startedMono, timing.now()), totalMs: elapsed(receivedMono, timing.now()) }); };
       let accountId:string|undefined,loginId:string|undefined,rejection:string|undefined;
-      const authOrder = ++loginOrder; // drawn before the check starts: later membership changes get larger numbers
-      // FT-BUG-033 (R2 P1-01): decided when the answer arrives, while this check still keeps the login changes made
-      // since it started (they are dropped once no older check is pending).
+      // FT-BUG-033 (R2 P1-01): another login took a membership after the check behind this request STARTED (for a
+      // shared check: the shared RPC's start, never the moment this request joined it).
       let superseded = false;
       if(options.authorize) {
         let token:unknown;
         try { token=JSON.parse(data.toString()).accessToken; } catch { /* parser already validated */ }
-        const authMonoStart = traced ? timing.now() : 0;
-        if (traced) timing.emit('game_auth_started', { trace: traceId, command: input.type });
-        authPending.add(authOrder);
-        try { try {
-          const identity=await options.authorize(typeof token==='string'?token:'');
-          if (isAuthRejection(identity)) rejection = identity.rejected;
-          else { accountId=typeof identity==='string'?identity:identity?.accountId; loginId=typeof identity==='string'?identity:identity?.sessionId; }
-        }
-        catch (error) { const reason = error instanceof AuthUnavailableError ? error.reason : 'unknown'; if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'unavailable', authMs: authMono }); requestDone('auth_unavailable'); } diagnostic(socket, 'ws_auth_unavailable', {command: input.type, reason, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs: Date.now() - authStarted}, 'warn'); send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership});if(!membership)closeSocket(socket, 1013, 'Authentication unavailable');return; }
-        } finally {
-          // Every check ends here (answer, refusal, outage or the RPC timeout), also for a socket that closed meanwhile.
-          if (accountId) superseded = supersededLogin(accountId, loginId, authOrder);
-          authPending.delete(authOrder);
-          pruneLogins();
-        }
-        if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: accountId ? 'verified' : 'no_account', authMs: authMono }); }
-        const authMs = Date.now() - authStarted;
-        if (debugLog || authMs >= DIAGNOSTIC_SLOW_MS) diagnostic(socket, 'ws_auth_completed', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs}, authMs >= DIAGNOSTIC_SLOW_MS ? 'warn' : 'debug');
-        // The answer may be late: act only if this socket still owns what it owned (else a newer login took over).
-        if(stopping || authRefused || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket)) { requestDone('stale_socket'); return; }
-        if(!accountId || (membership && (membership.member.accountId!==accountId || membership.member.loginId!==loginId))) {
-          refuseAuthentication(rejection ?? (accountId ? 'session_mismatch' : 'invalid'), input.type);
-          requestDone('auth_rejected'); return;
+        const presented = typeof token === 'string' ? token : '';
+        // 7-3-2 (D15): entering, re-entering or taking over a membership always needs a check started for this request.
+        const entry = input.type === 'create' || input.type === 'join' || input.type === 'resume' || input.type === 'currentRoom';
+        if (!auth.ended) auth.presented = presented;
+        if (!entry && !auth.ended && presented && auth.token === presented && auth.validUntil > monotonicNow()) {
+          // Cache hit: the exact token verified within its validity. Nothing is renewed (invariant 5); no log line.
+          authCounters.cacheHit++;
+          accountId = auth.accountId; loginId = auth.loginId;
+          if (traced) { authMono = 0; timing.emit('game_auth_started', { trace: traceId, command: input.type }); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'verified', source: 'cache', authMs: 0 }); }
+          // Same ownership rule as a fresh answer (invariant 3): the result must still describe this member's login.
+          if (membership && (membership.member.accountId !== accountId || membership.member.loginId !== loginId)) {
+            refuseAuthentication('session_mismatch', input.type); requestDone('auth_rejected'); return;
+          }
+        } else {
+          authCounters.cacheMiss++;
+          const authMonoStart = traced ? timing.now() : 0;
+          if (traced) timing.emit('game_auth_started', { trace: traceId, command: input.type });
+          // D3/D6: a request after expiry (or with a new token) joins a running check of the same token, if any.
+          const { check, verdict } = await verifyToken(presented, !entry);
+          if (verdict.kind === 'unavailable') {
+            const reason = verdict.reason;
+            if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'unavailable', authMs: authMono }); requestDone('auth_unavailable'); }
+            diagnostic(socket, 'ws_auth_unavailable', {command: input.type, reason, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs: Date.now() - authStarted}, 'warn');
+            if (stopping || authRefused || socket.readyState !== WebSocket.OPEN) return;
+            if (check.token === auth.presented) auth.unavailable = true;
+            // D5: the verified validity is over and the service cannot confirm it again: end the connection (1013).
+            if (membership && membership.member.socket === socket && auth.validUntil <= monotonicNow()) { expireUnavailable(); return; }
+            send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership});if(!membership)closeSocket(socket, 1013, 'Authentication unavailable');return;
+          }
+          if (verdict.kind === 'rejected') rejection = verdict.reason;
+          else { accountId = verdict.accountId; loginId = verdict.loginId; superseded = verdict.superseded; }
+          if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: accountId ? 'verified' : 'no_account', source: 'rpc', authMs: authMono }); }
+          const authMs = Date.now() - authStarted;
+          if (debugLog || authMs >= DIAGNOSTIC_SLOW_MS) diagnostic(socket, 'ws_auth_completed', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs}, authMs >= DIAGNOSTIC_SLOW_MS ? 'warn' : 'debug');
+          // The answer may be late: act only if this socket still owns what it owned (else a newer login took over).
+          if(stopping || authRefused || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket)) { requestDone('stale_socket'); return; }
+          if(!accountId || (membership && (membership.member.accountId!==accountId || membership.member.loginId!==loginId))) {
+            refuseAuthentication(rejection ?? (accountId ? 'session_mismatch' : 'invalid'), input.type);
+            requestDone('auth_rejected'); return;
+          }
+          // D12: a token already inside its 5 s expiry margin gives no validity at all: the client must refresh first
+          // (nothing is entered or acted on with it; a member takes the ordinary disconnect path).
+          if (verdict.kind === 'ok' && authValidUntil(check, verdict.expiresAt) <= monotonicNow()) {
+            authCounters.expiredToken++; refuseAuthentication('token_expired', input.type); requestDone('auth_rejected'); return;
+          }
+          if (verdict.kind === 'ok') applyVerified(check, verdict);
         }
         const info = connections.get(socket)!;
-        const accountRef = fingerprint(accountId), sessionRef = fingerprint(loginId!);
+        const accountRef = fingerprint(accountId!), sessionRef = fingerprint(loginId!);
         if (info.accountRef !== accountRef || info.sessionRef !== sessionRef) {
           Object.assign(info, {accountRef, sessionRef});
           diagnostic(socket, 'ws_authenticated', {command: input.type});
@@ -1339,6 +1615,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
           // stay exactly as saved for the restart (remove() refuses stopped rooms as well).
           if (!room.quarantine) remove(room, member);
         }
+        auth.end('left'); // 7-3-2 (D8): nothing of this connection needs a re-check any more
         if (!persist()) return;
         send(socket, { type: 'left' });
         closeSocket(socket, 1000, 'Left room');
@@ -1675,6 +1952,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     socket.on('close', () => {
       diagnostic(socket, 'ws_cleanup', {ownsMembership: membership?.member.socket === socket});
       clearTimeout(authTimeout);
+      auth.end('closed'); // 7-3-2 (D7, D8): timers, waits (the last waiter cancels its RPC) and validity
       const remaining = (connectionsByIp.get(ip) ?? 1) - 1;
       if (remaining <= 0) connectionsByIp.delete(ip); else connectionsByIp.set(ip, remaining);
       if (!membership || membership.member.socket !== socket || stopping) return;
@@ -1735,6 +2013,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     if (stopping) return;
     stopping = true;
     loginChanges.clear(); // nothing is handled after stopping (handle checks it after every answer)
+    // 7-3-2 (D8): every connection's auth timers and waits end; unfinished checks are cancelled.
+    for (const state of [...authStates.values()]) state.end('server_shutdown');
+    for (const check of [...liveChecks]) { check.cancelled = true; check.controller.abort(); check.home.clear(); }
     clearInterval(heartbeat);
     clearInterval(loopMetrics); loopDelay.disable();
     for (const room of rooms.values()) {
@@ -1817,7 +2098,10 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     healthy: () => !stopping,
     // FT-BUG-033 (R2): counts only (no account or login), so the takeover record's bounded lifetime can be observed.
     stats: () => ({ rooms: rooms.size, connections: wss.clients.size, authPending: authPending.size,
-      loginChanges: [...loginChanges.values()].reduce((n, changes) => n + changes.length, 0) }),
+      loginChanges: [...loginChanges.values()].reduce((n, changes) => n + changes.length, 0),
+      // 7-3-2: counts only (no token, account or login). authStates = connections holding auth state;
+      // authChecksJoinable = unsettled checks a request or re-check of the same connection may still join.
+      authStates: authStates.size, authChecksJoinable: [...liveChecks].filter(c => !c.cancelled && c.home.get(c.token) === c).length, auth: { ...authCounters } }),
     close() { if (!stopping) persist(); stop(); },
   };
 }

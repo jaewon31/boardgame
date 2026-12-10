@@ -22,8 +22,9 @@ test('enqueue logs distinguish receipt from blocked auth/queue without exposing 
   const received:any[]=[];socket.on('message',raw=>received.push(JSON.parse(raw.toString())));await once(socket,'open');
   socket.send(JSON.stringify({type:'create',game:'holdem',nickname:'PRIVATE_NAME',accessToken:'PRIVATE_TOKEN'}));
   await until(()=>received.some(m=>m.type==='joined'));
-  socket.send(JSON.stringify({type:'ping',id:51,accessToken:'PRIVATE_TOKEN'}));await until(()=>!!unblock);
-  socket.send(JSON.stringify({type:'ping',id:52,accessToken:'PRIVATE_TOKEN'}));
+  // 7-3-2: a refreshed token, so ping 51's check really runs (and blocks); ping 52 queues behind it.
+  socket.send(JSON.stringify({type:'ping',id:51,accessToken:'PRIVATE_TOKEN_2'}));await until(()=>!!unblock);
+  socket.send(JSON.stringify({type:'ping',id:52,accessToken:'PRIVATE_TOKEN_2'}));
   await until(()=>entries.some(e=>e.event==='ws_message_enqueued'&&e.receiveSequence===3));
   assert.ok(!entries.some(e=>e.event==='ws_request_started'&&e.pingId===52));
   assert.equal(entries.find(e=>e.event==='ws_message_enqueued'&&e.receiveSequence===3)?.queueDepth,2);

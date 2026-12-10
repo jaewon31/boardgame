@@ -1,0 +1,45 @@
+npm notice run boardgame@0.1.0 export:mobile
+npm notice run npm run export --workspace=@boardgame/mobile
+npm notice run @boardgame/mobile@1.0.0 export
+npm notice run expo export --platform android --platform ios
+env: load .env.local
+env: export EXPO_PUBLIC_AUTH_APPLE EXPO_PUBLIC_AUTH_GOOGLE EXPO_PUBLIC_GAME_SERVER_URL EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY EXPO_PUBLIC_SUPABASE_URL
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+iOS Bundled 5402ms apps\mobile\index.ts (913 modules)
+Android Bundled 10350ms apps\mobile\index.ts (957 modules)
+
+› Assets (21):
+assets\audio\allin-user.wav (85KB)
+assets\audio\bet-user.wav (36KB)
+assets\audio\cards-fold.wav (61KB)
+assets\audio\check-user.wav (64KB)
+assets\audio\deal-user.wav (32KB)
+assets\audio\pot-collect.wav (74KB)
+assets\audio\raise-user.wav (68KB)
+assets\audio\shuffle-user.wav (502KB)
+assets\audio\turn.wav (42KB)
+assets\audio\warning.wav (40KB)
+assets\audio\win.wav (84KB)
+assets\brand\logo-header.png (24KB)
+assets\brand\logo-horizontal.png (25KB)
+assets\brand\splash-brand.png (32KB)
+assets\cards\classic-navy-back.png (38KB)
+assets\fonts\LibreBaskerville-Regular.ttf (148KB)
+assets\fonts\TMInter-Bold.otf (59KB)
+assets\fonts\TMInter-Medium.otf (59KB)
+assets\fonts\TMInter-Regular.otf (58KB)
+assets\fonts\TMInter-SemiBold.otf (59KB)
+assets\tables\holdem-portrait.jpg (139KB)
+
+› ios bundles (1):
+_expo/static/js/ios/index-88de0a6cf4ba08886776b1cad9dfc01e.hbc (3MB)
+
+› android bundles (1):
+_expo/static/js/android/index-92b08555bb9b66cae87781e89f0ff84a.hbc (3MB)
+
+› Files (1):
+metadata.json (2.9KB)
+
+Exported: dist

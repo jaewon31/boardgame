@@ -1,0 +1,53 @@
+{
+  "generatedBy": "app-auth-retry-leave.cjs",
+  "note": "local headless Chrome, test tokens only",
+  "pageErrors": [],
+  "results": [
+    {
+      "scenario": "retry_button",
+      "afterTap": {
+        "status": "reconnecting",
+        "error": "연결이 끊어졌어요. 다시 연결하고 있어요."
+      },
+      "recoveredWithinMs": 4028,
+      "after": {
+        "status": "connected",
+        "samePlayer": true,
+        "refreshCalls": 1,
+        "error": null
+      },
+      "othersSee": {
+        "member": true,
+        "seat": 1,
+        "stack": 1000,
+        "connected": true
+      },
+      "ok": true
+    },
+    {
+      "scenario": "leave_button",
+      "afterTap": {
+        "status": "reconnecting",
+        "error": "서버에 연결한 뒤 방 나가기를 다시 눌러 주세요. 참여 상태는 유지됩니다."
+      },
+      "recoveredWithinMs": 3970,
+      "after": {
+        "status": "connected",
+        "samePlayer": true,
+        "refreshCalls": 1,
+        "error": null
+      },
+      "othersSee": {
+        "member": true,
+        "seat": 1,
+        "stack": 980,
+        "connected": true
+      },
+      "secondLeave": {
+        "status": "idle",
+        "othersStillList": false
+      },
+      "ok": true
+    }
+  ]
+}

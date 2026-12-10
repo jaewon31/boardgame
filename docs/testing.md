@@ -1731,3 +1731,38 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 | Codex 3차 집중 104/104 · 2차 원본 실패 2/2 · 독립 경계 3/3 · 실제 Chrome 2/2 · 원본 1,406파일 무결성 | 통과 | Codex 직접 실행 |
 | `node --test docs/verification/7-3-1/codex-r3/rerun/independent.adapted.test.ts` | 3/3 | Claude 직접(마감 시) |
 | `git diff --check` | 통과 | Claude 직접(마감 시) |
+
+## 2026-12-10 7-3-2 인증 RPC 최적화·인증 유효기간 관리 (Claude Code, FT-BUG-005 · VERIFIED)
+
+자료 [IMPLEMENTATION.md](verification/7-3-2/IMPLEMENTATION.md) · 로그 `docs/verification/7-3-2/results/impl/logs/`. 기준 `540a8a6`, 미커밋. 모두 로컬·가상 인증 기준이며 실제 Supabase·네트워크·실기기·운영은 미검증이다.
+
+| 명령 (저장소 루트) | 결과 |
+| --- | --- |
+| `npm run typecheck` | 통과 |
+| `npm test` (서버) | 698/698 (신규 `auth-validity.test.ts` 23) |
+| `npm run test --workspace=@boardgame/mobile` | 225/225 |
+| `node --test apps/server/test/auth-validity.test.ts` | 23/23 (3회 반복) |
+| 집중 회귀 29파일 (정산·quarantine·좌석·rebuy·heartbeat·친구 통계·진단·인증) | 365/365 |
+| `node --test apps/server/test/deep/process-restart.test.ts` | 8/8 |
+| `node --test docs/verification/7-3-2/scripts/7-3-1-policy-adapted.test.ts` | 27/27 (7-3-1 원본은 장애 주입 방식 때문에 8/27, 원본 무수정) |
+| `node --test docs/verification/7-3-2/scripts/codex-r1-independent-adapted.test.ts` | 13/14 (남은 1건은 7-3-1부터 알려진 원본 leave, 조정본 통과) |
+| 7-3-1 Codex R2·R3 독립 조정본 | 2/2 · 3/3 |
+| `node docs/verification/7-3-2/scripts/app-auth-recheck.cjs` · `node docs/verification/7-3-1/scripts/app-auth-retry-leave.cjs ../../7-3-2/results/impl/chrome-retry-leave` (실제 앱 headless Chrome) | 2/2 · 2/2 |
+| `node docs/verification/7-3-2/scripts/fault-injection.mjs <격리 사본>` | 변이 6/6 검출 (control 140/141, 1건은 알려진 원본) |
+| `node docs/verification/7-3-2/scripts/measure-auth-rpc.mjs` (전후 2회 교차) | 6인 활성 129 → 39.5회/분 (−69.4%) |
+| `export:web` · `check-web-release` · `checkPages` · `export:mobile` · `git diff --check` | 통과 |
+
+주의: 7-3-1 원본 검증 스크립트(`auth-failure-after.test.ts`, `app-auth-recovery.cjs`)는 7-3-1 결과 폴더에 씁니다. 재실행하지 말고 7-3-2 조정본이나 래퍼를 쓰세요.
+
+### 7-3-2 최종: Codex 독립 검증 CONDITIONAL PASS → FT-BUG-005 VERIFIED (2026-12-10)
+
+| 항목 | 결과 | 실행 |
+| --- | --- | --- |
+| `node --test apps/server/test/auth-validity.test.ts` · 복구 회차 단일 검사 | 23/23 · 1/1 | Codex 직접 |
+| 서버 698/698 · 모바일 225/225 · 집중 365/365 · deep 8/8 · 정책 조정본 27/27 · Chrome 2/2+2/2 | 통과 | 재사용(Claude 구현 단계, 로그는 manifest 밖) |
+| 7-3-1 원본 정책 스크립트 on 7-3-2 | 8/27 (장애 주입 방식 사유, 실패 이력 보존) | 재사용 |
+| 독립 검증 manifest 20개 파일 해시 | 일치 | Codex |
+| `node --test apps/server/test/auth-takeover-race.test.ts` (M3 장면 3개 편입) | 13/13. 격리 사본 M3 변이에서 3건 실패(검출) | Claude 직접(마감 시) |
+| `sha256sum -c docs/verification/7-3-2/results/impl/manifest.sha256` · `git diff --check` | 39/39 일치 · 통과 | Claude 직접(마감 시) |
+
+서버 테스트는 701개(698 + 3)이다. 서버 전체는 마감 때 다시 실행하지 않았다. 결함 주입 M6은 900초 timeout이라 전체 완료로 표시하지 않는다.

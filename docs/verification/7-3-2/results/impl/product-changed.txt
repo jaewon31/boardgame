@@ -1,0 +1,17 @@
+apps/server/src/accountSession.ts
+apps/server/src/lobby.ts
+apps/server/test/auth-classification.test.ts
+apps/server/test/auth-client-episode.test.ts
+apps/server/test/auth-client-recovery.test.ts
+apps/server/test/auth-client-retry.test.ts
+apps/server/test/auth-quarantine.test.ts
+apps/server/test/auth-recovery.test.ts
+apps/server/test/auth-takeover-race.test.ts
+apps/server/test/diagnostic-log-level.test.ts
+apps/server/test/diagnostic-observability.test.ts
+apps/server/test/lobby.test.ts
+apps/server/test/multiplayer.test.ts
+apps/server/test/quarantine-leave.test.ts
+apps/server/test/reconnect-turn.test.ts
+apps/server/test/support/auth-harness.ts
+apps/server/test/support/seat-harness.ts

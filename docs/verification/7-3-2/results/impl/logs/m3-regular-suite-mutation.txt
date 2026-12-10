@@ -1,0 +1,9 @@
+control ℹ tests 13 ℹ pass 13 ℹ fail 0
+M3 ℹ tests 13 ℹ pass 10 ℹ fail 3
+   ✖ M3 held-open old transport, answer 401: deferred RPC, takeover, queued act; latest membership and old frames untouched (106.9948ms)
+   ✖ M3 held-open old transport, answer null: deferred RPC, takeover, queued act; latest membership and old frames untouched (106.7791ms)
+   ✖ M3 held-open old transport, answer ok: deferred RPC, takeover, queued act; latest membership and old frames untouched (108.2476ms)
+   ✖ M3 held-open old transport, answer 401: deferred RPC, takeover, queued act; latest membership and old frames untouched (106.9948ms)
+   ✖ M3 held-open old transport, answer null: deferred RPC, takeover, queued act; latest membership and old frames untouched (106.7791ms)
+   ✖ M3 held-open old transport, answer ok: deferred RPC, takeover, queued act; latest membership and old frames untouched (108.2476ms)
+restored true

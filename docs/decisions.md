@@ -649,6 +649,28 @@ FT-UI-020 사용자 최종 승인. 자동 검증 근거는 testing.md의 6-5-2 �
     - 미검증: 실기기(iOS·Android·Safari·설치형 PWA)·실제 DNS/TLS 연쇄, 운영 Railway 수집량·비용, 배터리·발열. CPU 개선은 확인되지 않았다.
   - 상세 [검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09).
 
+## 2026-12-10 — 운영 목표: 최대 10인 지인 전용 폐쇄형 무료 서비스 조기 배포 (사용자 결정)
+
+- 승인된 지인만 이용하는 완전 폐쇄형 무료 서비스. 목표는 조기 배포다.
+- 동시 플레이 최대 10명. 안정성 검증은 관전자·여유분을 포함해 최대 20명 수준, 대표 다중 방 검증은 2개 방 수준, 연속 플레이 검증은 2~3시간.
+- 제외: 대규모 트래픽 대응, 서버 확장 최적화, 불필요한 추가 최적화와 반복 검증.
+- 우선: 출시 차단 결함과 실제 플레이에 영향을 주는 문제.
+- 최소화: 고급 UI·사운드·애니메이션 개선.
+- 유지: 기존 인프라, 제품의 핵심 안전성·칩 정산 검증.
+- 7-3-7과 7-4 통합 검증을 검토한다(사용자 결정 대기).
+- 기존 완료 작업과 검증 자료는 삭제하지 않는다.
+
+## 2026-12-10 — 7-3-2 인증 RPC 최적화·인증 유효기간 관리 정책 (FT-BUG-005, 사용자 승인 D0~D15)
+
+- 근거: [7-3-2 사전 조사](verification/7-3-2/README.md), [승인 정책 상태표](verification/7-3-2/APPROVED-POLICY.md), [구현 자료](verification/7-3-2/IMPLEMENTATION.md).
+- D0 서버 주도 재인증 + 송신 시점 만료 검사. D1 유효기간 15초(RPC **시작** 시각 기준, 단조 시계). D12 `exp − 5초` 상한. D2 재확인 약 10초 + 지터(−1 ~ +0.5초).
+- D3 만료 후 요청은 재확인 성공 후에만 처리. D4 만료 후 방 데이터 송신 즉시 차단(`send()` 허용 목록: connection·error·pong·left·noRoom만 무조건 송신).
+- D5·D13 유효기간 안 판단 불가 장애는 연결 유지, 유효기간을 넘으면 1013 종료(기존 3분 보호·2초 유예·체크/폴드, 클라이언트는 refresh 없이 재접속). 인증 실패로 유효기간을 연장하지 않는다.
+- D6 같은 **연결(WebSocket)** 안·같은 토큰의 인증 RPC만 병합(판정은 공유 RPC 시작 순번). D7 대기자 0이면 즉시 abort. D8 모든 종료 경로(나가기·close·교체·서버 종료) 같은 정리.
+- D9 `current_account_session` 유지(`read_account_session` 전환 없음). D10 같은 서버 인계 즉시, 외부 세션 종료는 유효기간 안 반영. D11 친구 통계 API 캐시 없음. D14 신규 UI 없음. D15 입장·인계(create·join·resume·currentRoom)는 캐시·병합 없이 항상 새 RPC.
+- 유지: 4001·4003·4004 의미, 복구 회차당 refresh 1회, 실패 요청 자동 재전송 없음, 나가기·방장·quarantine·정산 정책, rate limit·재접속 backoff.
+- 상태: **VERIFIED(2026-12-10 사용자 최종 승인, Codex 독립 검증 CONDITIONAL PASS 수용).** 이력: IMPLEMENTED → VERIFIED. 출시 차단 조건 4건은 로컬 검증 범위에서 해결됐고, 실제 Supabase·Railway·실기기는 후속 통합 테스트로 남는다. 마감 기록은 [IMPLEMENTATION 16절](verification/7-3-2/IMPLEMENTATION.md)에 있다. 구현 편차·확인 필요는 [IMPLEMENTATION 13절](verification/7-3-2/IMPLEMENTATION.md)에 있다. heartbeat 연결의 외부 세션 종료 감지는 1.3초에서 약 6~10초로 늘었다(D10 범위).
+
 ## 2026-12-10 — 7-3-1 인증 장애 처리 및 좌석 보호 정책 (FT-BUG-033 P0, 사용자 승인)
 
 - 근거: [7-3-1 조사](verification/7-3-1/README.md)(R71-02 로컬 재현: 401·null·403·400 등이 `remove()`로 합쳐져 3분 좌석 보호 우회), [구현 자료](verification/7-3-1/IMPLEMENTATION.md).

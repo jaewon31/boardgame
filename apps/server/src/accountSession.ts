@@ -1,5 +1,11 @@
-/** A verified account and login session (RPC success for this exact JWT). */
-export type AuthIdentity = { accountId: string; sessionId: string };
+/**
+ * A verified account and login session (RPC success for this exact JWT).
+ * 7-3-2 (D12): `expiresAt` = the verified token's `exp` claim in wall-clock ms, read only after the RPC succeeded
+ * (PostgREST checked the signature and expiry). `null` = verified but the claim is missing or not a positive integer:
+ * the WebSocket lobby treats that as "cannot be trusted" (no cache). Absent = an injected authorizer (tests) that
+ * does not report expiry: only the 15 s cap applies.
+ */
+export type AuthIdentity = { accountId: string; sessionId: string; expiresAt?: number | null };
 /**
  * FT-BUG-033: a definite "not authenticated" answer, by cause. None of them grants anything.
  * - `missing`: no token was sent.
@@ -32,15 +38,19 @@ export function accountSessionVerifier(url: string, key: string) {
   if (!/^https:\/\/[^/]+\.supabase\.co\/?$/.test(url) || !key.startsWith('sb_publishable_')) {
     throw new Error('Invalid Supabase authentication configuration');
   }
-  return async (token: string): Promise<AuthResult> => {
+  // 7-3-2 (D7): `signal` lets the caller cancel a check nobody waits for; the 4 s timeout always applies as well, and
+  // it also bounds reading the body (the same signal aborts the response stream).
+  return async (token: string, signal?: AbortSignal): Promise<AuthResult> => {
     if (!token) return { rejected: 'missing' };
     if (token.length > 8192) return { rejected: 'invalid' };
+    const timeout = AbortSignal.timeout(4000);
+    const aborted = () => timeout.aborted || !!signal?.aborted;
     let response: Response;
     try {
       response = await fetch(url.replace(/\/$/, '') + '/rest/v1/rpc/current_account_session', {
         method: 'POST',
         headers: { apikey: key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: '{}', signal: AbortSignal.timeout(4000),
+        body: '{}', signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
       });
     } catch (error) {
       throw new AuthUnavailableError((error as { name?: unknown })?.name === 'TimeoutError' || (error as { name?: unknown })?.name === 'AbortError' ? 'timeout' : 'network');
@@ -54,14 +64,17 @@ export function accountSessionVerifier(url: string, key: string) {
         : response.status >= 400 ? 'http_4xx' : 'http_status');
     }
     let id: unknown;
-    try { id = await response.json(); } catch { throw new AuthUnavailableError('malformed'); }
+    try { id = await response.json(); } catch { throw new AuthUnavailableError(aborted() ? 'timeout' : 'malformed'); }
     if (id === null) return { rejected: 'session_ended' };
     if (typeof id !== 'string' || !UUID.test(id)) throw new AuthUnavailableError('malformed');
     // RPC success verifies this exact JWT (and that it carries a session claim); only then trust that claim.
-    let sessionId: unknown;
-    try { sessionId = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).session_id; } catch { throw new AuthUnavailableError('malformed'); }
+    let claims: { session_id?: unknown; exp?: unknown };
+    try { claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()); } catch { throw new AuthUnavailableError('malformed'); }
+    const sessionId = claims?.session_id;
     if (typeof sessionId !== 'string' || !UUID.test(sessionId)) throw new AuthUnavailableError('malformed');
-    return { accountId: id, sessionId };
+    // 7-3-2 (D12): trusted only now (the RPC accepted this exact token). Not a positive integer → null (not cacheable).
+    const exp = claims.exp;
+    return { accountId: id, sessionId, expiresAt: Number.isSafeInteger(exp) && (exp as number) > 0 ? (exp as number) * 1000 : null };
   };
 }
 
@@ -73,6 +86,7 @@ export function accountAuthorizer(url: string, key: string) {
   const verify = accountSessionVerifier(url, key);
   return async (token: string): Promise<AuthIdentity | null> => {
     const result = await verify(token);
-    return isAuthRejection(result) ? null : result;
+    // 7-3-2 (D11): the HTTP API keeps its contract and caches nothing; expiry is a WebSocket concern only.
+    return isAuthRejection(result) ? null : { accountId: result.accountId, sessionId: result.sessionId };
   };
 }

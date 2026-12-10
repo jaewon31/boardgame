@@ -1,0 +1,46 @@
+(node:48324) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-2/scripts/codex-r1-independent-adapted.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48324) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+✔ independent race 401: deferred RPC, takeover, queued act, delayed close (183.3995ms)
+✔ independent race null: deferred RPC, takeover, queued act, delayed close (156.6002ms)
+✔ independent race ok: deferred RPC, takeover, queued act, delayed close (154.6712ms)
+✔ independent refusal: OPEN transport detached before subsequent game, chat and requests (106.8224ms)
+✔ independent unavailable cannot execute own-turn action (78.1332ms)
+✔ independent default three-minute protection and host ownership (15.4571ms)
+✔ independent one refresh per episode; no completion before joined; no action replay (2.0843ms)
+✔ independent cancel discards late refresh (0.3819ms)
+✔ independent dispose discards late refresh (0.2598ms)
+✔ independent newer verified connection survives old refresh (0.7544ms)
+✔ independent refresh failure and noRoom terminate safely (0.3636ms)
+✖ independent leave while refresh pending must not strand reconnecting forever (0.721ms)
+✔ independent explicit refresh while refreshing must retain a live recovery (0.2959ms)
+✔ independent malformed schema and unexpected successful HTTP status (0.74ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 875.8327
+
+✖ failing tests:
+
+test at docs\verification\7-3-2\scripts\codex-r1-independent-adapted.test.ts:114:1
+✖ independent leave while refresh pending must not strand reconnecting forever (0.721ms)
+  AssertionError [ERR_ASSERTION]: leave must finish or retain a live recovery; cannot strand UI without socket/timer
+      at TestContext.<anonymous> (file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-2/scripts/codex-r1-independent-adapted.test.ts:116:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'reconnecting',
+    expected: 'reconnecting',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

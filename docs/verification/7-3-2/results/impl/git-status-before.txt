@@ -1,0 +1,4 @@
+## feature/seat-management...origin/feature/seat-management
+?? .agents/
+?? docs/verification/7-3-2/
+?? supabase/migrations/007_friend_stats_permission.sql

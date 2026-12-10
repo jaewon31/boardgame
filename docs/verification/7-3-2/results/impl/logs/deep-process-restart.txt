@@ -1,0 +1,16 @@
+✔ real process killed at before_confirm (checkpoint_saving #1); restarts agree on one result (746.6764ms)
+✔ real process killed at after_confirm (checkpoint_saved #1); restarts agree on one result (739.0122ms)
+✔ real process killed at before_stats (before_stats #1); restarts agree on one result (725.0352ms)
+✔ real process killed at after_stats (stats_recorded #1); restarts agree on one result (736.2673ms)
+✔ real process killed at daily_mid (daily_row #2); restarts agree on one result (731.3207ms)
+✔ real process killed at before_final (checkpoint_saving #2); restarts agree on one result (752.9692ms)
+✔ real process killed at after_final (checkpoint_saved #2); restarts agree on one result (732.6407ms)
+✔ real process killed repeatedly during startup reconciliation, then a clean start records the result once (1009.634ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6332.0818

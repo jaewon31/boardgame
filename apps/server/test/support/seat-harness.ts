@@ -49,8 +49,10 @@ export function stubAuth(control: { slow?: Map<string, number>; revoked?: Set<st
   return async (token: string) => {
     const delay = control.slow?.get(token);
     if (delay) await new Promise(r => setTimeout(r, delay));
-    if (control.revoked?.has(token)) return null;
     const [accountId, sessionId] = token.split(':');
+    // 7-3-2: revocation is per login (as with current_account_session, every token of an ended session answers null);
+    // 'b:s1:2' is a refreshed token of login 'b:s1'.
+    if (control.revoked?.has(token) || control.revoked?.has(`${accountId}:${sessionId}`)) return null;
     return accountId && sessionId ? { accountId, sessionId } : null;
   };
 }

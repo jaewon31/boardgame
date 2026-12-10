@@ -4,10 +4,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ServerMessage } from '@boardgame/shared';
 import { type App, deferred, identity, jwt, setup, sleep, until } from './support/auth-harness.ts';
+// 7-3-2: the server re-checks the login itself (D0); within the validity a heartbeat with the same token is not
+// checked again. Brought forward to 150 ms here, so a refused login reaches the client as fast as before.
+const FAST_RECHECK = { authRecheckMs: 150, authRecheckJitterMs: [0, 0] as const };
 
 type C = ReturnType<App['client']>;
 async function room(t: import('node:test').TestContext, options: Parameters<typeof setup>[1] = {}) {
-  const app = await setup(t, { autoSeat: true, offlineGraceMs: 5000, ...options });
+  const app = await setup(t, { autoSeat: true, offlineGraceMs: 5000, ...FAST_RECHECK, ...options });
   const a = app.fake.register(identity(1)), b = app.fake.register(identity(2));
   const host = app.client(a), guest = app.client(b);
   await Promise.all([host.c.restore(), guest.c.restore()]);

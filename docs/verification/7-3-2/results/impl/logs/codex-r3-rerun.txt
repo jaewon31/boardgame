@@ -1,0 +1,18 @@
+(node:20028) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r3/rerun/independent.adapted.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20028) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+✔ pruning drops only the prefix no pending check can use, across accounts and rooms (74.3982ms)
+✔ two unavailable rejoin attempts and manual retries preserve one refresh until terminal denial (1991.2437ms)
+✔ closed sockets can leave more pending checks than the concurrent connection cap; settlements drain them (109.2444ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2336.3101

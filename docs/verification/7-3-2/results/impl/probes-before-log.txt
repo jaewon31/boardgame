@@ -1,0 +1,102 @@
+{
+ "P1_passive": {
+  "observeMs": 30000,
+  "socketStillOpen": true,
+  "framesAfterRevoke": 8,
+  "roomSnapshotsAfterRevoke": 8,
+  "snapshotsCarryingOwnHoleCards": 8,
+  "handsSeen": 1,
+  "authRejectedTotal": 2,
+  "note": "passive socket sends nothing after joining; its session answers null from revokedAt; transport ping/pong (ws library) keeps it alive"
+ },
+ "P2_heartbeatClient": {
+  "closeCode": 4004,
+  "detectMs": 1293,
+  "heartbeatMs": 5000,
+  "note": "RoomClient pings every 5 s; the first ping after revocation gets RPC null → AUTH_REQUIRED + 4004 (then one refresh → same revoked token → ends)"
+ },
+ "P3_closedSocketPending": {
+  "waves": [
+   {
+    "wave": 1,
+    "afterMs": 426,
+    "connections": 0,
+    "authPending": 20,
+    "rpcInflight": 20
+   },
+   {
+    "wave": 2,
+    "afterMs": 845,
+    "connections": 0,
+    "authPending": 40,
+    "rpcInflight": 40
+   },
+   {
+    "wave": 3,
+    "afterMs": 1281,
+    "connections": 0,
+    "authPending": 60,
+    "rpcInflight": 60
+   }
+  ],
+  "afterAbort": {
+   "connections": 0,
+   "authPending": 0,
+   "rpcInflight": 0,
+   "outcomes": {
+    "abort": 60
+   }
+  },
+  "note": "virtual service never answers (hang); accountSessionVerifier aborts each fetch after 4 s (AbortSignal.timeout). Closing the socket does not cancel its RPC."
+ },
+ "P4_serialQueue": {
+  "requestsPerBurst": 3,
+  "burstToLastReplyMs": [
+   264,
+   199,
+   187,
+   233,
+   218,
+   336,
+   188,
+   201
+  ],
+  "rpcInflightMax": 2,
+  "serverAuthMs": {
+   "ping": [
+    124,
+    33,
+    15,
+    62,
+    107,
+    32,
+    108,
+    31,
+    15,
+    155,
+    122,
+    46,
+    46,
+    95,
+    92,
+    32,
+    78
+   ],
+   "game": [
+    139,
+    31
+   ],
+   "other": [
+    91,
+    106,
+    32,
+    77,
+    32,
+    153,
+    31,
+    61
+   ]
+  },
+  "note": "three requests sent at once on one socket: the third is answered only after three sequential RPCs (normal virtual latency)"
+ }
+}

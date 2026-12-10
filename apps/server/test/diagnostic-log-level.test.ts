@@ -77,7 +77,8 @@ test('server default: a slow auth and rate-limit violations are still logged (wa
   const { socket, messages } = await run.open();
   socket.send(JSON.stringify({ type: 'create', nickname: 'FAKE_NAME', game: 'holdem', accessToken: 'FAKE_SECRET_TOKEN' }));
   await until(() => messages.some(m => m.type === 'joined'));
-  slow = true; socket.send(JSON.stringify({ type: 'ping', id: 9, accessToken: 'FAKE_SECRET_TOKEN' }));
+  // 7-3-2: another token, so the ping's check really runs (the connection's verified result is per exact token).
+  slow = true; socket.send(JSON.stringify({ type: 'ping', id: 9, accessToken: 'FAKE_SECRET_TOKEN_2' }));
   await until(() => messages.some(m => m.type === 'pong' && m.id === 9));
   const auth = run.lines.find(e => e.event === 'ws_auth_completed');
   assert.equal(auth?.level, 'warn'); assert.ok(Number(auth?.authMs) >= 1000);

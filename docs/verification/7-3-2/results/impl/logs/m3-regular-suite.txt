@@ -1,0 +1,25 @@
+(node:60524) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ P1-01 A's recovery check starts -> B takes over -> A's late ok: B keeps everything, A gets nothing (92.5627ms)
+✔ P1-01 A's recovery check starts -> B takes over -> A's late 401: B keeps everything, A gets nothing (62.4635ms)
+✔ P1-01 A's recovery check starts -> B takes over -> A's late null: B keeps everything, A gets nothing (62.8921ms)
+✔ P1-01 stale "create" of the older login does not retire the newer membership (61.0664ms)
+✔ P1-01 inverted answers: B's check starts first, A's answer arrives first -> A returns, then B still takes over (78.7161ms)
+✔ P1-01 chain A -> B -> C: A's late success touches neither B's end nor C (76.8784ms)
+✔ P1-01 existing member's late answer after a takeover stays ignored (no 4004, no state change) (110.1513ms)
+✔ P1-01 kept: the newest device's ordinary reconnect (same session) and the same session's return both work (63.6601ms)
+✔ P1-01 kept: another account's token is refused on a member socket; another account entering is a separate member (32.3355ms)
+✔ P1-01 client: the old device's automatic recovery ends on 4003 (another device), no further refresh or reconnect (542.2809ms)
+✔ M3 held-open old transport, answer 401: deferred RPC, takeover, queued act; latest membership and old frames untouched (153.8166ms)
+✔ M3 held-open old transport, answer null: deferred RPC, takeover, queued act; latest membership and old frames untouched (155.9347ms)
+✔ M3 held-open old transport, answer ok: deferred RPC, takeover, queued act; latest membership and old frames untouched (155.4681ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1807.6009

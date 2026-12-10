@@ -1,0 +1,163 @@
+(node:57864) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.adapted.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:57864) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+{"refreshCount":1,"oldRecoveryStatus":"error"}
+✔ ADAPTED P1 automatic 4004 recovery: stale verified join must not evict latest device (3263.6822ms)
+(node:58208) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:58208) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+✖ P1 automatic 4004 recovery: stale verified join must not evict latest device (7266.0414ms)
+✔ actual useRoom refresh boundary: success (1.3348ms)
+✔ actual useRoom refresh boundary: null (0.5315ms)
+✔ actual useRoom refresh boundary: throw (0.4967ms)
+✔ actual useRoom refresh boundary: other-user (0.417ms)
+✔ actual useRoom refresh boundary: missing-token (0.3912ms)
+✔ actual useRoom refresh boundary: error (0.3862ms)
+✔ actual useRoom: pending refresh after logout rejected (0.5079ms)
+✔ actual useRoom: pending refresh after account change rejected (0.5485ms)
+(node:26628) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26628) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+✖ independent race 401: deferred RPC, takeover, queued act, delayed close (4054.6213ms)
+✖ independent race null: deferred RPC, takeover, queued act, delayed close (4031.9376ms)
+✖ independent race ok: deferred RPC, takeover, queued act, delayed close (4017.4101ms)
+✖ independent refusal: OPEN transport detached before subsequent game, chat and requests (2022.4033ms)
+✖ independent unavailable cannot execute own-turn action (77.9427ms)
+✖ independent default three-minute protection and host ownership (2016.0525ms)
+✔ independent one refresh per episode; no completion before joined; no action replay (2.4986ms)
+✔ independent cancel discards late refresh (0.8289ms)
+✔ independent dispose discards late refresh (0.2649ms)
+✔ independent newer verified connection survives old refresh (0.3546ms)
+✔ independent refresh failure and noRoom terminate safely (0.3325ms)
+✖ independent leave while refresh pending must not strand reconnecting forever (0.4513ms)
+✔ independent explicit refresh while refreshing must retain a live recovery (0.2793ms)
+✔ independent malformed schema and unexpected successful HTTP status (0.7398ms)
+(node:59332) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-leave.adapted.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59332) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+✔ ADAPTED leave while refresh pending keeps a live recovery that completes; leave is not sent (4.1173ms)
+(node:58072) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-taxonomy.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:58072) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+taxonomy: 1184/1184 bits, 37/37 full words
+✔ exhaustive taxonomy: all 1184 bits, every 32-bit boundary, no collision (1.6002ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 18
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16421.1818
+
+✖ failing tests:
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-auto-race.test.ts:3:1
+✖ P1 automatic 4004 recovery: stale verified join must not evict latest device (7266.0414ms)
+  Error: condition timeout
+      at until (file:///C:/Users/jwseo/Desktop/boardgame/apps/server/test/support/auth-harness.ts:144:49)
+      at async TestContext.<anonymous> (file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-auto-race.test.ts:23:15)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-independent.test.ts:20:48
+✖ independent race 401: deferred RPC, takeover, queued act, delayed close (4054.6213ms)
+  Error: condition timeout
+      at until (file:///C:/Users/jwseo/Desktop/boardgame/apps/server/test/support/auth-harness.ts:144:49)
+      at async TestContext.<anonymous> (file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts:28:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-independent.test.ts:20:48
+✖ independent race null: deferred RPC, takeover, queued act, delayed close (4031.9376ms)
+  Error: condition timeout
+      at until (file:///C:/Users/jwseo/Desktop/boardgame/apps/server/test/support/auth-harness.ts:144:49)
+      at async TestContext.<anonymous> (file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts:28:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-independent.test.ts:20:48
+✖ independent race ok: deferred RPC, takeover, queued act, delayed close (4017.4101ms)
+  Error: condition timeout
+      at until (file:///C:/Users/jwseo/Desktop/boardgame/apps/server/test/support/auth-harness.ts:144:49)
+      at async TestContext.<anonymous> (file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts:28:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-independent.test.ts:42:1
+✖ independent refusal: OPEN transport detached before subsequent game, chat and requests (2022.4033ms)
+  Error: timeout waiting for error
+      at Timeout._onTimeout (file:///C:/Users/jwseo/Desktop/boardgame/apps/server/test/support/auth-harness.ts:88:73)
+      at listOnTimeout (node:internal/timers:635:17)
+      at process.processTimers (node:internal/timers:571:7)
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-independent.test.ts:59:1
+✖ independent unavailable cannot execute own-turn action (77.9427ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts:64:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-independent.test.ts:68:1
+✖ independent default three-minute protection and host ownership (2016.0525ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(state.heldUntil >=start+179900&&state.heldUntil <=Date.now()+180000)
+  
+      at TestContext.<anonymous> (file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts:73:67)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at docs\verification\7-3-1\codex-r1\rerun\codex-independent.test.ts:110:1
+✖ independent leave while refresh pending must not strand reconnecting forever (0.4513ms)
+  AssertionError [ERR_ASSERTION]: leave must finish or retain a live recovery; cannot strand UI without socket/timer
+      at TestContext.<anonymous> (file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-1/codex-r1/rerun/codex-independent.test.ts:112:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'reconnecting',
+    expected: 'reconnecting',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

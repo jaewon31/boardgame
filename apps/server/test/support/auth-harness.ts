@@ -13,8 +13,10 @@ import { RoomClient, type RoomState, type ClientConnectionDiagnostic, type Conne
 /** 'ok' | 'null' (RPC 200 null) | 'timeout' | 'network' | 'html200' | 'object200' | 'hang' (waits for the abort signal) | HTTP status */
 export type Fault = 'ok' | 'null' | 'timeout' | 'network' | 'html200' | 'object200' | 'hang' | number;
 const uuid = (n: number, prefix = '0') => `${prefix.repeat(8)}-0000-4000-8000-${String(n).padStart(12, '0')}`;
-export const jwt = (account: string, session: string, extra = '') =>
-  'test.' + Buffer.from(JSON.stringify({ sub: account, session_id: session })).toString('base64url') + '.sig' + extra;
+// 7-3-2: like a real Supabase access token, every fixture token carries exp (issued now + 3600 s). The lobby treats a
+// verified token without a usable exp as untrusted (D12), so fixtures must follow the real contract.
+export const jwt = (account: string, session: string, extra = '', exp = Math.floor(Date.now() / 1000) + 3600) =>
+  'test.' + Buffer.from(JSON.stringify({ sub: account, session_id: session, exp })).toString('base64url') + '.sig' + extra;
 export interface Identity { token: string; account: string; session: string }
 let sessionSeq = 1000;
 export function identity(accountNo: number, sessionNo = ++sessionSeq): Identity {
@@ -30,6 +32,9 @@ export class SupabaseFake {
   gates = new Map<string, Array<Promise<Fault>>>(); // token -> next calls wait for these (deferred answers)
   calls = new Map<string, number>();
   started = new Map<string, number>();
+  /** 7-3-2: when each RPC for a token started (ms, performance clock), and tokens whose RPC is down (HTTP 503). */
+  startedAt = new Map<string, number[]>();
+  down = new Set<string>();
   register(id: Identity) { this.accounts.set(id.token, id.account); return id; }
   revoke(id: Identity) { this.accounts.delete(id.token); }
   next(token: string, ...faults: Fault[]) { this.queued.set(token, [...(this.queued.get(token) ?? []), ...faults]); }
@@ -39,11 +44,12 @@ export class SupabaseFake {
   async fetch(_url: unknown, init: RequestInit): Promise<Response> {
     const token = (init.headers as Record<string, string>).Authorization.slice(7);
     this.started.set(token, (this.started.get(token) ?? 0) + 1);
+    this.startedAt.set(token, [...(this.startedAt.get(token) ?? []), performance.now()]);
     const gate = this.gates.get(token)?.shift();
     let fault: Fault | undefined = gate ? await gate : undefined;
     this.calls.set(token, this.count(token) + 1);
     const q = this.queued.get(token);
-    fault ??= q?.length ? q.shift()! : this.accounts.has(token) ? 'ok' : 'null';
+    fault ??= q?.length ? q.shift()! : this.down.has(token) ? 503 : this.accounts.has(token) ? 'ok' : 'null';
     switch (fault) {
       case 'ok': return this.accounts.has(token) ? new Response(JSON.stringify(this.accounts.get(token))) : new Response('null');
       case 'null': return new Response('null');
@@ -117,6 +123,18 @@ export async function setup(t: TestContext, lobbyOptions: Parameters<typeof atta
   return { fake, lobby, url, connect, client, logs };
 }
 export type App = Awaited<ReturnType<typeof setup>>;
+let refreshSeq = 0;
+/**
+ * 7-3-2: another access token of the same login (same account and session, as after a token refresh). The server's
+ * verified result is bound to the exact token, so a request carrying this one cannot be answered from it: its check
+ * really reaches the auth RPC (where a queued fault or a gate applies). Unregistered, the RPC answers null for it, as
+ * for every token of an ended session.
+ */
+export function refreshed(app: App, id: Identity, register = true): string {
+  const token = jwt(id.account, id.session, 'r' + ++refreshSeq);
+  if (register) app.fake.register({ ...id, token });
+  return token;
+}
 export const seat = (r: LobbyRoom, id: string) => r.players.find(p => p.id === id)?.seat;
 export async function waitRoom(peer: Peer, pred: (r: LobbyRoom) => boolean, ms = 2000) {
   return (await peer.next('room', m => (m.type === 'room' || m.type === 'joined') && pred(m.room), ms) as Extract<ServerMessage, { type: 'room' }>).room;

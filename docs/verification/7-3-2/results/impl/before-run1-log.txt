@@ -1,0 +1,11 @@
+idle1 done 69s rpc/min 12
+wait2 done 69s rpc/min 24
+static6 done 70s rpc/min 72
+active6 done 70s rpc/min 129
+active10 done 71s rpc/min 182
+active10spec10 done 73s rpc/min 301
+multi5x6 done 76s rpc/min 641.9
+reconnect3x6 done 73s rpc/min 301.9
+slow6 done 70s rpc/min 113
+outage6 done 90s rpc/min 94.5
+wrote docs\verification\7-3-2\results\impl\before-run1.json

@@ -108,6 +108,7 @@ test('R711-R2-02 a member of a stopped room cannot enter another room (that woul
   assert.match((await elsewhere.next('error') as ErrorMessage).message, SUSPENDED);
   // A login that becomes invalid takes the auth-rejected path, which also must not remove the member.
   revoked.add('b:s1');
+  s.guests[0].peer.token = 'b:s1:2'; // 7-3-2: the next check of the ended login (a refreshed token of it; per-token cache)
   s.guests[0].peer.send({ type: 'standUp' });
   await s.guests[0].peer.next('error', m => m.type === 'error' && m.code === 'AUTH_REQUIRED');
   await sleep(30);

@@ -503,15 +503,16 @@ test('malformed settings cannot create or change a room', async t=>{
 });
 
 test('verified account cannot occupy two seats; revoked sessions cannot act or reclaim another account seat',async t=>{
- let revoked=false;
- const app=await setup(t,{authorize:async token=>token==='account-a'&&!revoked?'a':token==='account-b'?'b':null});
+ let revoked=false,skew=0;
+ // 7-3-2: a verified login is trusted for its validity (15 s); the clock is moved past it before the revoked request.
+ const app=await setup(t,{authClock:{monotonic:()=>performance.now()+skew},authorize:async token=>token==='account-a'&&!revoked?'a':token==='account-b'?'b':null});
  const a=await app.connect();a.send({type:'create',game:'holdem',nickname:'A',accessToken:'account-a'});
  const first=await a.next('joined') as Joined;
  const b=await app.connect();b.send({type:'join',code:first.room.code,nickname:'A2',accessToken:'account-a'});
  assert.equal((await b.next('error') as Extract<ServerMessage,{type:'error'}>).code,'ALREADY_JOINED');
  const thief=await app.connect();thief.send({type:'resume',code:first.room.code,token:first.token,accessToken:'account-b'});
  assert.equal((await thief.next('error') as Extract<ServerMessage,{type:'error'}>).code,'SESSION_EXPIRED');
- revoked=true;a.send({type:'startHand',previousHandId:null,accessToken:'account-a'});
+ revoked=true;skew+=15_001;a.send({type:'startHand',previousHandId:null,accessToken:'account-a'});
  assert.equal((await a.next('error') as Extract<ServerMessage,{type:'error'}>).code,'AUTH_REQUIRED');
  const invalid=await app.connect();invalid.send({type:'create',game:'holdem',nickname:'X'});
  assert.equal((await invalid.next('error') as Extract<ServerMessage,{type:'error'}>).code,'AUTH_REQUIRED');

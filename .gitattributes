@@ -11,3 +11,6 @@ docs/audio-sources/kenney-casino/License.txt -text whitespace=-blank-at-eol
 # Preserve approved A2 artwork and upstream OFL bytes across platforms.
 apps/mobile/assets/brand/*.svg -text
 apps/mobile/assets/brand/OFL.txt -text whitespace=-blank-at-eol
+
+# Raw test-runner output kept byte-for-byte as verification evidence (node --test emits whitespace-only lines).
+docs/verification/7-3-2/results/impl/logs/*.txt whitespace=-blank-at-eol

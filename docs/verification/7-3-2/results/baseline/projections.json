@@ -1,0 +1,152 @@
+{
+ "source": "baseline-run1.json",
+ "assumptions": {
+  "recheckAt": "2/3 of T",
+  "tokenLifetimeS": 3600,
+  "heartbeatPerConnPerMin": 12
+ },
+ "measured": [
+  {
+   "scene": "idle1",
+   "connections": 1,
+   "rpcPerMin": 12,
+   "perConnPerMin": 12,
+   "heartbeatPerMin": 12,
+   "gamePerMin": 0,
+   "otherPerMin": 0
+  },
+  {
+   "scene": "wait2",
+   "connections": 2,
+   "rpcPerMin": 24,
+   "perConnPerMin": 12,
+   "heartbeatPerMin": 24,
+   "gamePerMin": 0,
+   "otherPerMin": 0
+  },
+  {
+   "scene": "static6",
+   "connections": 6,
+   "rpcPerMin": 72,
+   "perConnPerMin": 12,
+   "heartbeatPerMin": 72,
+   "gamePerMin": 0,
+   "otherPerMin": 0
+  },
+  {
+   "scene": "active6",
+   "connections": 6,
+   "rpcPerMin": 130,
+   "perConnPerMin": 21.7,
+   "heartbeatPerMin": 72,
+   "gamePerMin": 58,
+   "otherPerMin": 0
+  },
+  {
+   "scene": "active10",
+   "connections": 10,
+   "rpcPerMin": 182,
+   "perConnPerMin": 18.2,
+   "heartbeatPerMin": 120,
+   "gamePerMin": 62,
+   "otherPerMin": 0
+  },
+  {
+   "scene": "active10spec10",
+   "connections": 20,
+   "rpcPerMin": 300.9,
+   "perConnPerMin": 15,
+   "heartbeatPerMin": 238.9,
+   "gamePerMin": 62,
+   "otherPerMin": 0
+  },
+  {
+   "scene": "multi5x6",
+   "connections": 30,
+   "rpcPerMin": 640.9,
+   "perConnPerMin": 21.4,
+   "heartbeatPerMin": 360,
+   "gamePerMin": 281,
+   "otherPerMin": -0.1
+  }
+ ],
+ "projection": [
+  {
+   "connections": 2,
+   "currentHeartbeatOnly": 24,
+   "currentActiveLike": 43.3,
+   "T5": 36,
+   "T10": 18,
+   "T15": 12,
+   "T30": 6,
+   "T60": 3
+  },
+  {
+   "connections": 6,
+   "currentHeartbeatOnly": 72,
+   "currentActiveLike": 130,
+   "T5": 108.1,
+   "T10": 54.1,
+   "T15": 36.1,
+   "T30": 18.1,
+   "T60": 9.1
+  },
+  {
+   "connections": 10,
+   "currentHeartbeatOnly": 120,
+   "currentActiveLike": 216.7,
+   "T5": 180.2,
+   "T10": 90.2,
+   "T15": 60.2,
+   "T30": 30.2,
+   "T60": 15.2
+  },
+  {
+   "connections": 20,
+   "currentHeartbeatOnly": 240,
+   "currentActiveLike": 433.3,
+   "T5": 360.3,
+   "T10": 180.3,
+   "T15": 120.3,
+   "T30": 60.3,
+   "T60": 30.3
+  },
+  {
+   "connections": 50,
+   "currentHeartbeatOnly": 600,
+   "currentActiveLike": 1083.3,
+   "T5": 900.8,
+   "T10": 450.8,
+   "T15": 300.8,
+   "T30": 150.8,
+   "T60": 75.8
+  },
+  {
+   "connections": 100,
+   "currentHeartbeatOnly": 1200,
+   "currentActiveLike": 2166.7,
+   "T5": 1801.7,
+   "T10": 901.7,
+   "T15": 601.7,
+   "T30": 301.7,
+   "T60": 151.7
+  },
+  {
+   "connections": 240,
+   "currentHeartbeatOnly": 2880,
+   "currentActiveLike": 5200,
+   "T5": 4324,
+   "T10": 2164,
+   "T15": 1444,
+   "T30": 724,
+   "T60": 364
+  }
+ ],
+ "events": {
+  "firstEntry": "2 per entry (currentRoom, then create/join: RoomClient.enter)",
+  "newToken": "1 per new token per connection (cache cannot be reused across tokens)",
+  "reconnect": "1 per reconnect (currentRoom); a failed reconnect during an outage repeats every retryMs = 1 s per client",
+  "sessionSwap": "1-2 (new device currentRoom/join; old device: next recheck → null)",
+  "outageRetry": "current: per client about 1/s while reconnecting (each attempt one currentRoom RPC); with D: recheck retries per connection (interval to be set with 7-3-3)"
+ }
+}
