@@ -1,0 +1,12 @@
+2026-12-11T00:23:33.3325602Z ✖ 4004 -> one refresh -> currentRoom: same player, seat and chips; the server saw a held seat in between (4051.53591ms)
+2026-12-11T00:25:13.5970784Z ℹ tests 719
+2026-12-11T00:25:13.5971191Z ℹ pass 718
+2026-12-11T00:25:13.5971375Z ℹ fail 1
+2026-12-11T00:25:13.5972384Z ✖ failing tests:
+2026-12-11T00:25:13.5973368Z ✖ 4004 -> one refresh -> currentRoom: same player, seat and chips; the server saw a held seat in between (4051.53591ms)
+2026-12-11T00:25:13.5973853Z   Error: condition timeout
+2026-12-11T00:25:13.5974336Z       at until (file:///home/runner/work/boardgame/boardgame/apps/server/test/support/auth-harness.ts:144:49)
+2026-12-11T00:25:13.5975143Z       at async TestContext.<anonymous> (file:///home/runner/work/boardgame/boardgame/apps/server/test/auth-client-recovery.test.ts:43:3)
+2026-12-11T00:25:13.6096049Z npm error code 1
+2026-12-11T00:25:13.6097690Z npm error command failed
+2026-12-11T00:25:13.6098009Z npm error command sh -c node --test test/*.test.ts

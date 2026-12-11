@@ -1808,3 +1808,12 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 | `node --test test/host-transfer.test.ts test/request-limits.test.ts test/log-redaction.test.ts test/diagnostic-log-level.test.ts test/seat-*.test.ts test/rebuy.test.ts test/lobby.test.ts test/hand-seats.test.ts test/chip-limits.test.ts test/settlement-commit.test.ts`(apps/server) | 151/151 |
 | `npx tsc --noEmit -p .`(apps/server) | 통과 |
 | 전체 서버·모바일 suite | 반복 안 함(2026-12-10 최종 718/718·235/235 재사용, 이후 제품 코드 무변경) |
+
+## 2026-12-11 7-3 CI 실패 수정 (테스트 전용)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test --test-name-pattern="4004 -> one refresh" test/auth-client-recovery.test.ts` × 20 (apps/server) | 20/20 (구 lobby 한도 30에서도 20/20) |
+| `node --test test/auth-*.test.ts test/host-transfer.test.ts` | 146/146 |
+| `npx tsc --noEmit -p .`(apps/server) | 통과 |
+| `git diff --check` | 통과 |

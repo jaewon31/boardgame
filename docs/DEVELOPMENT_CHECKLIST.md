@@ -856,6 +856,7 @@
 
 | 일시 (KST) | 작업자 | 내용 | 커밋 |
 | --- | --- | --- | --- |
+| 2026-12-11 | Claude Code | 7-3 CI 실패 수정(테스트 전용): `3b53b23` Check project에서 `auth-client-recovery` 4004 테스트 경합(5ms polling이 짧은 끊김을 놓치고, 기존 30 한도의 1008이 대신 통과시키던 구조) → snapshot 이력 검증, 종료 코드 [4004]·재연결 1회 단언. 20/20(현재·구 한도), 인증 146/146, tsc. 제품 코드 무변경, VERIFIED 유지. [검증 자료 27절](verification/7-3-3-to-6/README.md#27-ci-실패-수정-2026-12-11-테스트-전용) | 이번 커밋 |
 | 2026-12-11 | Claude Code | 7-3-3~7-3-6 마감: Codex R1 CONDITIONAL PASS 수용, 40개 manifest 일치 확인, FT-FEAT-014 위임 중 checkpoint 저장 실패 회귀 추가(제품 코드 무변경 통과). FT-BUG-034·032·FEAT-014·UI-035·BUG-035 VERIFIED(로컬 범위). 7-3-3 완료, 7-3-4 조사 완료·변경 불필요, 7-3-5 완료(자동 승계 유지 + 수동 위임), 7-3-6 완료 | 이번 커밋 |
 | 2026-12-10 | Claude Code | 7-3 최종 보완: 수동 방장 위임 미구현 확인 → FT-FEAT-014 등록·IMPLEMENTED(서버 `transferHost`·메뉴 대상 선택·확인, 핸드·요청 무영향, 재시작 유지), FT-UI-035 "방장 · " 제거(사용자 승인)·관전 중 방장 상단 표시, FT-BUG-035 IMPLEMENTED(별도 상태 문구 → 패널 상태 줄). 서버 718/718·모바일 235/235·typecheck·web export·release·checkPages·diff --check, Playwright 35/35. VERIFIED 없음 | 미커밋 |
 | 2026-12-10 | Claude Code | 7-3-3~7-3-6 통합 구현(승인 범위): FT-BUG-034 등록·IMPLEMENTED(IP당 60·요청 60/10초·정상 heartbeat 6개/창 제외·폭주 보호), FT-BUG-032 IMPLEMENTED(`redactSecrets`·`stackFrames`, room_error 2곳·오디오 1곳), 7-3-4 조사·변경 없음, 7-3-5 정책 A 유지, FT-UI-035 방장 왕관 등록·IMPLEMENTED(중복 "방장 · " 문구 보고), FT-BUG-035 관찰 등록. 서버 713/713·모바일 231/231·typecheck·web export·release·checkPages·diff --check 통과. VERIFIED 없음 | 미커밋 |

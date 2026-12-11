@@ -159,6 +159,13 @@
 - 승인 대기:
 ```
 
+### 2026-12-11 KST · Claude Code · CI 실패 수정(테스트 전용)
+- 브랜치/HEAD/dirty: feature/seat-management · 기준 `3b53b23`(Check project 실패, Verify server image 성공) → 이번 커밋 · `.agents/`·007 SQL 미추적 보존
+- 한 일: 원인 측정(20회 비교: 현재 7/20, d20c4a2 0/20, d20c4a2+한도 해제 10/20, ping 전부 제외 11/20). `auth-harness` snapshot 이력, `auth-client-recovery` 4004 테스트를 이력·종료 코드 [4004]·재연결 1회로 검증. 제품 코드 무변경
+- 실행한 테스트와 결과: 해당 테스트 20/20(현재), 20/20(구 lobby 한도 30), 인증 회귀 + host-transfer 146/146, 서버 tsc, `git diff --check`
+- 미실행·실패·미검증: 전체 로컬 반복·추가 Codex 검증 생략(지시). 운영·실기기 항목은 26.3절 그대로
+- 승인 대기: 이 커밋의 CI 두 개 성공 시 7-3-3~7-3-6 최종 완료. main 병합·배포는 별도 승인. 7-3-7·7-4 미착수
+
 ### 2026-12-11 KST · Claude Code · 마감(7-3-3~7-3-6)
 - 브랜치/HEAD/dirty: feature/seat-management · 기준 `d20c4a2` → 이번 커밋 · `.agents/`·007 SQL 미추적 보존(스테이징 안 함)
 - 한 일: Codex R1 CONDITIONAL PASS 수용, 40개 manifest 현재 파일 일치 확인, `host-transfer.test.ts`에 위임 중 checkpoint 저장 실패 회귀 추가(제품 코드 무변경), 상태 VERIFIED 갱신, 커밋·push, CI 확인

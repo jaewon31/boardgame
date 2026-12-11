@@ -114,11 +114,14 @@ export async function setup(t: TestContext, lobbyOptions: Parameters<typeof atta
   const connect = async (id: Identity | string) => { const p = new Peer(url, typeof id === 'string' ? id : id.token); peers.push(p); await once(p.socket, 'open'); return p; };
   function client(id: Identity, timing: ConnectionTiming = { heartbeatMs: 60, heartbeatTimeoutMs: 400, retryMs: 50 }) {
     let state: RoomState | undefined; const statuses: RoomState['status'][] = []; const diagnostics: ClientConnectionDiagnostic[] = [];
-    const c = new RoomClient(url, s => { state = s; if (statuses.at(-1) !== s.status) statuses.push(s.status); }, timing, undefined, e => diagnostics.push(e));
+    // Every room snapshot the client was given, in order: a short state (e.g. a seat held for a moment) is checked
+    // from this history instead of by polling `state`, which can miss two updates delivered in the same tick.
+    const rooms: LobbyRoom[] = [];
+    const c = new RoomClient(url, s => { state = s; if (statuses.at(-1) !== s.status) statuses.push(s.status); if (s.room && s.room !== rooms.at(-1)) rooms.push(s.room); }, timing, undefined, e => diagnostics.push(e));
     let token = id.token;
     c.accessToken = async () => token;
     clients.push(c);
-    return { c, statuses, diagnostics, get state() { return state; }, setToken(next: string) { token = next; } };
+    return { c, statuses, diagnostics, rooms, get state() { return state; }, setToken(next: string) { token = next; } };
   }
   return { fake, lobby, url, connect, client, logs };
 }

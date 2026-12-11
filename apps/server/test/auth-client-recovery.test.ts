@@ -39,10 +39,28 @@ test('4004 -> one refresh -> currentRoom: same player, seat and chips; the serve
   const r = await room(t);
   const calls = refreshing(r.app, r.guest, r.b);
   const stack = r.seen()!.stack;
+  // Only this recovery episode counts: the host's snapshots and the guest's diagnostics from here on.
+  const roomsFrom = r.host.rooms.length, eventsFrom = r.guest.diagnostics.length;
+  const episode = () => r.guest.diagnostics.slice(eventsFrom);
   r.app.fake.next(r.b.token, 401); // the next heartbeat carries a refused token
-  await until(() => r.seen()?.connected === false);
-  assert.equal(r.seen()!.seatHeldUntil != null, true);
-  await until(() => r.guest.state?.status === 'connected' && r.seen()?.connected === true);
+  // Recovered: the refresh ran, the guest is back and the host sees it connected again (all after the refusal).
+  await until(() => calls.n >= 1 && r.guest.state?.status === 'connected' && r.seen()?.connected === true
+    && episode().some(e => e.event === 'client_close'));
+  // Ended by the refused login (4004), once, and by nothing else: a rate-limit close (1008) or any other close
+  // cannot be what this test observed.
+  assert.deepEqual(episode().filter(e => e.event === 'client_close').map(e => (e as { code?: number }).code), [4004]);
+  assert.equal(episode().filter(e => e.event === 'client_open').length, 1, 'one reconnect, no extra one');
+  // The server saw a held seat in between: in this episode's snapshots the guest is first offline with the seat held,
+  // seat and chips unchanged, then online again with the same seat and chips.
+  const views = r.host.rooms.slice(roomsFrom).map(room => room.players.find(p => p.id === r.id));
+  const offline = views.findIndex(p => p?.connected === false);
+  assert.ok(offline >= 0, 'the host was sent the disconnected state');
+  assert.ok(views.slice(offline).every(p => p !== undefined), 'still a member throughout');
+  assert.equal(views[offline]!.seatHeldUntil != null, true, 'seat held while disconnected');
+  assert.equal(views[offline]!.seat, r.seatBefore); assert.equal(views[offline]!.stack, stack);
+  const back = views.findIndex((p, i) => i > offline && p?.connected === true);
+  assert.ok(back > offline, 'connected again after it');
+  assert.equal(views[back]!.seat, r.seatBefore); assert.equal(views[back]!.stack, stack);
   assert.equal(calls.n, 1);
   assert.equal(r.guest.state!.playerId, r.id); assert.equal(r.seatOf(r.guest), r.seatBefore); assert.equal(r.seen()!.stack, stack);
   assert.ok(r.guest.statuses.includes('reconnecting')); assert.ok(!r.guest.statuses.includes('error'));

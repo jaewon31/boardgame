@@ -406,3 +406,51 @@
 ### 26.3 잔존 미검증 (후속 통합 안정성·실기기 검증, PASS 아님)
 
 실제 Railway proxy·연결 제한 환경변수, 실제 `RECONNECT_MS` 설정, 실제 Supabase·네트워크 장애, 같은 Wi-Fi 다중 기기 연결, 모바일 네트워크 변경, iOS 백그라운드 복귀, 실제 운영 환경 재시작, 실기기 방장 위임 확인 창, 실제 스크린리더 낭독, 여러 실제 기기의 동시 위임 요청, 실제 외부 서비스 예외 메시지 형태.
+
+## 27. CI 실패 수정 (2026-12-11, 테스트 전용)
+
+**실패:** 커밋 `3b53b23` CI Check project 실패(Verify server image 성공). 서버 719개 중 1개 실패: `auth-client-recovery.test.ts` "4004 -> one refresh -> currentRoom"이 `until` 4초 초과로 실패했다. 로그는 [results/ci-3b53b23-check-project-failed.txt](results/ci-3b53b23-check-project-failed.txt)다.
+
+**원인:** 제품 결함이 아니라 테스트 관찰 방식의 경합이다.
+- 테스트 클라이언트 heartbeat는 60ms다. 실제 앱은 5초다.
+- 4004는 약 143ms에 오고, 갱신 1회 후 같은 좌석으로 즉시 복귀한다.
+- 방장 화면의 "연결 끊김" 상태가 짧아, 끊김·복귀 snapshot이 같은 tick에 처리되면 5ms polling이 놓친다.
+- 기존 한도 30에서는 60ms heartbeat가 약 2초에 1008로 끊겨, 테스트가 그 끊김을 대신 관찰하고 4초 안에 통과했다.
+- 승인된 A2(60/10초 + ping 6회 제외)로 1008이 약 4.25초로 밀리면서 경합이 드러났다.
+
+**비교 측정(로컬, 해당 테스트 20회):**
+
+| 서버 코드 | 실패 |
+| --- | --- |
+| 현재 | 7/20 |
+| `d20c4a2` | 0/20 |
+| `d20c4a2` + 요청 한도 해제 | 10/20 |
+| 현재 + ping 전부 제외 | 11/20 |
+
+임시 probe에서 방장의 끊김 관찰은 약 145ms 또는 약 4.25초(1008 직후) 두 갈래였다. 측정용 변경은 매번 원복했고 `git diff`로 원복을 확인했다.
+
+**수정 (제품 코드 무변경):**
+- `test/support/auth-harness.ts`: 클라이언트가 받은 room snapshot을 순서대로 `rooms`에 기록한다.
+- `auth-client-recovery.test.ts`: polling 대신 이 회차의 이력으로 검증한다. 시작 시점의 `rooms`·진단 길이 이후만 보므로, 이전 회차 snapshot은 통과에 쓰이지 않는다.
+- 유지·강화한 조건:
+  - 이 회차의 연결 종료 코드가 정확히 `[4004]`다(1008이나 다른 종료가 섞이면 실패).
+  - 재연결(`client_open`)은 1회다.
+  - 방장 이력에서 연결 끊김 + 좌석 보존 + 같은 좌석·칩이 확인되고, 그 뒤 재연결에서도 같은 좌석·칩이다.
+  - 회차 내내 멤버를 유지한다.
+  - 토큰 갱신은 정확히 1회, 같은 playerId·좌석·칩, `reconnecting` 경유, `error` 없음, 재인증 1회, 요약 `recovered`, 토큰 비노출.
+- timeout 증가·sleep·재시도는 없다.
+
+**재검증:**
+
+| 실행 | 결과 | 로그 |
+| --- | --- | --- |
+| 해당 테스트 20회(현재) | 20/20 | [ci-fix-repeat20.txt](results/ci-fix-repeat20.txt) |
+| 해당 테스트 20회(`d20c4a2` `lobby.ts`, 한도 30: 1008 우연 통과 불가 확인) | 20/20 | 같은 파일 |
+| 인증 회귀 `auth-*.test.ts` 9개 파일 + `host-transfer` | 146/146 | [ci-fix-auth-regression.txt](results/ci-fix-auth-regression.txt) |
+| 서버 `tsc --noEmit` | 통과 | [ci-fix-server-tsc.txt](results/ci-fix-server-tsc.txt) |
+| `git diff --check` | 통과 | — |
+
+- 제품 코드(`apps/*/src`, `packages`)와 승인 정책(IP 60·요청 60/10초·ping 6회 제외 등)은 변경 없다.
+- 위임 저장 실패 검사는 유지했다.
+- 전체 로컬 반복과 추가 Codex 검증은 지시대로 생략했다.
+- 커밋: "test: make authentication recovery assertion deterministic". **최종 완료는 이 커밋의 Check project·Verify server image 성공으로 확정한다**(결과는 HANDOFF·최종 보고에 기록).
