@@ -1,0 +1,450 @@
+{
+ "generatedAt": "2026-12-11T01:35:20.115Z",
+ "wallMinutes": 12.01,
+ "hands": {
+  "started": 10,
+  "completed": 9,
+  "byRoom": {
+   "A": {
+    "completed": 9,
+    "sidePot": 2,
+    "showdown": 4,
+    "allIn": 4,
+    "river": 9,
+    "roomChipDiffs": 0
+   }
+  }
+ },
+ "acts": {
+  "sent": 209,
+  "advanced": 207,
+  "errored": 2,
+  "unanswered": 0,
+  "successRate": 99.04,
+  "accounted": 209
+ },
+ "actKinds": {
+  "fold": 25,
+  "raise": 20,
+  "call": 88,
+  "bet": 10,
+  "check": 61,
+  "allIn": 5
+ },
+ "sent": {
+  "create": 1,
+  "requestSeat": 7,
+  "join": 6,
+  "resolveSeatRequest": 6,
+  "startHand": 1,
+  "act": 209,
+  "chat": 41,
+  "reaction": 16,
+  "setShownCards": 8,
+  "handReview": 6,
+  "chatHistory": 4,
+  "currentRoom": 6,
+  "requestRebuy": 4,
+  "transferHost": 1,
+  "resolveRebuyRequest": 1,
+  "standUp": 1,
+  "leave": 7
+ },
+ "errors": {
+  "GAME_ERROR": 2
+ },
+ "errorByType": {
+  "act:GAME_ERROR": 2
+ },
+ "errorMessages": {
+  "act:보유 칩 이내의 정수 금액을 입력해 주세요.": 2
+ },
+ "rejected": {},
+ "connections": {
+  "unexpectedCloses": 1,
+  "expectedCloses": 12,
+  "closeCodes": {
+   "1006::expected": 4,
+   "4001:Session replaced:expected": 1,
+   "1013:Authentication unavailable:UNEXPECTED": 1,
+   "1000:Left room:expected": 7
+  },
+  "reconnectOk": 6,
+  "reconnectMs": {
+   "n": 6,
+   "p50": 6,
+   "p95": 6,
+   "max": 6
+  },
+  "pongTimeouts": 0,
+  "pongMs": {
+   "n": 950,
+   "p50": 0,
+   "p95": 1,
+   "max": 6
+  }
+ },
+ "autoActionMs": {
+  "n": 1,
+  "p50": 2049,
+  "p95": 2049,
+  "max": 2049
+ },
+ "dupViolations": [],
+ "chipViolations": [],
+ "stalls": [],
+ "features": {
+  "chatHistoryPage": 17,
+  "seatRequested": 6,
+  "seatApproved": 6,
+  "spectatorsJoined": 1,
+  "roomsCreated": 1,
+  "firstHandStarted": 1,
+  "chatSent": 41,
+  "throwSent": 12,
+  "handsCompleted": 9,
+  "riverReachedHands": 9,
+  "cardsShown": 5,
+  "cardsHidden": 3,
+  "handReviewFetched": 6,
+  "showdownHands": 4,
+  "allInHands": 4,
+  "autoActionAfterDrop": 1,
+  "sidePotHands": 2,
+  "rebuyRequested": 4,
+  "allInDropReturned": 1,
+  "takeoverOk": 1,
+  "manualHostTransfer": 1,
+  "rebuyApproved": 1,
+  "hostKeptAfterReconnect": 1,
+  "standUpSent": 1,
+  "stoodUp": 1,
+  "reseated": 1,
+  "emoteSent": 4,
+  "tokenRefresh": 1,
+  "leaveSent": 7
+ },
+ "social": {
+  "chatsReceived": 284,
+  "reactionsReceived": 112,
+  "reviews": 6,
+  "reviewNotModified": 0
+ },
+ "serverExits": [
+  {
+   "t": 1796952920111,
+   "code": 0,
+   "sig": null,
+   "expected": true
+  }
+ ],
+ "serverStderrLines": 0,
+ "serverStderrHead": [],
+ "fatal": 0,
+ "segments": [
+  {
+   "name": "setup",
+   "t": 193
+  },
+  {
+   "name": "normal",
+   "t": 10046
+  },
+  {
+   "name": "features",
+   "t": 190056
+  },
+  {
+   "name": "normal2",
+   "t": 241274
+  },
+  {
+   "name": "close",
+   "t": 691096
+  }
+ ],
+ "events": [
+  {
+   "t": 193,
+   "kind": "segment",
+   "name": "setup"
+  },
+  {
+   "t": 10046,
+   "kind": "segment",
+   "name": "normal"
+  },
+  {
+   "t": 190056,
+   "kind": "segment",
+   "name": "features"
+  },
+  {
+   "t": 190056,
+   "kind": "fault_normal_drop",
+   "bot": "a2",
+   "ms": 4000
+  },
+  {
+   "t": 194124,
+   "kind": "fault_normal_drop_back",
+   "bot": "a2"
+  },
+  {
+   "t": 194468,
+   "kind": "fault_turn_drop",
+   "bot": "a4",
+   "street": "river"
+  },
+  {
+   "t": 196517,
+   "kind": "auto_action_observed",
+   "bot": "a4",
+   "ms": 2049
+  },
+  {
+   "t": 205765,
+   "kind": "fault_allin_drop",
+   "bot": "a3"
+  },
+  {
+   "t": 213833,
+   "kind": "fault_takeover",
+   "bot": "a4"
+  },
+  {
+   "t": 213900,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a0",
+   "to": "a1"
+  },
+  {
+   "t": 213958,
+   "kind": "host_transfer",
+   "from": "a0",
+   "to": "a1"
+  },
+  {
+   "t": 213958,
+   "kind": "fault_normal_drop",
+   "bot": "a0",
+   "ms": 5000
+  },
+  {
+   "t": 219022,
+   "kind": "fault_normal_drop_back",
+   "bot": "a0"
+  },
+  {
+   "t": 219083,
+   "kind": "stood_up",
+   "bot": "a3"
+  },
+  {
+   "t": 236270,
+   "kind": "reseated",
+   "bot": "a3"
+  },
+  {
+   "t": 236271,
+   "kind": "fault_auth_outage",
+   "ms": 5000
+  },
+  {
+   "t": 241273,
+   "kind": "fault_auth_outage_end",
+   "ms": 5000
+  },
+  {
+   "t": 241274,
+   "kind": "segment",
+   "name": "normal2"
+  },
+  {
+   "t": 243527,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 691096,
+   "kind": "segment",
+   "name": "close"
+  },
+  {
+   "t": 691580,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a1",
+   "to": "a0"
+  }
+ ],
+ "gcSamples": [
+  {
+   "label": "start",
+   "at": 10046,
+   "rss": 93048832,
+   "heapUsed": 14107960,
+   "external": 13164178,
+   "timers": {
+    "liveTimeouts": 14,
+    "liveIntervals": 2,
+    "timeoutsCreated": 30
+   },
+   "tcp": 8,
+   "lobby": {
+    "rooms": 1,
+    "connections": 7,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 7,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 8,
+     "cacheHit": 15,
+     "cacheMiss": 7,
+     "merged": 0,
+     "cancelled": 8,
+     "rechecks": 1,
+     "recheckOk": 1,
+     "recheckUnavailable": 0,
+     "recheckRejected": 0,
+     "expired": 0,
+     "expiredUnavailable": 0,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 8192,
+    "stateJournal": 4616,
+    "stats": 24576
+   }
+  },
+  {
+   "label": "before_close",
+   "at": 691101,
+   "rss": 98795520,
+   "heapUsed": 15622808,
+   "external": 13163653,
+   "timers": {
+    "liveTimeouts": 15,
+    "liveIntervals": 2,
+    "timeoutsCreated": 1255
+   },
+   "tcp": 8,
+   "lobby": {
+    "rooms": 1,
+    "connections": 7,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 7,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 497,
+     "cacheHit": 1253,
+     "cacheMiss": 14,
+     "merged": 0,
+     "cancelled": 497,
+     "rechecks": 483,
+     "recheckOk": 482,
+     "recheckUnavailable": 1,
+     "recheckRejected": 0,
+     "expired": 1,
+     "expiredUnavailable": 1,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 196608,
+    "stateJournal": 16928,
+    "stats": 49152
+   }
+  },
+  {
+   "label": "after_close",
+   "at": 697278,
+   "rss": 99495936,
+   "heapUsed": 15244720,
+   "external": 13163532,
+   "timers": {
+    "liveTimeouts": 0,
+    "liveIntervals": 2,
+    "timeoutsCreated": 1268
+   },
+   "tcp": 1,
+   "lobby": {
+    "rooms": 0,
+    "connections": 0,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 0,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 497,
+     "cacheHit": 1261,
+     "cacheMiss": 14,
+     "merged": 0,
+     "cancelled": 497,
+     "rechecks": 483,
+     "recheckOk": 482,
+     "recheckUnavailable": 1,
+     "recheckRejected": 0,
+     "expired": 1,
+     "expiredUnavailable": 1,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 196608,
+    "stateJournal": 16928,
+    "stats": 49152
+   }
+  }
+ ],
+ "serverCounts": {
+  "seatEvents": {
+   "chip_audit": 9,
+   "seat_hold": 10,
+   "auto_action": 1,
+   "rebuy": 5,
+   "host_transferred": 1,
+   "seat_released": 1
+  },
+  "chipAuditOk": 9,
+  "chipAuditBad": 0,
+  "chipAuditBaseline": 0,
+  "roomErrors": 0,
+  "fatal": 0
+ },
+ "db": {
+  "state.sqlite": {
+   "bytes": 196608,
+   "sha256": "86a2b3d59e4d72257a3b77fe23868557490ba8658a2031f7d1c5900e2fef1036",
+   "integrity": "ok",
+   "tables": [
+    "checkpoint"
+   ]
+  },
+  "stats.sqlite": {
+   "bytes": 49152,
+   "sha256": "e47daae5621437ae5207f03ac892ab0680935518f5bbc73a6186cf2b738ae670",
+   "integrity": "ok",
+   "recordedHands": 9,
+   "accountResults": 53,
+   "accounts": 6,
+   "handsNotZeroSum": 0,
+   "netTotal": 0,
+   "wins": 9
+  }
+ },
+ "roomsAfterClose": 0
+}

@@ -1,0 +1,17 @@
+(node:34912) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-7-to-4/scripts/midnight.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ M1 hand started 23:59:50 KST and settled 00:00:10: today's results belong to the new day; the previous day's hand stays out; each hand recorded once (238.1115ms)
+ℹ day before: [{"hands":1,"net":-10},{"hands":1,"net":10}] · day after: [{"hands":1,"net":-10},{"hands":1,"net":10}]
+✔ M2 settlement confirmed 23:59:30, crash before the result copy, restart at ~00:00:10: result copied once at restart, today's results on the restart day (576.9703ms)
+ℹ settled (confirmed) on 2026-12-11 ~23:59:30 KST, copied at restart 2026-12-12 ~00:00:10 → daily.date 2026-12-12
+✔ M3 settled and recorded 23:59:30, restart at ~00:00:10: no duplicate, the previous day is not shown as today, next hand starts a new day (60360.0491ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61326.6535

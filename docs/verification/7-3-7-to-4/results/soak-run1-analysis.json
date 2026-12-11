@@ -1,0 +1,733 @@
+{
+ "run": "soak-run1",
+ "segments": {
+  "setup": {
+   "minutes": 1.28,
+   "handsCompleted": 1,
+   "errors": {},
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 2,
+    "heapMB": {
+     "min": 14.3,
+     "max": 15.2,
+     "avg": 14.7
+    },
+    "rssMB": {
+     "min": 91,
+     "max": 91.7,
+     "avg": 91.4
+    },
+    "cpuPct": {
+     "min": 0.52,
+     "max": 0.68,
+     "avg": 0.6
+    },
+    "loopP99ms": {
+     "min": 16.33,
+     "max": 16.42,
+     "avg": 16.4
+    },
+    "loopMaxMs": {
+     "min": 19.81,
+     "max": 26.77,
+     "avg": 23.3
+    },
+    "connections": {
+     "min": 10,
+     "max": 10,
+     "avg": 10
+    },
+    "rooms": {
+     "min": 1,
+     "max": 1,
+     "avg": 1
+    },
+    "liveTimeouts": {
+     "min": 21,
+     "max": 21,
+     "avg": 21
+    },
+    "stateKB": {
+     "min": 24,
+     "max": 48,
+     "avg": 36
+    },
+    "statsKB": {
+     "min": 24,
+     "max": 24,
+     "avg": 24
+    }
+   }
+  },
+  "normal_A_only": {
+   "minutes": 39.23,
+   "handsCompleted": 26,
+   "errors": {
+    "act:GAME_ERROR:보유 칩 이내의 정수 금액을 입력해 주세요.": 5
+   },
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 78,
+    "heapMB": {
+     "min": 11.6,
+     "max": 24.5,
+     "avg": 16.7
+    },
+    "rssMB": {
+     "min": 91.7,
+     "max": 103.4,
+     "avg": 96.4
+    },
+    "cpuPct": {
+     "min": 0.1,
+     "max": 0.73,
+     "avg": 0.4
+    },
+    "loopP99ms": {
+     "min": 16.15,
+     "max": 16.46,
+     "avg": 16.3
+    },
+    "loopMaxMs": {
+     "min": 16.56,
+     "max": 29.7,
+     "avg": 19.7
+    },
+    "connections": {
+     "min": 10,
+     "max": 10,
+     "avg": 10
+    },
+    "rooms": {
+     "min": 1,
+     "max": 1,
+     "avg": 1
+    },
+    "liveTimeouts": {
+     "min": 21,
+     "max": 21,
+     "avg": 21
+    },
+    "stateKB": {
+     "min": 48,
+     "max": 336,
+     "avg": 249.4
+    },
+    "statsKB": {
+     "min": 24,
+     "max": 96,
+     "avg": 59.4
+    }
+   }
+  },
+  "normal_two_rooms": {
+   "minutes": 34.5,
+   "handsCompleted": 61,
+   "errors": {
+    "act:GAME_ERROR:보유 칩 이내의 정수 금액을 입력해 주세요.": 10
+   },
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 69,
+    "heapMB": {
+     "min": 10.7,
+     "max": 19.9,
+     "avg": 15.5
+    },
+    "rssMB": {
+     "min": 93.8,
+     "max": 102.5,
+     "avg": 98.2
+    },
+    "cpuPct": {
+     "min": 0.05,
+     "max": 1.04,
+     "avg": 0.6
+    },
+    "loopP99ms": {
+     "min": 16.19,
+     "max": 16.61,
+     "avg": 16.3
+    },
+    "loopMaxMs": {
+     "min": 16.65,
+     "max": 41.48,
+     "avg": 22.3
+    },
+    "connections": {
+     "min": 11,
+     "max": 20,
+     "avg": 19.9
+    },
+    "rooms": {
+     "min": 2,
+     "max": 2,
+     "avg": 2
+    },
+    "liveTimeouts": {
+     "min": 23,
+     "max": 42,
+     "avg": 41.7
+    },
+    "stateKB": {
+     "min": 336,
+     "max": 504,
+     "avg": 466.2
+    },
+    "statsKB": {
+     "min": 96,
+     "max": 200,
+     "avg": 144.9
+    }
+   }
+  },
+  "faults": {
+   "minutes": 12.89,
+   "handsCompleted": 25,
+   "errors": {
+    "act:GAME_ERROR:보유 칩 이내의 정수 금액을 입력해 주세요.": 1,
+    "act:AUTH_UNAVAILABLE:로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.": 288,
+    "chat:AUTH_UNAVAILABLE:로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.": 276,
+    "reaction:AUTH_UNAVAILABLE:로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.": 108
+   },
+   "unexpectedCloses": 705,
+   "resources": {
+    "n": 26,
+    "heapMB": {
+     "min": 11.6,
+     "max": 20.1,
+     "avg": 15.7
+    },
+    "rssMB": {
+     "min": 95.2,
+     "max": 107,
+     "avg": 101
+    },
+    "cpuPct": {
+     "min": 0.36,
+     "max": 3.78,
+     "avg": 0.9
+    },
+    "loopP99ms": {
+     "min": 16.22,
+     "max": 21.17,
+     "avg": 16.7
+    },
+    "loopMaxMs": {
+     "min": 18.17,
+     "max": 48.37,
+     "avg": 24.7
+    },
+    "connections": {
+     "min": 0,
+     "max": 20,
+     "avg": 18.5
+    },
+    "rooms": {
+     "min": 2,
+     "max": 2,
+     "avg": 2
+    },
+    "liveTimeouts": {
+     "min": 28,
+     "max": 42,
+     "avg": 41
+    },
+    "stateKB": {
+     "min": 504,
+     "max": 504,
+     "avg": 504
+    },
+    "statsKB": {
+     "min": 204,
+     "max": 256,
+     "avg": 233.5
+    }
+   }
+  },
+  "normal_after_faults": {
+   "minutes": 47.12,
+   "handsCompleted": 78,
+   "errors": {
+    "act:GAME_ERROR:보유 칩 이내의 정수 금액을 입력해 주세요.": 12
+   },
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 94,
+    "heapMB": {
+     "min": 11.6,
+     "max": 21.2,
+     "avg": 16.2
+    },
+    "rssMB": {
+     "min": 99.1,
+     "max": 108.4,
+     "avg": 103.4
+    },
+    "cpuPct": {
+     "min": 0.2,
+     "max": 1.15,
+     "avg": 0.6
+    },
+    "loopP99ms": {
+     "min": 16.24,
+     "max": 16.49,
+     "avg": 16.3
+    },
+    "loopMaxMs": {
+     "min": 16.72,
+     "max": 34.57,
+     "avg": 22.9
+    },
+    "connections": {
+     "min": 20,
+     "max": 20,
+     "avg": 20
+    },
+    "rooms": {
+     "min": 2,
+     "max": 2,
+     "avg": 2
+    },
+    "liveTimeouts": {
+     "min": 42,
+     "max": 42,
+     "avg": 42
+    },
+    "stateKB": {
+     "min": 504,
+     "max": 528,
+     "avg": 513.4
+    },
+    "statsKB": {
+     "min": 256,
+     "max": 408,
+     "avg": 334.6
+    }
+   }
+  },
+  "close_room_B": {
+   "minutes": 0.18,
+   "handsCompleted": 0,
+   "errors": {},
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 1,
+    "heapMB": {
+     "min": 13,
+     "max": 13,
+     "avg": 13
+    },
+    "rssMB": {
+     "min": 101.3,
+     "max": 101.3,
+     "avg": 101.3
+    },
+    "cpuPct": {
+     "min": 0,
+     "max": 0,
+     "avg": 0
+    },
+    "loopP99ms": {
+     "min": 16.31,
+     "max": 16.31,
+     "avg": 16.3
+    },
+    "loopMaxMs": {
+     "min": 17.69,
+     "max": 17.69,
+     "avg": 17.7
+    },
+    "connections": {
+     "min": 17,
+     "max": 17,
+     "avg": 17
+    },
+    "rooms": {
+     "min": 2,
+     "max": 2,
+     "avg": 2
+    },
+    "liveTimeouts": {
+     "min": 36,
+     "max": 36,
+     "avg": 36
+    },
+    "stateKB": {
+     "min": 528,
+     "max": 528,
+     "avg": 528
+    },
+    "statsKB": {
+     "min": 408,
+     "max": 408,
+     "avg": 408
+    }
+   }
+  },
+  "normal_A_final": {
+   "minutes": 13.81,
+   "handsCompleted": 7,
+   "errors": {
+    "act:GAME_ERROR:보유 칩 이내의 정수 금액을 입력해 주세요.": 1
+   },
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 27,
+    "heapMB": {
+     "min": 12.2,
+     "max": 19.7,
+     "avg": 15.7
+    },
+    "rssMB": {
+     "min": 99.5,
+     "max": 107.3,
+     "avg": 103.5
+    },
+    "cpuPct": {
+     "min": 0.1,
+     "max": 0.73,
+     "avg": 0.4
+    },
+    "loopP99ms": {
+     "min": 16.2,
+     "max": 16.35,
+     "avg": 16.3
+    },
+    "loopMaxMs": {
+     "min": 16.51,
+     "max": 22.54,
+     "avg": 18.6
+    },
+    "connections": {
+     "min": 10,
+     "max": 10,
+     "avg": 10
+    },
+    "rooms": {
+     "min": 1,
+     "max": 1,
+     "avg": 1
+    },
+    "liveTimeouts": {
+     "min": 21,
+     "max": 21,
+     "avg": 21
+    },
+    "stateKB": {
+     "min": 528,
+     "max": 528,
+     "avg": 528
+    },
+    "statsKB": {
+     "min": 408,
+     "max": 424,
+     "avg": 420.1
+    }
+   }
+  },
+  "close_all": {
+   "minutes": null,
+   "handsCompleted": 1,
+   "errors": {},
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 3,
+    "heapMB": {
+     "min": 10.4,
+     "max": 12.6,
+     "avg": 11.2
+    },
+    "rssMB": {
+     "min": 100.7,
+     "max": 101.2,
+     "avg": 100.9
+    },
+    "cpuPct": {
+     "min": 0,
+     "max": 1.37,
+     "avg": 0.6
+    },
+    "loopP99ms": {
+     "min": 16.17,
+     "max": 16.49,
+     "avg": 16.3
+    },
+    "loopMaxMs": {
+     "min": 16.56,
+     "max": 18.92,
+     "avg": 17.4
+    },
+    "connections": {
+     "min": 0,
+     "max": 3,
+     "avg": 1
+    },
+    "rooms": {
+     "min": 0,
+     "max": 1,
+     "avg": 0.3
+    },
+    "liveTimeouts": {
+     "min": 0,
+     "max": 7,
+     "avg": 2.3
+    },
+    "stateKB": {
+     "min": 528,
+     "max": 528,
+     "avg": 528
+    },
+    "statsKB": {
+     "min": 424,
+     "max": 432,
+     "avg": 429.3
+    }
+   }
+  }
+ },
+ "closeSummary": {
+  "expected_scripted": 40,
+  "auth_1013_during_outage": 692,
+  "auth_1013_after_recovery": 13
+ },
+ "perOutage": [
+  {
+   "outageMs": 6000,
+   "startMin": 79.83,
+   "closesDuring": 1,
+   "botsClosedDuring": 1,
+   "closesAfterRecovery": 13,
+   "botsClosedAfterRecovery": 13,
+   "lastCloseAfterEndMs": 4048
+  },
+  {
+   "outageMs": 45000,
+   "startMin": 80.43,
+   "closesDuring": 691,
+   "botsClosedDuring": 19,
+   "closesAfterRecovery": 0,
+   "botsClosedAfterRecovery": 0,
+   "lastCloseAfterEndMs": 0
+  }
+ ],
+ "afterRecoveryCloses": [
+  {
+   "atMin": 79.93,
+   "bot": "bs1"
+  },
+  {
+   "atMin": 79.94,
+   "bot": "b5"
+  },
+  {
+   "atMin": 79.94,
+   "bot": "bs0"
+  },
+  {
+   "atMin": 79.95,
+   "bot": "a9"
+  },
+  {
+   "atMin": 79.96,
+   "bot": "a0"
+  },
+  {
+   "atMin": 79.97,
+   "bot": "a5"
+  },
+  {
+   "atMin": 79.97,
+   "bot": "b0"
+  },
+  {
+   "atMin": 79.98,
+   "bot": "a2"
+  },
+  {
+   "atMin": 79.98,
+   "bot": "a8"
+  },
+  {
+   "atMin": 79.98,
+   "bot": "a4"
+  },
+  {
+   "atMin": 79.98,
+   "bot": "as1"
+  },
+  {
+   "atMin": 79.99,
+   "bot": "a6"
+  },
+  {
+   "atMin": 80,
+   "bot": "a1"
+  }
+ ],
+ "gcSamples": [
+  {
+   "label": "empty_server",
+   "atMin": 0,
+   "heapMB": 12.7,
+   "rssMB": 91.3,
+   "externalMB": 12.6,
+   "liveTimeouts": 0,
+   "liveIntervals": 2,
+   "connections": 0,
+   "rooms": 0,
+   "stateKB": 8,
+   "statsKB": 24
+  },
+  {
+   "label": "start_room_A",
+   "atMin": 1.29,
+   "heapMB": 14.2,
+   "rssMB": 91.8,
+   "externalMB": 12.6,
+   "liveTimeouts": 21,
+   "liveIntervals": 2,
+   "connections": 10,
+   "rooms": 1,
+   "stateKB": 48,
+   "statsKB": 24
+  },
+  {
+   "label": "before_faults",
+   "atMin": 75.01,
+   "heapMB": 10.9,
+   "rssMB": 95,
+   "externalMB": 12.6,
+   "liveTimeouts": 42,
+   "liveIntervals": 2,
+   "connections": 20,
+   "rooms": 2,
+   "stateKB": 504,
+   "statsKB": 204
+  },
+  {
+   "label": "before_room_B_close",
+   "atMin": 135.02,
+   "heapMB": 11.6,
+   "rssMB": 100.2,
+   "externalMB": 12.6,
+   "liveTimeouts": 42,
+   "liveIntervals": 2,
+   "connections": 20,
+   "rooms": 2,
+   "stateKB": 528,
+   "statsKB": 408
+  },
+  {
+   "label": "after_room_B_close",
+   "atMin": 135.2,
+   "heapMB": 11.1,
+   "rssMB": 99.5,
+   "externalMB": 12.5,
+   "liveTimeouts": 21,
+   "liveIntervals": 2,
+   "connections": 10,
+   "rooms": 1,
+   "stateKB": 528,
+   "statsKB": 408
+  },
+  {
+   "label": "before_final_close",
+   "atMin": 149.01,
+   "heapMB": 11.3,
+   "rssMB": 100.1,
+   "externalMB": 12.5,
+   "liveTimeouts": 21,
+   "liveIntervals": 2,
+   "connections": 10,
+   "rooms": 1,
+   "stateKB": 528,
+   "statsKB": 424
+  },
+  {
+   "label": "after_all_rooms_closed",
+   "atMin": 149.18,
+   "heapMB": 10.3,
+   "rssMB": 100.7,
+   "externalMB": 12.5,
+   "liveTimeouts": 0,
+   "liveIntervals": 2,
+   "connections": 0,
+   "rooms": 0,
+   "stateKB": 528,
+   "statsKB": 432
+  },
+  {
+   "label": "idle_60s_after_close",
+   "atMin": 150.18,
+   "heapMB": 10.3,
+   "rssMB": 100.7,
+   "externalMB": 12.5,
+   "liveTimeouts": 0,
+   "liveIntervals": 2,
+   "connections": 0,
+   "rooms": 0,
+   "stateKB": 528,
+   "statsKB": 432
+  }
+ ],
+ "heapTrend": {
+  "setup": {
+   "samples": 2,
+   "heapMBPerHour": null
+  },
+  "normal_A_only": {
+   "samples": 78,
+   "heapMBPerHour": -5.4
+  },
+  "normal_two_rooms": {
+   "samples": 69,
+   "heapMBPerHour": 0.6
+  },
+  "faults": {
+   "samples": 26,
+   "heapMBPerHour": -3.2
+  },
+  "normal_after_faults": {
+   "samples": 94,
+   "heapMBPerHour": 0.6
+  },
+  "close_room_B": {
+   "samples": 1,
+   "heapMBPerHour": null
+  },
+  "normal_A_final": {
+   "samples": 27,
+   "heapMBPerHour": 2
+  },
+  "close_all": {
+   "samples": 3,
+   "heapMBPerHour": -126.4
+  }
+ },
+ "eventKinds": {
+  "segment": 8,
+  "gc_sample": 8,
+  "peak_connections": 1,
+  "fault_normal_drop": 3,
+  "fault_normal_drop_back": 3,
+  "fault_turn_drop": 1,
+  "auto_action_observed": 1,
+  "fault_allin_drop": 1,
+  "fault_simultaneous": 2,
+  "fault_simultaneous_back": 2,
+  "fault_takeover": 2,
+  "tokens_refreshed": 1,
+  "fault_auth_outage": 2,
+  "unexpected_close": 705,
+  "fault_auth_outage_end": 2,
+  "host_changed": 14,
+  "host_transfer": 1,
+  "fault_host_long_drop": 1,
+  "stood_up": 1,
+  "reseated": 1,
+  "auto_host_succession": 1,
+  "no_room": 1
+ }
+}

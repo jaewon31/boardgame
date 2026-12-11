@@ -1,0 +1,480 @@
+{
+ "run": "soak-rehearsal",
+ "segments": {
+  "setup": {
+   "minutes": 1.27,
+   "handsCompleted": 0,
+   "errors": {},
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 2,
+    "heapMB": {
+     "min": 14.2,
+     "max": 14.4,
+     "avg": 14.3
+    },
+    "rssMB": {
+     "min": 91.7,
+     "max": 91.7,
+     "avg": 91.7
+    },
+    "cpuPct": {
+     "min": 0.52,
+     "max": 0.58,
+     "avg": 0.6
+    },
+    "loopP99ms": {
+     "min": 16.3,
+     "max": 16.41,
+     "avg": 16.4
+    },
+    "loopMaxMs": {
+     "min": 18.38,
+     "max": 19.81,
+     "avg": 19.1
+    },
+    "connections": {
+     "min": 10,
+     "max": 10,
+     "avg": 10
+    },
+    "rooms": {
+     "min": 1,
+     "max": 1,
+     "avg": 1
+    },
+    "liveTimeouts": null,
+    "stateKB": {
+     "min": 24,
+     "max": 32,
+     "avg": 28
+    },
+    "statsKB": {
+     "min": 24,
+     "max": 24,
+     "avg": 24
+    }
+   }
+  },
+  "normal_A_only": {
+   "minutes": 4.14,
+   "handsCompleted": 3,
+   "errors": {
+    "act:GAME_ERROR:": 2
+   },
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 8,
+    "heapMB": {
+     "min": 14.4,
+     "max": 16,
+     "avg": 15.3
+    },
+    "rssMB": {
+     "min": 91.9,
+     "max": 94.1,
+     "avg": 92.7
+    },
+    "cpuPct": {
+     "min": 0.16,
+     "max": 0.78,
+     "avg": 0.5
+    },
+    "loopP99ms": {
+     "min": 16.32,
+     "max": 16.48,
+     "avg": 16.4
+    },
+    "loopMaxMs": {
+     "min": 16.76,
+     "max": 23.33,
+     "avg": 19.6
+    },
+    "connections": {
+     "min": 10,
+     "max": 10,
+     "avg": 10
+    },
+    "rooms": {
+     "min": 1,
+     "max": 1,
+     "avg": 1
+    },
+    "liveTimeouts": null,
+    "stateKB": {
+     "min": 40,
+     "max": 88,
+     "avg": 76
+    },
+    "statsKB": {
+     "min": 24,
+     "max": 24,
+     "avg": 24
+    }
+   }
+  },
+  "normal_two_rooms": {
+   "minutes": 4.61,
+   "handsCompleted": 5,
+   "errors": {
+    "act:GAME_ERROR:": 3
+   },
+   "unexpectedCloses": 0,
+   "resources": {
+    "n": 10,
+    "heapMB": {
+     "min": 15.9,
+     "max": 20.7,
+     "avg": 17.8
+    },
+    "rssMB": {
+     "min": 94.5,
+     "max": 101,
+     "avg": 97.1
+    },
+    "cpuPct": {
+     "min": 0.31,
+     "max": 0.78,
+     "avg": 0.6
+    },
+    "loopP99ms": {
+     "min": 16.28,
+     "max": 16.48,
+     "avg": 16.4
+    },
+    "loopMaxMs": {
+     "min": 16.61,
+     "max": 22.5,
+     "avg": 19.3
+    },
+    "connections": {
+     "min": 14,
+     "max": 20,
+     "avg": 19.4
+    },
+    "rooms": {
+     "min": 2,
+     "max": 2,
+     "avg": 2
+    },
+    "liveTimeouts": null,
+    "stateKB": {
+     "min": 120,
+     "max": 252,
+     "avg": 182
+    },
+    "statsKB": {
+     "min": 24,
+     "max": 48,
+     "avg": 31.2
+    }
+   }
+  },
+  "faults": {
+   "minutes": 12.88,
+   "handsCompleted": 22,
+   "errors": {
+    "act:GAME_ERROR:": 2,
+    "resolveRebuyRequest:AUTH_UNAVAILABLE:": 39,
+    "chat:AUTH_UNAVAILABLE:": 245,
+    "reaction:AUTH_UNAVAILABLE:": 72,
+    "act:AUTH_UNAVAILABLE:": 299
+   },
+   "unexpectedCloses": 686,
+   "resources": {
+    "n": 20,
+    "heapMB": {
+     "min": 12.6,
+     "max": 23.1,
+     "avg": 18.4
+    },
+    "rssMB": {
+     "min": 97.8,
+     "max": 107.8,
+     "avg": 102.3
+    },
+    "cpuPct": {
+     "min": 0.37,
+     "max": 1.77,
+     "avg": 0.8
+    },
+    "loopP99ms": {
+     "min": 16.26,
+     "max": 20.99,
+     "avg": 16.8
+    },
+    "loopMaxMs": {
+     "min": 17.27,
+     "max": 40.14,
+     "avg": 24.8
+    },
+    "connections": {
+     "min": 0,
+     "max": 20,
+     "avg": 18.4
+    },
+    "rooms": {
+     "min": 2,
+     "max": 2,
+     "avg": 2
+    },
+    "liveTimeouts": null,
+    "stateKB": {
+     "min": 256,
+     "max": 488,
+     "avg": 414.8
+    },
+    "statsKB": {
+     "min": 48,
+     "max": 80,
+     "avg": 63.8
+    }
+   }
+  },
+  "normal_after_faults": {
+   "minutes": 0,
+   "handsCompleted": 0,
+   "errors": {},
+   "unexpectedCloses": 0
+  },
+  "close_room_B": {
+   "minutes": 0.17,
+   "handsCompleted": 0,
+   "errors": {
+    "resolveSeatRequest:SEAT_REQUEST_INVALID:": 1
+   },
+   "unexpectedCloses": 0
+  },
+  "normal_A_final": {
+   "minutes": 0,
+   "handsCompleted": 0,
+   "errors": {},
+   "unexpectedCloses": 0
+  },
+  "close_all": {
+   "minutes": null,
+   "handsCompleted": 1,
+   "errors": {},
+   "unexpectedCloses": 0
+  }
+ },
+ "closeSummary": {
+  "expected_scripted": 40,
+  "auth_1013_during_outage": 675,
+  "auth_1013_after_recovery": 11
+ },
+ "perOutage": [
+  {
+   "outageMs": 6000,
+   "startMin": 14.82,
+   "closesDuring": 1,
+   "botsClosedDuring": 1,
+   "closesAfterRecovery": 11,
+   "botsClosedAfterRecovery": 11,
+   "lastCloseAfterEndMs": 4704
+  },
+  {
+   "outageMs": 45000,
+   "startMin": 15.42,
+   "closesDuring": 674,
+   "botsClosedDuring": 19,
+   "closesAfterRecovery": 0,
+   "botsClosedAfterRecovery": 0,
+   "lastCloseAfterEndMs": 0
+  }
+ ],
+ "afterRecoveryCloses": [
+  {
+   "atMin": 14.93,
+   "bot": "a0"
+  },
+  {
+   "atMin": 14.93,
+   "bot": "a3"
+  },
+  {
+   "atMin": 14.95,
+   "bot": "a4"
+  },
+  {
+   "atMin": 14.96,
+   "bot": "a5"
+  },
+  {
+   "atMin": 14.96,
+   "bot": "a2"
+  },
+  {
+   "atMin": 14.97,
+   "bot": "a8"
+  },
+  {
+   "atMin": 14.97,
+   "bot": "a6"
+  },
+  {
+   "atMin": 14.97,
+   "bot": "as1"
+  },
+  {
+   "atMin": 14.97,
+   "bot": "a9"
+  },
+  {
+   "atMin": 14.98,
+   "bot": "b0"
+  },
+  {
+   "atMin": 15,
+   "bot": "b4"
+  }
+ ],
+ "gcSamples": [
+  {
+   "label": "empty_server",
+   "atMin": 0,
+   "heapMB": 12.7,
+   "rssMB": 91.8,
+   "externalMB": 12.6,
+   "connections": 0,
+   "rooms": 0,
+   "stateKB": 8,
+   "statsKB": 24
+  },
+  {
+   "label": "start_room_A",
+   "atMin": 1.27,
+   "heapMB": 14.1,
+   "rssMB": 91.9,
+   "externalMB": 12.6,
+   "connections": 10,
+   "rooms": 1,
+   "stateKB": 32,
+   "statsKB": 24
+  },
+  {
+   "label": "before_faults",
+   "atMin": 10.01,
+   "heapMB": 15.2,
+   "rssMB": 97.1,
+   "externalMB": 12.6,
+   "connections": 20,
+   "rooms": 2,
+   "stateKB": 252,
+   "statsKB": 48
+  },
+  {
+   "label": "before_room_B_close",
+   "atMin": 22.89,
+   "heapMB": 11.2,
+   "rssMB": 100.5,
+   "externalMB": 12.5,
+   "connections": 19,
+   "rooms": 2,
+   "stateKB": 496,
+   "statsKB": 84
+  },
+  {
+   "label": "after_room_B_close",
+   "atMin": 23.06,
+   "heapMB": 10.9,
+   "rssMB": 99.5,
+   "externalMB": 12.5,
+   "connections": 10,
+   "rooms": 1,
+   "stateKB": 496,
+   "statsKB": 84
+  },
+  {
+   "label": "before_final_close",
+   "atMin": 23.06,
+   "heapMB": 10.9,
+   "rssMB": 99.5,
+   "externalMB": 12.5,
+   "connections": 10,
+   "rooms": 1,
+   "stateKB": 496,
+   "statsKB": 84
+  },
+  {
+   "label": "after_all_rooms_closed",
+   "atMin": 23.24,
+   "heapMB": 10.2,
+   "rssMB": 99.9,
+   "externalMB": 12.5,
+   "connections": 0,
+   "rooms": 0,
+   "stateKB": 496,
+   "statsKB": 84
+  },
+  {
+   "label": "idle_60s_after_close",
+   "atMin": 24.24,
+   "heapMB": 10.1,
+   "rssMB": 98.2,
+   "externalMB": 12.5,
+   "connections": 0,
+   "rooms": 0,
+   "stateKB": 496,
+   "statsKB": 84
+  }
+ ],
+ "heapTrend": {
+  "setup": {
+   "samples": 2,
+   "heapMBPerHour": null
+  },
+  "normal_A_only": {
+   "samples": 8,
+   "heapMBPerHour": 23.4
+  },
+  "normal_two_rooms": {
+   "samples": 10,
+   "heapMBPerHour": 68.5
+  },
+  "faults": {
+   "samples": 20,
+   "heapMBPerHour": -27.3
+  },
+  "normal_after_faults": {
+   "samples": 0,
+   "heapMBPerHour": null
+  },
+  "close_room_B": {
+   "samples": 0,
+   "heapMBPerHour": null
+  },
+  "normal_A_final": {
+   "samples": 0,
+   "heapMBPerHour": null
+  },
+  "close_all": {
+   "samples": 0,
+   "heapMBPerHour": null
+  }
+ },
+ "eventKinds": {
+  "segment": 8,
+  "gc_sample": 8,
+  "peak_connections": 1,
+  "fault_normal_drop": 3,
+  "fault_normal_drop_back": 3,
+  "fault_turn_drop": 1,
+  "auto_action_observed": 1,
+  "fault_allin_drop": 1,
+  "fault_simultaneous": 2,
+  "fault_simultaneous_back": 2,
+  "fault_takeover": 2,
+  "tokens_refreshed": 1,
+  "fault_auth_outage": 2,
+  "unexpected_close": 686,
+  "fault_auth_outage_end": 2,
+  "host_changed": 14,
+  "host_transfer": 1,
+  "fault_host_long_drop": 1,
+  "stood_up": 1,
+  "reseated": 1,
+  "auto_host_succession": 1,
+  "no_room": 1
+ }
+}

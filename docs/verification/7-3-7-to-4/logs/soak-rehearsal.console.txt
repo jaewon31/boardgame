@@ -1,0 +1,40 @@
+start soak {"minutes":20,"label":"rehearsal"} 2026-12-11T01:06:21.280Z
+RESULT C:\Users\jwseo\Desktop\boardgame\docs\verification\7-3-7-to-4\results\soak-rehearsal.json
+{
+ "hands": {
+  "started": 32,
+  "completed": 31,
+  "byRoom": {
+   "A": {
+    "completed": 14,
+    "sidePot": 9,
+    "showdown": 11,
+    "allIn": 11,
+    "river": 13,
+    "roomChipDiffs": 1
+   },
+   "B": {
+    "completed": 17,
+    "sidePot": 6,
+    "showdown": 9,
+    "allIn": 8,
+    "river": 15,
+    "roomChipDiffs": 0
+   }
+  }
+ },
+ "acts": {
+  "sent": 671,
+  "advanced": 664,
+  "errored": 7,
+  "unanswered": 0,
+  "successRate": 98.96,
+  "accounted": 671
+ },
+ "unexpectedCloses": 686,
+ "chipViolations": 0,
+ "dup": 0,
+ "stalls": 0,
+ "fatal": 0,
+ "stderr": 0
+}

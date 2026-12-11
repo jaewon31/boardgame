@@ -1,0 +1,40 @@
+start soak {"minutes":150,"label":"run1"} 2026-12-11T01:34:19.813Z
+RESULT C:\Users\jwseo\Desktop\boardgame\docs\verification\7-3-7-to-4\results\soak-run1.json
+{
+ "hands": {
+  "started": 200,
+  "completed": 199,
+  "byRoom": {
+   "A": {
+    "completed": 101,
+    "sidePot": 69,
+    "showdown": 73,
+    "allIn": 74,
+    "river": 99,
+    "roomChipDiffs": 0
+   },
+   "B": {
+    "completed": 98,
+    "sidePot": 35,
+    "showdown": 54,
+    "allIn": 57,
+    "river": 92,
+    "roomChipDiffs": 0
+   }
+  }
+ },
+ "acts": {
+  "sent": 4472,
+  "advanced": 4443,
+  "errored": 29,
+  "unanswered": 0,
+  "successRate": 99.35,
+  "accounted": 4472
+ },
+ "unexpectedCloses": 705,
+ "chipViolations": 0,
+ "dup": 0,
+ "stalls": 0,
+ "fatal": 0,
+ "stderr": 0
+}

@@ -2,7 +2,9 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-11) · 7-3-3~7-3-6 마감(VERIFIED 로컬 범위 · feature/seat-management 커밋·push · main 병합·배포 없음)** 9절 첫 기록과 [마감 기록](../verification/7-3-3-to-6/README.md#26-마감-2026-12-11)을 먼저 본다.
+**최신 인계 (2026-12-11) · 7-3-7 + 7-4 로컬 완료(CONDITIONAL PASS).** FT-OPS-014·FT-TEST-015 VERIFIED. FT-BUG-036(P2)·FT-TEST-018 BACKLOG. 다음 작업은 운영·실기기 후속 항목 확인이며 7-5·7-6·8단계는 미착수다. [검증 마감](../verification/7-3-7-to-4/README.md#15-로컬-마감)
+
+**이전 인계 (2026-12-11) · 7-3-3~7-3-6 마감(VERIFIED 로컬 범위 · feature/seat-management 커밋·push · main 병합·배포 없음)** 9절 첫 기록과 [마감 기록](../verification/7-3-3-to-6/README.md#26-마감-2026-12-11)을 먼저 본다.
 
 **이전 인계 (2026-12-10) · 7-3 최종 보완(FT-FEAT-014 수동 방장 위임 · FT-UI-035 갱신 · FT-BUG-035 IMPLEMENTED · 미커밋 · Codex 통합 독립 검증 대기)** 9절 첫 기록과 [검증 자료 19절~](../verification/7-3-3-to-6/README.md#19-최종-보완-범위와-승인-2026-12-10-사용자)를 먼저 본다.
 
@@ -64,7 +66,7 @@
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | **7-3-3~7-3-6 마감(2026-12-11).** FT-BUG-034·032·FEAT-014·UI-035·BUG-035 VERIFIED(로컬 범위). 후속: 통합 안정성·실기기 검증(운영 미검증 항목 [26절](../verification/7-3-3-to-6/README.md#26-마감-2026-12-11)). 7-3-7·7-4는 별도 지시 전 미착수. main 병합·배포 금지 |
+| 다음 단계 | 운영·실기기 후속 검증 및 별도 승인 시 FT-TEST-018. FT-BUG-036은 인증 종료 정책을 유지하며 P2 BACKLOG. [검증 한계](../verification/7-3-7-to-4/README.md#12-실제-운영-환경-미검증-로컬과-구분) |
 
 ## 2. 기술 스택·구조·실행
 
@@ -90,7 +92,7 @@
   - 우선: 출시 차단 결함과 실제 플레이에 영향을 주는 문제.
   - 최소화: 고급 UI·사운드·애니메이션 개선.
   - 유지: 기존 인프라, 제품의 핵심 안전성·칩 정산 검증.
-  - 7-3-7과 7-4 통합 검증을 검토한다(사용자 결정 대기).
+  - 7-3-7과 7-4의 로컬 검증을 마감했다. 운영·실기기 검증은 후속 범위로 넘겼다.
   - 기존 완료 작업과 검증 자료는 삭제하지 않는다.
 
 ## 4. 확정 게임 정책 (원본 문서가 기준)
@@ -158,6 +160,20 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-11 KST · Codex · 7-3-7 + 7-4 로컬 마감
+
+- 기준은 feature/seat-management의 `ffd6769`. 제품 파일 239개 SHA-256 일치, 기존 검증 자료와 시운전 로그 삭제 이력 보존.
+- FT-OPS-014·FT-TEST-015 로컬 VERIFIED, FT-BUG-036·FT-TEST-018 BACKLOG. 본 작업에서 인증 재현과 대조군 2/2를 확인했다.
+- 백업 커밋의 Check project·Verify server image가 모두 성공하면 최종 마감한다. 운영·실기기 후속 범위와 근거는 [검증 마감](../verification/7-3-7-to-4/README.md#15-로컬-마감) 참조.
+
+### 2026-12-11 KST · Claude Code · 검증(7-3-7 + 7-4 통합 안정성, 검증 전용)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `ffd6769`(원격 일치, CI 두 개 success 읽기 확인) · 미추적 `docs/verification/7-3-7-to-4/` + 문서 갱신(체크리스트·PROJECT_STATUS·HANDOFF·testing) · `.agents/`·007 SQL 미접촉
+- 한 일: 기존 7-2-4 측정 서버 구성·crash-server·seat/auth harness를 재사용한 `soak.cjs`(six·soak·restart·backup), `analyze.cjs`, 자정 `midnight.test.ts`+`fake-clock.mjs`, 인증 재현 테스트 작성(모두 검증 폴더 안). 제품·기존 테스트 무변경(해시 239개 동일)
+- 실행한 테스트와 결과: six 12분 9핸드 · soak 150.2분 199핸드(20연결·2방, chip_audit 199/199, 전적 199·합계 0, 멈춤·중복 0) · restart 6장면 정상 · deep process-restart 8/8 · backup 정상(다른 시점 짝은 전적 누락 재현) · midnight 3/3 · 인증 재현 3/3 · typecheck · 서버 719/719 · 모바일 235/235
+- 미실행·실패·미검증: 운영·실기기·실제 Supabase·Railway 볼륨(README 12절). 4분 smoke 시운전 결과 파일을 실수로 삭제(README 3절에 관찰 내용 기록)
+- 검수 요청 사항: FT-BUG-036 원인 분석(`lobby.ts` recheck/onAuthExpiry)과 재현 테스트, soak 하네스의 칩 독립 검사식(이탈 전 구간만 적용)
+- 승인 대기: 사용자 판정(CONDITIONAL PASS 수용·FT-BUG-036 처리), 커밋은 별도 승인. push·배포 금지
 
 ### 2026-12-11 KST · Claude Code · CI 실패 수정(테스트 전용)
 - 브랜치/HEAD/dirty: feature/seat-management · 기준 `3b53b23`(Check project 실패, Verify server image 성공) → 이번 커밋 · `.agents/`·007 SQL 미추적 보존

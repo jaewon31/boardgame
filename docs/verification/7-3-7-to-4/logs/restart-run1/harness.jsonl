@@ -1,0 +1,45 @@
+{"at":4922,"type":"close","t":4922,"bot":"r3","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":4922,"type":"close","t":4922,"bot":"r2","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":4922,"type":"close","t":4922,"bot":"r1","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":4922,"type":"close","t":4922,"bot":"r0","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":5103,"type":"event","t":5103,"kind":"server_restarted","how":"kill"}
+{"at":17608,"type":"close","t":17608,"bot":"r1","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":17610,"type":"close","t":17610,"bot":"r0","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":17610,"type":"close","t":17610,"bot":"r2","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":17610,"type":"close","t":17610,"bot":"r3","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":17790,"type":"event","t":17790,"kind":"server_restarted","how":"kill"}
+{"at":45435,"type":"hand","key":"A#1","room":"A","number":1,"players":4,"maxStreet":"complete","started":6683,"completed":45435,"allIn":false,"sidePots":1,"showdown":false,"timeoutActs":0,"payoutSum":254,"potAtEnd":0,"sumStacksStart":4000,"boardCards":5,"sumStacksEnd":4000,"roomStacks":4000,"roomPaidIn":4000,"dailySum":0,"dailyDate":"2026-12-11"}
+{"at":45801,"type":"close","t":45801,"bot":"r1","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":45801,"type":"close","t":45801,"bot":"r0","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":45801,"type":"close","t":45801,"bot":"r2","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":45801,"type":"close","t":45801,"bot":"r3","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":45983,"type":"event","t":45983,"kind":"server_restarted","how":"kill"}
+{"at":47560,"type":"event","t":47560,"kind":"host_changed","room":"A","from":"r0","to":"r2"}
+{"at":47616,"type":"event","t":47616,"kind":"host_transfer","from":"r0","to":"r2"}
+{"at":47618,"type":"close","t":47618,"bot":"r1","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":47619,"type":"close","t":47619,"bot":"r2","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":47619,"type":"close","t":47619,"bot":"r3","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":47619,"type":"close","t":47619,"bot":"r0","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":47799,"type":"event","t":47799,"kind":"server_restarted","how":"kill"}
+{"at":49550,"type":"close","t":49550,"bot":"r3","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":49551,"type":"close","t":49551,"bot":"rs0","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":49551,"type":"close","t":49551,"bot":"r1","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":49551,"type":"close","t":49551,"bot":"r0","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":49551,"type":"close","t":49551,"bot":"r2","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":49727,"type":"event","t":49727,"kind":"server_restarted","how":"kill"}
+{"at":51294,"type":"error","bot":"r2","code":"GAME_ERROR","message":"다음 판은 자동으로 시작됩니다.","after":"act","recoverable":true}
+{"at":55328,"type":"close","t":55328,"bot":"r0","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":55328,"type":"close","t":55328,"bot":"rs0","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":55328,"type":"close","t":55328,"bot":"r3","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":55328,"type":"close","t":55328,"bot":"r2","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":55328,"type":"close","t":55328,"bot":"r1","code":1006,"reason":"","intentional":false,"expected":true,"current":true}
+{"at":55617,"type":"event","t":55617,"kind":"server_restarted","how":"graceful"}
+{"at":93026,"type":"hand","key":"A#2","room":"A","number":2,"players":4,"maxStreet":"complete","started":54756,"completed":93026,"allIn":false,"sidePots":1,"showdown":false,"timeoutActs":0,"payoutSum":490,"potAtEnd":0,"sumStacksStart":4000,"boardCards":5,"sumStacksEnd":4000,"roomStacks":5500,"roomPaidIn":5500,"dailySum":0,"dailyDate":"2026-12-11"}
+{"at":139625,"type":"hand","key":"A#3","room":"A","number":3,"players":5,"maxStreet":"complete","started":98032,"completed":139625,"allIn":false,"sidePots":1,"showdown":false,"timeoutActs":0,"payoutSum":200,"potAtEnd":0,"sumStacksStart":5500,"boardCards":3,"sumStacksEnd":5500,"roomStacks":5500,"roomPaidIn":5500,"dailySum":0,"dailyDate":"2026-12-11"}
+{"at":168093,"type":"close","t":168093,"bot":"rs0","code":1000,"reason":"Left room","intentional":false,"expected":true,"current":true}
+{"at":168496,"type":"close","t":168496,"bot":"r0","code":1000,"reason":"Left room","intentional":false,"expected":true,"current":true}
+{"at":168946,"type":"close","t":168946,"bot":"r1","code":1000,"reason":"Left room","intentional":false,"expected":true,"current":true}
+{"at":169428,"type":"event","t":169428,"kind":"host_changed","room":"A","from":"r2","to":"r3"}
+{"at":169429,"type":"hand","key":"A#4","room":"A","number":4,"players":5,"maxStreet":"complete","started":144627,"completed":169429,"allIn":false,"sidePots":1,"showdown":false,"timeoutActs":0,"payoutSum":150,"potAtEnd":0,"sumStacksStart":5500,"boardCards":4,"sumStacksEnd":5500,"roomStacks":832,"roomPaidIn":1000,"dailySum":0,"dailyDate":"2026-12-11"}
+{"at":169430,"type":"close","t":169430,"bot":"r2","code":1000,"reason":"Left room","intentional":false,"expected":true,"current":true}
+{"at":169661,"type":"close","t":169661,"bot":"r3","code":1000,"reason":"Left room","intentional":false,"expected":true,"current":true}

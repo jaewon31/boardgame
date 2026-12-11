@@ -1,0 +1,7 @@
+npm notice run boardgame@0.1.0 typecheck
+npm notice run npm run typecheck --workspaces
+npm notice run @boardgame/mobile@1.0.0 typecheck
+npm notice run tsc --noEmit
+npm notice run @boardgame/server@0.1.0 typecheck
+npm notice run @boardgame/shared@0.1.0 typecheck
+exit 0

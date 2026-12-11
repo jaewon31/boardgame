@@ -1,0 +1,32 @@
+start six {"minutes":12,"label":"run1"} 2026-12-11T01:23:19.441Z
+RESULT C:\Users\jwseo\Desktop\boardgame\docs\verification\7-3-7-to-4\results\six-run1.json
+{
+ "hands": {
+  "started": 10,
+  "completed": 9,
+  "byRoom": {
+   "A": {
+    "completed": 9,
+    "sidePot": 2,
+    "showdown": 4,
+    "allIn": 4,
+    "river": 9,
+    "roomChipDiffs": 0
+   }
+  }
+ },
+ "acts": {
+  "sent": 209,
+  "advanced": 207,
+  "errored": 2,
+  "unanswered": 0,
+  "successRate": 99.04,
+  "accounted": 209
+ },
+ "unexpectedCloses": 1,
+ "chipViolations": 0,
+ "dup": 0,
+ "stalls": 0,
+ "fatal": 0,
+ "stderr": 0
+}

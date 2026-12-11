@@ -1,0 +1,12 @@
+start backup {"minutes":0,"label":"run1"} 2026-12-11T01:17:29.680Z
+FAILED Error: EPERM, Permission denied: \\?\C:\Users\jwseo\AppData\Local\Temp\tm-737-Zz9PZJ '\\?\C:\Users\jwseo\AppData\Local\Temp\tm-737-Zz9PZJ'
+    at Object.rmSync (node:fs:1283:18)
+    at finish (C:\Users\jwseo\Desktop\boardgame\docs\verification\7-3-7-to-4\scripts\soak.cjs:522:72)
+    at planBackup (C:\Users\jwseo\Desktop\boardgame\docs\verification\7-3-7-to-4\scripts\soak.cjs:750:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async main (C:\Users\jwseo\Desktop\boardgame\docs\verification\7-3-7-to-4\scripts\soak.cjs:763:3) {
+  errno: 1,
+  code: 'EPERM',
+  path: '\\\\?\\C:\\Users\\jwseo\\AppData\\Local\\Temp\\tm-737-Zz9PZJ',
+  syscall: 'rm'
+}

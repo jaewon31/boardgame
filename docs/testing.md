@@ -54,6 +54,23 @@ node -e "require('./scripts/build-pages.cjs').checkPages('apps/mobile/dist')"
 - 실제 프로세스 재시작 검사는 OS 임시 폴더에 SQLite를 만들고 끝나면(실패·제한 시간 초과 포함) 서버 프로세스를 먼저 종료한 뒤 지운다(`KEEP_DATA=1`이면 보존·경로 출력). 종료 지점은 `test/support/crash-server.ts`의 `CRASH_AT`·`CRASH_NTH`·`CRASH_ARMED`.
 - 성능 측정(7-2)·장시간 부하(7-4)·큰 전적 화면(7-5)은 이 단계에 넣지 않았다([검증 보존본](verification/7-1-1/README.md)).
 
+## 통합 안정성·장시간 검사 (7-3-7 + 7-4, 2026-12-11)
+
+수동 실행. 로컬 자식 서버(운영 기본 설정값)·가짜 인증·임시 SQLite만 쓰고 배포 환경 변수가 있으면 거부한다. 상세·결과는 [검증 자료](verification/7-3-7-to-4/README.md).
+
+```text
+node docs/verification/7-3-7-to-4/scripts/soak.cjs six --minutes 12      # 6인 기능 전체(약 13분)
+node docs/verification/7-3-7-to-4/scripts/soak.cjs soak --minutes 150    # 20연결·2방 장시간(장애 구간 고정 약 19분 포함)
+node docs/verification/7-3-7-to-4/scripts/soak.cjs restart               # 실제 프로세스 종료·재시작 6장면
+node docs/verification/7-3-7-to-4/scripts/soak.cjs backup                # 두 SQLite 백업·복원
+node docs/verification/7-3-7-to-4/scripts/analyze.cjs soak-<label>       # 구간별 지표·자원
+node --test docs/verification/7-3-7-to-4/scripts/midnight.test.ts        # 자정 경계(시계 제어, 약 1분)
+```
+
+2026-12-11 Windows 보존 결과는 six 9핸드, soak 150.2분·199핸드·유효 요청 4,443건, 실제 재시작 6/6·Deep 8/8, 백업·복원 정상, 자정 3/3, 칩 무결성 위반 0이다. 기준 서버 719/719·모바일 235/235·TypeScript 성공 로그를 재사용했다. Codex는 장시간 검사를 반복하지 않고 제품 파일 239개 해시와 원시 로그를 대조했다.
+
+FT-BUG-036 재현은 `node --test docs/verification/7-3-7-to-4/scripts/auth-recovered-outage.repro.test.ts`로 실행한다. Codex 재확인 2/2는 복구 뒤 1013 종료와 조기 복구 대조군의 연결 유지가 각각 예상대로 관찰됐다는 뜻이다. [검증 마감](verification/7-3-7-to-4/README.md#15-로컬-마감)
+
 ## Playwright 입력 fixture
 
 Chrome 설치와 로컬 loopback 허용 필요. npm Playwright script는 없으므로 실제 실행기를 사용한다. 필요 시 ignored .qa-web에만 테스트 도구를 설치한다.

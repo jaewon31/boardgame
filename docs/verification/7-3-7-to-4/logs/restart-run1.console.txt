@@ -1,0 +1,32 @@
+start restart {"minutes":0,"label":"run1"} 2026-12-11T01:13:56.218Z
+RESULT C:\Users\jwseo\Desktop\boardgame\docs\verification\7-3-7-to-4\results\restart-run1.json
+{
+ "hands": {
+  "started": 4,
+  "completed": 4,
+  "byRoom": {
+   "A": {
+    "completed": 4,
+    "sidePot": 0,
+    "showdown": 0,
+    "allIn": 0,
+    "river": 2,
+    "roomChipDiffs": 1
+   }
+  }
+ },
+ "acts": {
+  "sent": 52,
+  "advanced": 52,
+  "errored": 0,
+  "unanswered": 0,
+  "successRate": 100,
+  "accounted": 52
+ },
+ "unexpectedCloses": 0,
+ "chipViolations": 0,
+ "dup": 0,
+ "stalls": 0,
+ "fatal": 0,
+ "stderr": 0
+}

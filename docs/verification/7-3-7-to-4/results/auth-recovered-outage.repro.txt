@@ -1,0 +1,54 @@
+(node:20640) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-7-to-4/scripts/auth-recovered-outage.repro.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20640) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+✔ AUTH-R1 outage over the re-check and its retries, recovered ~1 s before expiry: connection still ends with 1013 at expiry (current behaviour) (3042.0457ms)
+ℹ service healthy again after 2020 ms; connection closed with 1013 after 3002 ms
+✔ AUTH-R2 control: the same outage ending before the retry (one failure) keeps the connection (B3 behaviour) (4530.8138ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7726.421
+(node:70516) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-7-to-4/scripts/auth-recovered-outage.repro.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70516) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+✔ AUTH-R1 outage over the re-check and its retries, recovered ~1 s before expiry: connection still ends with 1013 at expiry (current behaviour) (3054.8251ms)
+ℹ service healthy again after 2016 ms; connection closed with 1013 after 3007 ms
+✔ AUTH-R2 control: the same outage ending before the retry (one failure) keeps the connection (B3 behaviour) (4538.5115ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7751.0802
+(node:59636) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/docs/verification/7-3-7-to-4/scripts/auth-recovered-outage.repro.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59636) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+✔ AUTH-R1 outage over the re-check and its retries, recovered ~1 s before expiry: connection still ends with 1013 at expiry (current behaviour) (3053.6982ms)
+ℹ service healthy again after 2010 ms; connection closed with 1013 after 3003 ms
+✔ AUTH-R2 control: the same outage ending before the retry (one failure) keeps the connection (B3 behaviour) (4542.4465ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7764.1269

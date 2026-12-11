@@ -1,0 +1,1076 @@
+{
+ "generatedAt": "2026-12-11T01:16:49.408Z",
+ "wallMinutes": 2.89,
+ "hands": {
+  "started": 4,
+  "completed": 4,
+  "byRoom": {
+   "A": {
+    "completed": 4,
+    "sidePot": 0,
+    "showdown": 0,
+    "allIn": 0,
+    "river": 2,
+    "roomChipDiffs": 1
+   }
+  }
+ },
+ "acts": {
+  "sent": 52,
+  "advanced": 52,
+  "errored": 0,
+  "unanswered": 0,
+  "successRate": 100,
+  "accounted": 52
+ },
+ "actKinds": {
+  "call": 17,
+  "check": 19,
+  "bet": 3,
+  "fold": 8,
+  "raise": 5
+ },
+ "sent": {
+  "create": 1,
+  "requestSeat": 5,
+  "join": 4,
+  "resolveSeatRequest": 4,
+  "updateSettings": 1,
+  "currentRoom": 26,
+  "startHand": 2,
+  "act": 52,
+  "transferHost": 1,
+  "handReview": 2,
+  "requestRebuy": 1,
+  "resolveRebuyRequest": 1,
+  "setShownCards": 2,
+  "leave": 5
+ },
+ "errors": {
+  "GAME_ERROR": 1
+ },
+ "errorByType": {
+  "act:GAME_ERROR": 1
+ },
+ "errorMessages": {
+  "act:다음 판은 자동으로 시작됩니다.": 1
+ },
+ "rejected": {},
+ "connections": {
+  "unexpectedCloses": 0,
+  "expectedCloses": 31,
+  "closeCodes": {
+   "1006::expected": 26,
+   "1000:Left room:expected": 5
+  },
+  "reconnectOk": 26,
+  "reconnectMs": {
+   "n": 26,
+   "p50": 17,
+   "p95": 23,
+   "max": 25
+  },
+  "pongTimeouts": 0,
+  "pongMs": {
+   "n": 143,
+   "p50": 1,
+   "p95": 1,
+   "max": 1
+  }
+ },
+ "autoActionMs": {
+  "n": 0
+ },
+ "dupViolations": [],
+ "chipViolations": [],
+ "stalls": [],
+ "features": {
+  "chatHistoryPage": 31,
+  "seatRequested": 3,
+  "seatApproved": 4,
+  "roomsCreated": 1,
+  "handsCompleted": 4,
+  "riverReachedHands": 2,
+  "restoredHandCompleted": 1,
+  "handReviewFetched": 2,
+  "manualHostTransfer": 1,
+  "spectatorsJoined": 1,
+  "rebuyApproved": 1,
+  "afterGracefulCompleted": 1,
+  "cardsShown": 1,
+  "cardsHidden": 1,
+  "leaveSent": 5
+ },
+ "social": {
+  "chatsReceived": 0,
+  "reactionsReceived": 0,
+  "reviews": 2,
+  "reviewNotModified": 0
+ },
+ "serverExits": [
+  {
+   "t": 1796951641133,
+   "code": null,
+   "sig": "SIGKILL",
+   "expected": true
+  },
+  {
+   "t": 1796951653821,
+   "code": null,
+   "sig": "SIGKILL",
+   "expected": true
+  },
+  {
+   "t": 1796951682011,
+   "code": null,
+   "sig": "SIGKILL",
+   "expected": true
+  },
+  {
+   "t": 1796951683830,
+   "code": null,
+   "sig": "SIGKILL",
+   "expected": true
+  },
+  {
+   "t": 1796951685762,
+   "code": null,
+   "sig": "SIGKILL",
+   "expected": true
+  },
+  {
+   "t": 1796951691645,
+   "code": 0,
+   "sig": null,
+   "expected": true
+  },
+  {
+   "t": 1796951809405,
+   "code": 0,
+   "sig": null,
+   "expected": true
+  }
+ ],
+ "serverStderrLines": 0,
+ "serverStderrHead": [],
+ "fatal": 0,
+ "segments": [],
+ "events": [
+  {
+   "t": 5103,
+   "kind": "server_restarted",
+   "how": "kill"
+  },
+  {
+   "t": 17790,
+   "kind": "server_restarted",
+   "how": "kill"
+  },
+  {
+   "t": 45983,
+   "kind": "server_restarted",
+   "how": "kill"
+  },
+  {
+   "t": 47560,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "r0",
+   "to": "r2"
+  },
+  {
+   "t": 47616,
+   "kind": "host_transfer",
+   "from": "r0",
+   "to": "r2"
+  },
+  {
+   "t": 47799,
+   "kind": "server_restarted",
+   "how": "kill"
+  },
+  {
+   "t": 49727,
+   "kind": "server_restarted",
+   "how": "kill"
+  },
+  {
+   "t": 55617,
+   "kind": "server_restarted",
+   "how": "graceful"
+  },
+  {
+   "t": 169428,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "r2",
+   "to": "r3"
+  }
+ ],
+ "gcSamples": [],
+ "scenes": [
+  {
+   "scene": "R1 waiting room (kill)",
+   "before": {
+    "hostName": "r0",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": null,
+    "seatRequests": 0,
+    "rebuyRequests": 0,
+    "reviews": 0,
+    "today": [],
+    "settingsRevision": 1
+   },
+   "after": {
+    "hostName": "r0",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": null,
+    "seatRequests": 0,
+    "rebuyRequests": 0,
+    "reviews": 0,
+    "today": [],
+    "settingsRevision": 1
+   },
+   "same": true
+  },
+  {
+   "scene": "R2 mid-hand on flop (kill)",
+   "before": {
+    "hostName": "r0",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 1,
+     "street": "flop",
+     "pot": 80,
+     "revision": 4,
+     "stacks": 4000
+    },
+    "seatRequests": 0,
+    "rebuyRequests": 0,
+    "reviews": 0,
+    "today": [],
+    "settingsRevision": 1
+   },
+   "after": {
+    "hostName": "r0",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 1,
+     "street": "flop",
+     "pot": 80,
+     "revision": 4,
+     "stacks": 4000
+    },
+    "seatRequests": 0,
+    "rebuyRequests": 0,
+    "reviews": 0,
+    "today": [],
+    "settingsRevision": 1
+   },
+   "sameHand": true,
+   "same": true
+  },
+  {
+   "scene": "R3 settled hand, before next hand (kill)",
+   "before": {
+    "hostName": "r0",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1176,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 1,
+     "street": "complete",
+     "pot": 254,
+     "revision": 14,
+     "stacks": 4254
+    },
+    "seatRequests": 0,
+    "rebuyRequests": 0,
+    "reviews": 1,
+    "today": [
+     {
+      "n": "r0",
+      "hands": 1,
+      "net": -20
+     },
+     {
+      "n": "r1",
+      "hands": 1,
+      "net": -78
+     },
+     {
+      "n": "r2",
+      "hands": 1,
+      "net": 176
+     },
+     {
+      "n": "r3",
+      "hands": 1,
+      "net": -78
+     }
+    ],
+    "settingsRevision": 1
+   },
+   "after": {
+    "hostName": "r0",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1176,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 1,
+     "street": "complete",
+     "pot": 254,
+     "revision": 14,
+     "stacks": 4254
+    },
+    "seatRequests": 0,
+    "rebuyRequests": 0,
+    "reviews": 1,
+    "today": [
+     {
+      "n": "r0",
+      "hands": 1,
+      "net": -20
+     },
+     {
+      "n": "r1",
+      "hands": 1,
+      "net": -78
+     },
+     {
+      "n": "r2",
+      "hands": 1,
+      "net": 176
+     },
+     {
+      "n": "r3",
+      "hands": 1,
+      "net": -78
+     }
+    ],
+    "settingsRevision": 1
+   },
+   "same": true
+  },
+  {
+   "scene": "R4 after manual host transfer (kill)",
+   "before": {
+    "hostName": "r2",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1176,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 1,
+     "street": "complete",
+     "pot": 254,
+     "revision": 14,
+     "stacks": 4254
+    },
+    "seatRequests": 0,
+    "rebuyRequests": 0,
+    "reviews": 1,
+    "today": [
+     {
+      "n": "r0",
+      "hands": 1,
+      "net": -20
+     },
+     {
+      "n": "r1",
+      "hands": 1,
+      "net": -78
+     },
+     {
+      "n": "r2",
+      "hands": 1,
+      "net": 176
+     },
+     {
+      "n": "r3",
+      "hands": 1,
+      "net": -78
+     }
+    ],
+    "settingsRevision": 1
+   },
+   "after": {
+    "hostName": "r2",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1176,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 1,
+     "street": "complete",
+     "pot": 254,
+     "revision": 14,
+     "stacks": 4254
+    },
+    "seatRequests": 0,
+    "rebuyRequests": 0,
+    "reviews": 1,
+    "today": [
+     {
+      "n": "r0",
+      "hands": 1,
+      "net": -20
+     },
+     {
+      "n": "r1",
+      "hands": 1,
+      "net": -78
+     },
+     {
+      "n": "r2",
+      "hands": 1,
+      "net": 176
+     },
+     {
+      "n": "r3",
+      "hands": 1,
+      "net": -78
+     }
+    ],
+    "settingsRevision": 1
+   },
+   "hostKept": true
+  },
+  {
+   "scene": "R5 pending seat + rebuy requests (kill)",
+   "before": {
+    "hostName": "r2",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1176,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "rs0",
+      "seat": null,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 1,
+     "street": "complete",
+     "pot": 254,
+     "revision": 14,
+     "stacks": 4254
+    },
+    "seatRequests": 1,
+    "rebuyRequests": 1,
+    "reviews": 1,
+    "today": [
+     {
+      "n": "r0",
+      "hands": 1,
+      "net": -20
+     },
+     {
+      "n": "r1",
+      "hands": 1,
+      "net": -78
+     },
+     {
+      "n": "r2",
+      "hands": 1,
+      "net": 176
+     },
+     {
+      "n": "r3",
+      "hands": 1,
+      "net": -78
+     }
+    ],
+    "settingsRevision": 1
+   },
+   "after": {
+    "hostName": "r2",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1176,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "rs0",
+      "seat": null,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 1,
+     "street": "complete",
+     "pot": 254,
+     "revision": 14,
+     "stacks": 4254
+    },
+    "seatRequests": 1,
+    "rebuyRequests": 1,
+    "reviews": 1,
+    "today": [
+     {
+      "n": "r0",
+      "hands": 1,
+      "net": -20
+     },
+     {
+      "n": "r1",
+      "hands": 1,
+      "net": -78
+     },
+     {
+      "n": "r2",
+      "hands": 1,
+      "net": 176
+     },
+     {
+      "n": "r3",
+      "hands": 1,
+      "net": -78
+     }
+    ],
+    "settingsRevision": 1
+   },
+   "seatRequestKept": true,
+   "rebuyRequestKept": true,
+   "clientsResend": null
+  },
+  {
+   "scene": "R6 mid-hand (graceful stop)",
+   "before": {
+    "hostName": "r2",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1166,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 902,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "rs0",
+      "seat": null,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 2,
+     "street": "preflop",
+     "pot": 30,
+     "revision": 0,
+     "stacks": 4000
+    },
+    "seatRequests": 1,
+    "rebuyRequests": 1,
+    "reviews": 1,
+    "today": [
+     {
+      "n": "r0",
+      "hands": 1,
+      "net": -20
+     },
+     {
+      "n": "r1",
+      "hands": 1,
+      "net": -78
+     },
+     {
+      "n": "r2",
+      "hands": 1,
+      "net": 176
+     },
+     {
+      "n": "r3",
+      "hands": 1,
+      "net": -78
+     }
+    ],
+    "settingsRevision": 1
+   },
+   "after": {
+    "hostName": "r2",
+    "players": [
+     {
+      "n": "r0",
+      "seat": 0,
+      "stack": 980,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r1",
+      "seat": 1,
+      "stack": 922,
+      "paidIn": 1000,
+      "pending": 500
+     },
+     {
+      "n": "r2",
+      "seat": 2,
+      "stack": 1166,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "r3",
+      "seat": 3,
+      "stack": 902,
+      "paidIn": 1000,
+      "pending": 0
+     },
+     {
+      "n": "rs0",
+      "seat": 5,
+      "stack": 1000,
+      "paidIn": 1000,
+      "pending": 0
+     }
+    ],
+    "hand": {
+     "number": 2,
+     "street": "preflop",
+     "pot": 30,
+     "revision": 0,
+     "stacks": 4000
+    },
+    "seatRequests": 0,
+    "rebuyRequests": 0,
+    "reviews": 1,
+    "today": [
+     {
+      "n": "r0",
+      "hands": 1,
+      "net": -20
+     },
+     {
+      "n": "r1",
+      "hands": 1,
+      "net": -78
+     },
+     {
+      "n": "r2",
+      "hands": 1,
+      "net": 176
+     },
+     {
+      "n": "r3",
+      "hands": 1,
+      "net": -78
+     }
+    ],
+    "settingsRevision": 1
+   },
+   "sameHand": true,
+   "same": false
+  }
+ ],
+ "final": {
+  "hostName": "r2",
+  "players": [
+   {
+    "n": "r0",
+    "seat": 0,
+    "stack": 800,
+    "paidIn": 1000,
+    "pending": 0
+   },
+   {
+    "n": "r1",
+    "seat": 1,
+    "stack": 1652,
+    "paidIn": 1500,
+    "pending": 0
+   },
+   {
+    "n": "r2",
+    "seat": 2,
+    "stack": 1106,
+    "paidIn": 1000,
+    "pending": 0
+   },
+   {
+    "n": "r3",
+    "seat": 3,
+    "stack": 682,
+    "paidIn": 1000,
+    "pending": 0
+   },
+   {
+    "n": "rs0",
+    "seat": 5,
+    "stack": 1110,
+    "paidIn": 1000,
+    "pending": 0
+   }
+  ],
+  "hand": {
+   "number": 4,
+   "street": "flop",
+   "pot": 150,
+   "revision": 9,
+   "stacks": 5500
+  },
+  "seatRequests": 0,
+  "rebuyRequests": 0,
+  "reviews": 3,
+  "today": [
+   {
+    "n": "r0",
+    "hands": 3,
+    "net": -180
+   },
+   {
+    "n": "r1",
+    "hands": 3,
+    "net": 192
+   },
+   {
+    "n": "r2",
+    "hands": 3,
+    "net": 146
+   },
+   {
+    "n": "r3",
+    "hands": 3,
+    "net": -278
+   },
+   {
+    "n": "rs0",
+    "hands": 1,
+    "net": 120
+   }
+  ],
+  "settingsRevision": 1
+ },
+ "serverCounts": {
+  "seatEvents": {
+   "seat_hold": 4,
+   "rebuy": 2,
+   "chip_audit": 3
+  },
+  "chipAuditOk": 3,
+  "chipAuditBad": 0,
+  "chipAuditBaseline": 0,
+  "roomErrors": 0,
+  "fatal": 0
+ },
+ "db": {
+  "state.sqlite": {
+   "bytes": 65536,
+   "sha256": "68fafece6688d97213faf1f26d6777761c35356898f416a38a647a3a65dd7bb1",
+   "integrity": "ok",
+   "tables": [
+    "checkpoint"
+   ]
+  },
+  "stats.sqlite": {
+   "bytes": 24576,
+   "sha256": "9ec19b6e8a851454cd6e6bdc88efc2224d8d86a51a7d0ec6a58451595008c931",
+   "integrity": "ok",
+   "recordedHands": 4,
+   "accountResults": 18,
+   "accounts": 5,
+   "handsNotZeroSum": 0,
+   "netTotal": 0,
+   "wins": 4
+  }
+ }
+}

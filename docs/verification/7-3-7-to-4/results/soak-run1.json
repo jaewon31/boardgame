@@ -1,0 +1,6514 @@
+{
+ "generatedAt": "2026-12-11T04:04:30.727Z",
+ "wallMinutes": 150.18,
+ "hands": {
+  "started": 200,
+  "completed": 199,
+  "byRoom": {
+   "A": {
+    "completed": 101,
+    "sidePot": 69,
+    "showdown": 73,
+    "allIn": 74,
+    "river": 99,
+    "roomChipDiffs": 0
+   },
+   "B": {
+    "completed": 98,
+    "sidePot": 35,
+    "showdown": 54,
+    "allIn": 57,
+    "river": 92,
+    "roomChipDiffs": 0
+   }
+  }
+ },
+ "acts": {
+  "sent": 4472,
+  "advanced": 4443,
+  "errored": 29,
+  "unanswered": 0,
+  "successRate": 99.35,
+  "accounted": 4472
+ },
+ "actKinds": {
+  "call": 1885,
+  "allIn": 131,
+  "fold": 768,
+  "raise": 602,
+  "bet": 198,
+  "check": 888
+ },
+ "sent": {
+  "create": 2,
+  "requestSeat": 19,
+  "join": 19,
+  "resolveSeatRequest": 17,
+  "startHand": 2,
+  "act": 4472,
+  "chat": 1003,
+  "reaction": 533,
+  "revealRiver": 67,
+  "chatHistory": 178,
+  "setShownCards": 154,
+  "handReview": 137,
+  "requestRebuy": 199,
+  "resolveRebuyRequest": 173,
+  "currentRoom": 725,
+  "transferHost": 1,
+  "standUp": 1,
+  "leave": 20
+ },
+ "errors": {
+  "GAME_ERROR": 29,
+  "AUTH_UNAVAILABLE": 672
+ },
+ "errorByType": {
+  "act:GAME_ERROR": 29,
+  "act:AUTH_UNAVAILABLE": 288,
+  "chat:AUTH_UNAVAILABLE": 276,
+  "reaction:AUTH_UNAVAILABLE": 108
+ },
+ "errorMessages": {
+  "act:보유 칩 이내의 정수 금액을 입력해 주세요.": 29,
+  "act:로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.": 288,
+  "chat:로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.": 276,
+  "reaction:로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.": 108
+ },
+ "rejected": {},
+ "connections": {
+  "unexpectedCloses": 705,
+  "expectedCloses": 40,
+  "closeCodes": {
+   "1006::expected": 18,
+   "4001:Session replaced:expected": 2,
+   "1013:Authentication unavailable:UNEXPECTED": 705,
+   "1000:Left room:expected": 20
+  },
+  "reconnectOk": 52,
+  "reconnectMs": {
+   "n": 52,
+   "p50": 8,
+   "p95": 50,
+   "max": 62
+  },
+  "pongTimeouts": 0,
+  "pongMs": {
+   "n": 28857,
+   "p50": 0,
+   "p95": 1,
+   "max": 23
+  }
+ },
+ "autoActionMs": {
+  "n": 1,
+  "p50": 2053,
+  "p95": 2053,
+  "max": 2053
+ },
+ "dupViolations": [],
+ "chipViolations": [],
+ "stalls": [],
+ "features": {
+  "chatHistoryPage": 251,
+  "seatRequested": 17,
+  "seatApproved": 17,
+  "roomsCreated": 2,
+  "firstHandStarted": 1,
+  "chatSent": 1003,
+  "throwSent": 268,
+  "riverSqueezeReveal": 67,
+  "handsCompleted": 199,
+  "showdownHands": 127,
+  "allInHands": 131,
+  "riverReachedHands": 191,
+  "cardsShown": 103,
+  "cardsHidden": 51,
+  "handReviewFetched": 137,
+  "rebuyRequested": 199,
+  "rebuyApproved": 173,
+  "emoteSent": 265,
+  "sidePotHands": 104,
+  "spectatorsJoined": 4,
+  "autoActionAfterDrop": 1,
+  "allInDropReturned": 1,
+  "takeoverOk": 2,
+  "tokenRefresh": 20,
+  "authUnavailableError": 672,
+  "reseatAfterLongOutage": 1,
+  "manualHostTransfer": 1,
+  "hostKeptAfterReconnect": 1,
+  "standUpSent": 1,
+  "stoodUp": 1,
+  "reseated": 1,
+  "autoHostSuccession": 1,
+  "oldHostReseated": 1,
+  "rejoinAfterExpiry": 1,
+  "leaveSent": 20
+ },
+ "social": {
+  "chatsReceived": 10322,
+  "reactionsReceived": 5506,
+  "reviews": 137,
+  "reviewNotModified": 0
+ },
+ "serverExits": [
+  {
+   "t": 1796961870722,
+   "code": 0,
+   "sig": null,
+   "expected": true
+  }
+ ],
+ "serverStderrLines": 0,
+ "serverStderrHead": [],
+ "fatal": 0,
+ "segments": [
+  {
+   "name": "setup",
+   "t": 207
+  },
+  {
+   "name": "normal_A_only",
+   "t": 77117
+  },
+  {
+   "name": "normal_two_rooms",
+   "t": 2430758
+  },
+  {
+   "name": "faults",
+   "t": 4500691
+  },
+  {
+   "name": "normal_after_faults",
+   "t": 5274036
+  },
+  {
+   "name": "close_room_B",
+   "t": 8101048
+  },
+  {
+   "name": "normal_A_final",
+   "t": 8112111
+  },
+  {
+   "name": "close_all",
+   "t": 8940434
+  }
+ ],
+ "events": [
+  {
+   "t": 207,
+   "kind": "segment",
+   "name": "setup"
+  },
+  {
+   "t": 77117,
+   "kind": "segment",
+   "name": "normal_A_only"
+  },
+  {
+   "t": 2430758,
+   "kind": "segment",
+   "name": "normal_two_rooms"
+  },
+  {
+   "t": 2438840,
+   "kind": "peak_connections",
+   "connections": 20,
+   "rooms": 2
+  },
+  {
+   "t": 4500691,
+   "kind": "segment",
+   "name": "faults"
+  },
+  {
+   "t": 4500691,
+   "kind": "fault_normal_drop",
+   "bot": "a3",
+   "ms": 5000
+  },
+  {
+   "t": 4505762,
+   "kind": "fault_normal_drop_back",
+   "bot": "a3"
+  },
+  {
+   "t": 4541118,
+   "kind": "fault_turn_drop",
+   "bot": "a1",
+   "street": "preflop"
+  },
+  {
+   "t": 4543171,
+   "kind": "auto_action_observed",
+   "bot": "a1",
+   "ms": 2053
+  },
+  {
+   "t": 4592853,
+   "kind": "fault_allin_drop",
+   "bot": "b2"
+  },
+  {
+   "t": 4642924,
+   "kind": "fault_simultaneous",
+   "n": 3,
+   "downMs": 4000
+  },
+  {
+   "t": 4646979,
+   "kind": "fault_simultaneous_back",
+   "ok": true,
+   "back": 3,
+   "n": 3
+  },
+  {
+   "t": 4676986,
+   "kind": "fault_normal_drop",
+   "bot": "a7",
+   "ms": 200000
+  },
+  {
+   "t": 4696994,
+   "kind": "fault_simultaneous",
+   "n": 9,
+   "downMs": 2000
+  },
+  {
+   "t": 4699108,
+   "kind": "fault_simultaneous_back",
+   "ok": true,
+   "back": 9,
+   "n": 9
+  },
+  {
+   "t": 4729124,
+   "kind": "fault_takeover",
+   "bot": "a2"
+  },
+  {
+   "t": 4729184,
+   "kind": "fault_takeover",
+   "bot": "b1"
+  },
+  {
+   "t": 4759792,
+   "kind": "tokens_refreshed",
+   "n": 20
+  },
+  {
+   "t": 4789796,
+   "kind": "fault_auth_outage",
+   "ms": 6000
+  },
+  {
+   "t": 4795430,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4795798,
+   "kind": "fault_auth_outage_end",
+   "ms": 6000
+  },
+  {
+   "t": 4795974,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4796129,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4796522,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4797012,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4797354,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4798320,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4798369,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4798533,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4798563,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4798756,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4799008,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4799624,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4799846,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4825812,
+   "kind": "fault_auth_outage",
+   "ms": 45000
+  },
+  {
+   "t": 4831082,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4831448,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4831696,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4831987,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4832092,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4832464,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4832500,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4832699,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4832878,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4832994,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4833112,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4833113,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4833157,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4833171,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4833481,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4833512,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4833713,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4833714,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4833880,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834000,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834118,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834118,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834164,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834180,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834331,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834437,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834492,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834522,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834722,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834722,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4834894,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835002,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835101,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835128,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835129,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835169,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835189,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835348,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835443,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835512,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835513,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835537,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835575,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835737,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835737,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835771,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4835910,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836018,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836108,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836140,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836140,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836185,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836201,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836352,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836447,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836526,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836526,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836541,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836589,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836747,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836748,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836776,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4836917,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837021,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837116,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837146,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837146,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837190,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837205,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837360,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837456,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837536,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837537,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837550,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837595,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837754,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837754,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837782,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4837924,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838035,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838129,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838160,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838161,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838206,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838206,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838375,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838468,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838547,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838548,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838560,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838606,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838765,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838766,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838796,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4838938,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839049,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839143,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839174,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839174,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839221,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839221,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839381,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839476,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839553,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839553,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839568,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839613,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839770,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839770,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839801,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4839953,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840061,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840152,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840184,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840185,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840232,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840232,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840387,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840388,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840403,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840490,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840569,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840569,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840570,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840630,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840792,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840792,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840792,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840816,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4840957,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841068,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841161,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841192,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841193,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841236,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841236,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841396,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841396,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841411,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841503,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841583,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841583,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841584,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841645,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841800,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841800,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841800,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841829,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4841971,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842083,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842175,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842205,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842206,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842252,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842252,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842413,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842414,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842414,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842518,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842596,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842596,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842596,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842657,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842817,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842817,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842818,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842830,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4842986,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843096,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843187,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843219,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843219,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843265,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843265,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843420,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843420,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843420,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843527,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843602,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843602,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843602,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843665,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843837,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843837,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843838,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843838,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4843992,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844099,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844194,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844226,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844226,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844273,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844273,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844429,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844429,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844430,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844534,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844616,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844616,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844616,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844674,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844841,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844841,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844841,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844841,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4844999,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845106,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845198,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845228,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845228,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845275,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845275,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845447,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845447,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845447,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845541,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845633,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845633,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845633,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845682,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845856,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845856,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845856,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4845856,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846009,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846119,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846211,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846242,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846242,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846290,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846290,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846464,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846464,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846464,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846558,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846640,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846641,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846641,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846685,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846862,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846862,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846863,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4846863,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847016,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847127,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847218,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847251,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847251,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847298,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847299,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847471,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847472,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847472,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847562,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847654,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847654,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847654,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847701,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847875,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847875,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847875,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4847875,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848031,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848136,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848230,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848263,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848264,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848310,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848310,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848481,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848481,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848481,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848572,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848666,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848666,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848666,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848709,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848880,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848880,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848880,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4848880,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849048,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849153,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849232,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849281,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849281,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849312,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849313,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849486,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849486,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849486,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849581,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849675,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849675,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849675,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849722,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849897,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849897,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849897,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4849897,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850055,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850162,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850241,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850286,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850286,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850316,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850317,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850489,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850490,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850490,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850597,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850690,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850690,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850690,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850736,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850912,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850912,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850913,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4850913,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851067,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851176,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851254,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851299,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851300,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851329,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851329,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851505,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851505,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851505,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851610,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851704,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851705,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851705,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851747,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851919,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851919,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851919,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4851920,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852069,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852178,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852257,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852316,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852316,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852332,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852332,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852523,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852523,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852524,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852617,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852713,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852713,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852713,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852760,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852932,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852933,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852933,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4852933,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853084,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853193,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853269,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853333,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853334,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853335,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853335,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853538,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853539,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853539,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853627,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853719,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853719,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853719,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853762,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853951,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853952,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853952,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4853952,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854086,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854209,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854272,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854338,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854338,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854338,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854338,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854557,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854558,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854558,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854636,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854731,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854731,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854731,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854777,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854970,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854970,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854970,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4854970,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855094,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855220,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855283,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855348,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855348,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855348,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855349,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855571,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855572,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855572,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855650,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855745,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855745,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855745,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855792,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855977,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855978,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855978,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4855978,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856098,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856226,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856290,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856354,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856354,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856354,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856354,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856575,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856575,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856575,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856654,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856762,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856763,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856763,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4856808,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857003,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857003,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857003,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857003,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857103,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857240,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857305,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857368,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857368,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857368,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857368,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857590,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857590,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857590,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857664,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857774,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857774,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857774,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4857822,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858021,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858021,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858021,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858021,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858114,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858256,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858319,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858381,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858381,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858381,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858381,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858601,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858602,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858602,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858673,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858783,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858783,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858784,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4858828,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859023,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859023,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859023,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859023,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859117,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859259,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859325,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859388,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859388,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859388,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859388,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859610,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859610,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859611,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859685,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859793,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859793,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859793,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4859837,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860034,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860034,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860035,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860035,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860124,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860265,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860341,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860405,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860405,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860406,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860406,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860623,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860624,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860624,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860699,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860812,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860812,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860812,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4860840,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861042,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861042,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861042,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861042,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861132,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861274,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861355,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861420,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861420,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861420,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861420,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861636,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861636,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861636,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861715,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861826,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861826,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861826,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4861855,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862059,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862060,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862060,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862060,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862138,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862282,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862361,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862439,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862439,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862439,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862439,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862654,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862654,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862654,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862728,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862835,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862835,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862835,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4862865,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863069,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863069,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863069,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863069,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863146,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863284,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863364,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863443,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863444,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863444,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863444,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863660,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863661,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863661,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863738,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863845,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863845,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863845,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4863875,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864082,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864082,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864083,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864083,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864157,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864299,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864375,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864455,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864455,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864455,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864455,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864677,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864677,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864677,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864752,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864860,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864860,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864860,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4864889,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865096,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865096,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865096,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865096,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865168,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865311,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865392,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865475,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865476,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865476,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865476,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865695,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865695,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865695,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865767,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865874,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865874,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865874,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4865905,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866104,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866104,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866104,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866104,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866178,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866318,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866399,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866479,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866479,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866479,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866480,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866708,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866709,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866709,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866772,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866883,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866883,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866883,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4866913,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867121,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867122,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867122,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867122,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867195,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867335,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867415,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867494,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867494,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867494,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867494,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867724,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867724,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867724,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867785,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867898,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867898,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867898,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4867928,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868131,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868131,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868131,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868132,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868208,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868347,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868422,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868503,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868503,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868504,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868504,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868733,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868733,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868733,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868793,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868903,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868903,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868903,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4868931,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869148,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869148,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869148,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869148,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869222,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869363,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869439,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869519,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869519,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869519,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869519,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869752,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869753,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869753,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869796,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869910,
+   "kind": "unexpected_close",
+   "bot": "b5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869910,
+   "kind": "unexpected_close",
+   "bot": "a1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869910,
+   "kind": "unexpected_close",
+   "bot": "a9",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4869938,
+   "kind": "unexpected_close",
+   "bot": "a4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870165,
+   "kind": "unexpected_close",
+   "bot": "bs1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870165,
+   "kind": "unexpected_close",
+   "bot": "bs0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870165,
+   "kind": "unexpected_close",
+   "bot": "b0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870165,
+   "kind": "unexpected_close",
+   "bot": "as1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870226,
+   "kind": "unexpected_close",
+   "bot": "b3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870369,
+   "kind": "unexpected_close",
+   "bot": "b4",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870447,
+   "kind": "unexpected_close",
+   "bot": "a6",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870528,
+   "kind": "unexpected_close",
+   "bot": "as0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870528,
+   "kind": "unexpected_close",
+   "bot": "b1",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870528,
+   "kind": "unexpected_close",
+   "bot": "a0",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870529,
+   "kind": "unexpected_close",
+   "bot": "a2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870763,
+   "kind": "unexpected_close",
+   "bot": "b2",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870763,
+   "kind": "unexpected_close",
+   "bot": "a5",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870763,
+   "kind": "unexpected_close",
+   "bot": "a3",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870808,
+   "kind": "unexpected_close",
+   "bot": "a8",
+   "code": 1013,
+   "reason": "Authentication unavailable",
+   "pongTimeout": false
+  },
+  {
+   "t": 4870823,
+   "kind": "fault_auth_outage_end",
+   "ms": 45000
+  },
+  {
+   "t": 4877053,
+   "kind": "fault_normal_drop_back",
+   "bot": "a7"
+  },
+  {
+   "t": 4930840,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a0",
+   "to": "a1"
+  },
+  {
+   "t": 4930895,
+   "kind": "host_transfer",
+   "from": "a0",
+   "to": "a1"
+  },
+  {
+   "t": 4930895,
+   "kind": "fault_normal_drop",
+   "bot": "a0",
+   "ms": 8000
+  },
+  {
+   "t": 4938972,
+   "kind": "fault_normal_drop_back",
+   "bot": "a0"
+  },
+  {
+   "t": 4968983,
+   "kind": "fault_host_long_drop",
+   "bot": "b0"
+  },
+  {
+   "t": 4972947,
+   "kind": "stood_up",
+   "bot": "a5"
+  },
+  {
+   "t": 4995183,
+   "kind": "reseated",
+   "bot": "a5"
+  },
+  {
+   "t": 5269006,
+   "kind": "host_changed",
+   "room": "B",
+   "from": "b0",
+   "to": "b1"
+  },
+  {
+   "t": 5269035,
+   "kind": "auto_host_succession",
+   "to": "b1"
+  },
+  {
+   "t": 5274036,
+   "kind": "segment",
+   "name": "normal_after_faults"
+  },
+  {
+   "t": 5274038,
+   "kind": "no_room",
+   "bot": "b0",
+   "reason": "membership-ended",
+   "why": "after_expiry"
+  },
+  {
+   "t": 8101048,
+   "kind": "segment",
+   "name": "close_room_B"
+  },
+  {
+   "t": 8103707,
+   "kind": "host_changed",
+   "room": "B",
+   "from": "b1",
+   "to": "b2"
+  },
+  {
+   "t": 8104191,
+   "kind": "host_changed",
+   "room": "B",
+   "from": "b2",
+   "to": "b3"
+  },
+  {
+   "t": 8104443,
+   "kind": "host_changed",
+   "room": "B",
+   "from": "b3",
+   "to": "b4"
+  },
+  {
+   "t": 8105002,
+   "kind": "host_changed",
+   "room": "B",
+   "from": "b4",
+   "to": "b5"
+  },
+  {
+   "t": 8112111,
+   "kind": "segment",
+   "name": "normal_A_final"
+  },
+  {
+   "t": 8940434,
+   "kind": "segment",
+   "name": "close_all"
+  },
+  {
+   "t": 8940840,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a1",
+   "to": "a2"
+  },
+  {
+   "t": 8941363,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a2",
+   "to": "a3"
+  },
+  {
+   "t": 8941623,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a3",
+   "to": "a4"
+  },
+  {
+   "t": 8941920,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a4",
+   "to": "a5"
+  },
+  {
+   "t": 8942367,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a5",
+   "to": "a6"
+  },
+  {
+   "t": 8942602,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a6",
+   "to": "a7"
+  },
+  {
+   "t": 8943196,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a7",
+   "to": "a8"
+  },
+  {
+   "t": 8943717,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "a8",
+   "to": "a9"
+  }
+ ],
+ "gcSamples": [
+  {
+   "label": "empty_server",
+   "at": 212,
+   "rss": 95719424,
+   "heapUsed": 13328088,
+   "external": 13163491,
+   "timers": {
+    "liveTimeouts": 0,
+    "liveIntervals": 2,
+    "timeoutsCreated": 0
+   },
+   "tcp": 1,
+   "lobby": {
+    "rooms": 0,
+    "connections": 0,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 0,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 0,
+     "cacheHit": 0,
+     "cacheMiss": 0,
+     "merged": 0,
+     "cancelled": 0,
+     "rechecks": 0,
+     "recheckOk": 0,
+     "recheckUnavailable": 0,
+     "recheckRejected": 0,
+     "expired": 0,
+     "expiredUnavailable": 0,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 8192,
+    "stateJournal": 512,
+    "stats": 24576
+   }
+  },
+  {
+   "label": "start_room_A",
+   "at": 77117,
+   "rss": 96309248,
+   "heapUsed": 14931584,
+   "external": 13164046,
+   "timers": {
+    "liveTimeouts": 21,
+    "liveIntervals": 2,
+    "timeoutsCreated": 199
+   },
+   "tcp": 11,
+   "lobby": {
+    "rooms": 1,
+    "connections": 10,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 10,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 77,
+     "cacheHit": 191,
+     "cacheMiss": 10,
+     "merged": 0,
+     "cancelled": 77,
+     "rechecks": 67,
+     "recheckOk": 67,
+     "recheckUnavailable": 0,
+     "recheckRejected": 0,
+     "expired": 0,
+     "expiredUnavailable": 0,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 49152,
+    "stateJournal": 16928,
+    "stats": 24576
+   }
+  },
+  {
+   "label": "before_faults",
+   "at": 4500691,
+   "rss": 99622912,
+   "heapUsed": 11426832,
+   "external": 13159778,
+   "timers": {
+    "liveTimeouts": 42,
+    "liveIntervals": 2,
+    "timeoutsCreated": 15754
+   },
+   "tcp": 21,
+   "lobby": {
+    "rooms": 2,
+    "connections": 20,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 20,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 6734,
+     "cacheHit": 16282,
+     "cacheMiss": 20,
+     "merged": 0,
+     "cancelled": 6734,
+     "rechecks": 6714,
+     "recheckOk": 6714,
+     "recheckUnavailable": 0,
+     "recheckRejected": 0,
+     "expired": 0,
+     "expiredUnavailable": 0,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 516096,
+    "stateJournal": 16928,
+    "stats": 208896
+   }
+  },
+  {
+   "label": "before_room_B_close",
+   "at": 8101048,
+   "rss": 105103360,
+   "heapUsed": 12213632,
+   "external": 13159652,
+   "timers": {
+    "liveTimeouts": 42,
+    "liveIntervals": 2,
+    "timeoutsCreated": 35028
+   },
+   "tcp": 21,
+   "lobby": {
+    "rooms": 2,
+    "connections": 20,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 20,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 14720,
+     "cacheHit": 33688,
+     "cacheMiss": 765,
+     "merged": 0,
+     "cancelled": 14720,
+     "rechecks": 13955,
+     "recheckOk": 13894,
+     "recheckUnavailable": 61,
+     "recheckRejected": 0,
+     "expired": 289,
+     "expiredUnavailable": 33,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 540672,
+    "stateJournal": 16928,
+    "stats": 417792
+   }
+  },
+  {
+   "label": "after_room_B_close",
+   "at": 8112111,
+   "rss": 104329216,
+   "heapUsed": 11653544,
+   "external": 13158751,
+   "timers": {
+    "liveTimeouts": 21,
+    "liveIntervals": 2,
+    "timeoutsCreated": 35080
+   },
+   "tcp": 11,
+   "lobby": {
+    "rooms": 1,
+    "connections": 10,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 10,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 14734,
+     "cacheHit": 33733,
+     "cacheMiss": 765,
+     "merged": 0,
+     "cancelled": 14734,
+     "rechecks": 13969,
+     "recheckOk": 13908,
+     "recheckUnavailable": 61,
+     "recheckRejected": 0,
+     "expired": 289,
+     "expiredUnavailable": 33,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 540672,
+    "stateJournal": 16928,
+    "stats": 417792
+   }
+  },
+  {
+   "label": "before_final_close",
+   "at": 8940440,
+   "rss": 104951808,
+   "heapUsed": 11820568,
+   "external": 13158804,
+   "timers": {
+    "liveTimeouts": 21,
+    "liveIntervals": 2,
+    "timeoutsCreated": 37067
+   },
+   "tcp": 11,
+   "lobby": {
+    "rooms": 1,
+    "connections": 10,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 10,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 15583,
+     "cacheHit": 35801,
+     "cacheMiss": 765,
+     "merged": 0,
+     "cancelled": 15583,
+     "rechecks": 14818,
+     "recheckOk": 14757,
+     "recheckUnavailable": 61,
+     "recheckRejected": 0,
+     "expired": 289,
+     "expiredUnavailable": 33,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 540672,
+    "stateJournal": 16928,
+    "stats": 434176
+   }
+  },
+  {
+   "label": "after_all_rooms_closed",
+   "at": 8950776,
+   "rss": 105607168,
+   "heapUsed": 10795072,
+   "external": 13157901,
+   "timers": {
+    "liveTimeouts": 0,
+    "liveIntervals": 2,
+    "timeoutsCreated": 37089
+   },
+   "tcp": 1,
+   "lobby": {
+    "rooms": 0,
+    "connections": 0,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 0,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 15585,
+     "cacheHit": 35814,
+     "cacheMiss": 765,
+     "merged": 0,
+     "cancelled": 15585,
+     "rechecks": 14820,
+     "recheckOk": 14759,
+     "recheckUnavailable": 61,
+     "recheckRejected": 0,
+     "expired": 289,
+     "expiredUnavailable": 33,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 540672,
+    "stateJournal": 16928,
+    "stats": 442368
+   }
+  },
+  {
+   "label": "idle_60s_after_close",
+   "at": 9010794,
+   "rss": 105607168,
+   "heapUsed": 10790712,
+   "external": 13157901,
+   "timers": {
+    "liveTimeouts": 0,
+    "liveIntervals": 2,
+    "timeoutsCreated": 37089
+   },
+   "tcp": 1,
+   "lobby": {
+    "rooms": 0,
+    "connections": 0,
+    "authPending": 0,
+    "loginChanges": 0,
+    "authStates": 0,
+    "authChecksJoinable": 0,
+    "auth": {
+     "rpcStarted": 15585,
+     "cacheHit": 35814,
+     "cacheMiss": 765,
+     "merged": 0,
+     "cancelled": 15585,
+     "rechecks": 14820,
+     "recheckOk": 14759,
+     "recheckUnavailable": 61,
+     "recheckRejected": 0,
+     "expired": 289,
+     "expiredUnavailable": 33,
+     "expiredToken": 0,
+     "sendBlocked": 0,
+     "resynced": 0
+    }
+   },
+   "files": {
+    "state": 540672,
+    "stateJournal": 16928,
+    "stats": 442368
+   }
+  }
+ ],
+ "serverCounts": {
+  "seatEvents": {
+   "chip_audit": 199,
+   "rebuy": 372,
+   "seat_hold": 84,
+   "auto_action": 17,
+   "seat_released": 3,
+   "host_transferred": 1
+  },
+  "chipAuditOk": 199,
+  "chipAuditBad": 0,
+  "chipAuditBaseline": 0,
+  "roomErrors": 0,
+  "fatal": 0
+ },
+ "db": {
+  "state.sqlite": {
+   "bytes": 540672,
+   "sha256": "36b35a9e6fe211dcfca6aa3ce4a8011b3f47656ceb49c53f7a9bbabaab1bf488",
+   "integrity": "ok",
+   "tables": [
+    "checkpoint"
+   ]
+  },
+  "stats.sqlite": {
+   "bytes": 442368,
+   "sha256": "fea29d40d0e1885478b77417a2f54e521bc2182e0610f7cea070b619d5fc326a",
+   "integrity": "ok",
+   "recordedHands": 199,
+   "accountResults": 1469,
+   "accounts": 16,
+   "handsNotZeroSum": 0,
+   "netTotal": 0,
+   "wins": 268
+  }
+ },
+ "roomsAfterClose": 0,
+ "idleAfterClose": {
+  "rss": 105607168,
+  "heapUsed": 10790712,
+  "timers": {
+   "liveTimeouts": 0,
+   "liveIntervals": 2,
+   "timeoutsCreated": 37089
+  }
+ }
+}

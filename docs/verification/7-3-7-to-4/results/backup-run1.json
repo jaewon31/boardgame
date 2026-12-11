@@ -1,0 +1,244 @@
+{
+ "generatedAt": "2026-12-11T01:22:33.965Z",
+ "wallMinutes": 5.07,
+ "hands": {
+  "started": 9,
+  "completed": 9,
+  "byRoom": {
+   "A": {
+    "completed": 9,
+    "sidePot": 0,
+    "showdown": 2,
+    "allIn": 1,
+    "river": 8,
+    "roomChipDiffs": 0
+   }
+  }
+ },
+ "acts": {
+  "sent": 99,
+  "advanced": 99,
+  "errored": 0,
+  "unanswered": 0,
+  "successRate": 100,
+  "accounted": 99
+ },
+ "actKinds": {
+  "fold": 9,
+  "call": 25,
+  "check": 43,
+  "bet": 11,
+  "raise": 10,
+  "allIn": 1
+ },
+ "sent": {
+  "create": 1,
+  "requestSeat": 3,
+  "join": 2,
+  "resolveSeatRequest": 2,
+  "startHand": 1,
+  "act": 99,
+  "setShownCards": 4,
+  "handReview": 3,
+  "currentRoom": 3,
+  "leave": 3
+ },
+ "errors": {},
+ "errorByType": {},
+ "errorMessages": {},
+ "rejected": {},
+ "connections": {
+  "unexpectedCloses": 0,
+  "expectedCloses": 6,
+  "closeCodes": {
+   "1006::expected": 3,
+   "1000:Left room:expected": 3
+  },
+  "reconnectOk": 3,
+  "reconnectMs": {
+   "n": 3,
+   "p50": 15,
+   "p95": 19,
+   "max": 19
+  },
+  "pongTimeouts": 0,
+  "pongMs": {
+   "n": 176,
+   "p50": 1,
+   "p95": 1,
+   "max": 5
+  }
+ },
+ "autoActionMs": {
+  "n": 0
+ },
+ "dupViolations": [],
+ "chipViolations": [],
+ "stalls": [],
+ "features": {
+  "chatHistoryPage": 6,
+  "seatRequested": 2,
+  "seatApproved": 2,
+  "roomsCreated": 1,
+  "handsCompleted": 9,
+  "cardsShown": 4,
+  "cardsHidden": 1,
+  "riverReachedHands": 8,
+  "handReviewFetched": 3,
+  "showdownHands": 2,
+  "allInHands": 1,
+  "leaveSent": 3
+ },
+ "social": {
+  "chatsReceived": 0,
+  "reactionsReceived": 0,
+  "reviews": 3,
+  "reviewNotModified": 0
+ },
+ "serverExits": [
+  {
+   "t": 1796952153649,
+   "code": 0,
+   "sig": null,
+   "expected": true
+  }
+ ],
+ "serverStderrLines": 0,
+ "serverStderrHead": [],
+ "fatal": 0,
+ "segments": [],
+ "events": [
+  {
+   "t": 300111,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "k0",
+   "to": "k1"
+  },
+  {
+   "t": 300469,
+   "kind": "host_changed",
+   "room": "A",
+   "from": "k1",
+   "to": "k2"
+  }
+ ],
+ "gcSamples": [],
+ "backup": {
+  "steps": [
+   {
+    "step": "online backup while running",
+    "statsVacuumInto": "ok",
+    "checkpointReadWhileRunning": "locked: database is locked"
+   },
+   {
+    "step": "graceful stop + copy both files",
+    "hashesEqual": true,
+    "dbs": {
+     "state.sqlite": {
+      "bytes": 90112,
+      "sha256": "f1ca6c2169bb81e6f8367faf0814cae00e1ce8f832b8ce5be000f5fa44224ada",
+      "integrity": "ok",
+      "tables": [
+       "checkpoint"
+      ]
+     },
+     "stats.sqlite": {
+      "bytes": 24576,
+      "sha256": "447f087ea50ae8891c151c08c0f5e06174d070a613e12f5db776f9e595863c5b",
+      "integrity": "ok",
+      "recordedHands": 7,
+      "accountResults": 21,
+      "accounts": 3,
+      "handsNotZeroSum": 0,
+      "netTotal": 0,
+      "wins": 9
+     }
+    }
+   },
+   {
+    "step": "start on restored pair",
+    "roomRestored": true,
+    "chipsSame": true,
+    "todaySame": true
+   },
+   {
+    "step": "play after restore",
+    "handsAfter": 2,
+    "ok": true
+   },
+   {
+    "step": "after restored run",
+    "dbs": {
+     "state.sqlite": {
+      "bytes": 114688,
+      "sha256": "054c2e70985d682fa882a7fe8ca5d1e389d0183473f4d54004ee2482ac82d2e8",
+      "integrity": "ok",
+      "tables": [
+       "checkpoint"
+      ]
+     },
+     "stats.sqlite": {
+      "bytes": 24576,
+      "sha256": "9564d286f876dbfb10f497515aed8d24cb11fe112d54daff52fcbcf5e8bfa38f",
+      "integrity": "ok",
+      "recordedHands": 9,
+      "accountResults": 27,
+      "accounts": 3,
+      "handsNotZeroSum": 0,
+      "netTotal": 0,
+      "wins": 11
+     }
+    }
+   },
+   {
+    "step": "mixed pair (checkpoint at stop, stats from earlier online backup)",
+    "start": "started",
+    "statsBefore": {
+     "bytes": 24576,
+     "sha256": "bbd9d6dda5c876fcc7794ac128e1f3a1f33474e9377aa73bf801b969d195f6cf",
+     "integrity": "ok",
+     "recordedHands": 4,
+     "accountResults": 12,
+     "accounts": 3,
+     "handsNotZeroSum": 0,
+     "netTotal": 0,
+     "wins": 6
+    },
+    "statsAfterStart": {
+     "bytes": 24576,
+     "sha256": "bbd9d6dda5c876fcc7794ac128e1f3a1f33474e9377aa73bf801b969d195f6cf",
+     "integrity": "ok",
+     "recordedHands": 4,
+     "accountResults": 12,
+     "accounts": 3,
+     "handsNotZeroSum": 0,
+     "netTotal": 0,
+     "wins": 6
+    },
+    "note": "hands settled between the two backup times are missing from friend stats; nothing re-processes them"
+   }
+  ]
+ },
+ "db": {
+  "state.sqlite": {
+   "bytes": 90112,
+   "sha256": "f1ca6c2169bb81e6f8367faf0814cae00e1ce8f832b8ce5be000f5fa44224ada",
+   "integrity": "ok",
+   "tables": [
+    "checkpoint"
+   ]
+  },
+  "stats.sqlite": {
+   "bytes": 24576,
+   "sha256": "447f087ea50ae8891c151c08c0f5e06174d070a613e12f5db776f9e595863c5b",
+   "integrity": "ok",
+   "recordedHands": 7,
+   "accountResults": 21,
+   "accounts": 3,
+   "handsNotZeroSum": 0,
+   "netTotal": 0,
+   "wins": 9
+  }
+ }
+}

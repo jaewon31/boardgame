@@ -37,7 +37,9 @@ Staging branch 전용 CI trigger만 제거한다. production Pages fixture 빌�
 - 기존 서비스는 replica 1. Volume의 실제 mount, STATE_DB_PATH, STATS_DB_PATH 두 파일의 위치/쓰기 권한, 최근 backup 상태를 확인한다. 다른 서비스/새 Volume으로 바꾸지 않는다. 기존 RAILWAY_RUN_UID/프록시 설정도 이유 없이 변경하지 않는다.
 - 코드의 health는 ready 시 200, shutdown 시 503. Supabase·실제 디스크 쓰기 readiness 검사는 아니며 SHA를 노출하지 않는다. Railway health path /health와 deployment ID/source SHA, durable:true 및 persistence_failed 부재를 각각 확인한다.
 - checkpoint 원자 저장/동시 writer 차단/저장 실패 fail-closed, 종료 시 SIGINT/SIGTERM 및 10초 상한. 24시간 이상 checkpoint는 무시하고 기존 오프라인 좌석의 만료를 연장하지 않는다. 복원 직후 오프라인/약 30초 recovery이며 nextHandAt 자체는 보존되지 않는다.
-- 관리자 확인 후 게임 없는 시간에 두 SQLite를 일관되게 백업한다. 실행 중 파일 단순 복사/백업 내용을 Git·웹에 올리기 금지. 백업 성공 시각·대상 배포·복구 절차를 비밀값 없이 기록한다. 백업 생성도 승인된 원격 변경으로 다룬다.
+- 게임 없는 유지보수 시간에 서버를 정상 종료하고 프로세스가 끝난 뒤 `boardgame.sqlite`와 `stats.sqlite`를 함께 복사한다. 두 파일을 하나의 비공개 백업 세트에 보관한다. 세트 ID, 백업 시각, 배포 버전, 두 파일의 SHA-256을 함께 기록한다.
+- 복원할 때 대상 서버를 정상 종료하고 동일 세트의 두 파일을 모두 복원한다. 서로 다른 시점의 파일을 섞거나 한 파일만 교체하면 전적이 누락되거나 `STATS_CONFLICT`가 발생할 수 있다.
+- 트래픽 재개 전에 두 파일의 `PRAGMA integrity_check`와 해시를 확인한다. 재시작 후 방·좌석·칩과 복기·오늘 전적을 백업 시점 기록에 대조하고, 정산 결과의 중복·누락과 다음 핸드 진행을 확인한다. [로컬 백업·복원 검증](verification/7-3-7-to-4/README.md#6-서버-재시작저장-무결성)
 - rollback은 현재 확인한 정상 deployment ID와 소스 SHA로 수행한다. 과거 문서 SHA를 그대로 사용하지 않는다. 구 서버가 새 checkpoint를 읽는지 비교하고 같은 DB 형식이어도 실제 복구 보장은 따로 검증한다. DB 복원은 별도 승인, Volume 삭제/reset 금지.
 
 ## 기존 Supabase 점검 — 신규 프로젝트·일괄 migration 없음
