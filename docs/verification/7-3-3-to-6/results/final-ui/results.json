@@ -1,0 +1,619 @@
+{
+ "checks": [
+  {
+   "label": "lobby-host-other-390: crowns clear and in view",
+   "ok": true,
+   "detail": [
+    {
+     "panel": "player-panel",
+     "name": "아주긴닉네임플레이어",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ]
+  },
+  {
+   "label": "lobby-host-other-390: seated host → no header mark, one crown",
+   "ok": true,
+   "detail": {
+    "mark": null,
+    "crowns": 1
+   }
+  },
+  {
+   "label": "lobby-host-other-390: no \"방장 · \" text",
+   "ok": true
+  },
+  {
+   "label": "lobby-host-other-390: no text drawn over panels (FT-BUG-035)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "label": "lobby-self-host-320: crowns clear and in view",
+   "ok": true,
+   "detail": [
+    {
+     "panel": "player-panel",
+     "name": "나",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ]
+  },
+  {
+   "label": "lobby-self-host-320: seated host → no header mark, one crown",
+   "ok": true,
+   "detail": {
+    "mark": null,
+    "crowns": 1
+   }
+  },
+  {
+   "label": "lobby-self-host-320: no \"방장 · \" text",
+   "ok": true
+  },
+  {
+   "label": "lobby-self-host-320: no text drawn over panels (FT-BUG-035)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "label": "lobby-10p-320: crowns clear and in view",
+   "ok": true,
+   "detail": [
+    {
+     "panel": "player-panel",
+     "name": "VeryLongNickname_01",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ]
+  },
+  {
+   "label": "lobby-10p-320: seated host → no header mark, one crown",
+   "ok": true,
+   "detail": {
+    "mark": null,
+    "crowns": 1
+   }
+  },
+  {
+   "label": "lobby-10p-320: no \"방장 · \" text",
+   "ok": true
+  },
+  {
+   "label": "lobby-10p-320: no text drawn over panels (FT-BUG-035)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "label": "lobby-spectating-host-320: crowns clear and in view",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "label": "lobby-spectating-host-320: no panel crown, header mark shown",
+   "ok": true,
+   "detail": {
+    "label": "방장 아주아주긴관전방장닉네임입니다",
+    "box": [
+     163,
+     64,
+     141,
+     14
+    ],
+    "buttons": [],
+    "texts": [],
+    "truncated": true,
+    "inView": true
+   }
+  },
+  {
+   "label": "lobby-spectating-host-320: header mark clear of buttons and text, in view, long name ellipsised",
+   "ok": true,
+   "detail": {
+    "label": "방장 아주아주긴관전방장닉네임입니다",
+    "box": [
+     163,
+     64,
+     141,
+     14
+    ],
+    "buttons": [],
+    "texts": [],
+    "truncated": true,
+    "inView": true
+   }
+  },
+  {
+   "label": "lobby-spectating-host-320: no \"방장 · \" text",
+   "ok": true
+  },
+  {
+   "label": "lobby-spectating-host-320: no text drawn over panels (FT-BUG-035)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "label": "game-6p-host-other-390: crowns clear and in view",
+   "ok": true,
+   "detail": [
+    {
+     "panel": "player-panel",
+     "name": "아주긴닉네임플레이어",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ]
+  },
+  {
+   "label": "game-6p-host-other-390: hand title not shortened",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "label": "game-6p-host-other-390: seated host → no header mark, one crown",
+   "ok": true,
+   "detail": {
+    "mark": null,
+    "crowns": 1
+   }
+  },
+  {
+   "label": "game-10p-self-host-320: crowns clear and in view",
+   "ok": true,
+   "detail": [
+    {
+     "panel": "panel-hero",
+     "name": "나",
+     "size": [
+      12,
+      12
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ]
+  },
+  {
+   "label": "game-10p-self-host-320: hand title not shortened",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "label": "game-10p-self-host-320: seated host → no header mark, one crown",
+   "ok": true,
+   "detail": {
+    "mark": null,
+    "crowns": 1
+   }
+  },
+  {
+   "label": "game-spectating-host-320: crowns clear and in view",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "label": "game-spectating-host-320: no panel crown, header mark shown",
+   "ok": true,
+   "detail": {
+    "label": "방장 아주아주긴관전방장닉네임입니다",
+    "box": [
+     141,
+     10,
+     79,
+     14
+    ],
+    "buttons": [],
+    "texts": [],
+    "truncated": true,
+    "inView": true
+   }
+  },
+  {
+   "label": "game-spectating-host-320: header mark clear of buttons and text, in view, long name ellipsised",
+   "ok": true,
+   "detail": {
+    "label": "방장 아주아주긴관전방장닉네임입니다",
+    "box": [
+     141,
+     10,
+     79,
+     14
+    ],
+    "buttons": [],
+    "texts": [],
+    "truncated": true,
+    "inView": true
+   }
+  },
+  {
+   "label": "game-spectating-host-320: hand title not shortened",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "label": "game-spectator-sees-host-390: crowns clear and in view",
+   "ok": true,
+   "detail": [
+    {
+     "panel": "player-panel",
+     "name": "VeryLongNickname_01",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ]
+  },
+  {
+   "label": "game-spectator-sees-host-390: hand title not shortened",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "label": "game-spectator-sees-host-390: seated host → no header mark, one crown",
+   "ok": true,
+   "detail": {
+    "mark": null,
+    "crowns": 1
+   }
+  },
+  {
+   "label": "transfer: the list offers the five other seated players",
+   "ok": true,
+   "detail": [
+    "아주긴닉네임플레이어에게 방장 넘기기",
+    "VeryLongNickname_01에게 방장 넘기기",
+    "민수에게 방장 넘기기",
+    "지훈에게 방장 넘기기",
+    "서연에게 방장 넘기기"
+   ]
+  },
+  {
+   "label": "transfer: confirmation dialog shown, nothing sent yet",
+   "ok": true
+  },
+  {
+   "label": "transfer: one command for p1; crown now on its panel only, not on mine",
+   "ok": true,
+   "detail": {
+    "sent": [
+     [
+      "transferHost",
+      "p1"
+     ]
+    ],
+    "crowns": [
+     {
+      "panel": "player-panel",
+      "name": "아주긴닉네임플레이어",
+      "size": [
+       10,
+       10
+      ],
+      "overlaps": [],
+      "inView": true
+     }
+    ]
+   }
+  },
+  {
+   "label": "transfer: list closed after confirming",
+   "ok": true
+  },
+  {
+   "label": "succession: crown follows hostId (나 → 민수), then a seatless host moves to the header",
+   "ok": true,
+   "detail": {
+    "a": [
+     "나"
+    ],
+    "b": [
+     "민수"
+    ],
+    "c": [],
+    "mark": "방장 관전친구"
+   }
+  }
+ ],
+ "results": [
+  {
+   "name": "lobby-host-other-390",
+   "route": "/lobby?host=p1",
+   "viewport": [
+    390,
+    844
+   ],
+   "note": "waiting room, another player is host (long name); state in the panel status row",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "아주긴닉네임플레이어",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "mark": null,
+   "strayText": [],
+   "hostPrefix": false,
+   "statusTexts": [
+    "착석",
+    "자리 보존",
+    "착석"
+   ],
+   "titleFull": null
+  },
+  {
+   "name": "lobby-self-host-320",
+   "route": "/lobby?host=me",
+   "viewport": [
+    320,
+    568
+   ],
+   "note": "waiting room 320 px, I am the host",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "나",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "mark": null,
+   "strayText": [],
+   "hostPrefix": false,
+   "statusTexts": [
+    "착석",
+    "자리 보존",
+    "착석"
+   ],
+   "titleFull": null
+  },
+  {
+   "name": "lobby-10p-320",
+   "route": "/lobby?host=p3&seats=10&full=1",
+   "viewport": [
+    320,
+    568
+   ],
+   "note": "waiting room 320 px, 10 seats taken (one held), host on a long-name seat",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "VeryLongNickname_01",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "mark": null,
+   "strayText": [],
+   "hostPrefix": false,
+   "statusTexts": [
+    "착석",
+    "자리 보존",
+    "착석",
+    "착석",
+    "착석",
+    "착석",
+    "착석",
+    "착석",
+    "착석",
+    "착석"
+   ],
+   "titleFull": null
+  },
+  {
+   "name": "lobby-spectating-host-320",
+   "route": "/lobby?host=w1&w1name=아주아주긴관전방장닉네임입니다",
+   "viewport": [
+    320,
+    568
+   ],
+   "note": "waiting room 320 px, host without a seat (long name)",
+   "crowns": [],
+   "mark": {
+    "label": "방장 아주아주긴관전방장닉네임입니다",
+    "box": [
+     163,
+     64,
+     141,
+     14
+    ],
+    "buttons": [],
+    "texts": [],
+    "truncated": true,
+    "inView": true
+   },
+   "strayText": [],
+   "hostPrefix": false,
+   "statusTexts": [
+    "착석",
+    "자리 보존",
+    "착석"
+   ],
+   "titleFull": null
+  },
+  {
+   "name": "game-6p-host-other-390",
+   "route": "/game?seats=6&host=p1",
+   "viewport": [
+    390,
+    844
+   ],
+   "note": "6 players, another player is host",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "아주긴닉네임플레이어",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "mark": null,
+   "strayText": [],
+   "hostPrefix": false,
+   "statusTexts": [
+    "ALL-IN",
+    "599"
+   ],
+   "titleFull": true
+  },
+  {
+   "name": "game-10p-self-host-320",
+   "route": "/game?seats=10&host=me",
+   "viewport": [
+    320,
+    568
+   ],
+   "note": "10 players at 320 px, I am the host",
+   "crowns": [
+    {
+     "panel": "panel-hero",
+     "name": "나",
+     "size": [
+      12,
+      12
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "mark": null,
+   "strayText": [
+    "콜"
+   ],
+   "hostPrefix": false,
+   "statusTexts": [
+    "ALL-IN",
+    "599"
+   ],
+   "titleFull": true
+  },
+  {
+   "name": "game-spectating-host-320",
+   "route": "/game?seats=6&host=w1&approvals=1&w1name=아주아주긴관전방장닉네임입니다",
+   "viewport": [
+    320,
+    568
+   ],
+   "note": "game 320 px, host without a seat (long name) in the header",
+   "crowns": [],
+   "mark": {
+    "label": "방장 아주아주긴관전방장닉네임입니다",
+    "box": [
+     141,
+     10,
+     79,
+     14
+    ],
+    "buttons": [],
+    "texts": [],
+    "truncated": true,
+    "inView": true
+   },
+   "strayText": [
+    "콜"
+   ],
+   "hostPrefix": false,
+   "statusTexts": [
+    "ALL-IN",
+    "599"
+   ],
+   "titleFull": true
+  },
+  {
+   "name": "game-spectator-sees-host-390",
+   "route": "/game?seats=6&host=p2&viewer=w1&approvals=1",
+   "viewport": [
+    390,
+    844
+   ],
+   "note": "a spectator sees the seated host",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "VeryLongNickname_01",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "mark": null,
+   "strayText": [],
+   "hostPrefix": false,
+   "statusTexts": [
+    "599",
+    "ALL-IN"
+   ],
+   "titleFull": true
+  },
+  {
+   "name": "transfer-flow",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "아주긴닉네임플레이어",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "options": [
+    "아주긴닉네임플레이어에게 방장 넘기기",
+    "VeryLongNickname_01에게 방장 넘기기",
+    "민수에게 방장 넘기기",
+    "지훈에게 방장 넘기기",
+    "서연에게 방장 넘기기"
+   ],
+   "sent": [
+    [
+     "transferHost",
+     "p1"
+    ]
+   ]
+  }
+ ],
+ "errors": []
+}

@@ -103,12 +103,13 @@ test('participation: next-hand wait, playing, standing up, reconnecting and rest
 test('table seat labels keep the "N번 자리 …" names; requests reserve, held seats say so', () => {
   const room = base({ seatRequests: [{ id: 'r', playerId: 'g', nickname: '친구', seat: 4, kind: 'sit', stack: 1000, requestedAt: 1 }],
     players: [base().players[0], base().players[1], { id: 'x', nickname: '끊김', connected: false, seat: 7, seatHeldUntil: Date.now() + 9e4, stack: 900 }] });
-  assert.deepEqual([seatInfo(room, 0, 'g').label, seatInfo(room, 0, 'g').detail], ['방장', '방장 · 착석']);
+  // 7-3 (FT-UI-035, user-approved): the host is shown by the crown; the state line no longer starts with "방장 · ".
+  assert.deepEqual([seatInfo(room, 0, 'g').label, seatInfo(room, 0, 'g').detail, seatInfo(room, 0, 'g').host], ['방장', '착석', true]);
   assert.equal(seatInfo(room, 4, 'h').label, '친구 요청 중');
   assert.equal(seatInfo(room, 4, 'h').reserved, true);
   assert.equal(seatInfo(room, 7, 'h').detail, '연결 끊김 · 자리 보존 중');
   assert.equal(seatInfo(room, 9, 'h').label, '빈자리');
-  assert.equal(seatInfo({ ...room, holdem: { street: 'flop', players: [{ id: 'x' }] } }, 0, 'g').detail, '방장 · 다음 판 참여');
+  assert.equal(seatInfo({ ...room, holdem: { street: 'flop', players: [{ id: 'x' }] } }, 0, 'g').detail, '다음 판 참여');
 });
 
 test('ten physical seats around the table; the viewer\'s seat is left for the bottom centre', () => {

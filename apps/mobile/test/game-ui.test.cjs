@@ -72,6 +72,8 @@ function harness({ legal = {}, connected = true, error = null, inBB = false, big
     // FT-FEAT-011 chat button and reveal motions (opaque here; covered by social-ui.test.cjs).
     '../components/TableChat': { TableChat: 'TableChat' }, '../hooks/useRevealMotions': { useRevealMotions: () => ({}) },
     '../services/social': { socialSupported: () => false },
+    // 7-3: spectating-host mark in the header (opaque here; host-transfer-ui.test.cjs renders it).
+    '../components/HostMark': { HostMark: 'HostMark' },
   });
   function render() {
     cursor = 0; nodes = [];
@@ -213,4 +215,35 @@ test('BB mode on the game bar: a BB total is sent as whole chips; chip/BB toggle
   assert.equal(t.nodes().find(n => n.type === 'TextInput').props.value, '1001');
   t.press('레이즈 1,001 확정');
   assert.deepEqual(t.actions, [['raise', 1001]], 'the exact chips survive the toggles');
+});
+
+// 7-3: host crown on the game table follows room.hostId (another seat, the viewer's own hero panel, nobody seated).
+test('host crown on the table: on the host seat or the hero panel, moves with room.hostId, labelled for screen readers', () => {
+  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', {
+    'react-native': { Platform: { OS: 'android' }, View: 'View', Text: 'Text', Pressable: 'Pressable', Image: 'Image', ScrollView: 'ScrollView', StyleSheet: { create: x => x } },
+    './PokerCards': { PlayingCard: 'PlayingCard' }, './PokerChip': { ChipStack: 'ChipStack' }, ...designModules,
+    '../services/betting': betting, ...physicalSeatStubs,
+  });
+  const players = ['me', 'friend', 'third'].map(id => ({ id, nickname: id, stack: 950, roundBet: 0, cards: ['14s', '13h'] }));
+  const hand = { id: 'h', street: 'flop', players, payouts: [], actorId: 'friend', board: ['2s', '3s', '4s'], bigBlind: 20, smallBlind: 10, pot: 60 };
+  const crowns = hostId => {
+    const nodes = [];
+    const walk = (node, parent) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) return node.forEach(n => walk(n, parent));
+      if (typeof node.type === 'function') return walk(node.type(node.props), parent);
+      node.parent = parent; nodes.push(node); walk(node.props.children, node);
+    };
+    walk(PokerTable({ room: { hostId, holdem: hand, players: players.map((p, i) => ({ ...p, seat: i, connected: true })) }, playerId: 'me', seconds: 10, width: 320, height: 600, connected: true }));
+    const panelOf = n => { while (n && !['player-panel', 'panel-hero'].includes(n.props?.testID)) n = n.parent; return n; };
+    const nameIn = panel => panel && nodes.find(n => n.props.testID === 'panel-name' && panelOf(n) === panel)?.props.children;
+    return { marks: nodes.filter(n => n.props.testID === 'panel-host').map(n => [panelOf(n)?.props.testID, nameIn(panelOf(n))]),
+      labels: nodes.filter(n => n.props.testID === 'web-seat').map(n => n.props.accessibilityLabel).sort() };
+  };
+  const friend = crowns('friend');
+  assert.deepEqual(friend.marks, [['player-panel', 'friend']]);
+  assert.deepEqual(friend.labels, ['friend 자리, 방장', 'third 자리']);
+  assert.deepEqual(crowns('me').marks, [['panel-hero', 'me']], 'the viewer sees its own crown');
+  assert.deepEqual(crowns('third').marks, [['player-panel', 'third']], 'moves with hostId');
+  assert.deepEqual(crowns('spectator').marks, [], 'a host who is not dealt in has no seat panel here');
 });

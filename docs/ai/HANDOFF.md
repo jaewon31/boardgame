@@ -2,7 +2,13 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-10) · 7-2-6·7-2 전체 마감: 사용자 CONDITIONAL PASS 승인 · FT-TEST-019 VERIFIED · 제품 코드 무변경 · 커밋 `docs: complete cumulative performance verification`(feature/seat-management push, 배포 없음)** 잔존 조건과 7-3·7-4·7-5·8단계 인계는 [체크리스트](../DEVELOPMENT_CHECKLIST.md) FT-TEST-019 절·9절과 [검증 자료](../verification/7-2-6/README.md) 9·14절. 9절 첫 기록을 먼저 본다. **7-3은 사용자 별도 승인 전 미착수.**
+**최신 인계 (2026-12-11) · 7-3-3~7-3-6 마감(VERIFIED 로컬 범위 · feature/seat-management 커밋·push · main 병합·배포 없음)** 9절 첫 기록과 [마감 기록](../verification/7-3-3-to-6/README.md#26-마감-2026-12-11)을 먼저 본다.
+
+**이전 인계 (2026-12-10) · 7-3 최종 보완(FT-FEAT-014 수동 방장 위임 · FT-UI-035 갱신 · FT-BUG-035 IMPLEMENTED · 미커밋 · Codex 통합 독립 검증 대기)** 9절 첫 기록과 [검증 자료 19절~](../verification/7-3-3-to-6/README.md#19-최종-보완-범위와-승인-2026-12-10-사용자)를 먼저 본다.
+
+**이전 인계 (2026-12-10) · 7-3-3~7-3-6 통합 구현(FT-BUG-034·FT-BUG-032·FT-UI-035 IMPLEMENTED · 7-3-4 변경 없음 · 7-3-5 정책 A 유지 · 미커밋 · Codex 독립 검증 대기)** 9절 첫 기록과 [검증 자료](../verification/7-3-3-to-6/README.md)를 먼저 본다.
+
+**이전 인계 (2026-12-10) · 7-2-6·7-2 전체 마감: 사용자 CONDITIONAL PASS 승인 · FT-TEST-019 VERIFIED · 제품 코드 무변경 · 커밋 `docs: complete cumulative performance verification`(feature/seat-management push, 배포 없음)** 잔존 조건과 7-3·7-4·7-5·8단계 인계는 [체크리스트](../DEVELOPMENT_CHECKLIST.md) FT-TEST-019 절·9절과 [검증 자료](../verification/7-2-6/README.md) 9·14절. 9절 첫 기록을 먼저 본다. **7-3은 사용자 별도 승인 전 미착수.**
 
 **이전 인계 (2026-12-10) · 7-2-6 검증 완료(FT-TEST-019 IMPLEMENTED → 같은 날 사용자 승인으로 VERIFIED)** [검증 자료](../verification/7-2-6/README.md).
 
@@ -58,7 +64,7 @@
 | 남겨 둔 미추적 파일 | `.agents/`, `supabase/migrations/007_friend_stats_permission.sql` — 건드리지도 커밋하지도 않는다(007은 FT-OPS-002, 미적용) |
 | 원격 `main` | `e230511` (운영 Railway 배포 소스). main 병합·push 금지(별도 승인) |
 | 실제 서비스 배포 | 운영 Railway `@boardgame/server` = 2026-11-23 `main` `e230511`, Cloudflare Pages Production = `deploy/web-staging`(2026-12-02 읽기 전용 확인). **6-3 이후 UI(6-4·6-5-1)는 어느 환경에도 배포되지 않음** |
-| 다음 단계 | **7-3-2 완료 · FT-BUG-005 VERIFIED(Codex CONDITIONAL PASS 사용자 수용, 커밋 `perf: optimize authentication RPCs and enforce session validity`, push, 배포 없음).** 다음 작업은 사용자 지시를 기다린다(7-3-3 미착수, 7-3-7·7-4 통합 검증 검토). 운영 목표는 3절 끝. [마감 자료](../verification/7-3-2/IMPLEMENTATION.md) 이전: 7-3-1 완료 · FT-BUG-033(P0) VERIFIED(Codex 3차 CONDITIONAL PASS, 사용자 승인, 커밋 `fix: preserve seats and recover safely after authentication failure`). 7-3-2 출시 전 필수 해결 4건은 [codex-r3](../verification/7-3-1/codex-r3/REPORT.md)·체크리스트 FT-BUG-033 절. 이전: [R2 자료](../verification/7-3-1/R2-FIX.md) · [R1 자료](../verification/7-3-1/R1-FIX.md) |
+| 다음 단계 | **7-3-3~7-3-6 마감(2026-12-11).** FT-BUG-034·032·FEAT-014·UI-035·BUG-035 VERIFIED(로컬 범위). 후속: 통합 안정성·실기기 검증(운영 미검증 항목 [26절](../verification/7-3-3-to-6/README.md#26-마감-2026-12-11)). 7-3-7·7-4는 별도 지시 전 미착수. main 병합·배포 금지 |
 
 ## 2. 기술 스택·구조·실행
 
@@ -123,6 +129,7 @@
 - `supabase/migrations/007_friend_stats_permission.sql`: 미추적·미적용(FT-OPS-002 BLOCKED). 수정·삭제·커밋·적용 금지.
 - 6-5 조사에서 보고만 한 화면 결함 후보(6-5-2·6-5-3 대상): 참여 안내–채팅 버튼 겹침, 오늘 결과 창 안 히스토리 탭 겹침, 경기 종료 시 "다음 판 대기" 문구 동시 표시, 양쪽 올인 뒤 예약 버튼 표시, 없는 방 코드 입력 시 메인 전체 오류 상태, 정원 밖 좌석 표시. 목록 `.qa-web/ui-audit-65/ANALYSIS.md`(로컬).
 - 운영 방향과 인증 구현 차이(FT-OPS-012).
+- (2026-12-10 7-3 최종 보완으로 처리, IMPLEMENTED·VERIFIED 아님) 대기실 상태 문구 겹침(FT-BUG-035), "방장 · " 중복(FT-UI-035), 관전 중 방장 상단 표시. 실기기·스크린리더 미검증.
 - (2026-12-10 7-3-2 FT-BUG-005 VERIFIED로 로컬 검증 범위 해결. 실제 Supabase·Railway·실기기는 후속 통합 테스트) FT-BUG-033(7-3-1, VERIFIED · CONDITIONAL PASS) 7-3-2 출시 전 필수 해결: 메시지를 보내지 않는 연결의 수동 게임 데이터 수신, 서버 주도 인증 유효기간 부재, 일시적 인증 장애 분류 확대에 따른 데이터 수신 유지 범위 증가, heartbeat 5초가 보안 유효기간을 보장하지 않는 문제. 추가 후속: 종료된 소켓의 진행 중 인증 RPC가 완료까지 남는 구조, 동시 연결 상한(240)과 대기 인증 RPC 개수 상한이 서로 다름, 인증 작업 취소·동시 인증 요청량 관리(7-3-2 인증 RPC 최적화·7-3-3 연결 제한 검토로 연결, 메모리 누수 확인 아님). 서버 카운터는 Supabase 로그인 최신성의 증거가 아님.
 - FT-BUG-033(7-3-1) 실제 Supabase 토큰 갱신·만료·시계 오차, 실제 네트워크 장애, 실기기·설치형 PWA 미검증. heartbeat 미전송 소켓이 세션 종료 뒤에도 방 데이터를 받는 수동 수신 위험(heartbeat는 보안 유효기간 아님), 서버 주도 인증 유효기간 부재, 일시 장애 분류에 따른 연결 유지 범위 확대는 7-3-2 필수 검토·출시 전 해결 조건(R2에서도 유지, 인증 캐시·TTL 미구현).
 
@@ -151,6 +158,30 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-11 KST · Claude Code · 마감(7-3-3~7-3-6)
+- 브랜치/HEAD/dirty: feature/seat-management · 기준 `d20c4a2` → 이번 커밋 · `.agents/`·007 SQL 미추적 보존(스테이징 안 함)
+- 한 일: Codex R1 CONDITIONAL PASS 수용, 40개 manifest 현재 파일 일치 확인, `host-transfer.test.ts`에 위임 중 checkpoint 저장 실패 회귀 추가(제품 코드 무변경), 상태 VERIFIED 갱신, 커밋·push, CI 확인
+- 실행한 테스트와 결과: `host-transfer` 6/6 · 서버 집중 151/151 · 서버 tsc 통과 · 전체 suite는 2026-12-10 결과 재사용(제품 코드 무변경)
+- 미실행·실패·미검증: 운영·실기기 항목(26절) 유지
+- 검수 요청 사항: 없음(사용자 승인 마감)
+- 승인 대기: main 병합·배포는 별도 승인
+
+### 2026-12-10 KST · Claude Code · 구현(7-3 최종 보완: 수동 방장 위임 + UI 3건)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `d20c4a2` · 1차 변경에 더해 수정 `packages/shared/src/index.ts`, `apps/server/src/lobby.ts`, 앱 `RoomClient`·`useRoom`·`App`·`GameScreen`·`LobbyScreen`·`SideMenu`·`TableSeat`·`TableSeatMap`·`playerPanel.ts`·`functionIcons.ts`, 테스트 `function-icons`·`seat-ux`·`table-seating`·`game-ui`·`host-crown` · 신규 `apps/server/test/host-transfer.test.ts`·`apps/mobile/src/components/HostMark.tsx` · `.agents/`·007 SQL 미추적 보존
+- 한 일: 수동 방장 위임 미구현 확인 → FT-FEAT-014 등록·구현(`transferHost`, `hostTransfer` 플래그, `syncGame` 미호출, persist 실패 시 되돌림), FT-UI-035 "방장 · " 제거·관전 방장 `HostMark`, FT-BUG-035 고정 문구 → 패널 상태 줄 `note`, 문서
+- 실행한 테스트와 결과: 서버 집중 107/107 · 모바일 집중 57/57 · 서버 전체 718/718 · 모바일 전체 235/235 · typecheck · export:web·check-web-release·checkPages · `git diff --check` · Playwright `capture-final-ui.cjs` 35/35·페이지 오류 0
+- 미실행·실패·미검증: 실기기 네이티브 확인 창·스크린리더, 실제 다기기 위임 경합, 실제 Railway 재시작, 1차 미검증 항목 그대로
+- 검수 요청 사항: 위임 처리기의 대상 조건(접속·착석·일어나기 대기 제외)과 `syncGame` 미호출이 턴 타이머·핸드를 건드리지 않는지, `persist` 실패 되돌림, 구형 호환(`hostTransfer` 없음 → 버튼 숨김, `seat` 없음 → 상단 표시 없음), 기존 단언 이동(seat-ux·table-seating)이 약화가 아닌지, 320px 헤더 표시 위치
+- 승인 대기: Codex 통합 독립 검증 → 사용자 승인 → 커밋. push·배포 금지 유지
+
+### 2026-12-10 KST · Claude Code · 구현(7-3-3~7-3-6 통합 + 방장 왕관)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `d20c4a2` · 수정 서버 `config.ts`·`lobby.ts`, 공통 `connectionDiagnostics.ts`·`index.ts`, 앱 `PlayerPanel`·`PokerTable`·`TableSeat`·`TableSeatMap`·`playerPanel.ts`·`useGameAudio`·`diagnosticsLog`, 테스트 5개 수정 · 신규 `apps/server/test/request-limits.test.ts`·`log-redaction.test.ts`, `apps/mobile/test/host-crown.test.cjs`, `docs/verification/7-3-3-to-6/` · `.agents/`·007 SQL 미추적 보존
+- 한 일: A1 IP당 연결 기본 60, A2 요청 60/10초 + 정상 ping 10초당 6개까지만 제외(이후·형식 오류 ping 집계), A3 `redactSecrets`·`stackFrames`로 `room_error` 2곳·오디오 `describeError` 정제, 방장 왕관(`host` prop·기존 Icon 체계·접근성 "방장"), 문서(체크리스트 FT-BUG-034·FT-UI-035·FT-BUG-035 등록, FT-BUG-032 IMPLEMENTED)
+- 실행한 테스트와 결과: 서버 `npm test` 713/713 · 모바일 `npm test` 231/231 · `npm run typecheck` 통과 · `export:web`·`check-web-release`·`checkPages` 통과 · `git diff --check` 통과 · 재현 After: RL-1·CONN-1·LOG-1 해소, RL-2는 대기 큐 30 상한으로 1008(요청량 경로 아님), HOST-1 동일 · Playwright 왕관 9장면 겹침 0·페이지 오류 0
+- 미실행·실패·미검증: 실제 Railway 프록시 IP 집계·`MAX_CONNECTIONS_PER_IP`·`RECONNECT_MS` 값(배포 전 읽기 전용 확인), 실기기·실제 네트워크, 실제 Supabase/Railway 예외 형태, 스크린리더 실제 낭독, 방장 실제 끊김·복귀 화면. 성능·soak 미실행(지시)
+- 검수 요청 사항: `lobby.ts` heartbeat 제외 조건(형식 검증 후 ping만·창당 6개) 우회 가능성, `redactSecrets` 규칙 누락·과잉 마스킹, 왕관 위치(패널 안 우상단·이름 여백)와 10인·320 겹침, 기존 테스트 반복 횟수 조정이 약화가 아닌지, 대기실 "방장 · " 중복(보고만)
+- 승인 대기: Codex 독립 검증 → 사용자 승인 → 커밋. 중복 문구 정리·관전 중 방장 표시·FT-BUG-035는 별도 결정. push·배포 금지 유지
 
 ### 2026-12-10 KST · Claude Code · 마감(7-3-2 FT-BUG-005 VERIFIED, Codex CONDITIONAL PASS)
 - 브랜치/HEAD/dirty: feature/seat-management · 커밋 `perf: optimize authentication RPCs and enforce session validity`(기준 `540a8a6`) · push · 배포 없음 · `.agents/`·007 SQL 미스테이징 보존

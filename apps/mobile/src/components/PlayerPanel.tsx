@@ -36,7 +36,11 @@ const ICONS = {
   hourglass: 'M7 3H17M7 21H17M8 3C8 8 16 9 16 12C16 15 8 16 8 21M16 3C16 8 8 9 8 12',
   plus: 'M12 5V19M5 12H19',
   clock: 'M12 7V12L15 14M21 12A9 9 0 1 1 3 12A9 9 0 0 1 21 12Z',
+  // 7-3 host mark: filled crown (three points on a band), drawn in the champagne stack gold.
+  crown: 'M2.5 7.2L7.6 11.6L12 4L16.4 11.6L21.5 7.2L19.4 17.6H4.6ZM4.6 19.2H19.4V21H4.6Z',
 };
+/** 7-3 host crown: fixed size (seat / hero), inside the panel's top-right corner. */
+const CROWN = { seat: 10, hero: 12 } as const;
 
 // ── Turn glow motion (round 2): slow breathing + a light sweep. Opacity/rotation only (native driver, no layout). ──
 function useLoop(active: boolean, ms: number, mode: 'breath' | 'spin') {
@@ -195,6 +199,8 @@ export interface PlayerPanelProps {
   dimCards?: boolean;
   /** Inside a labelled button (seat press targets): the button carries the label, the panel stays out of the tree. */
   decorative?: boolean;
+  /** 7-3: this player is the room's host (room.hostId): a small crown in the panel's top-right corner. */
+  host?: boolean;
 }
 
 /** Strong turn glow around the panel: sharp core rim is the panel border; these soft rims spread outward. */
@@ -205,7 +211,7 @@ function PanelHalo({ left, top, right, height, radius, look, pulse }: { left: nu
   </Animated.View>;
 }
 
-export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, metrics: m, state, animal, avatar, badges = [], cards, durationMs = 30000, variant = 'seat', cardSide = 'start', glow = 'animated', lowPower, renderCard, dimCards = true, decorative = false }: PlayerPanelProps) {
+export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, metrics: m, state, animal, avatar, badges = [], cards, durationMs = 30000, variant = 'seat', cardSide = 'start', glow = 'animated', lowPower, renderCard, dimCards = true, decorative = false, host = false }: PlayerPanelProps) {
   const hero = variant === 'hero';
   // 6-4-6 (FT-UI-016): roomier seat panels (360 px+ tables) get 12 px names and larger D/SB/BB letters; 320 px keeps 11 px.
   const roomy = !hero && m.panelHeight >= 38 && m.width >= 104;
@@ -229,9 +235,9 @@ export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, 
   const effective = resolveGlow(glow, { reducedMotion: reduced, lowPower: lowPower ?? (Platform.OS === 'web' && lowPowerHint(globalThis.navigator as never)) });
   const look = turn && effective !== 'basic' ? turnGlow(state.seconds ?? 0, durationMs) : null;
   const pulse = useGlowOpacity(effective, look);
-  const radius = Math.min(12, P / 2);
+  const radius = Math.min(12, P / 2), crown = hero ? CROWN.hero : CROWN.seat;
   const rim = look ? look.core : turn ? panelInk.neon : state.winner ? panelInk.winner : muted ? panelInk.mutedRim : hero ? panelInk.heroRim : panelInk.rim;
-  return <View testID={hero ? 'panel-hero' : 'player-panel'} accessible={!decorative} accessibilityLabel={decorative ? undefined : panelLabel(name, stack, state)}
+  return <View testID={hero ? 'panel-hero' : 'player-panel'} accessible={!decorative} accessibilityLabel={decorative ? undefined : panelLabel(name, stack, state, host)}
     style={{ width: m.width, height: m.height }}>
     {/* Basic neon halo: a second, wider rim inside the seat footprint (web/iOS add a soft shadow). */}
     {turn && !look && <View pointerEvents="none" style={[styles.halo, { left: panelLeft - GLOW, top: panelTop - GLOW, right: 0, height: P + GLOW * 2, borderRadius: P / 2 + GLOW }]} />}
@@ -243,7 +249,7 @@ export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, 
       left: panelLeft, right: GLOW, top: panelTop, height: P, borderRadius: radius, borderColor: rim,
       borderWidth: look ? 2 : turn || state.winner || hero ? 1.5 : 1, paddingLeft: textLeft, paddingBottom: STATUS_ROW / 2 - 1,
     }, turn && !look && styles.neonShadow, look && strongShadow(look), winner && styles.winShadow]}>
-      <Text testID="panel-name" numberOfLines={1} style={[styles.name, (hero || roomy) && styles.heroName, muted && { color: panelInk.mutedName }]}>{name}</Text>
+      <Text testID="panel-name" numberOfLines={1} style={[styles.name, (hero || roomy) && styles.heroName, muted && { color: panelInk.mutedName }, host && { marginRight: crown - 2 }]}>{name}</Text>
       <Text testID="panel-stack" numberOfLines={1} style={[styles.stack, { fontSize: stackSize, lineHeight: stackSize + 2 }, muted && { color: panelInk.mutedStack }]}>{stackText}</Text>
     </View>
     <View testID="panel-avatar" style={{ position: 'absolute', left: 0, top: avatarTop }}>
@@ -253,6 +259,9 @@ export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, 
       {/* 6-4-6 (FT-BUG-020): face-up cards sit side by side (1 px apart) so the second card's rank index is never covered; backs still overlap. */}
       {cards.map((card, i) => <View key={i} style={i ? { marginLeft: faceUp ? 1 : -cw * 0.45 } : undefined}>{renderCard ? renderCard(card, i, cw) : <CardFace card={card} back={!card} width={cw} />}</View>)}
     </View>}
+    {/* Host crown: inside the rim at the top-right, above the stack line and below the card strip; the name stops before it. */}
+    {host && <View testID="panel-host" pointerEvents="none" style={{ position: 'absolute', right: GLOW + 3, top: panelTop + 2, width: crown, height: crown }}>
+      <Icon d={ICONS.crown} size={crown} color={muted ? panelInk.mutedStack : panelInk.stack} /></View>}
     {badges.length > 0 && <View testID="panel-badges" pointerEvents="none" style={[styles.badges, { left: 0, top: avatarTop + GLOW + A - 12 }]}>{badges.map(b => <BadgeDisc key={b} badge={b} big={roomy || hero} />)}</View>}
     <View testID="panel-status" pointerEvents="none" style={[styles.statusRow, { top: panelTop + P - STATUS_ROW / 2, left: panelLeft, right: GLOW, height: STATUS_ROW }]}>
       <StatusPill state={state} durationMs={durationMs} mine={hero} glowLook={look} />

@@ -530,6 +530,8 @@ export class RoomClient {
   resolveSeatRequest(requestId: string, approve: boolean) { this.gameCommand({ type: 'resolveSeatRequest', requestId, approve }); }
   /** Stand up (spectate). The server releases the seat after the current hand and keeps the chips. */
   standUp() { this.gameCommand({ type: 'standUp' }); }
+  /** 7-3 (servers with `hostTransfer`): hand the host role to another connected, seated player. The server decides. */
+  transferHost(playerId: string) { this.gameCommand({ type: 'transferHost', playerId }); }
   // Rebuy: the amount is only a request; the server grants chips after the host's approval.
   /** One id per tap: if the same message is delivered twice the server grants or queues it once. */
   requestRebuy(amount: number) { this.gameCommand({ type: 'requestRebuy', amount, clientRequestId: requestUuid() }); }

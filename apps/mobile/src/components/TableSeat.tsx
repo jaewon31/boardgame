@@ -6,7 +6,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 // One physical seat drawn on the table. A press only asks the parent to open the buy-in sheet;
 // the server alone assigns seats.
 
-export interface SeatInfo { seat: number; label: string; detail: string; occupied: boolean; reserved: boolean; mine: boolean }
+export interface SeatInfo { seat: number; label: string; detail: string; occupied: boolean; reserved: boolean; mine: boolean; host?: boolean }
 
 export function seatInfo(room: LobbyRoom, seat: number, playerId: string | null): SeatInfo {
   const player = room.players.find(p => p.seat === seat);
@@ -15,8 +15,8 @@ export function seatInfo(room: LobbyRoom, seat: number, playerId: string | null)
     const presence = player.standingUp ? (player.connected ? '이번 판 후 일어남' : '이번 판 후 자리 해제')
       : !player.connected ? (player.seatHeldUntil ? '연결 끊김 · 자리 보존 중' : '재접속 대기 중')
       : room.holdem && room.holdem.street !== 'complete' && !room.holdem.players.some(p => p.id === player.id) ? '다음 판 참여' : '착석';
-    return { seat, label: `${player.nickname}${player.id === playerId ? ' (나)' : ''}`, detail: `${room.hostId === player.id ? '방장 · ' : ''}${presence}`,
-      occupied: true, reserved: false, mine: player.id === playerId };
+    return { seat, label: `${player.nickname}${player.id === playerId ? ' (나)' : ''}`, detail: presence,
+      occupied: true, reserved: false, mine: player.id === playerId, host: room.hostId === player.id };
   }
   if (request) return { seat, label: `${request.nickname} 요청 중`, detail: '승인 대기 · 예약됨', occupied: false, reserved: true, mine: request.playerId === playerId };
   return { seat, label: '빈자리', detail: '', occupied: false, reserved: false, mine: false };
@@ -58,7 +58,7 @@ export function TableSeat({ info, pickable, blink, width, stack, onPress, onPres
   const touch = !empty && info.occupied && !!onPressOccupied;
   return <Animated.View style={{ opacity, width }}>
     <Pressable testID={empty ? 'table-empty-seat' : 'table-seat'} android_disableSound accessibilityRole="button"
-      accessibilityLabel={`${info.seat + 1}번 자리 ${info.label}`} accessibilityHint={enabled ? '눌러서 바이인 금액을 고르고 앉기' : undefined}
+      accessibilityLabel={`${info.seat + 1}번 자리 ${info.label}${info.host ? ', 방장' : ''}${info.detail ? `, ${info.detail}` : ''}`} accessibilityHint={enabled ? '눌러서 바이인 금액을 고르고 앉기' : undefined}
       accessibilityState={{ disabled: !enabled && !touch }} disabled={!enabled && !touch} onPress={() => touch ? onPressOccupied!() : onPress(info.seat)}
       style={panel ? t.custom : [t.seat, empty ? [t.empty, { height: width, borderRadius: width / 2 }] : t.panel, enabled && t.open, info.reserved && t.reserved, info.mine && t.mine]}>
       {panel}

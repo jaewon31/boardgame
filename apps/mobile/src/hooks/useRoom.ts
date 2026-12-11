@@ -55,6 +55,7 @@ export function useRoom(accountId: string | null) {
     cancelSeatRequest: () => current()?.cancelSeatRequest(),
     resolveSeatRequest: (requestId: string, approve: boolean) => current()?.resolveSeatRequest(requestId, approve),
     standUp: () => current()?.standUp(),
+    transferHost: (playerId: string) => current()?.transferHost(playerId),
     requestRebuy: (amount: number) => current()?.requestRebuy(amount),
     cancelRebuyRequest: () => current()?.cancelRebuyRequest(),
     resolveRebuyRequest: (requestId: string, approve: boolean) => current()?.resolveRebuyRequest(requestId, approve),

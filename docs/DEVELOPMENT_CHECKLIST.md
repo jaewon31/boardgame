@@ -248,6 +248,7 @@
 | [x] | FT-FEAT-011 | 5단계: 채팅·이모티콘·래빗 헌팅·카드 공개·복기 개선(북마크 제외) | P2 | VERIFIED(2026-11-29 5단계 완료, `9da134b` 사용자 Windows 최종 검증. 실기기 등은 9단계 FT-TEST-013 이월) | Claude Code | FT-FEAT-010·사용자 5단계 지시 |
 | [ ] | FT-FEAT-012 | 프리플랍 GTO·복기 분석·수익화 | P3 | CANCELLED(2026-12-03 사용자 결정: 폐쇄형 무료 서비스, GTO 학습·수익화는 현재 개발 범위 제외. 재개는 새 지시) | 사용자 | — |
 | [ ] | FT-FEAT-013 | 정식 출시 준비 | P2 | BACKLOG | 미지정 | FT-FEAT-012·별도 지시 |
+| [x] | FT-FEAT-014 | 수동 방장 위임: 현재 방장이 좌측 메뉴에서 접속 중인 다른 착석 플레이어를 골라 최종 확인 후 즉시 위임(수락 절차 없음, 대기실·게임 중, 요청·핸드·칩 무영향, 재시작 후 유지, 자동 승계 유지) | P2 | VERIFIED(2026-12-11 · Codex 통합 독립 검증 CONDITIONAL PASS 사용자 수용(2026-12-11) · 저장 실패 회귀 통과 · 로컬 범위, 실기기·운영 미검증) | Claude Code | FT-UI-035 · FT-BUG-034 |
 | [ ] | FT-UI-009 | 독자 UI 에셋 제작 | P2 | BACKLOG(선행 FT-FEAT-011 완료 · 6단계 착수 가능, 사용자 착수 지시 대기) | 미지정 | FT-FEAT-011, FT-UI-002·별도 지시 |
 | [x] | FT-UI-010 | 6-2 공통 디자인 시스템(+6-2-1 FT-UI-010a 시각 보정) | P1 | VERIFIED(공통 기반 로컬 검증 범위) | Codex·Claude Code | FT-BRAND-001 |
 | [ ] | FT-UI-011 | 6-3 인게임 UI 리뉴얼(+6-3-1 FT-UI-011a 테이블 배경·버튼 마감) | P1 | IMPLEMENTED(Windows Node 24·실기기 미검증, [보고서](table-mate-ingame-ui.md)) | Claude Code | FT-UI-010 |
@@ -280,6 +281,7 @@
 | [x] | FT-UI-032 | 6-5-3 인게임 메뉴·공통 모달·채팅·복기·결과·팟 상세 디자인 개선 | P2 | VERIFIED(2026-12-04 사용자 승인, 로컬) | Codex | FT-UI-031 |
 | [x] | FT-UI-033 | 6-5-4 친구·전적·프로필 디자인 개선 | P2 | VERIFIED(2026-12-06 사용자 최종 승인, 로컬) | Codex | FT-UI-031 |
 | [x] | FT-UI-034 | 6-6 브랜드 로고·앱 아이콘·PWA 아이콘 및 디자인 최종 검증 | P2 | VERIFIED(2026-12-07 최종 승인·로컬 검증) | Codex | FT-UI-028 |
+| [x] | FT-UI-035 | 방장 표시: 착석 방장은 플레이어 패널 우측 상단 작은 왕관(좌석 10px·내 패널 12px), 관전 중 방장은 상단 방 정보 줄 왕관 + 닉네임, 대기실 "방장 · " 문구 제거(사용자 승인), 접근성 "방장" | P2 | VERIFIED(2026-12-11 · Codex 통합 독립 검증 CONDITIONAL PASS 사용자 수용(2026-12-11) · 저장 실패 회귀 통과 · 로컬 범위, 실기기·운영 미검증) | Claude Code | FT-BUG-034 · FT-FEAT-014 |
 | [ ] | FT-OPS-012 | 운영 방향(관리자가 승인한 인증된 지인만 이용)과 현재 구현(익명 계정 자동 생성 + 초대 코드, 관리자 승인 없음)의 차이 정리 | P2 | BACKLOG(**확인 필요**: 승인 주체·방식·기존 익명 계정 처리. 이번에는 인증·운영 정책 미변경) | 사용자 | 사용자 결정 |
 | [x] | FT-UI-025 | 좁은 화면 극단 상황 베팅 알약 겹침(320·10인, 320·9인, 360·7인) 공통 대응 | P2 | VERIFIED(2026-12-06 Windows: 실제 게임 배치 `test-ingame-card-chip` 126장 0문제(320px 9·10인 포함, `short` 단계 검사 오탐 수정). `test-player-panel-preview`의 320·10인 KNOWN 2건은 6-4-1 프리뷰 전용 자체 배치(`betPlace`)에서만 남는 표시이며 실제 게임 배치와 무관. 실기기는 FT-TEST-013) | Claude Code | FT-UI-022 |
 | [ ] | FT-BUG-025 | 친구 전적 비교 목록에서 같은 닉네임 친구 두 명의 접근성 이름이 동일('동일 이름')해 스크린리더로 구분 불가(6-5-4부터, 화면은 아바타로 구분) | P2 | BACKLOG(2026-12-06 6-5-6 검사 갱신 중 발견·보고. 제품 미변경. 7단계 FT-TEST-013 스크린리더 검증과 함께 처리) | 미지정 | FT-UI-033 |
@@ -294,8 +296,10 @@
 | [x] | FT-BUG-029 | 시간 갱신이 App 루트·게임 화면 전체를 불필요하게 다시 그림(7-2-1, R656-03 전체 리렌더링·R71-04): `useGameAudio`의 250ms 시계 상태가 홈·친구·대기실 등 모든 화면에서 App 루트를 초당 4회(연결 없는 상태 복원 포함 약 8회), `GameScreen` 자체 250ms 시계가 게임 화면 전체를 다시 그림 | P2 | VERIFIED(2026-12-08 사용자 최종 승인 · Codex 독립 검증 PASS · Windows·headless Chrome 로컬 검증 범위. 실기기·네이티브·실제 탭 숨김 미검증, 실제 모바일 전력·발열·배터리 개선은 미확정. R656-03·R71-04 렌더링 부분 완료. 근거 [testing.md 7-2-1 최종 요약](testing.md#7-2-1-최종-검증-요약마감-2026-12-08-ft-bug-029-verified)) | Claude Code | 사용자 최종 승인(2026-12-08) |
 | [x] | FT-BUG-030 | 오디오 초기화·자원·유휴 tick 비용(7-2-2, R71-11): 로그인·홈·친구 등 모든 화면에서 App 시작 즉시 효과음 플레이어 16개 생성·WAV 1.2MB 로딩(음소거여도), 16ms 재생 tick이 할 일이 없어도 분당 3,750회(백그라운드 포함) | P2 | VERIFIED(2026-12-09 사용자 최종 승인 · Codex 최종 CONDITIONAL PASS(R722-R2-01 PASS) · 잔존 위험 사용자 승인 · Windows·로컬 Chrome·실제 React 로딩 모형·집중 회귀 검증 범위, 실기기·네이티브 미검증 → [실기기 체크리스트 10절](seat-playtest-checklist.md#10-효과음오디오-7-2-2-후속-실). 근거 [testing.md 최종 요약](testing.md#7-2-2-최종-검증-요약마감-2026-12-09-ft-bug-030-verified)) | Claude Code | FT-BUG-029 |
 | [x] | FT-BUG-031 | 진단 로그 발생량·생성 비용(7-2-3, R71-12): 서버 `ws_*` 요청 단위·heartbeat 진단이 항상 출력(액션당 5.6~7.3줄, 멀티룸 분당 4,486줄), 클라이언트 heartbeat·전송·오디오 trace가 항상 출력(진행 게임 분당 약 470~645 console 호출), 연결 장애 중 재시도마다 6줄, timing 옵트인 시 끊긴 동안 `client_board_restore` 초당 4회 | P2 | VERIFIED(2026-12-09 사용자 최종 승인 · Codex 최종 CONDITIONAL PASS(R2-01·02 PASS) · 잔존 조건 승인: C03 정상 protocol 수용·C04 FT-BUG-032 BACKLOG·실기기/운영 미검증 · 커밋 `perf: reduce repetitive diagnostic logging`. 이력: Codex 1차 FAIL(R723-C) → 보완 → 2차 FAIL(R723-R2) → 재보완. 로컬 측정: 서버 줄 97~99% 감소·클라이언트 게임 중 console 0, CPU 개선 미확인. 근거 [testing.md 7-2-3](testing.md#2026-12-09-7-2-3-ft-bug-031-진단-로그-최적화-claude-code)·[검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09)) | Claude Code | FT-BUG-030 |
-| [ ] | FT-BUG-032 | 로그에 기록되는 외부 예외 문자열의 민감정보 노출 가능성(R723-C04): `room_error.errorMessage`·`errorAt`과 오디오 `create_failed`의 오류 설명이 예외 message·stack을 그대로 출력 — 예외가 인증값·이메일을 담으면 로그에 남음(Codex가 가짜 JWT·이메일로 HEAD에서도 재현, 7-2-3 회귀 아님, 실제 운영 유출 증거 없음) | P2 | BACKLOG(2026-12-09 등록. 7-3 인증·네트워크 안정화에서 검토) | 미지정 | FT-BUG-027 · FT-BUG-030 |
+| [x] | FT-BUG-032 | 로그에 기록되는 외부 예외 문자열의 민감정보 노출 가능성(R723-C04): `room_error.errorMessage`·`errorAt`과 오디오 `create_failed`의 오류 설명이 예외 message·stack을 그대로 출력 — 예외가 인증값·이메일을 담으면 로그에 남음(Codex가 가짜 JWT·이메일로 HEAD에서도 재현, 7-2-3 회귀 아님, 실제 운영 유출 증거 없음) | P2 | VERIFIED(2026-12-11 · Codex 통합 독립 검증 CONDITIONAL PASS 사용자 수용(2026-12-11) · 저장 실패 회귀 통과 · 로컬 범위, 실기기·운영 미검증) | Claude Code | FT-BUG-027 · FT-BUG-030 |
 | [x] | FT-BUG-033 | 7-3-1 인증 장애 처리 및 좌석 보호(R71-02): 401·RPC null·토큰 없음·세션 불일치, 403·400·408·형식 불일치까지 모두 `null` → `remove()`로 합쳐져 3분 좌석 보호·2초 유예를 우회해 즉시 폴드·좌석 해제(로컬 장애 주입으로 재현, [조사](verification/7-3-1/README.md)). 수정: 인증 결과 4분류, 무효·세션 종료는 4004 + 기존 오프라인 보호 경로, 판단 불가는 AUTH_UNAVAILABLE(연결 유지), 클라이언트 4004 시 1회 로그인 갱신 후 currentRoom | **P0** | VERIFIED(2026-12-10 사용자 최종 승인 · Codex 1차 FAIL(P1 2·P2 1) → 보완([R1](verification/7-3-1/R1-FIX.md)) → Codex 2차 FAIL(P1 2) → 보완([R2](verification/7-3-1/R2-FIX.md)) → **Codex 3차 CONDITIONAL PASS**([codex-r3](verification/7-3-1/codex-r3/REPORT.md)) · 잔존 조건: 7-3-2 출시 전 필수 해결 4건 · FT-BUG-032 BACKLOG · 커밋 `fix: preserve seats and recover safely after authentication failure` · 배포 없음. 로컬 자동 검증만: 서버 675/675·모바일 225/225·원 24장면 재검증 27/27·실제 Chrome 2/2. 실제 Supabase·네트워크·실기기 미검증. 근거 [구현 자료](verification/7-3-1/IMPLEMENTATION.md)) | Claude Code | FT-BUG-027 · FT-BUG-031 · FT-FEAT-003 |
+| [x] | FT-BUG-034 | 7-3-3 연결·요청량 제한(R71-05·06): IP당 연결 24(같은 Wi-Fi·끊긴 소켓 잔존 시 재접속 1013 거절) · 소켓당 요청 30/10초(정상 카드 탭 4/초·방장 연속 승인·heartbeat 포함으로 1008 종료) | P1 | VERIFIED(2026-12-11 · Codex 통합 독립 검증 CONDITIONAL PASS 사용자 수용(2026-12-11) · 저장 실패 회귀 통과 · 로컬 범위, 실기기·운영 미검증) | Claude Code | FT-BUG-005 · FT-BUG-031 |
+| [x] | FT-BUG-035 | 대기실 좌석 상세 문구("착석"·"연결 끊김 · 자리 보존 중" 등)가 고정 `top: 44`에 그려져 플레이어 패널 보유 칩 줄·상태 알약과 겹침(기존 결함) → 별도 문구 제거, 패널 상태 줄로 통합 | P3 | VERIFIED(2026-12-11 · Codex 통합 독립 검증 CONDITIONAL PASS 사용자 수용(2026-12-11) · 저장 실패 회귀 통과 · 로컬 범위, 실기기·운영 미검증) | Claude Code | FT-UI-035 |
 | [x] | FT-TEST-017 | 7-2-4 checkpoint·브로드캐스트 병목 조사(측정 전용, R71-08): 저장·전송 호출 경로, FT-BUG-027 제약, 실제 SQLite·WebSocket 멀티룸 측정, 최적화 후보 비교 | P2 | VERIFIED(2026-12-09 조사·측정 완료 + **사용자 A안 승인**: 현재 규모에서 최적화 보류, 제품 무변경. 완료 조건 = 조사·측정 자료와 사용자 결정. Codex 독립 검증·운영 볼륨 측정은 없음. R71-08 구조적 위험은 해결이 아니라 **보류**, 재평가 조건은 FT-TEST-018. 근거 [검증 자료](verification/7-2-4/README.md)) | Claude Code | FT-BUG-027 |
 | [ ] | FT-TEST-018 | 7-4 checkpoint 저장 성능·장시간 부하 재평가(FT-TEST-017 후속): 테스트 Railway 볼륨의 SQLite 저장 시간과 soak 부하를 측정해 7-2-4 A안 유지 여부를 재평가. 재평가 조건: 테스트 Railway 볼륨 SQLite 저장 p95 ≥ 10 ms · 동시 진행 방 ≥ 10 · 유휴 방 누적에 따른 checkpoint 크기·지연 증가 · event loop 지연·액션 응답 시간의 지속적 악화 | P2 | BACKLOG(2026-12-09 등록. 7-4에서 검토. **조건 충족은 추가 조사 시작 조건이며 제품 구조 변경 승인이 아니다.** 원격 측정은 7-4 단계에서 별도 사용자 승인. 도구 `docs/verification/7-2-4/scripts/` 재사용. 2026-12-10 7-2-6 연결: 로컬 서버 CPU 계측 켬 +8~17%·계측 끔 겹침으로 미확정 → 장시간 부하에서 재확인, 코드 변경 범위만으로 CPU 회귀 가능성을 배제하지 않음. 7-2-4·7-2-5 재평가 조건 유지) | 미지정 | FT-TEST-017·019 |
 | [x] | FT-TEST-019 | 7-2-6 누적 성능 개선 효과 및 최종 회귀 검증(측정·검증 전용, 7-2-1~7-2-5 종합) | P2 | VERIFIED(2026-12-10 사용자 **CONDITIONAL PASS 승인** · 7-2-6 완료 · **7-2 전체 완료** · 조사·검증 완료 · 제품 코드 무변경. 완료 조건 = 동일 조건 직접 비교 자료와 사용자 판정. Codex 독립 재검증 없음. 잔존 조건: 서버 CPU 차이 미확정(FT-TEST-018·7-4), CPU×4 응답 p95 보류, 실기기·PWA·운영 Railway·실제 인증·DNS/TLS·soak 미검증(FT-TEST-013·7-5), 계측 오버헤드 미분리. 근거 [검증 자료](verification/7-2-6/README.md). 이전: 2026-12-10 IMPLEMENTED) | Claude Code | FT-BUG-029·030·031, FT-TEST-016·017 |
@@ -852,6 +856,9 @@
 
 | 일시 (KST) | 작업자 | 내용 | 커밋 |
 | --- | --- | --- | --- |
+| 2026-12-11 | Claude Code | 7-3-3~7-3-6 마감: Codex R1 CONDITIONAL PASS 수용, 40개 manifest 일치 확인, FT-FEAT-014 위임 중 checkpoint 저장 실패 회귀 추가(제품 코드 무변경 통과). FT-BUG-034·032·FEAT-014·UI-035·BUG-035 VERIFIED(로컬 범위). 7-3-3 완료, 7-3-4 조사 완료·변경 불필요, 7-3-5 완료(자동 승계 유지 + 수동 위임), 7-3-6 완료 | 이번 커밋 |
+| 2026-12-10 | Claude Code | 7-3 최종 보완: 수동 방장 위임 미구현 확인 → FT-FEAT-014 등록·IMPLEMENTED(서버 `transferHost`·메뉴 대상 선택·확인, 핸드·요청 무영향, 재시작 유지), FT-UI-035 "방장 · " 제거(사용자 승인)·관전 중 방장 상단 표시, FT-BUG-035 IMPLEMENTED(별도 상태 문구 → 패널 상태 줄). 서버 718/718·모바일 235/235·typecheck·web export·release·checkPages·diff --check, Playwright 35/35. VERIFIED 없음 | 미커밋 |
+| 2026-12-10 | Claude Code | 7-3-3~7-3-6 통합 구현(승인 범위): FT-BUG-034 등록·IMPLEMENTED(IP당 60·요청 60/10초·정상 heartbeat 6개/창 제외·폭주 보호), FT-BUG-032 IMPLEMENTED(`redactSecrets`·`stackFrames`, room_error 2곳·오디오 1곳), 7-3-4 조사·변경 없음, 7-3-5 정책 A 유지, FT-UI-035 방장 왕관 등록·IMPLEMENTED(중복 "방장 · " 문구 보고), FT-BUG-035 관찰 등록. 서버 713/713·모바일 231/231·typecheck·web export·release·checkPages·diff --check 통과. VERIFIED 없음 | 미커밋 |
 | 2026-12-10 | Claude Code | 7-3-1 FT-BUG-033 최종 마감: Codex 3차 독립 검증 CONDITIONAL PASS(P1-01·P1-02·P2-01 해결, 2차 원본 2/2·독립 경계 3/3·Codex 집중 104/104·실제 Chrome 2/2·29파일 및 원본 1,406파일 SHA-256 일치·신규 P0/P1 없음) 사용자 수용 → FT-BUG-033 VERIFIED · 7-3-1 완료 · 7-3-2 착수 대기. 검증 자료 `verification/7-3-1/codex-r3/` 보존. 3차 검증 이후 제품·테스트 코드 무변경 확인(전체 로컬 테스트 재실행 없음) | `fix: preserve seats and recover safely after authentication failure` |
 | 2026-12-10 | Claude Code | 7-3-1 FT-BUG-033 Codex 2차 FAIL 보완(R2): P1-01 계정별 인계 기록을 멤버 수명과 분리(대기 중 확인이 있는 동안만 유지, 확인 종료 시 정리), P1-02 인증 복구 회차를 서버 joined·명시적 종료까지 유지(회차당 갱신 1회). 서버 675/675·모바일 225/225·실제 Chrome 2/2·결함 주입 2/2 검출. IMPLEMENTED 유지 · 2차 FAIL 보완 완료 및 Codex 3차 독립 검증 대기 | 미커밋 |
 | 2026-12-10 | Claude Code | 7-3-1 FT-BUG-033 Codex 1차 FAIL 보완(R1): P1-01 서버 인계 순서 검사, P1-02 갱신 중 재시도·나가기 복구 재사용, P2-01 UUID·HTTP 200 검사, 수동 수신 위험 정정. 서버 635·모바일 225·실제 Chrome 4/4. IMPLEMENTED 유지 · 1차 FAIL 보완 완료 및 Codex 2차 독립 검증 대기 | 미커밋 |
@@ -1350,10 +1357,13 @@
 - **VERIFIED(2026-12-09 사용자 최종 승인):** 최종 정책·잔존 조건 승인([결정](decisions.md)·[검증 자료 15절](verification/7-2-3/README.md#15-최종-마감-codex-최종-검증-conditional-pass--사용자-승인-verified-2026-12-09)). 잔존: C03 인위적 입력 FAIL 보존(정상 protocol 기준 수용, 악성·손상 snapshot 미검증), C04 FT-BUG-032 BACKLOG, 실기기(iOS·Android·Safari·PWA)·실제 DNS/TLS 연쇄·운영 Railway 수집량·비용·배터리·발열 미검증, CPU 개선 미확인. 후속 [실기기 체크리스트 11절](seat-playtest-checklist.md#11-연결-장애-진단-로그-7-2-3-후속-실)(7-3·7-5), FT-BUG-032(7-3).
 
 ### FT-BUG-032 · 로그의 외부 예외 문자열 민감정보 노출 가능성 (R723-C04)
+- **P2 · IMPLEMENTED(2026-12-10 7-3-6 Claude Code · 미커밋 · Codex 독립 검증 대기 · 배포 없음).** 아래 BACKLOG 줄은 이력으로 보존.
 - P2 · **BACKLOG(2026-12-09 등록 · 7-3 인증·네트워크 안정화에서 검토 · 제품 미변경)** · 발견: Codex 7-2-3 독립 검증 R723-C04. 7-2-3 변경으로 생긴 회귀가 아니며(HEAD `1eff37c`에서도 같은 probe 2/2 재현), 실제 운영 인증값이 이 경로로 유출됐다는 증거는 없다.
 - 현상: 서버 `room_error`의 `errorMessage`(최대 200자)·`errorAt`(stack 3줄)과 클라이언트 `useGameAudio` `create_failed`의 오류 설명(이름·메시지 160자)이 예외 문자열을 그대로 기록한다. 예외가 JWT·이메일 등을 담으면 로그에 남는다(Codex가 가짜 JWT·이메일로 재현).
 - 검토 범위(7-3): 외부 오류 message·stack 정제, 인증값·이메일 등 민감정보 제거, 허용된 오류 code/name 중심 기록, FT-BUG-027 진단 필드(오류 위치·원인·`roomRef`·`handRef`) 보존, `DEBUG_LOG`·클라이언트 디버그 켜짐에서도 같은 보호.
 - 제약: 정산·quarantine·오디오 오류 처리 구조를 광범위하게 바꾸지 않는다. 7-2-3 신규 로그(장애 요약·원인 판별)에는 이 경로가 없다(가짜 marker 테스트).
+- 구현(2026-12-10, 승인 범위 그대로): 공통 `connectionDiagnostics.ts`에 `redactSecrets()`·`stackFrames()` 추가 → 서버 `room_error` 2곳(`errorMessage` 정제 200자, `errorAt`은 `at` 줄 3개만 정제), 앱 `useGameAudio` `describeError` 정제. 대상: JWT, access/refresh/id token, Bearer, Authorization 헤더 값, Supabase `sb_secret_`/`sb_publishable_` 키, secret/password/api key 값, 이메일. 위치·종류(`where`·`reason`·`roomRef`·`handRef`·`errorName`) 유지, FT-BUG-031 수준 정책 무변경.
+- 검증(로컬, 가짜 값만): `log-redaction.test.ts` 4/4(예외·무결성 두 경로), `audio-init.test.cjs` 마스킹 1개 추가, 재현 LOG-1 노출 4/4 → 0/4. 서버 713/713·모바일 231/231. 실제 Supabase/Railway 예외 형태 미검증(규칙 밖 형식은 걸러지지 않을 수 있음). [검증 자료](verification/7-3-3-to-6/README.md#12-구현-요약)
 - 완료 조건: 정제 규칙·테스트(가짜 marker) → Codex 검증 → 사용자 승인.
 
 ### FT-BUG-033 · 인증 장애 처리 및 좌석 보호 (7-3-1, R71-02)
@@ -1373,6 +1383,37 @@
   - 추가 후속 검토: 종료된 소켓의 진행 중 인증 RPC가 완료까지 남는 구조, 동시 연결 상한(240)과 대기 인증 RPC 개수 상한이 서로 다름, 인증 작업 취소·동시 인증 요청량 관리(7-3-2 인증 RPC 최적화·7-3-3 연결 제한 검토로 연결, 메모리 누수 확인 아님).
   - 서버 카운터는 서버가 관측한 요청·인계 순서일 뿐 실제 Supabase 로그인 최신성의 증거가 아니다. FT-BUG-032는 7-3-6까지 미해결. 실제 Supabase·운영 Railway·실제 네트워크·실기기·설치형 PWA 미검증.
 - 완료 조건: Codex 2차 독립 검증 → 사용자 최종 승인 → 커밋.
+
+### FT-BUG-034 · 연결·요청량 제한 (7-3-3, R71-05·06)
+- **P1 · IMPLEMENTED(2026-12-10 Claude Code · 기준 `d20c4a2` · 미커밋 · Codex 독립 검증 대기 · 배포 없음).**
+- 조사 재현(Before): 카드 공개 4/초 31번째 1008, 방장 승인 몰림, ping 포함 집계, IP 24개에서 재접속 1013 거절. [조사](verification/7-3-3-to-6/README.md)
+- 승인 정책(2026-12-10 사용자): IP당 기본 60(전체 240·환경변수·1013 유지, trusted proxy·Railway 무변경), 요청 60/10초, 정상 heartbeat만 제외하되 무제한 금지, 형식 오류·거절 메시지 보호·1008·개별 제한(채팅·카드 공개·이모티콘) 유지, 클라이언트 디바운스 없음.
+- 구현: `config.ts` 기본값 60, `lobby.ts` `MESSAGE_LIMIT = 60`·`HEARTBEAT_FREE = 6`(10초 창당 형식이 올바른 ping 6개까지만 제외, 이후 ping·형식 오류 ping은 집계 → ping 폭주도 1008). 대기 큐 30 상한 유지.
+- 검증(로컬): `request-limits.test.ts` 8/8(IP 60/61, 재접속 대체, 요청 60/61, ping 제외·폭주·형식 오류, 카드 탭 10/초 55회, 방장 연속 승인), 기존 `lobby.test.ts`·`diagnostic-log-level.test.ts` 반복 횟수만 새 상한에 맞춤(단언 유지), 재현 RL-1·CONN-1 해소(RL-2는 한 번에 32개 전송 → 유지된 대기 큐 상한으로 1008). 서버 713/713.
+- 미검증: 실제 Railway 프록시 IP 집계·`MAX_CONNECTIONS_PER_IP`·`RECONNECT_MS` 실제 값(배포 전 읽기 전용 확인), 실제 같은 Wi-Fi 다중 기기·망 전환.
+- 7-3-4(재접속·heartbeat): 조사 결과 제품 변경 없음(1초 재시도·heartbeat 주기·3분 좌석 보호·2초 유예 유지). 7-3-5(방장): 정책 A 현재 유지(보관 만료·판 종료 후 승계, 자발적 퇴장 즉시 승계, 대기 요청 보존, 복귀 정책 유지). 둘 다 별도 ID 없이 이 항목과 [검증 자료](verification/7-3-3-to-6/README.md)에 기록.
+- 완료 조건: Codex 독립 검증 → 사용자 승인 → 커밋.
+
+### FT-FEAT-014 · 수동 방장 위임 (7-3 최종 보완)
+- **P2 · IMPLEMENTED(2026-12-10 Claude Code · 기준 `d20c4a2` · 미커밋 · Codex 통합 독립 검증 대기 · 배포 없음).** 1차 구현 보고·코드·체크리스트 어디에도 없어 신규 등록 후 구현.
+- 확정 정책(2026-12-10 사용자): 현재 방장만, 접속 중인 다른 착석 플레이어에게만, 수락 절차 없이 서버 승인 즉시, 대기실·게임 중 모두, 좌측 메뉴 방장 전용 버튼 → 대상 선택 → 최종 확인, 대기 착석·리바이 요청 유지, 기존 방장 권한 즉시 제거, 자동 승계 유지, 재시작·재접속 후 유지, 왕관 자동 이동. 핸드·턴 타이머·베팅·좌석·칩·정산·카드·기록 무영향.
+- 구현: 공통 `transferHost` 메시지·`LobbyRoom.hostTransfer`, 서버 `lobby.ts` 처리기(방장·대상 검사 → `hostId` 변경 → `persist()` 실패 시 되돌림 → `broadcast`, `syncGame` 미호출, 진단 `host_transferred` ref만), 앱 `RoomClient`·`useRoom`·`App`·화면 props·`SideMenu` 방장 구역(`hostCandidates`, 기존 `Alert` 확인), `functionIcons` `crown`.
+- 검증(로컬): `host-transfer.test.ts` 5/5(대기실, 핸드 중·올인 상태 동일성, 거절 7종·형식 오류, 중복 요청, 재접속·서버 재시작·자동 승계), `table-seating` 메뉴 2개, Playwright 위임 흐름 4개·자동 승계 1개. 서버 718/718·모바일 235/235. [검증 자료 20절](verification/7-3-3-to-6/README.md#20-수동-방장-위임-ft-feat-014-신규-등록)
+- 미검증: 실기기 네이티브 확인 창, 실제 여러 기기 동시 조작, 실제 Railway 재시작.
+- 완료 조건: Codex 통합 독립 검증 → 사용자 승인 → 커밋.
+
+### FT-UI-035 · 방장 왕관 표시 (7-3)
+- **P2 · IMPLEMENTED(2026-12-10 Claude Code · 미커밋 · Codex 독립 검증 대기 · 배포 없음).**
+- 구현: `PlayerPanel` `host` prop, 기존 패널 아이콘 체계에 crown path(신규 의존성 없음), 좌석 10px·내 패널 12px, `gold.light` 샴페인 골드, 패널 상자 안 우상단, 이름 오른쪽 여백만 추가(패널 크기 불변), 터치 없음·애니메이션 없음. `PokerTable` 4곳·`TableSeatMap` 1곳에서 `room.hostId` 비교, 접근성 이름에 "방장".
+- 검증(로컬): `host-crown.test.cjs` 3/3(화면 폭 5종·좌우 카드·내 패널 겹침 없음), `table-seating`·`game-ui` 왕관 이동·자기 자신·관전 방장, Playwright 9장면 겹침 0·오류 0(대표 6장). 모바일 231/231.
+- 중복 보고(제거 안 함): 대기실 좌석 아래 "방장 · " 문구와 왕관이 함께 보임 → 권장: "방장 · "만 제거(승인 필요). 관전 중 방장은 패널이 없어 왕관 없음 → 표시 후보 보고(미구현).
+- 미검증: 실기기·네이티브·스크린리더 실제 낭독, 방장 실제 끊김·복귀 화면.
+- **최종 보완(2026-12-10, 사용자 승인):** 대기실 `seatInfo().detail`의 "방장 · " 제거(왕관으로 통일, 좌석 접근성 이름 ", 방장" 유지). 관전 중 방장: `HostMark`(기존 `MetalGlyph` crown 12px + 닉네임 말줄임, `seat === null`일 때만, 대기실 방 정보 줄·게임 헤더 제목 줄, 정적, 접근성 "방장 {닉네임}"). 착석 시 상단 표시 제거, 위임·자동 승계 즉시 반영. Playwright 35/35(320·390·6인·10인·긴 닉네임). [검증 자료 21~22절](verification/7-3-3-to-6/README.md#21-ui-보완-3건)
+- 완료 조건: Codex 독립 검증 → 사용자 승인(중복 문구 정리 여부 포함) → 커밋.
+
+### FT-BUG-035 · 대기실 좌석 상세 문구 겹침
+- P3 · BACKLOG(2026-12-10 등록 · 미구현). `TableSeatMap`이 상세 문구를 고정 `top: 44`에 그려 44px보다 높은 패널의 보유 칩 줄·상태 알약과 겹친다. 7-3 왕관 화면 검증(fixture, 390·320)에서 관찰, 왕관 없는 좌석도 같아 이번 변경과 무관. 실제 앱 대기실에서 재확인 후 우선순위 결정. [검증 자료 16절](verification/7-3-3-to-6/README.md#16-중복관찰-보고-삭제수정하지-않음)
+- **P3 · IMPLEMENTED(2026-12-10 Claude Code · 미커밋 · Codex 통합 독립 검증 대기).** 위 BACKLOG 줄은 이력으로 보존. 별도 고정 문구와 패널 상태 줄이 같은 의미를 두 번 표시하던 것을 통합: 고정 문구 제거, 패널 상태 줄에 `note`("착석", 더 중요한 상태가 없을 때만), 좌석 접근성 이름에 전체 문구. 패널 크기 불변, 의미·다른 안내 문구 무변경. 320·10인 대기실 패널 위 글자 0(Playwright). [검증 자료 21절](verification/7-3-3-to-6/README.md#21-ui-보완-3건)
 
 ### FT-TEST-019 · 누적 성능 개선 효과 및 최종 회귀 검증 (7-2-6)
 
@@ -1427,6 +1468,9 @@
 - **7-2-6 FT-TEST-019 완료(2026-12-10 사용자 CONDITIONAL PASS 승인, VERIFIED · 제품 무변경):** 누적 성능 개선 효과 유지·신규 회귀 없음. 잔존 조건은 FT-TEST-019 절. [검증 자료](verification/7-2-6/README.md).
 - **7-2 전체 완료(2026-12-10 사용자 승인).** 7-2-1~7-2-6 마감. 후속 인계(중복 없이 기존 항목에 연결): 7-3 인증·네트워크 안정화(R71-06 rate limit 검토 자료, FT-BUG-032, heartbeat·연결 장애 진단, DEBUG 활성화 방법) · 7-4 FT-TEST-018(테스트 Railway 저장 성능, 장시간 부하·복구, 서버 CPU 차이 재확인, 유휴 방 누적, checkpoint·정산 재평가 기준) · 7-5 FT-TEST-013·010·FT-ANIM-016·FT-TEST-014(실제 모바일·설치형 PWA, 오디오 후속, `reviewIndex` 호환성, 실제 background throttling, 실기기 장애 진단) · 8단계 FT-ANIM-018·019(사운드·애니메이션 품질, 중복 오디오 다운로드·에셋 최적화 후보). **7-3은 사용자 별도 승인 전 미착수.**
 - **7-3-1 FT-BUG-033 완료(2026-12-10 사용자 최종 승인, VERIFIED · Codex 최종 CONDITIONAL PASS · 잔존 조건 승인):** 인증 장애 처리 및 좌석 보호. Codex 1차 FAIL([R1](verification/7-3-1/R1-FIX.md)) · 2차 FAIL([R2](verification/7-3-1/R2-FIX.md)) · 3차 CONDITIONAL PASS([codex-r3](verification/7-3-1/codex-r3/REPORT.md)). 잔존 조건은 FT-BUG-033 절. 7-3-2 착수 대기(사용자 별도 승인). [구현 자료](verification/7-3-1/IMPLEMENTATION.md).
+- **7-3-3~7-3-6 구현(2026-12-10, IMPLEMENTED · Codex 독립 검증 대기 · 미커밋):** FT-BUG-034(연결·요청량 제한), FT-BUG-032(로그 정제), FT-UI-035(방장 왕관), 7-3-4 변경 없음, 7-3-5 정책 A 유지. 관찰 등록 FT-BUG-035. [검증 자료](verification/7-3-3-to-6/README.md)
+- **7-3-3~7-3-6 마감(2026-12-11, VERIFIED · 로컬 범위):** 7-3-3 완료 · 7-3-4 조사 완료·변경 불필요 · 7-3-5 완료(자동 승계 유지 + 수동 위임 FT-FEAT-014) · 7-3-6 완료. 근거 [Codex R1](verification/7-3-3-to-6/codex-r1/REPORT.md) · [검증 자료 26절~](verification/7-3-3-to-6/README.md#26-마감-2026-12-11). 운영·실기기 항목은 후속 통합 안정성·실기기 검증으로 유지.
+- **7-3 최종 보완(2026-12-10, IMPLEMENTED · Codex 통합 독립 검증 대기 · 미커밋):** FT-FEAT-014 수동 방장 위임, FT-UI-035 갱신(중복 문구 제거·관전 방장 상단 표시), FT-BUG-035 수정. [검증 자료 19절~](verification/7-3-3-to-6/README.md#19-최종-보완-범위와-승인-2026-12-10-사용자)
 - **7단계 FT-TEST-013:** 안정화·실기기(FT-BUG-025 동일 닉네임 접근성 이름·FT-BUG-026 비교 슬롯 선택 상태 포함, iOS Safari·설치형 PWA·Android·저사양·터치 영역·스크린리더·OS 동작 줄이기·카드 공개 효과음 청취·기존 PWA 업데이트·카드 뒷면 렌더링·메모리·오프라인).
 - **8단계:** FT-ANIM-017 공통 버튼 터치음, FT-ANIM-018 전체 효과음 재생 정책(연속·동시·중첩·중단·재시작·우선순위, 카드 뒤집기 효과음 페이드아웃 검토, 웹/PWA·모바일 오디오 호환), FT-ANIM-019 배경 음악·UI 효과음의 ON/OFF 재생 연결 및 내부 gain·미리 듣기 검증. 현재 카드 공개 효과음의 이벤트 단위 재생은 유지.
 - **별도:** FT-UI-024 플레이어별 마지막 액션 표시(READY, 서버·프로토콜 변경은 별도 착수), FT-BUG-024 모바일 가로 최적화(DEFERRED, 출시 이후), FT-OPS-012 운영 방향과 인증 구현 차이(확인 필요), FT-OPS-002 007 SQL(BLOCKED, 미적용).

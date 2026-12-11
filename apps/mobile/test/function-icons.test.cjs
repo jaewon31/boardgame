@@ -12,7 +12,7 @@ const icons = load('apps/mobile/src/design/functionIcons.ts');
 test('every requested function has a symbol and a Korean name', () => {
   for (const name of ['settings', 'friends', 'chat', 'review', 'invite', 'rebuy', 'rank', 'leave', 'standUp', 'soundOn', 'soundOff', 'emoji', 'seat', 'spectate', 'approve', 'chevronLeft', 'chevronRight', 'menu', 'close'])
     assert.ok(icons.GLYPHS[name], name);
-  assert.equal(icons.FUNCTION_ICONS.length, 24); // 6-5-6: + rabbit (R656-11)
+  assert.equal(icons.FUNCTION_ICONS.length, 25); // 6-5-6: + rabbit (R656-11); 7-3: + crown (host)
   for (const name of icons.FUNCTION_ICONS) {
     const g = icons.GLYPHS[name];
     assert.ok(g.fill || g.stroke, `${name} draws something`);

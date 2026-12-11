@@ -37,13 +37,14 @@ export function TableSeatMap({ room, playerId, connected, onPick }: Props) {
       const occupant = room.players.find(p => p.seat === seat);
       const panel = occupant
         ? <PlayerPanel decorative name={occupant.nickname} stack={(occupant.stack ?? 0).toLocaleString()}
-            metrics={metrics} animal={animalFor(occupant.id)} state={{ connected: occupant.connected, held: !!occupant.seatHeldUntil, standingUp: occupant.standingUp }} />
+            metrics={metrics} animal={animalFor(occupant.id)} host={room.hostId === occupant.id}
+            state={{ connected: occupant.connected, held: !!occupant.seatHeldUntil, standingUp: occupant.standingUp, note: info.detail }} />
         : <EmptySeatPanel decorative metrics={metrics} kind={info.reserved ? 'pending' : pickable ? 'open' : 'idle'} />;
       return <View key={seat} style={{ position: 'absolute', left, top: height * (0.06 + 0.88 * y) - 22 }}>
         <TableSeat variant="table" info={info} pickable={pickable} width={targetWidth} onPress={onPick} panel={panel} />
-        {info.detail !== '' && (!info.reserved || info.mine) && <View pointerEvents="none" style={{ position: 'absolute', top: 44, width: targetWidth }}>
-          <Text numberOfLines={1} accessibilityLabel={info.detail} style={{ color: '#E7D4A8', fontSize: 9, textAlign: 'center' }}>{info.detail}</Text>
-        </View>}
+        {/* 7-3 (FT-BUG-035): no separate state line under the seat (it was drawn at a fixed 44 px over taller panels). The
+            panel's status row shows the state (착석 / 자리 보존 / 연결 끊김), an own pending seat shows "승인 대기" on its ring,
+            and the seat button's accessible name carries the full text. */}
       </View>;
     })}
   </View>;

@@ -11,6 +11,7 @@ import { ProfitBoard } from './ProfitBoard';
 import { RebuyForm, RebuyPanel, rebuySupported, roomRebuyLimit } from './RebuyPanel';
 import { MetalGlyph, MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
 import type { FunctionIconName } from '../design/functionIcons';
+import { Alert } from '../services/platformUI';
 
 // Left slide menu, independent of the right-hand hand history panel. It opens only when the
 // player asks; new requests show a badge on the button instead of a popup over the game.
@@ -23,6 +24,8 @@ const MENU_PILL = 36;
 export interface MenuActions {
   onLeave: () => void;
   onStandUp?: () => void;
+  /** 7-3: hand the host role over (host only; the server checks again). */
+  onTransferHost?: (playerId: string) => void;
   onResolveSeat: (requestId: string, approve: boolean) => void;
   onRequestRebuy?: (amount: number) => void;
   onCancelRebuy?: () => void;
@@ -36,11 +39,17 @@ export function SideMenuButton({ room, playerId, onOpen }: { room: LobbyRoom; pl
 }
 
 interface DrawerProps extends MenuActions { room: LobbyRoom; playerId: string | null; connected: boolean; open: boolean; onClose: () => void }
-export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLeave, onStandUp, onResolveSeat, onRequestRebuy, onCancelRebuy, onResolveRebuy }: DrawerProps) {
+/** 7-3: players the host may hand the role to: everyone else who is connected, seated and not standing up (server rule). */
+export function hostCandidates(room: LobbyRoom, playerId: string | null) {
+  return room.players.filter(p => p.id !== playerId && p.connected && p.seat !== null && p.seat !== undefined && !p.standingUp);
+}
+
+export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLeave, onStandUp, onTransferHost, onResolveSeat, onRequestRebuy, onCancelRebuy, onResolveRebuy }: DrawerProps) {
   const insets = useSafeAreaInsets();
   const [rebuyOpen, setRebuyOpen] = useState(false);
   const [amount, setAmount] = useState('');
   const [shareError, setShareError] = useState<string | null>(null);
+  const [transferOpen, setTransferOpen] = useState(false);
   if (!open) return null;
   const host = room.hostId === playerId;
   const me = room.players.find(p => p.id === playerId);
@@ -49,7 +58,14 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
   const showRebuy = !!me && !!onRequestRebuy && rebuySupported(room);
   const showStand = !!onStandUp && canStandUp(room, playerId) && !me?.standingUp;
   const approvals = pendingApprovals(room, playerId);
-  function close() { setRebuyOpen(false); onClose(); }
+  function close() { setRebuyOpen(false); setTransferOpen(false); onClose(); }
+  // 7-3 manual host transfer: host only, on servers that take it; pick a player, then confirm (no acceptance step).
+  const showTransfer = host && !!onTransferHost && !!room.hostTransfer;
+  const candidates = showTransfer ? hostCandidates(room, playerId) : [];
+  const confirmTransfer = (target: { id: string; nickname: string }) => Alert.alert('방장을 넘길까요?', `${target.nickname}님이 바로 방장이 되고, 승인과 방 설정은 새 방장이 맡아요.`, [
+    { text: '취소', style: 'cancel' },
+    { text: '넘기기', onPress: () => { setTransferOpen(false); onTransferHost!(target.id); } },
+  ]);
   const button = (icon: FunctionIconName, title: string, onPress: () => void, extra: { disabled?: boolean; danger?: boolean } = {}) =>
     <MetalLabelButton matte={extra.danger ? "danger" : "normal"} icon={icon} title={title} onPress={onPress} disabled={extra.disabled} danger={extra.danger} height={MENU_PILL} style={styles.menuButton} />;
   // The invite heading has no symbol: the share button right below already carries it (6-4-5 duplicate cleanup);
@@ -84,6 +100,16 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
             : button('rebuy', host ? '칩 추가' : '칩 추가 요청', () => { setAmount(''); setRebuyOpen(true); }, { disabled: !connected }))}
           {showStand && button('standUp', '자리에서 일어나기', onStandUp!, { disabled: !connected })}
         </View>
+        {showTransfer && <View testID="menu-section" style={styles.section}>
+          {heading('crown', '방장')}
+          {transferOpen
+            ? <View testID="host-transfer-list" style={styles.section}>
+                {candidates.map(p => <MetalLabelButton key={p.id} matte="normal" icon="crown" title={p.nickname} accessibilityLabel={`${p.nickname}에게 방장 넘기기`}
+                  onPress={() => confirmTransfer(p)} disabled={!connected} height={MENU_PILL} style={styles.menuButton} />)}
+                {button('close', '취소', () => setTransferOpen(false))}
+              </View>
+            : button('crown', '방장 넘기기', () => setTransferOpen(true), { disabled: !connected || candidates.length === 0 })}
+        </View>}
         <View testID="menu-section" style={styles.section}>
           {heading(null, '초대')}
           {button('invite', '초대 링크 공유', () => void share(), { disabled: !connected })}

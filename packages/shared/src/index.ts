@@ -119,6 +119,8 @@ export interface LobbyRoom {
   chatSession?: string;
   /** FT-UI-026: the server takes `setShownCards` (show / hide / show again a voluntarily shown card until the next hand). Absent = older server. */
   cardVisibility?: true;
+  /** 7-3: the server takes `transferHost` (manual host transfer). Absent = older server. */
+  hostTransfer?: true;
   /**
    * FT-FEAT-011 review index (clients that asked for it): which saved hands exist, newest first, with the
    * revision that changes when a card is shown. Details are fetched with `handReview`. Clients that did
@@ -170,6 +172,9 @@ export type ClientMessage = EntryRequest
   // Leave the seat but stay in the room as a spectator. Takes effect after the current hand;
   // the chip balance stays with the member. Re-seating needs the host's approval again.
   | { type: 'standUp' }
+  // 7-3 manual host transfer (servers with `hostTransfer`): the host hands the role to another connected, seated
+  // player at once (no acceptance step). Pending seat and chip requests stay; the game is not touched.
+  | { type: 'transferHost'; playerId: string }
   // Rebuy (policy C): separate from seat requests. The amount is a request; the server grants it
   // only on the host's approval, once, and applies it after the requester's current hand.
   // clientRequestId (optional UUID) makes a resend idempotent: the same id never grants twice.
@@ -189,7 +194,7 @@ export type ClientMessage = EntryRequest
   /** One saved hand review for this viewer; `knownRevision` = the revision already cached. */
   | { type: 'handReview'; handId: string; knownRevision?: number };
 
-export { safeCloseReason, logRecord, validConnectionId, transportFailure, DIAGNOSTIC_SLOW_MS } from './connectionDiagnostics.ts';
+export { safeCloseReason, logRecord, validConnectionId, transportFailure, DIAGNOSTIC_SLOW_MS, redactSecrets, stackFrames } from './connectionDiagnostics.ts';
 export type { LogLevel } from './connectionDiagnostics.ts';
 
 export type ErrorCode = 'INVALID_REQUEST' | 'ROOM_NOT_FOUND' | 'ROOM_FULL'

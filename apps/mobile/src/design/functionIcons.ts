@@ -60,6 +60,8 @@ export const GLYPHS = {
   copy: { fill: 'M8.4 2.8H19Q21.2 2.8 21.2 5V15.8H18.7V5.3H8.4Z M4.8 7.2H14.6Q16.6 7.2 16.6 9.2V19.2Q16.6 21.2 14.6 21.2H4.8Q2.8 21.2 2.8 19.2V9.2Q2.8 7.2 4.8 7.2Z' },
   // 6-5-6 (R656-11): rabbit hunting (was the 🐇 emoji). One sitting-rabbit outline (no overlaps: even-odd), an eye hole and a tail.
   rabbit: { fill: 'M3.6 11.6C3.6 9.4 5 7.8 6.8 7.4C6 4.6 6 2.2 7.2 2C8.4 1.8 9 4.4 9 7.2C9.6 4.2 10.8 2.4 11.8 2.8C12.8 3.2 12 6 10.4 8.4C11.4 9.2 12 10 12.4 10.8C17.4 10.2 21 12.8 21 16.6C21 19.4 19.2 21.2 16.4 21.2H8.6C7.6 21.2 7.2 20.4 7.8 19.8L9.6 18.4C8.8 17.2 8.6 15.8 8.8 14.6C6 15 3.6 13.8 3.6 11.6Z' + circle(6.6, 10.2, 0.85) + circle(22.2, 14, 1.3) },
+  // 7-3: host (same shape as the player-panel crown): header mark of a host without a seat, and host transfer in the menu.
+  crown: { fill: 'M2.5 7.2L7.6 11.6L12 4L16.4 11.6L21.5 7.2L19.4 17.6H4.6ZM4.6 19.2H19.4V21H4.6Z' },
 } satisfies Record<string, Glyph>;
 export type FunctionIconName = keyof typeof GLYPHS;
 export const FUNCTION_ICONS = Object.keys(GLYPHS) as FunctionIconName[];
@@ -69,7 +71,7 @@ export const ICON_LABELS: Record<FunctionIconName, string> = {
   settings: '설정', friends: '친구', chat: '채팅', review: '복기', invite: '초대', rebuy: '리바이', rank: '칩 순위',
   leave: '방 나가기', soundOn: '사운드 켜짐', soundOff: '사운드 꺼짐', emoji: '이모티콘', seat: '착석', spectate: '관전',
   standUp: '자리 일어나기', approve: '방장 승인', menu: '메뉴', close: '닫기', chevronLeft: '패널 열기', chevronRight: '패널 닫기',
-  unitSwap: '칩·BB 전환', retry: '다시 불러오기', send: '보내기', copy: '코드 복사', rabbit: '래빗 헌팅',
+  unitSwap: '칩·BB 전환', retry: '다시 불러오기', send: '보내기', copy: '코드 복사', rabbit: '래빗 헌팅', crown: '방장',
 };
 
 // ── Looks ─────────────────────────────────────────────────────────────────────────────────────────

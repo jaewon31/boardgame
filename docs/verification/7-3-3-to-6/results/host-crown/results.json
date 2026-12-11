@@ -1,0 +1,196 @@
+{
+ "results": [
+  {
+   "name": "lobby-host-other-390",
+   "route": "/lobby?host=p1",
+   "viewport": [
+    390,
+    844
+   ],
+   "note": "waiting room, host is another seated player (long name)",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "아주긴닉네임플레이어",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "hostLabels": [
+    "3번 자리 아주긴닉네임플레이어, 방장",
+    "방장 · 착석"
+   ]
+  },
+  {
+   "name": "lobby-self-host-320",
+   "route": "/lobby?host=me",
+   "viewport": [
+    320,
+    568
+   ],
+   "note": "waiting room 320 px, I am the host",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "나",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "hostLabels": [
+    "1번 자리 나 (나), 방장",
+    "방장 · 착석"
+   ]
+  },
+  {
+   "name": "lobby-host-spectating-390",
+   "route": "/lobby?host=w1",
+   "viewport": [
+    390,
+    844
+   ],
+   "note": "waiting room, host is not seated (no panel, existing text only)",
+   "crowns": [],
+   "hostLabels": []
+  },
+  {
+   "name": "game-6p-host-other-390",
+   "route": "/game?seats=6&host=p1",
+   "viewport": [
+    390,
+    844
+   ],
+   "note": "6 players, host is another player (long name)",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "아주긴닉네임플레이어",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "hostLabels": [
+    "아주긴닉네임플레이어 자리, 방장"
+   ]
+  },
+  {
+   "name": "game-6p-self-host-430",
+   "route": "/game?seats=6&host=me",
+   "viewport": [
+    430,
+    932
+   ],
+   "note": "6 players, I am the host (hero panel)",
+   "crowns": [
+    {
+     "panel": "panel-hero",
+     "name": "나",
+     "size": [
+      12,
+      12
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "hostLabels": []
+  },
+  {
+   "name": "game-10p-host-other-320",
+   "route": "/game?seats=10&host=p3",
+   "viewport": [
+    320,
+    568
+   ],
+   "note": "10 players at 320 px, host is another player",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "민수",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "hostLabels": [
+    "민수 자리, 방장"
+   ]
+  },
+  {
+   "name": "game-10p-host-right-390",
+   "route": "/game?seats=10&host=p7",
+   "viewport": [
+    390,
+    844
+   ],
+   "note": "10 players, host on a right-hand seat (cards on the panel end)",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "도운",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "hostLabels": [
+    "도운 자리, 방장"
+   ]
+  },
+  {
+   "name": "game-spectator-sees-host-390",
+   "route": "/game?seats=6&host=p2&viewer=w1&approvals=1",
+   "viewport": [
+    390,
+    844
+   ],
+   "note": "a spectator sees the seated host",
+   "crowns": [
+    {
+     "panel": "player-panel",
+     "name": "VeryLongNickname_01",
+     "size": [
+      10,
+      10
+     ],
+     "overlaps": [],
+     "inView": true
+    }
+   ],
+   "hostLabels": [
+    "VeryLongNickname_01 자리, 방장"
+   ]
+  },
+  {
+   "name": "game-host-spectating-390",
+   "route": "/game?seats=6&host=w1&approvals=1",
+   "viewport": [
+    390,
+    844
+   ],
+   "note": "host is a spectator: no seat panel, no crown on the table",
+   "crowns": [],
+   "hostLabels": []
+  }
+ ],
+ "problems": [],
+ "errors": []
+}

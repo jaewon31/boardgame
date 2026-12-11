@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionButton } from '../components/ActionButton';
 import { seatsOf } from '../services/participation';
 import { TableSeatMap } from '../components/TableSeatMap';
+import { HostMark } from '../components/HostMark';
 import { ParticipationBanner } from '../components/ParticipationBanner';
 import { BuyInSheet } from '../components/BuyInSheet';
 import { SideMenuButton, SideMenuDrawer } from '../components/SideMenu';
@@ -37,13 +38,15 @@ interface Props {
   onCancelSeat: () => void;
   onResolveSeat: (requestId: string, approve: boolean) => void;
   onStandUp?: () => void;
+  /** 7-3: host transfer from the left menu (host only, servers with `hostTransfer`). */
+  onTransferHost?: (playerId: string) => void;
   onRequestRebuy?: (amount: number) => void;
   onCancelRebuy?: () => void;
   onResolveRebuy?: (requestId: string, approve: boolean) => void;
   /** FT-FEAT-011: the same table chat is available in the lobby. */
   social?: Pick<SocialProps, 'chat' | 'sendChat' | 'loadOlderChat' | 'reviewDetails' | 'requestReview' | 'releaseReview' | 'reviewFailed'>;
 }
-export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry, onLeave, onStart, onSettings, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, social }: Props) {
+export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry, onLeave, onStart, onSettings, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onTransferHost, onRequestRebuy, onCancelRebuy, onResolveRebuy, social }: Props) {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [editing, setEditing] = useState<{settings: RoomSettings; revision: number | undefined} | null>(null);
   const settings = room.settings ?? DEFAULT_SETTINGS;
@@ -62,7 +65,7 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
     <ScrollView testID="web-lobby" style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
       {/* 6-5-1 (FT-UI-031): the lobby uses the same icon buttons as the game (menu, records, chat). */}
       <View style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} /><Text style={styles.brand}>{BRAND_NAME}</Text><RoomRecords iconOnly={width < NARROW_HEADER} room={room} onReview={() => setReviewOpen(true)} />{social && <TableChat chat={social.chat} playerId={playerId} connected={connected} onSend={social.sendChat} onLoadOlder={social.loadOlderChat} />}<Text style={styles.status}>{connected ? '● 연결됨' : '○ 연결 확인 중'}</Text></View>
-      <Text style={styles.eyebrow}>{room.game === 'holdem' ? '텍사스 홀덤' : '섯다'} · 비공개 대기실</Text>
+      <View style={styles.eyebrowRow}><Text style={[styles.eyebrow, styles.eyebrowFixed]}>{room.game === 'holdem' ? '텍사스 홀덤' : '섯다'} · 비공개 대기실</Text><HostMark room={room} /></View>
 
       <View style={styles.invite}>
         <View style={styles.header}>
@@ -93,7 +96,7 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
       details={social?.reviewDetails} onRequest={social?.requestReview} onRelease={social?.releaseReview} failed={social?.reviewFailed} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
     <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
-      onLeave={onLeave} onStandUp={onStandUp} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />
+      onLeave={onLeave} onStandUp={onStandUp} onTransferHost={onTransferHost} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />
   </View>);
 }
 const styles = StyleSheet.create({
@@ -105,6 +108,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
   brand: { ...font('bold'), color: '#F2E8CE', fontSize: 14, letterSpacing: 2 },
   status: { ...font('regular'), color: outsideGame.textMuted, fontSize: 11 },
+  // 7-3: room info line + the spectating host's mark (shrinks first).
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', minWidth: 0 }, eyebrowFixed: { flexShrink: 0 },
   eyebrow: { ...font('regular'), color: '#D5BD7F', fontSize: 12, marginTop: 2, marginBottom: 2 },
   invite: { backgroundColor: outsideGame.panel, padding: 10, borderRadius: 20, marginVertical: 4 },
   label: { ...font('regular'), color: outsideGame.textMuted, fontSize: 12, textAlign: 'center' },

@@ -162,7 +162,9 @@ test('[SeatPanel: pending stand-up] after-hand notice and kept balance, without 
   assert.match(render(room, 'g').all, /이번 판이 끝나면 자리에서 일어나요\. 보유 1,010칩은 그대로 보관돼요/);
   assert.equal(menu(room, 'g').button('자리에서 일어나기'), undefined);
   assert.match(render(room, 'h').seat(2).props.accessibilityLabel, /친구/);
-  assert.match(render(room, 'h').all, /이번 판 후 일어남/);
+  // 7-3 (FT-BUG-035): no separate line under the seat; the full state is in the seat's accessible name, the panel says it in its status row.
+  assert.match(render(room, 'h').seat(2).props.accessibilityLabel, /이번 판 후 일어남/);
+  assert.equal(render(room, 'h').map.nodes.find(n => n.type === 'PlayerPanel' && n.props.name === '친구').props.state.standingUp, true);
 });
 
 test('[SeatPanel: spectator and held seat] a spectator sees its kept balance; a disconnected seat shows it is held', () => {
@@ -170,7 +172,9 @@ test('[SeatPanel: spectator and held seat] a spectator sees its kept balance; a 
   assert.equal(menu(held(), 'x').button('자리에서 일어나기'), undefined);
   const away = held();
   Object.assign(away.players[1], { connected: false, seatHeldUntil: Date.now() + 180000 });
-  assert.match(render(away, 'h').all, /연결 끊김 · 자리 보존 중/);
+  // 7-3 (FT-BUG-035): the held state is in the seat's accessible name and on the panel (avatar mark + "자리 보존" status), not a separate line.
+  assert.match(render(away, 'h').seat(2).props.accessibilityLabel, /연결 끊김 · 자리 보존 중/);
+  assert.deepEqual(['held', 'connected'].map(k => render(away, 'h').map.nodes.find(n => n.type === 'PlayerPanel' && n.props.name === '친구').props.state[k]), [true, false]);
 });
 
 test('[SeatPanel: older servers] no stand-up support means no stand-up control', () => {
@@ -325,4 +329,83 @@ test('[6-4-2 / 6-5-1 metal menu] every menu action is a named pill button; offli
   view.button('자리에서 일어나기').props.onPress();
   assert.deepEqual(view.calls, [['stand']]);
   assert.ok(view.nodes.some(n => n.type === 'Pressable' && n.props.accessibilityLabel === '메뉴 닫기'), 'close keeps its name');
+});
+
+test('[7-3 host crown] waiting room: only the host panel gets the crown, it follows room.hostId, the seat label says 방장', () => {
+  const room = base({ players: [{ id: 'h', nickname: 'A', connected: true, seat: 0 }, { id: 'g', nickname: 'B', connected: true, seat: 2 }] });
+  const crowns = view => view.map.nodes.filter(n => n.type === 'PlayerPanel').map(p => [p.props.name, !!p.props.host]).sort();
+  let view = render(room, 'g');
+  assert.deepEqual(crowns(view), [['A', true], ['B', false]]);
+  assert.equal(view.seat(1).props.accessibilityLabel, '1번 자리 A, 방장, 착석');
+  assert.equal(view.seat(3).props.accessibilityLabel, '3번 자리 B (나), 착석');
+  // Host moved (leave, or membership expiry): the crown moves with the server's hostId, also onto the viewer itself.
+  view = render({ ...room, hostId: 'g' }, 'g');
+  assert.deepEqual(crowns(view), [['A', false], ['B', true]]);
+  assert.equal(view.seat(3).props.accessibilityLabel, '3번 자리 B (나), 방장, 착석');
+  // A host who is not seated (spectating) has no panel on the map: no crown anywhere (the existing "방장" text stays where it was).
+  view = render({ ...room, hostId: 'x', players: [...room.players, { id: 'x', nickname: 'C', connected: true, seat: null }] }, 'g');
+  assert.deepEqual(crowns(view), [['A', false], ['B', false]]);
+});
+
+
+// 7-3 manual host transfer in the left menu: host only (servers with hostTransfer), pick a connected seated player,
+// confirm in the app's dialog, then the command is sent. A stateful useState stand-in lets the menu open its list.
+function transferMenu(room, playerId, connected = true) {
+  const states = [], alerts = [], sent = [];
+  let cursor = 0;
+  const react = { useState: v => { const i = cursor++; if (!(i in states)) states[i] = typeof v === 'function' ? v() : v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; } };
+  const { SideMenuDrawer: Drawer, hostCandidates } = compile('apps/mobile/src/components/SideMenu.tsx', { react, 'react-native': native,
+    'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }, '../services/shareInvite': { shareInvite: async () => {} },
+    '../services/platformUI': { copyText: async () => {}, Alert: { alert: (...a) => alerts.push(a) } }, '../services/participation': participationModule, './ActionButton': { ActionButton },
+    './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
+    './ApprovalPanel': approvals, './ProfitBoard': profitBoard, './RebuyPanel': rebuyPanel, '../design/MetalIcon': designModules['../design/MetalIcon'] });
+  const render = () => { cursor = 0; return walk(Drawer({ room, playerId, connected, open: true, onClose() {}, onLeave() {}, onResolveSeat() {}, onTransferHost: id => sent.push(id) })); };
+  const pill = (view, label) => view.nodes.find(n => n.type === 'Pressable' && n.props.accessibilityLabel === label);
+  return { render, pill, alerts, sent, hostCandidates };
+}
+const transferRoom = (extra = {}) => base({ hostTransfer: true, players: [
+  { id: 'h', nickname: '방장', connected: true, seat: 0 }, { id: 'g', nickname: '친구', connected: true, seat: 2 },
+  { id: 'off', nickname: '끊김', connected: false, seat: 3, seatHeldUntil: Date.now() + 9e4 }, { id: 'w', nickname: '관전', connected: true, seat: null },
+  { id: 'up', nickname: '일어남', connected: true, seat: 4, standingUp: true }], ...extra });
+
+test('[7-3 host transfer] menu: host only, connected seated players only, pick → confirm → command; cancel sends nothing', () => {
+  const m = transferMenu(transferRoom(), 'h');
+  assert.deepEqual(m.hostCandidates(transferRoom(), 'h').map(p => p.id), ['g'], 'not self, offline, spectator or standing up');
+  let view = m.render();
+  const open = m.pill(view, '방장 넘기기');
+  assert.ok(open && !open.props.disabled);
+  open.props.onPress();
+  view = m.render();
+  assert.equal(m.pill(view, '방장 넘기기'), undefined, 'the list replaces the button');
+  assert.deepEqual(view.nodes.filter(n => n.type === 'Pressable' && /에게 방장 넘기기$/.test(n.props.accessibilityLabel)).map(n => n.props.accessibilityLabel), ['친구에게 방장 넘기기']);
+  m.pill(view, '친구에게 방장 넘기기').props.onPress();
+  assert.equal(m.sent.length, 0, 'nothing is sent before the confirmation');
+  const [title, body, buttons] = m.alerts[0];
+  assert.equal(title, '방장을 넘길까요?'); assert.match(body, /친구님이 바로 방장이 되고/);
+  buttons.find(b => b.text === '취소').onPress?.();
+  assert.equal(m.sent.length, 0);
+  buttons.find(b => b.text === '넘기기').onPress();
+  assert.deepEqual(m.sent, ['g']);
+  assert.equal(m.pill(m.render(), '방장 넘기기').type, 'Pressable', 'list closes after confirming');
+});
+
+test('[7-3 host transfer] menu: hidden for guests and on older servers; disabled offline or with nobody to take it', () => {
+  assert.equal(transferMenu(transferRoom(), 'g').pill(transferMenu(transferRoom(), 'g').render(), '방장 넘기기'), undefined, 'guest');
+  const legacy = transferRoom(); delete legacy.hostTransfer;
+  const old = transferMenu(legacy, 'h'); assert.equal(old.pill(old.render(), '방장 넘기기'), undefined, 'older server');
+  const offline = transferMenu(transferRoom(), 'h', false); assert.equal(offline.pill(offline.render(), '방장 넘기기').props.disabled, true);
+  const alone = transferRoom({ players: transferRoom().players.filter(p => p.id !== 'g') });
+  const none = transferMenu(alone, 'h'); assert.equal(none.pill(none.render(), '방장 넘기기').props.disabled, true);
+});
+
+test('[7-3 FT-BUG-035] waiting room: no separate state line under seats; the panel status row carries "착석"', () => {
+  const room = base({ players: [{ id: 'h', nickname: 'A', connected: true, seat: 0 }, { id: 'g', nickname: 'B', connected: false, seatHeldUntil: Date.now() + 9e4, seat: 2 }] });
+  const view = render(room, 'g');
+  assert.equal(view.map.nodes.some(n => n.type === 'Text' && /착석|자리 보존/.test(text(n))), false, 'no text over the seats');
+  const panels = Object.fromEntries(view.map.nodes.filter(n => n.type === 'PlayerPanel').map(p => [p.props.name, p.props.state]));
+  assert.equal(panels.A.note, '착석');
+  assert.deepEqual([panels.B.connected, panels.B.held], [false, true]);
+  assert.equal(playerPanel.panelStatus(panels.A).label, '착석');
+  assert.equal(playerPanel.panelStatus(panels.B).label, '자리 보존', 'the connection state wins over the note');
+  assert.equal(playerPanel.panelStatus({ active: true, seconds: 5, note: '착석' }).kind, 'timer', 'in-game states always win');
 });

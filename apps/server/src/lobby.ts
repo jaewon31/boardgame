@@ -2,7 +2,7 @@ import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import type { AccountResult } from './FriendStatsStore.ts';
 import { saveReview, reviewFor } from './holdem/review.ts';
 import type { SavedReview } from './holdem/review.ts';
-import { DEFAULT_SETTINGS, exactNetChips, netChipsWire, validRoomSettings, safeCloseReason, logRecord, DIAGNOSTIC_SLOW_MS, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from '@boardgame/shared';
+import { DEFAULT_SETTINGS, exactNetChips, netChipsWire, validRoomSettings, safeCloseReason, logRecord, redactSecrets, stackFrames, DIAGNOSTIC_SLOW_MS, DEFAULT_MAX_PLAYERS, MAX_ROOM_MEMBERS, validMaxPlayers } from '@boardgame/shared';
 import type { RoomSettings, DailyResult, Card, ChatMessage, LogLevel } from '@boardgame/shared';
 import { CHAT_MAX_LENGTH, CHAT_PAGE_SIZE, EMOTE_IDS, REACTION_COOLDOWN_MS, THROW_IDS } from '@boardgame/shared';
 import { clientIp } from './network.ts';
@@ -355,6 +355,7 @@ function parseMessage(raw: string): ClientMessage | null {
   if (v.type === 'showCard' && typeof v.handId === 'string' && v.handId.length <= 64 && (v.index === 0 || v.index === 1)) return { type: 'showCard', handId: v.handId, index: v.index };
   if (v.type === 'cancelSeatRequest') return { type: 'cancelSeatRequest' };
   if (v.type === 'standUp') return { type: 'standUp' };
+  if (v.type === 'transferHost' && typeof v.playerId === 'string' && v.playerId.length <= 64) return { type: 'transferHost', playerId: v.playerId };
   // The amount is only a request; rebuy.ts validates it (positive safe integer) and the host decides.
   if (v.type === 'requestRebuy' && typeof v.amount === 'number') {
     return { type: 'requestRebuy', amount: v.amount, ...(typeof v.clientRequestId === 'string' && v.clientRequestId.length <= 64 ? { clientRequestId: v.clientRequestId } : {}) };
@@ -444,7 +445,9 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
   // re-check in progress, an outage or a retry never extends it). Protected room data is sent only while it is valid
   // (checked in send() with the monotonic clock, so a late timer or a stalled event loop cannot leak data).
   // Nothing here is persisted, logged or put into a snapshot; counters only.
-  const AUTH_VALIDITY_MAX_MS = 15_000;
+  /** 7-3-3 A2: requests per socket per 10 s before RATE_LIMITED + 1008, and heartbeat pings per 10 s not counted in it. */
+const MESSAGE_LIMIT = 60, HEARTBEAT_FREE = 6;
+const AUTH_VALIDITY_MAX_MS = 15_000;
   const AUTH_EXPIRY_MARGIN_MS = 5_000; // D12
   /** A re-check must start at least this long before expiry to finish in time (4 s RPC timeout + 0.5 s). */
   const AUTH_RECHECK_LEAD_MS = 4_500;
@@ -662,7 +665,7 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       // Only the viewer's own reservation: other players' intentions stay private.
       preAction: ((r?: PreAction) => r ? { handId: r.handId, action: r.action } : null)(room.preActions.find(r => r.playerId === viewer)),
       seatRestore: room.players.find(p => p.id === viewer)?.seatRestore ?? null,
-      chatSession: room.chatSession, cardVisibility: true,
+      chatSession: room.chatSession, cardVisibility: true, hostTransfer: true,
     };
   }
   /**
@@ -749,8 +752,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       const err = error instanceof Error ? error : undefined;
       const entry = logRecord({ event: 'room_error', where, reason, roomRef: createHmac('sha256', errorRefKey).update(room.code).digest('hex').slice(0, 16),
         handRef: handRef(room.hand?.id), street: room.hand?.timingSnapshot().street, players: room.players.length,
-        errorName: err?.name ?? typeof error, errorMessage: (err?.message ?? '').slice(0, 200),
-        errorAt: (err?.stack ?? '').split('\n').slice(1, 4).map(line => line.trim()).join(' | ').slice(0, 400) }, 'error');
+        errorName: err?.name ?? typeof error, errorMessage: redactSecrets(err?.message ?? '').slice(0, 200),
+        errorAt: stackFrames(err?.stack).slice(0, 400) }, 'error');
       (options.roomError ?? (e => console.error(JSON.stringify(e))))(entry);
     } catch { /* Logging never changes the room. */ }
     timerCleared(room, 'turn', 'room_error'); clearTimeout(room.turnTimer); room.turnTimer = undefined;
@@ -818,8 +821,8 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
       const err = error instanceof Error ? error : undefined;
       (options.roomError ?? (e => console.error(JSON.stringify(e))))(logRecord({ event: 'room_error', where, reason: 'integrity', roomRef: createHmac('sha256', errorRefKey).update(room.code).digest('hex').slice(0, 16),
         handRef: handRef(room.hand?.id), players: room.players.length, kept: fallback ? 'previous_state' : 'none',
-        errorName: err?.name ?? typeof error, errorMessage: (err?.message ?? '').slice(0, 200),
-        errorAt: (err?.stack ?? '').split('\n').slice(1, 4).map(line => line.trim()).join(' | ').slice(0, 400) }, 'error'));
+        errorName: err?.name ?? typeof error, errorMessage: redactSecrets(err?.message ?? '').slice(0, 200),
+        errorAt: stackFrames(err?.stack).slice(0, 400) }, 'error'));
     } catch { /* Logging never changes the room. */ }
     timerCleared(room, 'turn', 'room_quarantine'); clearTimeout(room.turnTimer); room.turnTimer = undefined;
     clearTimeout(room.offlineTimer); room.offlineTimer = undefined; clearTimeout(room.recoveryTimer);
@@ -1294,12 +1297,14 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     if (stopping || wss.clients.size > (options.maxConnections ?? 240)) { closeSocket(socket, 1013, 'Server busy'); return; }
     const ip = clientIp(request.socket.remoteAddress, request.headers['x-forwarded-for'], options.trustedProxies ?? []);
     const count = connectionsByIp.get(ip) ?? 0;
-    if (count >= (options.maxConnectionsPerIp ?? 24)) { closeSocket(socket, 1013, 'Too many connections'); return; }
+    // 7-3-3 A1: 60 per address (was 24): one Wi-Fi of 10 players + spectators, with the old sockets a network blip leaves
+    // behind until the 15 s transport ping drops them. MAX_CONNECTIONS (240) stays the server-wide cap.
+    if (count >= (options.maxConnectionsPerIp ?? 60)) { closeSocket(socket, 1013, 'Too many connections'); return; }
     connectionsByIp.set(ip, count + 1);
     diagnostic(socket, 'ws_admitted', {connectionsForIp: count + 1});
     alive.add(socket);
     let membership: { room: Room; member: Member } | undefined;
-    let messages = 0;
+    let messages = 0, heartbeats = 0;
     let windowStart = Date.now();
     // FT-BUG-033: set once this socket's auth was definitely refused. From then on it is no member's socket, gets no
     // room data and none of its requests (queued or in flight) are handled.
@@ -1512,13 +1517,17 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
     async function handle(data:import('ws').RawData,isBinary:boolean,receivedAt:number,sequence:number,receivedMono=0) {
       if (stopping || socket.readyState!==WebSocket.OPEN || authRefused) return;
       if (membership && membership.member.socket !== socket) return;
-      if (Date.now() - windowStart >= 10_000) { messages = 0; windowStart = Date.now(); }
-      if (++messages > 30) {
+      if (Date.now() - windowStart >= 10_000) { messages = 0; heartbeats = 0; windowStart = Date.now(); }
+      const input = isBinary ? null : parseMessage(data.toString());
+      // 7-3-3 A2: 60 requests per 10 s (was 30), 1008 beyond. A well-formed ping is the app's heartbeat (one in flight,
+      // every 5 s: about 2 per 10 s) and is free up to HEARTBEAT_FREE per window; pings past that count like any other
+      // request, so a ping flood still ends in 1008. Malformed, binary and refused requests always count.
+      const heartbeat = input?.type === 'ping' && ++heartbeats <= HEARTBEAT_FREE;
+      if (!heartbeat && ++messages > MESSAGE_LIMIT) {
         fail('RATE_LIMITED', '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.');
         closeSocket(socket, 1008, 'Rate limit');
         return;
       }
-      const input = isBinary ? null : parseMessage(data.toString());
       if (!input) { fail('INVALID_REQUEST', '닉네임·초대 코드 또는 방 설정의 허용 범위를 확인해 주세요.'); return; }
 
       const queueWaitMs = Date.now() - receivedAt;
@@ -1650,6 +1659,23 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
         if (!limitOnly) seatLog.emit('chip_audit', room.code, { phase: 'baseline', reason: 'settings_reset', expected: room.chipExpected });
         for (const r of requests) if (!room.rebuyRequests.includes(r)) seatLog.emit('rebuy', room.code, { phase: 'dropped_limit', accountRef: seatLog.accountRef(room.players.find(p => p.id === r.playerId)?.accountId), amount: r.amount, limit: rebuyLimit(room.settings) });
         send(socket, { type: 'settingsUpdated', settings: room.settings, settingsRevision: room.settingsRevision, requestId: input.requestId });
+        broadcast(room);
+        return;
+      }
+      if (input.type === 'transferHost') {
+        // 7-3 manual host transfer (user-approved policy): only the current host, only to another connected, seated
+        // player (not standing up), effective at once. Only room.hostId changes: the hand, turn timer, bets, seats,
+        // chips, settlement, pending seat/chip requests and records are untouched (no syncGame). The role is saved
+        // with the room (checkpoint) like any automatic change, so it survives a reconnect and a server restart.
+        if (!membership || membership.room.hostId !== membership.member.id) { fail('GAME_ERROR', '방장만 방장을 넘길 수 있어요.'); return; }
+        const { room, member } = membership;
+        const target = room.players.find(p => p.id === input.playerId);
+        if (!target || target === member || !target.socket || target.seat === null || target.standPending) {
+          fail('GAME_ERROR', '접속 중인 다른 착석 플레이어에게만 방장을 넘길 수 있어요.'); return;
+        }
+        room.hostId = target.id;
+        if (!persist()) { room.hostId = member.id; return; }
+        seatLog.emit('host_transferred', room.code, { from: seatLog.accountRef(member.accountId), to: seatLog.accountRef(target.accountId), inHand: !!room.hand && !room.hand.complete });
         broadcast(room);
         return;
       }

@@ -104,7 +104,7 @@ function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole, reveals
   const cards = visibleCards(player);
   // FT-UI-026: a folded player's cards stay on the seat as grey, smaller backs (faces only when shown), so nobody's seat changes on a fold.
   const state = panelStateFor(player, hand, room, seconds);
-  const body = <PlayerPanel name={player.nickname} {...stackText(player.stack, hand, inBB)} metrics={layout} state={state} animal={animalFor(player.id)} badges={badgesOf(player, hand)}
+  const body = <PlayerPanel name={player.nickname} {...stackText(player.stack, hand, inBB)} metrics={layout} state={state} animal={animalFor(player.id)} badges={badgesOf(player, hand)} host={room.hostId === player.id}
     cards={[0, 1].map(i => hideHole ? undefined : cards[i])} durationMs={turnMs(hand, room)} cardSide={cardSide} decorative={!!onPress}
     dimCards={false} renderCard={(card, i, w) => <FoldRevealCard look={seatLook(player, hand, i)} width={w} card={card} flipBack={hand.street === 'complete'}>{winWrap(holeMark(win ?? null, player.id, card), w, <PlayingCard card={card} width={w} motion={reveals?.[`p:${player.id}:${i}`] ?? holeMotion} />)}</FoldRevealCard>} />;
   // Touching another player's seat opens the throw menu (FT-FEAT-011).
@@ -185,7 +185,7 @@ function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visua
     <View testID="hero-label-slot" style={styles.labelSlot}><CurrentHandLabel hand={hand} playerId={playerId} boardCount={visual?.boardCount} hidden={visual?.holePending} /></View>
     <Pressable testID="hero-emote" accessibilityRole="button" accessibilityLabel="내 이모티콘" android_disableSound disabled={!emote} onPress={emote} style={styles.heroPress}>
       <PlayerPanel variant="hero" decorative name={me.nickname} {...stackText(me.stack, hand, inBB)} metrics={heroMetrics(stage.image.width)} state={panelStateFor(me, hand, room, seconds)}
-        animal={animalFor(me.id)} badges={badgesOf(me, hand)} durationMs={turnMs(hand, room)} />
+        animal={animalFor(me.id)} badges={badgesOf(me, hand)} durationMs={turnMs(hand, room)} host={room.hostId === me.id} />
     </Pressable>
     <View testID="hero-note-slot" style={styles.noteSlot}>{!!note && <Text numberOfLines={1} style={[styles.heroStatus, myWin && styles.gold]}>{note}</Text>}</View>
   </View>;
@@ -214,7 +214,7 @@ function DealtTable({ room, playerId, seconds, inBB = false, connected, width, h
     {ordered.map((p, i) => {
       // Each participant has a distinct clockwise position, including spectators viewing all ten.
       const slot = stage.slots[i];
-      return <View key={p.id} testID="web-seat" accessibilityLabel={`${p.nickname} 자리`} style={[styles.position, podBox(slot, stage.pod)]}>
+      return <View key={p.id} testID="web-seat" accessibilityLabel={`${p.nickname} 자리${room.hostId === p.id ? ', 방장' : ''}`} style={[styles.position, podBox(slot, stage.pod)]}>
         <Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} layout={pod} cardSide={cardSideOf(slot)} win={win} />
       </View>;
     })}
@@ -255,13 +255,13 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onPic
       const info = seatInfo(room, seat, playerId);
       // Reactions start/end at the avatar, which sits on the seat anchor.
       points[seat] = { x: slot.x, y: slot.y };
-      if (dealt) return <View key={seat} testID="web-seat" accessibilityLabel={`${dealt.nickname} 자리`} style={[styles.position, podBox(slot, stage.pod)]}>
+      if (dealt) return <View key={seat} testID="web-seat" accessibilityLabel={`${dealt.nickname} 자리${room.hostId === dealt.id ? ', 방장' : ''}`} style={[styles.position, podBox(slot, stage.pod)]}>
         <Seat player={dealt} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} reveals={social?.reveals} onPress={throwAt(dealt.id, seat)} layout={pod} cardSide={cardSideOf(slot)} win={win} />
       </View>;
       const occupant = room.players.find(p => p.seat === seat);
       // Seats without a hand player keep TableSeat's button (labels, buy-in press, pulse) with the new look inside.
       const look = info.occupied && occupant
-        ? <PlayerPanel decorative name={occupant.nickname} stack={(occupant.stack ?? 0).toLocaleString()} stackShort={compactChips(occupant.stack ?? 0)} metrics={pod} animal={animalFor(occupant.id)}
+        ? <PlayerPanel decorative name={occupant.nickname} stack={(occupant.stack ?? 0).toLocaleString()} stackShort={compactChips(occupant.stack ?? 0)} metrics={pod} animal={animalFor(occupant.id)} host={room.hostId === occupant.id}
             state={{ connected: occupant.connected, held: !!occupant.seatHeldUntil, standingUp: !!occupant.standingUp }} />
         : <EmptySeatPanel decorative metrics={pod} kind={info.reserved ? 'pending' : pickable ? 'open' : 'idle'} />;
       return <View key={seat} style={[styles.position, podBox(slot, stage.pod)]}><TableSeat variant="table" info={info} pickable={pickable} blink={blink} width={pod.width} stack={occupant?.stack} onPress={s => onPickSeat?.(s)}
@@ -274,7 +274,7 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onPic
     {!me && mine !== null && (() => { const hm = heroMetrics(stage.image.width), self = room.players.find(p => p.id === playerId);
       return <View testID="web-hero-waiting" style={[styles.position, { width: hm.width, left: stage.hero.centerX - hm.width / 2, top: stage.hero.bottom - hm.height }]}>
         <TableSeat variant="table" info={seatInfo(room, mine, playerId)} pickable={false} width={hm.width} stack={self?.stack} onPress={() => {}} onPressOccupied={emote}
-          panel={self ? <PlayerPanel variant="hero" decorative name={self.nickname} stack={(self.stack ?? 0).toLocaleString()} stackShort={compactChips(self.stack ?? 0)} metrics={hm} animal={animalFor(self.id)}
+          panel={self ? <PlayerPanel variant="hero" decorative name={self.nickname} stack={(self.stack ?? 0).toLocaleString()} stackShort={compactChips(self.stack ?? 0)} metrics={hm} animal={animalFor(self.id)} host={room.hostId === self.id}
             state={{ connected: self.connected, standingUp: !!self.standingUp }} /> : undefined} />
       </View>; })()}
     {social && <ReactionLayer reactions={social.reactions} points={mine === null ? points : { ...points, [mine]: heroPoint }} />}

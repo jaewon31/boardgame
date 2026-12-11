@@ -87,7 +87,8 @@ test('server default: a slow auth and rate-limit violations are still logged (wa
   const flood = await run.open();
   const closed = once(flood.socket, 'close');
   // One at a time (each answered), so the 10 s message limit trips before the pending-queue limit.
-  for (let i = 0; i < 31 && flood.socket.readyState === WebSocket.OPEN; i++) {
+  // 7-3-3 A2: the limit is 60 requests per 10 s (was 30), so the 61st trips it.
+  for (let i = 0; i < 61 && flood.socket.readyState === WebSocket.OPEN; i++) {
     const answered = flood.messages.length; flood.socket.send('not json');
     await until(() => flood.messages.length > answered || flood.socket.readyState !== WebSocket.OPEN);
   }

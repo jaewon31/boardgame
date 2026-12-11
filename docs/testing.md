@@ -1766,3 +1766,45 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 | `sha256sum -c docs/verification/7-3-2/results/impl/manifest.sha256` · `git diff --check` | 39/39 일치 · 통과 | Claude 직접(마감 시) |
 
 서버 테스트는 701개(698 + 3)이다. 서버 전체는 마감 때 다시 실행하지 않았다. 결함 주입 M6은 900초 timeout이라 전체 완료로 표시하지 않는다.
+
+## 2026-12-10 7-3-3~7-3-6 통합 구현 (Claude Code, FT-BUG-034·FT-BUG-032·FT-UI-035 · IMPLEMENTED)
+
+근거·로그: [검증 자료](verification/7-3-3-to-6/README.md) 13~15절. 기준 `d20c4a2`, 미커밋, 로컬만.
+
+| 명령 | 결과 |
+| --- | --- |
+| `npm test`(apps/server) | 713/713 |
+| `npm test`(apps/mobile) | 231/231 |
+| `node --test test/request-limits.test.ts test/log-redaction.test.ts`(apps/server) | 12/12 |
+| `node --test test/host-crown.test.cjs test/table-seating.test.cjs test/game-ui.test.cjs test/audio-init.test.cjs`(apps/mobile) | 60/60 |
+| `node --test ../../docs/verification/7-3-3-to-6/scripts/repro.test.ts`(apps/server) | After: RL-1·CONN-1·LOG-1 실패 = 해소, RL-2는 대기 큐 상한 1008, HOST-1 유지 |
+| `node docs/verification/7-3-3-to-6/scripts/capture-host-crown.cjs` | 9장면 겹침 0 · 페이지 오류 0 |
+| `npm run typecheck` | 통과 |
+| `npm run export:web --workspace=@boardgame/mobile` · `check-web-release` · `checkPages` | 통과 · 통과 · 통과 (로컬 빌드만, 배포 없음) |
+| `git diff --check` | 통과 |
+
+미실행: 성능 Before/After·soak·엔진·오디오 대규모 재실행(지시), 실제 Railway·Supabase·실기기·네트워크.
+
+## 2026-12-10 7-3 최종 보완 (Claude Code, FT-FEAT-014·FT-UI-035·FT-BUG-035 · IMPLEMENTED)
+
+근거·로그: [검증 자료](verification/7-3-3-to-6/README.md) 22~23절. 기준 `d20c4a2`, 미커밋, 로컬만. 최종 상태 기준 각 1회.
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/host-transfer.test.ts test/seat-*.test.ts test/rebuy.test.ts test/lobby.test.ts test/hand-seats.test.ts test/grace-limit.test.ts test/reconnect-turn.test.ts test/request-limits.test.ts`(apps/server) | 107/107 |
+| `node --test test/table-seating.test.cjs test/seat-ux.test.cjs test/host-crown.test.cjs test/game-ui.test.cjs test/function-icons.test.cjs test/player-panel.test.cjs`(apps/mobile) | 57/57 |
+| `npm test`(apps/server) | 718/718 |
+| `npm test`(apps/mobile) | 235/235 |
+| `npm run typecheck` | 통과 |
+| `npm run export:web --workspace=@boardgame/mobile` · `check-web-release` · `checkPages` | 통과 · 통과 · 통과 (로컬 빌드만, 배포 없음) |
+| `node docs/verification/7-3-3-to-6/scripts/capture-final-ui.cjs` | 35/35 · 페이지 오류 0 |
+| `git diff --check` | 통과 |
+
+## 2026-12-11 7-3-3~7-3-6 마감 (Claude Code)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/host-transfer.test.ts`(신규 저장 실패 회귀 포함) | 6/6 |
+| `node --test test/host-transfer.test.ts test/request-limits.test.ts test/log-redaction.test.ts test/diagnostic-log-level.test.ts test/seat-*.test.ts test/rebuy.test.ts test/lobby.test.ts test/hand-seats.test.ts test/chip-limits.test.ts test/settlement-commit.test.ts`(apps/server) | 151/151 |
+| `npx tsc --noEmit -p .`(apps/server) | 통과 |
+| 전체 서버·모바일 suite | 반복 안 함(2026-12-10 최종 718/718·235/235 재사용, 이후 제품 코드 무변경) |

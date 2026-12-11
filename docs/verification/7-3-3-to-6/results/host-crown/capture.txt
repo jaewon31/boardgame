@@ -1,0 +1,10 @@
+lobby-host-other-390 [["player-panel","아주긴닉네임플레이어",[10,10],[]]] | labels: ["3번 자리 아주긴닉네임플레이어, 방장","방장 · 착석"]
+lobby-self-host-320 [["player-panel","나",[10,10],[]]] | labels: ["1번 자리 나 (나), 방장","방장 · 착석"]
+lobby-host-spectating-390 [] | labels: []
+game-6p-host-other-390 [["player-panel","아주긴닉네임플레이어",[10,10],[]]] | labels: ["아주긴닉네임플레이어 자리, 방장"]
+game-6p-self-host-430 [["panel-hero","나",[12,12],[]]] | labels: []
+game-10p-host-other-320 [["player-panel","민수",[10,10],[]]] | labels: ["민수 자리, 방장"]
+game-10p-host-right-390 [["player-panel","도운",[10,10],[]]] | labels: ["도운 자리, 방장"]
+game-spectator-sees-host-390 [["player-panel","VeryLongNickname_01",[10,10],[]]] | labels: ["VeryLongNickname_01 자리, 방장"]
+game-host-spectating-390 [] | labels: []
+problems 0 page errors 0

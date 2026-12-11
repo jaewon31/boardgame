@@ -67,6 +67,8 @@ export interface PanelState {
   /** The player left the room during this hand. */
   left?: boolean;
   standingUp?: boolean;
+  /** 7-3 (FT-BUG-035): waiting-room seat state ("착석"), shown in the status row only when nothing else is. */
+  note?: string;
   /** Pot contribution label for players whose own client may not show their bets (handStatus.showContribution). */
   contribution?: string;
   /** Last betting action this street (presentation only). */
@@ -93,6 +95,7 @@ export function panelStatus(s: PanelState): PanelStatus {
   if (s.standingUp) return { kind: 'presence', label: '판 후 일어남', tone: 'muted' };
   // Nothing more important: say the connection state in words too (the avatar mark alone is easy to miss).
   if (s.connected === false) return { kind: 'presence', label: s.held ? '자리 보존' : '연결 끊김', tone: 'muted' };
+  if (s.note) return { kind: 'presence', label: s.note, tone: 'muted' };
   return { kind: 'none', label: '', tone: 'plain' };
 }
 /** Connection mark on the avatar (icon + accessible text). */
@@ -102,9 +105,9 @@ export function presence(s: PanelState): { mark: 'offline' | 'reconnect' | 'left
   return { mark: null, text: '' };
 }
 /** Accessible description of the whole seat (the visible row is shortened, the label is complete). */
-export function panelLabel(name: string, stack: string, s: PanelState) {
+export function panelLabel(name: string, stack: string, s: PanelState, host = false) {
   const st = panelStatus(s), p = presence(s);
-  return [name, `보유 ${stack}`, st.kind === 'timer' ? `차례 · ${st.label}초 남음` : st.label, p.text].filter(Boolean).join(', ');
+  return [name, host ? '방장' : '', `보유 ${stack}`, st.kind === 'timer' ? `차례 · ${st.label}초 남음` : st.label, p.text].filter(Boolean).join(', ');
 }
 
 /** Text width estimate (Inter, tabular figures) used to pick a stack size that never needs an ellipsis. */

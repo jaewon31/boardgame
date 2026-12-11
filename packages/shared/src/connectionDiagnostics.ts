@@ -21,6 +21,27 @@ const reasons = new Set([
 export function safeCloseReason(reason: string): string {
   return reason === '' ? 'empty' : reasons.has(reason) ? reason : 'redacted';
 }
+/**
+ * FT-BUG-032 (7-3-6): exception text that must stay in a log (room_error, audio create_failed) with credentials and
+ * e-mail addresses masked. The rest of the text (what failed, engine messages) is kept for diagnosis.
+ */
+const SECRET_PATTERNS: Array<[RegExp, string]> = [
+  [/\b(?:proxy-)?authorization\b(["']?\s*[:=]\s*["']?)(?:(?:bearer|basic|token)\s+)?[^\s,;"'&}]+/gi, 'authorization$1[redacted]'],
+  [/\bbearer\s+[^\s,;"'&}]+/gi, 'Bearer [redacted]'],
+  [/\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]*\.?[A-Za-z0-9_-]*/g, '[redacted-jwt]'],
+  [/\bsb_(?:secret|publishable)_[A-Za-z0-9_-]+/g, '[redacted-key]'],
+  [/\b((?:access|refresh|id|provider)[_-]?token|api[_-]?key|apikey|client[_-]?secret|secret|password|token)\b(["']?\s*[:=]\s*["']?)[^\s,;"'&}]+/gi, '$1$2[redacted]'],
+  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted-email]'],
+];
+export function redactSecrets(text: string): string {
+  let out = text;
+  for (const [pattern, replacement] of SECRET_PATTERNS) out = out.replace(pattern, replacement);
+  return out;
+}
+/** Up to `count` stack frames (`at …` lines only: a multi-line message never leaks into them), masked. */
+export function stackFrames(stack: string | undefined, count = 3): string {
+  return (stack ?? '').split('\n').map(line => line.trim()).filter(line => line.startsWith('at ')).slice(0, count).map(redactSecrets).join(' | ');
+}
 // Native failures may embed URLs/IPs. Emit only a fixed category, never the text.
 export function transportFailure(value: unknown): string {
   if (typeof value !== 'string') return 'unknown';

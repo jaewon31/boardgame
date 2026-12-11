@@ -8,7 +8,7 @@ import { CardPresentation } from '../services/cardPresentation';
 import { AudioScheduler } from '../services/audioScheduler';
 import { AudioPlayerPool, FIRST_SOUNDS } from '../services/audioPlayers';
 import { boardFrameTracker, gameTiming, handRef } from '../services/gameTiming';
-import { audioTraceLogger, debugLog } from '../services/diagnosticsLog';
+import { audioTraceLogger, debugLog, redactSecrets } from '../services/diagnosticsLog';
 import { defaultSoundGains, readSoundGains, DEFAULT_MASTER_LEVEL, playerGain, type GameSound } from '../services/soundCatalog';
 
 // User-provided replacements; other effects retain their original assets. One player per sound (lanes play independently).
@@ -58,7 +58,7 @@ const SOURCES: Record<GameSound, number> = {
 /** "Name: message" of a thrown value (also from another realm), at most 160 characters. */
 function describeError(error: unknown) {
   const e = error as { name?: unknown; message?: unknown } | null;
-  return e && typeof e === 'object' && typeof e.message === 'string' ? `${String(e.name ?? 'Error')}: ${e.message}`.slice(0, 160) : typeof error;
+  return e && typeof e === 'object' && typeof e.message === 'string' ? redactSecrets(`${String(e.name ?? 'Error')}: ${e.message}`).slice(0, 160) : typeof error;
 }
 export function useGameAudio(hand: HoldemView | null, playerId: string | null, connected: boolean, nextHandAt?: number | null,
   inRoom = false, accountId: string | null = null, entering = false) {

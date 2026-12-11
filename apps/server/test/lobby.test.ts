@@ -311,7 +311,12 @@ test('malformed JSON, binary messages and excessive requests are rejected', asyn
   peer.socket.send(Buffer.from('binary'));
   assert.equal((await peer.next('error')).type, 'error');
   const closed = once(peer.socket, 'close');
-  for (let i = 0; i < 30; i++) peer.send({ type: 'unknown' });
+  // 7-3-3 A2: 60 requests per 10 s (was 30). One at a time (each answered), so the message limit trips, not the
+  // 30-deep pending queue.
+  // The two malformed messages above count too: 58 more stay within 60, the next one is the 61st.
+  for (let i = 0; i < 58; i++) { peer.send({ type: 'unknown' }); assert.equal(((await peer.next('error')) as { code: string }).code, 'INVALID_REQUEST'); }
+  assert.equal(peer.socket.readyState, WebSocket.OPEN, 'still open at 60');
+  peer.send({ type: 'unknown' });
   const limited = await peer.next('error', m => m.type === 'error' && m.code === 'RATE_LIMITED');
   assert.equal(limited.type, 'error');
   assert.equal((await closed)[0], 1008);

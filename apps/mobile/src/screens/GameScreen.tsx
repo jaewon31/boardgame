@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
 import { Alert } from '../services/platformUI';
+import { HostMark } from '../components/HostMark';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { LobbyRoom, PokerAction } from '@boardgame/shared';
 import { PokerTable } from '../components/PokerTable';
@@ -54,6 +55,8 @@ interface Props {
   onCancelSeat: () => void;
   onResolveSeat: (requestId: string, approve: boolean) => void;
   onStandUp?: () => void;
+  /** 7-3: host transfer from the left menu (host only, servers with `hostTransfer`). */
+  onTransferHost?: (playerId: string) => void;
   onRequestRebuy?: (amount: number) => void;
   onCancelRebuy?: () => void;
   onResolveRebuy?: (requestId: string, approve: boolean) => void;
@@ -64,7 +67,7 @@ interface Props {
 /** Below this window width the header shows icon-only records/leave buttons (6-4-2). */
 export const NARROW_HEADER = 400;
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
-export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
+export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onTransferHost, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickSeat, setPickSeat] = useState<number | null>(null);
@@ -118,7 +121,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
   function leave() { onLeave(); }
   return <View testID="web-game" style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View testID="web-game-header" style={styles.header}><SideMenuButton room={room} playerId={playerId} onOpen={() => setMenuOpen(true)} />
-      <View style={styles.grow}><Text numberOfLines={1} style={styles.title}>홀덤 #{hand.number} · {streets[hand.street]}</Text><Text numberOfLines={1} style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind} · 착석 {seated}/{room.seatCount ?? room.maxPlayers ?? hand.players.length}</Text></View>
+      <View style={styles.grow}><View style={styles.titleRow}><Text numberOfLines={1} style={[styles.title, styles.titleText]}>홀덤 #{hand.number} · {streets[hand.street]}</Text><HostMark room={room} /></View><Text numberOfLines={1} style={styles.meta}>{room.code} · {hand.smallBlind}/{hand.bigBlind} · 착석 {seated}/{room.seatCount ?? room.maxPlayers ?? hand.players.length}</Text></View>
       <RoomRecords iconOnly={narrowHeader} room={room} onReview={() => setReviewOpen(true)} />
       {narrowHeader ? <MetalIconButton matte="danger" testID="game-leave" icon="leave" label="나가기" size={36} danger onPress={leave} />
         : <MetalLabelButton matte="danger" testID="game-leave" icon="leave" title="나가기" height={34} compact danger onPress={leave} />}</View>
@@ -145,7 +148,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
       toggleStyle={size.height > 0 ? [{ right: inset, top: scrolls ? size.y + 4 : size.y + size.height - 52 }] : undefined} />
     <BuyInSheet room={room} playerId={playerId} connected={connected} seat={pickSeat} onClose={() => setPickSeat(null)} onRequestSeat={onRequestSeat} />
     <SideMenuDrawer room={room} playerId={playerId} connected={connected} open={menuOpen} onClose={() => setMenuOpen(false)}
-      onLeave={leave} onStandUp={onStandUp} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />
+      onLeave={leave} onStandUp={onStandUp} onTransferHost={onTransferHost} onResolveSeat={onResolveSeat} onRequestRebuy={onRequestRebuy} onCancelRebuy={onCancelRebuy} onResolveRebuy={onResolveRebuy} />
   </View>;
 }
 const styles = StyleSheet.create({
@@ -167,4 +170,6 @@ const styles = StyleSheet.create({
   noteBox: { backgroundColor: 'rgba(6,10,9,0.86)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
   error: { ...font('regular'), color: '#FFB4AA', fontSize: 12 }, text: { ...font('regular'), color: outsideGame.textMuted, fontSize: 12 },
   grow: { flex: 1 },
+  // 7-3: the hand title (never shortened), then the spectating host's mark, which takes the rest of the shorter line.
+  titleRow: { flexDirection: 'row', alignItems: 'center', minWidth: 0 }, titleText: { flexShrink: 0 },
 });

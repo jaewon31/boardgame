@@ -94,13 +94,13 @@ const FILES = { deal: 'deal-user', check: 'check-user', call: 'bet-user', bet: '
  * creations that throw (also settable later as `h.failCreate`); `h.failing` = a predicate (sound) => true to make a
  * sound's creation throw. The real pool is used; the wrapper only tags each player with its sound and counts attempts.
  */
-function harness({ saved = null, loadMs = 0, failCreate = 0 } = {}) {
+function harness({ saved = null, loadMs = 0, failCreate = 0, failMessage = 'native player unavailable' } = {}) {
   const time = fakeTime(), runtime = hookRuntime(), players = [], logs = [], attempts = [];
   const control = { failCreate, failing: () => false };
   const audio = {
     setAudioModeAsync: async () => {},
     createAudioPlayer(source) {
-      if (control.failCreate > 0) { control.failCreate--; throw Error('native player unavailable'); }
+      if (control.failCreate > 0) { control.failCreate--; throw Error(failMessage); }
       const listeners = new Set();
       const p = { source, loaded: loadMs <= 0, released: false, volume: 0, plays: 0, playsAt: [], pauses: 0, seek: null, playedAfterRelease: 0,
         get isLoaded() { return this.loaded; }, get currentStatus() { return { isLoaded: this.loaded }; },
@@ -338,6 +338,20 @@ test('7-2-2 leaving the room or logging out while players load or a sound is sta
     g.runtime.unmount();
   }
   h.runtime.unmount(); l.runtime.unmount();
+});
+
+test('FT-BUG-032 create_failed masks credentials and e-mail in the native error text; the rest of the text stays', async () => {
+  const fake = ['eyJhbGciOiJIUzI1NiJ9.FAKE_PAYLOAD.FAKE_SIG', 'FAKE_BEARER_VALUE', 'FAKE_REFRESH_VALUE', 'sb_secret_FAKE', 'fake.user@example.invalid'];
+  const h = harness({ failCreate: 1, failMessage: `load failed jwt=${fake[0]} Authorization: Bearer ${fake[1]} refresh_token=${fake[2]} ${fake[3]} ${fake[4]}` });
+  await h.runtime.flush();
+  h.set({ inRoom: true });
+  await settle(h);
+  const failed = h.logs.filter(([, l]) => l.phase === 'create_failed');
+  assert.equal(failed.length, 1);
+  const text = failed[0][1].error;
+  for (const value of fake) assert.ok(!text.includes(value), value);
+  assert.match(text, /^Error: load failed /, 'error kind and the non-secret text are kept');
+  h.runtime.unmount();
 });
 
 test('7-2-2 a player that fails to be created once is retried after its back-off, within the cue\'s wait, and plays', async () => {

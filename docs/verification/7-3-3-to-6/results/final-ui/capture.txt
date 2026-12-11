@@ -1,0 +1,36 @@
+PASS lobby-host-other-390: crowns clear and in view 
+PASS lobby-host-other-390: seated host → no header mark, one crown 
+PASS lobby-host-other-390: no "방장 · " text 
+PASS lobby-host-other-390: no text drawn over panels (FT-BUG-035) 
+PASS lobby-self-host-320: crowns clear and in view 
+PASS lobby-self-host-320: seated host → no header mark, one crown 
+PASS lobby-self-host-320: no "방장 · " text 
+PASS lobby-self-host-320: no text drawn over panels (FT-BUG-035) 
+PASS lobby-10p-320: crowns clear and in view 
+PASS lobby-10p-320: seated host → no header mark, one crown 
+PASS lobby-10p-320: no "방장 · " text 
+PASS lobby-10p-320: no text drawn over panels (FT-BUG-035) 
+PASS lobby-spectating-host-320: crowns clear and in view 
+PASS lobby-spectating-host-320: no panel crown, header mark shown 
+PASS lobby-spectating-host-320: header mark clear of buttons and text, in view, long name ellipsised 
+PASS lobby-spectating-host-320: no "방장 · " text 
+PASS lobby-spectating-host-320: no text drawn over panels (FT-BUG-035) 
+PASS game-6p-host-other-390: crowns clear and in view 
+PASS game-6p-host-other-390: hand title not shortened 
+PASS game-6p-host-other-390: seated host → no header mark, one crown 
+PASS game-10p-self-host-320: crowns clear and in view 
+PASS game-10p-self-host-320: hand title not shortened 
+PASS game-10p-self-host-320: seated host → no header mark, one crown 
+PASS game-spectating-host-320: crowns clear and in view 
+PASS game-spectating-host-320: no panel crown, header mark shown 
+PASS game-spectating-host-320: header mark clear of buttons and text, in view, long name ellipsised 
+PASS game-spectating-host-320: hand title not shortened 
+PASS game-spectator-sees-host-390: crowns clear and in view 
+PASS game-spectator-sees-host-390: hand title not shortened 
+PASS game-spectator-sees-host-390: seated host → no header mark, one crown 
+PASS transfer: the list offers the five other seated players 
+PASS transfer: confirmation dialog shown, nothing sent yet 
+PASS transfer: one command for p1; crown now on its panel only, not on mine 
+PASS transfer: list closed after confirming 
+PASS succession: crown follows hostId (나 → 민수), then a seatless host moves to the header 
+checks 35/35 · page errors 0

@@ -6,6 +6,9 @@
  * switch in gameTiming.ts). Only this device's own console is affected; it is not a secret and grants nothing.
  * Info/warn/error diagnostics (connection state changes, failures, audio creation failure/recovery) are always on.
  */
+/** FT-BUG-032: credentials and e-mail addresses masked in exception text that is logged (shared with the server). */
+export { redactSecrets } from '@boardgame/shared';
+
 export const DEBUG_LOG_STORAGE_KEY = 'friends-table.diagnostics.debug';
 
 export function debugLogFromEnvironment(): boolean {

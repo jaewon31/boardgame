@@ -1,0 +1,24 @@
+✔ redactSecrets masks every credential form and e-mail, keeps ordinary and engine text (1.3027ms)
+✔ stackFrames keeps "at" frames only (a multi-line message never reaches them) and masks them (0.1597ms)
+✔ room_error (exception path): errorMessage and errorAt are masked; where/reason/roomRef/handRef/errorName kept (69.5495ms)
+✔ room_error (integrity path, room stopped): the masked message is logged with its diagnostic fields (28.9328ms)
+(node:61448) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/RoomClient.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A1 one address: 60 connections are admitted, the 61st is refused 1013 "Too many connections" (56.794ms)
+✔ A1 reconnect of a member while its old socket is still open: admitted with 25+ sockets on the address (was refused at 24) (28.5851ms)
+✔ A2 a member: 60 counted requests per 10 s are served, the 61st gets RATE_LIMITED and 1008 "Rate limit" (28.5404ms)
+✔ A2 heartbeat pings (up to 6 per window) are not counted: 6 pings + 58 requests stay open, the next request closes (15.451ms)
+✔ A2 heartbeat abuse: pings past the free 6 count like any request, so a ping flood still ends in 1008 (15.6418ms)
+✔ A2 a malformed message is never a heartbeat: pings with a bad id count (15.6968ms)
+✔ A2 normal card taps: 55 show/hide taps at 10/s (under the 12/s cap) keep the connection (closed at the 29th before) (6060.6102ms)
+✔ A2 a host approving quickly: 5 seat approvals + 34 more host requests in a few seconds (41 > the old 30) keep the host connected (12.0282ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6390.9382
