@@ -1834,3 +1834,48 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 | `node --test test/auth-*.test.ts test/host-transfer.test.ts` | 146/146 |
 | `npx tsc --noEmit -p .`(apps/server) | 통과 |
 | `git diff --check` | 통과 |
+
+## 2026-12-13 7-5 실전 플레이 피드백 PLAY-01~07 (Claude Code, 미커밋)
+
+| 명령 | 결과 (Windows Node 24.19.0, Chrome) |
+| --- | --- |
+| `npm test` | 729/729 (신규 `river-autoreveal.test.ts` 2, pre-action PLAY-02, cardPresentation PLAY-07) |
+| `node --test test/*.test.cjs` (apps/mobile) | 240/240 (신규 `play-7-5.test.cjs` 4, betting-ui 1) |
+| `npm run typecheck` | 통과 |
+| `node scripts/test-play-7-5-e2e.cjs` (신규, 3브라우저·로컬 서버) | 32/32 |
+| `test-input-browser` · `test-matte-sweep` · `test-betting-e2e` · `test-information-e2e` · `test-unified-buttons` · `test-capacity-e2e` · `test-game-e2e` · `test-social-e2e` · `test-seat-e2e` | 통과 · 85/85 · 37/37 · 26/26 · 통과 · 통과 · 통과 · 65 · 통과 |
+| `node docs/verification/7-5/scripts/equity-independent.mjs` | 28/28 PASS |
+| `npm run export:web --workspace=@boardgame/mobile` · `check-web-release` · `checkPages(apps/mobile/dist)` | 통과 (로컬 빌드만, 배포 없음) |
+| `git diff --check` | 통과 |
+
+정책 변경으로 수정한 기존 기대값과 이유: [7-5 검증 2.1절](verification/7-5/README.md#21-정책-변경으로-바뀐-기존-기대값-약화-아님-이유-기록). 미실행: `measure-client-render`(문자열만 교체), soak·벤치마크(범위 제외), 실기기.
+
+## 2026-12-13 7-5 R1 C75-01 (Claude Code, 미커밋)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/c75-01-reservation.test.ts` (apps/server, 신규) | 8/8 (3회 동일) |
+| `node --test test/pre-action.test.ts test/river-autoreveal.test.ts` | 21/21 · 3/3 (river 5회 반복, 다음 핸드 nextHandAt 후 4~6 ms 1회) |
+| `node --test docs/verification/7-5/r1/compat-matrix.mjs` (구 f6f34f4 클라이언트·서버 포함 4조합) | 7/7 |
+| `node --test docs/verification/7-5/codex-review/independent.mjs` (Codex 원본, 무수정) | 4/5: 실패 1건은 결함 재현 시험(수정 후 기대값 변경이 정상) |
+| `npm test` · 모바일 전체 · `npm run typecheck` | 738/738 · 241/241 · 통과 |
+| `test-play-7-5-e2e` · `test-betting-e2e` · `test-information-e2e` | 32/32 · 37/37 · 26/26 |
+| `export:web` · `check-web-release` · `checkPages` · `git diff --check` | 통과 (배포 없음) |
+
+미실행(범위 제외): 나머지 E2E 6종 반복, 벤치마크, soak.
+
+## 2026-12-13 7-5 R1 추가 보완 (Claude Code, 미커밋)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/c75-01-reservation.test.ts` (apps/server) | 12/12 (3회) |
+| `node --test test/pre-action.test.ts test/river-autoreveal.test.ts` | 24/24 |
+| `node --test test/betting-ui.test.cjs test/play-7-5.test.cjs` (apps/mobile) | 16/16 |
+| `node --test docs/verification/7-5/r1/compat-matrix.mjs` | 7/7 |
+| `npm test` · 모바일 전체 · `npm run typecheck` | 742/742 · 241/241 · 통과 |
+| `node scripts/test-play-7-5-e2e.cjs` | 32/32 |
+| `export:web` · `check-web-release` · `checkPages` · `git diff --check` | 통과 (배포 없음) |
+
+## 2026-12-13 7-5 최종 마감 (재실행 없음)
+
+제품 코드·테스트를 더 수정하지 않았다. R1 추가 보완 최종 실행(서버 742/742 · 모바일 241/241 · typecheck · play-7-5 E2E 32/32 · 웹 빌드·릴리스·Pages)과 Codex 독립 검증([7-5](verification/7-5/codex-review/REPORT.md), [R1](verification/7-5/codex-review-r1/REPORT.md))을 재사용한다. 마감 시 `git diff --check`만 다시 실행했다. Codex 원본 `codex-review/independent.mjs`는 R1 이후 3/5가 정상이다(두 타임아웃은 수정 전 결함 동작을 기다리는 재현 단언).

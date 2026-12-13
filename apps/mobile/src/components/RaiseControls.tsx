@@ -14,7 +14,7 @@ const BAR = 52, LIFT = 6, ROW = 66;
 /** Footer padding around the bar (GameScreen footer: 10 px sides, 8 px top/bottom). */
 const SIDE = 10;
 interface Props {
-  hand: HoldemView; playerId: string | null; connected: boolean; inBB: boolean; preAction: PreActionKind | null;
+  hand: HoldemView; playerId: string | null; connected: boolean; inBB: boolean; preAction: PreActionKind | null; checkReservation?: boolean; callAnyReservation?: boolean;
   open: boolean; onOpen: () => void; onClose: () => void;
   onAct: (action: PokerAction, amount?: number) => void;
   onPreAction: (action: PreActionKind | null) => void;
@@ -22,7 +22,7 @@ interface Props {
 /** The bar; on the viewer's turn with the sheet open, the sheet, gauge and confirming third button. */
 export function TurnActions(props: Props) {
   const { hand, open } = props, legal = hand.legal;
-  if (!open || !legal) return <ActionBar hand={hand} playerId={props.playerId} connected={props.connected} inBB={props.inBB} preAction={props.preAction}
+  if (!open || !legal) return <ActionBar hand={hand} playerId={props.playerId} connected={props.connected} inBB={props.inBB} preAction={props.preAction} checkReservation={props.checkReservation} callAnyReservation={props.callAnyReservation}
     onAct={a => props.onAct(a)} onOpenRaise={props.onOpen} onPreAction={props.onPreAction} />;
   // A new street / limits = a fresh draft at the minimum (as the old panel's key did).
   return <RaiseTurn key={`${hand.id}:${hand.street}:${legal.minRaiseTo}:${legal.maxRaiseTo}`} {...props} />;

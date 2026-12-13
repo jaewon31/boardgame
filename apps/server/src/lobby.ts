@@ -14,7 +14,7 @@ import { createHash, createHmac, randomBytes, randomInt, randomUUID } from 'node
 import type { Server, IncomingMessage } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { ClientMessage, ErrorCode, GameId, LobbyRoom, RebuyNotice, SeatNotice, SeatRestoreNotice, ServerMessage } from '@boardgame/shared';
-import { prunePreActions, reserveRefusal, restorePreActions, runPreActions, type PreAction } from './preActions.ts';
+import { prunePreActions, reservationFor, reserveRefusal, restorePreActions, runPreActions, type PreAction } from './preActions.ts';
 import { applyPendingRebuys, cancelRebuyRequest, checkRebuy, dropMemberRebuys, dropOrphanRebuys, grantHostRebuy, rebuyRequestView, requestRebuy, resolveRebuyRequest, restoreRebuys, revalidateRebuys, type RebuyGrant, type RebuyRequest } from './rebuy.ts';
 import { MAX_TABLE_CHIPS, rebuyLimit } from '@boardgame/shared';
 import { chipGrantRefusal, roomChips } from './chips.ts';
@@ -335,7 +335,7 @@ function parseMessage(raw: string): ClientMessage | null {
       ...(typeof v.clientRequestId === 'string' && v.clientRequestId.length <= 64 ? { clientRequestId: v.clientRequestId } : {}) };
   }
   if (v.type === 'preAction' && ['preflop', 'flop', 'turn', 'river'].includes(String(v.street))
-    && typeof v.requestId === 'string' && /^[a-f0-9-]{36}$/i.test(v.requestId) && typeof v.handId === 'string' && v.handId.length <= 64 && (v.action === 'fold' || v.action === 'call' || v.action === null)) {
+    && typeof v.requestId === 'string' && /^[a-f0-9-]{36}$/i.test(v.requestId) && typeof v.handId === 'string' && v.handId.length <= 64 && (v.action === 'fold' || v.action === 'call' || v.action === 'check' || v.action === 'callAny' || v.action === null)) {
     return { type: 'preAction', handId: v.handId, action: v.action, street: v.street as 'preflop' | 'flop' | 'turn' | 'river', requestId: v.requestId };
   }
   // FT-FEAT-011. Text content is checked by cleanChat (length, control characters).
@@ -663,9 +663,10 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
       rebuyRequests: room.rebuyRequests.filter(r => !r.seatRequestId && (r.playerId !== room.hostId || viewer === room.hostId)).map(r => rebuyRequestView(room, r)),
       rebuyNotice: room.players.find(p => p.id === viewer)?.rebuyNotice ?? null,
       // Only the viewer's own reservation: other players' intentions stay private.
-      preAction: ((r?: PreAction) => r ? { handId: r.handId, action: r.action } : null)(room.preActions.find(r => r.playerId === viewer)),
+      // 7-5 PLAY-02: a check reservation goes out as CALL + checkOnly, so older clients still show their (check) button as reserved.
+      preAction: ((r?: PreAction) => !r ? null : r.action === 'check' ? { handId: r.handId, action: 'call' as const, checkOnly: true as const } : { handId: r.handId, action: r.action === 'callAny' ? 'call' as const : r.action })(prunePreActions(room.preActions, room.hand).find(r => r.playerId === viewer)),
       seatRestore: room.players.find(p => p.id === viewer)?.seatRestore ?? null,
-      chatSession: room.chatSession, cardVisibility: true, hostTransfer: true,
+      chatSession: room.chatSession, cardVisibility: true, hostTransfer: true, checkReservation: true, callAnyReservation: true,
     };
   }
   /**
@@ -1057,7 +1058,7 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
   /** Ignore a queued timeout from a superseded action opportunity. */
   function timeoutTurn(room: Room, hand: HoldemHand, revision: number) {
     if (stopping || rooms.get(room.code) !== room || room.hand !== hand || hand.revision !== revision || hand.complete) return;
-    if (!room.preActions.some(r => r.handId === hand.id && r.playerId === hand.actorId)) hand.timeout();
+    if (!prunePreActions(room.preActions, hand).some(r => r.handId === hand.id && r.playerId === hand.actorId)) hand.timeout();
     syncGame(room);
   }
   /** Socket gone: keep membership for the grace period and the seat for the hold. */
@@ -1706,9 +1707,23 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
         }
         const refusal = reserveRefusal(hand, member.id, input.handId);
         if (refusal) { fail('PRE_ACTION_INVALID', refusal); return; }
-        // One reservation per player (fold and call replace each other). If the turn has just reached
+        // 7-5 PLAY-02 / R1: a check — or a legacy CALL, which older clients send for their check button — that arrives
+        // after a bet or raise is refused (it must never become a call). Every refusal for the betting state also removes
+        // the player's existing reservation (fold, check or call any): it is older than the choice just refused, and
+        // nothing may run against the latest choice. Requests on one socket arrive in the order sent, and anything older
+        // (other hand or street, replaced socket, repeated requestId) was refused above without touching reservations.
+        // A check refused because chips are owed sends no error (PLAY-02): the snapshot just shows no reservation. The
+        // player acts on the turn with the normal buttons. Nothing else changes (stacks, bets, revision, actor, timer).
+        const decision = reservationFor(hand, member.id, input.action);
+        if ('refusal' in decision) {
+          room.preActions = room.preActions.filter(r => r.playerId !== member.id);
+          broadcast(room);
+          if (!decision.silent) fail('PRE_ACTION_INVALID', decision.refusal);
+          return;
+        }
+        // One reservation per player (fold, call any and check replace each other). If the turn has just reached
         // this player, syncGame runs it at once through the normal action checks.
-        room.preActions = [...room.preActions.filter(r => r.playerId !== member.id), { playerId: member.id, handId: hand.id, action: input.action, setAt: Date.now() }];
+        room.preActions = [...room.preActions.filter(r => r.playerId !== member.id), decision.reservation];
         syncGame(room);
         return;
       }
@@ -1797,6 +1812,9 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
           if (room.game !== 'holdem') throw new Error('홀덤 방에서만 시작할 수 있어요.');
           if (input.type === 'revealRiver') {
             if (!room.hand || room.hand.id !== input.handId) throw new Error('이미 지난 판의 리버입니다.');
+            // 7-5 PLAY-05: the squeezer's client publishes as soon as the card is fully open, which can cross the
+            // server's own deadline reveal. A request for a river that is already on the board changes nothing.
+            if (room.hand.timingSnapshot().boardCount >= 5) return;
             room.hand.revealRiver(member.id);
           } else if (input.type === 'revealCards') {
             if (!room.hand || room.hand.id !== input.handId) throw new Error('이미 끝난 판의 패는 공개할 수 없어요.');

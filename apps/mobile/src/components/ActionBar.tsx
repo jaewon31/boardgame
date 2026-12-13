@@ -10,13 +10,20 @@ import { CALL_NOTICE_MS, useCallNoticeOnce } from '../hooks/useCallNotice';
 // Bottom action bar for a player dealt into the running hand. Labels follow the server's legal
 // actions on this player's turn (immediate actions). Off turn, FOLD and CALL become server-side
 // reservations: tap to reserve, tap again to cancel; fold and call replace each other; no raise.
+// 7-5 PLAY-02: with nothing to call the middle button reserves a CHECK only (the server cancels it on a bet or raise);
+// with chips to call it reserves the unconditional CALL. The two are labelled apart.
 // 6-4-4: gem finish (GemSurface). 6-4-3: while the raise sheet is open the third button confirms the amount.
 
-export type PreActionKind = 'fold' | 'call';
+/** 7-5 R1: `callAny` is the explicit unconditional call; this app never sends the legacy `call` (check-only on newer servers). */
+export type PreActionKind = 'fold' | 'callAny' | 'check';
 interface Props {
   hand: HoldemView; playerId: string | null; connected: boolean; inBB: boolean;
   /** The viewer's reservation for this hand (server state). */
   preAction: PreActionKind | null;
+  /** The server takes check-only reservations (7-5). Older servers: the check reservation stays unavailable. */
+  checkReservation?: boolean;
+  /** The server takes explicit unconditional-call reservations (7-5 R1). Older servers: unavailable (no CALL fallback). */
+  callAnyReservation?: boolean;
   onAct: (action: PokerAction) => void;
   onOpenRaise: () => void;
   onPreAction: (action: PreActionKind | null) => void;
@@ -36,7 +43,7 @@ export function actionBarState(hand: HoldemView, playerId: string | null) {
   return { me, legal, active, myTurn: !!legal, owed: me ? Math.min(owed, me.stack) : 0, kind: raiseKind(hand) };
 }
 
-export function ActionBar({ hand, playerId, connected, inBB, preAction, onAct, onOpenRaise, onPreAction, raise }: Props) {
+export function ActionBar({ hand, playerId, connected, inBB, preAction, checkReservation = true, callAnyReservation = true, onAct, onOpenRaise, onPreAction, raise }: Props) {
   const { legal, active, myTurn, owed, kind } = actionBarState(hand, playerId);
   const [notice, setNotice] = useState(false);
   const callNotice = useCallNoticeOnce();
@@ -47,7 +54,7 @@ export function ActionBar({ hand, playerId, connected, inBB, preAction, onAct, o
   function reserve(action: PreActionKind) {
     if (preAction === action) { onPreAction(null); setNotice(false); return; }
     onPreAction(action);
-    if (action === 'call' && callNotice.first) { callNotice.markSeen(); setNotice(true); clearTimeout(timer.current); timer.current = setTimeout(() => setNotice(false), CALL_NOTICE_MS); }
+    if (action === 'callAny' && callNotice.first) { callNotice.markSeen(); setNotice(true); clearTimeout(timer.current); timer.current = setTimeout(() => setNotice(false), CALL_NOTICE_MS); }
     else setNotice(false);
   }
   if (myTurn && legal) {
@@ -67,16 +74,23 @@ export function ActionBar({ hand, playerId, connected, inBB, preAction, onAct, o
   }
   // Off turn: reservations (or everything disabled when this player can no longer act).
   const can = active && connected;
-  const callLabel = owed > 0 ? '콜' : '체크';
+  // Nothing to call: CHECK reservation (check only). Chips to call: unconditional CALL reservation.
+  const middle: PreActionKind = owed > 0 ? 'callAny' : 'check';
+  const canMiddle = can && (middle === 'callAny' ? callAnyReservation : checkReservation);
+  const middleOn = preAction === middle;
   return <View style={styles.wrap}>
     {notice && <Text testID="pre-action-notice" accessibilityLiveRegion="polite" pointerEvents="none" style={styles.notice}>{CALL_NOTICE}</Text>}
     <View testID="web-game-preactions" style={styles.row}>
       <GemSurface actionMatte="fold" tone="fold" accessibilityLabel={preAction === 'fold' ? '폴드 예약 취소' : '폴드 예약'} accessibilityState={{ selected: preAction === 'fold', disabled: !can }}
         disabled={!can} selected={preAction === 'fold'} style={styles.action} onPress={() => reserve('fold')}>
-        <Text style={[styles.text, ink("fold", !can)]}>폴드</Text><Text style={[styles.amount, ink("fold", !can)]}>{preAction === 'fold' ? '예약됨 ✓' : '예약'}</Text></GemSurface>
-      <GemSurface actionMatte="call" tone="call" accessibilityLabel={preAction === 'call' ? '콜 예약 취소' : '콜 예약'} accessibilityState={{ selected: preAction === 'call', disabled: !can }}
-        disabled={!can} selected={preAction === 'call'} style={styles.action} onPress={() => reserve('call')}>
-        <Text style={[styles.text, ink("call", !can)]}>{callLabel}{owed > 0 ? ` ${chips(owed)}` : ''}</Text><Text numberOfLines={1} style={[styles.amount, ink("call", !can)]}>{preAction === 'call' ? '무조건 예약 ✓' : '무조건 예약'}</Text></GemSurface>
+        <Text style={[styles.text, ink("fold", !can)]}>폴드</Text><Text style={[styles.amount, ink("fold", !can)]}>{preAction === 'fold' ? '예약 ✓' : '예약'}</Text></GemSurface>
+      {middle === 'callAny'
+        ? <GemSurface actionMatte="call" tone="call" accessibilityLabel={middleOn ? '콜 예약 취소' : '콜 예약'} accessibilityState={{ selected: middleOn, disabled: !canMiddle }}
+            disabled={!canMiddle} selected={middleOn} style={styles.action} onPress={() => reserve('callAny')}>
+            <Text style={[styles.text, ink("call", !canMiddle)]}>콜 {chips(owed)}</Text><Text numberOfLines={1} style={[styles.amount, ink("call", !canMiddle)]}>{middleOn ? '무조건 ✓' : '무조건'}</Text></GemSurface>
+        : <GemSurface actionMatte="call" tone="call" accessibilityLabel={middleOn ? '체크 예약 취소' : '체크 예약'} accessibilityState={{ selected: middleOn, disabled: !canMiddle }}
+            disabled={!canMiddle} selected={middleOn} style={styles.action} onPress={() => reserve('check')}>
+            <Text style={[styles.text, ink("call", !canMiddle)]}>체크</Text><Text numberOfLines={1} style={[styles.amount, ink("call", !canMiddle)]}>{middleOn ? '예약 ✓' : '예약'}</Text></GemSurface>}
       <GemSurface actionMatte="raise" tone="raise" accessibilityLabel={`${raiseLabel} (내 차례에만)`} disabled style={styles.action} onPress={() => {}}>
         <Text style={[styles.text, ink("raise", true)]}>{raiseLabel}</Text></GemSurface>
     </View>

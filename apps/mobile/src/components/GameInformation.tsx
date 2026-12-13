@@ -44,7 +44,7 @@ export function PotDetails({ hand, inBB }: { hand: HoldemView; inBB: boolean }) 
       {hand.potDisplay?.pots.map((pot, i) => <View key={i} style={styles.section}><Text style={styles.label}>{i ? `사이드팟 ${i}` : '메인팟'} · {chipLabel(pot.amount, hand.bigBlind, inBB)}</Text><Text style={styles.detail}>승리 자격 · {pot.eligibleIds.map(name).join(', ')}</Text></View>)}
       {hand.potDisplay?.refunds.map((refund, i) => <Text key={i} style={styles.detail}>{name(refund.playerId)} · {hand.street === 'complete' ? '반환' : '베팅 종료 · 반환 확정 (정산 시 반영)'} {chipLabel(refund.amount, hand.bigBlind, inBB)} · 팟에서 제외</Text>)}
       {hand.street === 'complete' && <WinningFiveDetail hand={hand} />}
-      {hand.potDisplay?.phase === 'betting' && <><Text testID="pending-bets" style={styles.detail}>진행 중 베팅 · {chipLabel(hand.potDisplay.pending, hand.bigBlind, inBB)}</Text><Text style={styles.detail}>이번 스트리트 베팅은 베팅이 끝나면 팟에 더해져요.</Text></>}
+      {hand.potDisplay?.phase === 'betting' && <><Text testID="pending-bets" style={styles.detail}>진행 중 베팅 · {chipLabel(hand.potDisplay.pending, hand.bigBlind, inBB)}</Text></>}
     </Sheet>}
   </>;
 }

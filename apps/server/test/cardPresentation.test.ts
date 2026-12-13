@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { HoldemView } from '@boardgame/shared';
 import { SoundEvents } from '../../mobile/src/services/soundEvents.ts';
-import { CardPresentation, HOLE_DURATION_MS, BOARD_DURATION_MS } from '../../mobile/src/services/cardPresentation.ts';
+import { CardPresentation, HOLE_DURATION_MS, BOARD_DURATION_MS, FLOP_STAGGER_MS } from '../../mobile/src/services/cardPresentation.ts';
 import { AudioScheduler } from '../../mobile/src/services/audioScheduler.ts';
 import { soundCatalog } from '../../mobile/src/services/soundCatalog.ts';
 const base = {id:'h',number:1,revision:0,street:'preflop',board:[],players:[],payouts:[],actorId:'b',legal:null} as unknown as HoldemView;
@@ -17,13 +17,16 @@ function setup(enabled=true){
  visuals.restore(base);events.update(base,'a',true,now);
  return {scheduler,visuals,events,trace,ends,players,advance(ms:number){now+=ms;scheduler.tick();},update(h:HoldemView){scheduler.enqueue(visuals.prepare(h,events.update(h,'a',true,now)));}};
 }
-test('street-ending CHECK: the whole flop appears on receipt as one 360ms unit while CHECK and one flop sound play',async()=>{
+// 7-5 PLAY-07 (user decision): the flop's three cards turn over 0 / 100 / 200 ms apart instead of as one shared motion.
+// Still one reveal: all three are in the state on receipt, one flop sound at 0 ms, nothing waits for audio.
+test('street-ending CHECK: the whole flop is in the state on receipt, cards turn at 0/100/200 ms (360ms each) while CHECK and one flop sound play',async()=>{
  const a=setup();
  const flop={...base,revision:1,street:'flop',board:['2s','3s','4s'],audioAction:{revision:1,kind:'check'}} as HoldemView;
  a.update(flop);await flush();
  assert.equal(a.visuals.state.boardCount,3,'cards never wait for the CHECK sound');
- for(let i=0;i<3;i++){assert.equal(a.visuals.state.board[i].startedAt,0);assert.equal(a.visuals.state.board[i].durationMs,BOARD_DURATION_MS);}
- assert.equal(a.visuals.state.board[0],a.visuals.state.board[2],'one shared motion for the flop');
+ for(let i=0;i<3;i++){assert.equal(a.visuals.state.board[i].startedAt,i*FLOP_STAGGER_MS);assert.equal(a.visuals.state.board[i].durationMs,BOARD_DURATION_MS);}
+ assert.equal(FLOP_STAGGER_MS,100);
+ assert.equal(new Set([0,1,2].map(i=>a.visuals.state.board[i].id)).size,3,'one motion per flop card');
  assert.deepEqual(a.trace,[{sound:'check',time:0},{sound:'flopReveal',time:0}]);
  a.advance(720);a.ends.get('check')!();a.ends.get('flopReveal')!();a.advance(0);await flush();
  a.update(flop);await flush();assert.equal(a.trace.length,2,'a repeated snapshot replays nothing');
@@ -79,4 +82,15 @@ test('out-of-order hands do not reset or replay presentation state',()=>{
  const newer={...base,id:'next',number:2,revision:4,board:['2s','3s','4s']} as HoldemView;
  v.restore(newer);v.prepare(base,[]);assert.equal(v.state.handId,'next');assert.equal(v.state.boardCount,3);
  v.prepare({...newer,revision:2},[]);assert.equal(v.state.boardCount,3);
+});
+test('PLAY-07 all-in runout flop turns 0/100/200 ms too with one flop sound; a reconnect restore mid-stagger shows all three still',async()=>{
+ const a=setup();
+ const flop={...base,revision:4,street:'flop',actorId:null,board:['2s','3s','4s'],runout:{phase:'dealing',nextStreet:'turn',deadline:1000,playerId:null,card:null}} as unknown as HoldemView;
+ a.update(flop);await flush();
+ assert.deepEqual([0,1,2].map(i=>a.visuals.state.board[i].startedAt),[0,100,200]);
+ assert.deepEqual(a.trace.map(x=>x.sound),['flopReveal'],'one flop sound, at the first card');
+ a.advance(50);a.visuals.restore(flop);
+ assert.deepEqual(a.visuals.state.board,{},'restore: no motion, all three shown at once');assert.equal(a.visuals.state.boardCount,3);
+ a.update(flop);await flush();assert.deepEqual(a.trace.map(x=>x.sound),['flopReveal'],'duplicate snapshot: no second sound');
+ assert.deepEqual(a.visuals.state.board,{},'duplicate snapshot: no second reveal');
 });

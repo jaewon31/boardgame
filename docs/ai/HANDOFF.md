@@ -2,7 +2,9 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-11) · 7-3-7 + 7-4 로컬 완료(CONDITIONAL PASS).** FT-OPS-014·FT-TEST-015 VERIFIED. FT-BUG-036(P2)·FT-TEST-018 BACKLOG. 다음 작업은 운영·실기기 후속 항목 확인이며 7-5·7-6·8단계는 미착수다. [검증 마감](../verification/7-3-7-to-4/README.md#15-로컬-마감)
+**최신 인계 (2026-12-13) · 7-5 실전 플레이 피드백 마감(VERIFIED 로컬 범위 · feature/seat-management 커밋·push · main 병합·배포 없음).** Codex 7-5 독립 검증 + R1 PASS, C75-01 해결. 다음은 최종 실전 테스트(실제 Windows 숫자 입력·한글 IME·전각, 모바일 실제 터치, 접근성(스크린리더·접근성 조작), 앱 백그라운드 복귀, OS Reduce Motion, 설치형 PWA·캐시된 구 세션 혼용)이며, 8-1 사운드는 미착수. 9절 첫 기록 참조.
+
+**이전 인계 (2026-12-11) · 7-3-7 + 7-4 로컬 완료(CONDITIONAL PASS).** FT-OPS-014·FT-TEST-015 VERIFIED. FT-BUG-036(P2)·FT-TEST-018 BACKLOG. 다음 작업은 운영·실기기 후속 항목 확인이며 7-5·7-6·8단계는 미착수다. [검증 마감](../verification/7-3-7-to-4/README.md#15-로컬-마감)
 
 **이전 인계 (2026-12-11) · 7-3-3~7-3-6 마감(VERIFIED 로컬 범위 · feature/seat-management 커밋·push · main 병합·배포 없음)** 9절 첫 기록과 [마감 기록](../verification/7-3-3-to-6/README.md#26-마감-2026-12-11)을 먼저 본다.
 
@@ -160,6 +162,37 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-13 KST · Claude Code · 마감(7-5 + R1)
+- 브랜치/HEAD/dirty: feature/seat-management · 7-5 구현·검증·문서만 커밋해 origin에 push(해시는 git log). 커밋 제외: `.agents/`, 007 SQL, 미커밋 배포 기록(web-deployment·web-device-checklist·web-existing-server-runbook 및 CHECKLIST·PROJECT_STATUS·HANDOFF의 12-11 배포 섹션)은 작업본에 그대로 둠
+- 한 일: 사용자 최종 승인 반영, 7개 항목 VERIFIED(PLAY-01·03·05·07 조건부), C75-01 해결·R1 PASS 기록, 실기기 항목 최종 실전 테스트로 이관. 제품 코드·테스트 수정 없음
+- 실행한 테스트와 결과: 재사용(서버 742/742 · 모바일 241/241 · E2E 32/32 · 웹 빌드), `git diff --check` 재실행. GitHub Actions 결과는 최종 보고 참조
+- 미검증: 실제 Windows 숫자 입력·한글 IME·전각, 모바일 실제 터치, 접근성(스크린리더·접근성 조작), 앱 백그라운드 복귀, OS Reduce Motion, 설치형 PWA·캐시된 구 세션 혼용
+- 다음: 최종 실전 테스트. main 병합·배포는 별도 승인. 8-1 사운드 미착수
+
+### 2026-12-13 KST · Claude Code · 구현(7-5 R1 추가 보완)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `f6f34f4` · R1 위에 추가(미커밋). `.agents/`·007 SQL·Codex `codex-review/` 미접촉
+- 한 일: `preActions.ts` `ReservationDecision.silent`, `lobby.ts` 거절 분기(플레이어 예약 전부 제거 → broadcast(저장) → 체크 거절이 아니면 오류). 테스트 `c75-01` 4건 추가, `pre-action` 늦은 체크 기대값(오류 없음), `compat-matrix` 신×신 체크 무음
+- 실행한 테스트와 결과: c75-01 12/12(3회) · pre-action+river 24/24 · 모바일 집중 16/16 · compat 7/7 · 서버 742/742 · 모바일 241/241 · typecheck · play-7-5 E2E 32/32 · export·release·Pages · diff --check
+- 미실행·미검증: 다른 E2E(betting·information) 재실행 안 함, 실기기·실제 네트워크 지연
+- 검수 요청 사항: 요청 순서 보장 근거(R1 README 9.2), 레거시 `call` 거절은 오류 유지 판단
+- 승인 대기: Codex 독립 재검증 → 사용자 승인 → 커밋. push·배포 금지
+
+### 2026-12-13 KST · Claude Code · 구현(7-5 R1 C75-01)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `f6f34f4` · PLAY-01~07 미커밋 위에 R1 추가(미커밋). 신규 `apps/server/test/c75-01-reservation.test.ts`, `docs/verification/7-5/r1/`(README·`compat-matrix.mjs`). Codex `codex-review/` 무수정. `.agents/`·007 SQL 미접촉
+- 한 일: `preActions.ts`(요청 `fold|check|call|callAny`, 저장 `fold|check|callAny`, 레거시 `call` 체크 전용·거절, 저장 `call` 레거시 이관), `lobby.ts`(파서 `callAny`, 거절 경로, 스냅샷 `callAny`→`call`, `callAnyReservation`), shared 타입, ActionBar·RaiseControls·GameScreen·RoomClient·useRoom(`callAny` 전송, 플래그 없으면 비활성). `river-autoreveal`에 다음 핸드 정시 1회 테스트, PLAY-04 README 조합 수 정정
+- 실행한 테스트와 결과: c75-01 8/8 · pre-action 21/21 · river 3/3 · compat-matrix 7/7 · Codex independent 4/5(결함 재현 시험 1건 실패 = 정상) · 서버 738/738 · 모바일 241/241 · typecheck · E2E 3종 · export·release·Pages · diff --check
+- 미실행·실패·미검증: 실제 PWA·캐시 세션 혼용 배포, 실기기, E2E 나머지 6종 반복(범위 제외)
+- 검수 요청 사항: 레거시 `call` 거절 시 기존 폴드 예약이 남는 동작(R1 README 8절), `restorePreActions`의 `call`→check 이관, `compat-matrix.mjs` 구 서버 구성(git archive + ws·shared junction)
+- 승인 대기: Codex 독립 재검증 → 사용자 승인 → 커밋. push·배포 금지
+
+### 2026-12-13 KST · Claude Code · 구현(7-5 실전 플레이 피드백 PLAY-01~07)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `f6f34f4` · 제품·테스트·스크립트·문서 미커밋. 신규 `apps/server/test/river-autoreveal.test.ts`, `apps/mobile/test/play-7-5.test.cjs`, `scripts/test-play-7-5-e2e.cjs`, `docs/verification/7-5/`. `.agents/`·007 SQL 미접촉. 기존 미커밋 문서(2026-12-11 배포 기록)는 보존하고 추가만 함
+- 한 일: 서버 `preActions.ts`(check 예약·street·prune·레거시 복원)·`lobby.ts`(check 파서·늦은 요청 거절·스냅샷 checkOnly·`checkReservation`·리버 중복 공개 무시)·`hand.ts`(`owedBy` 관찰 전용)·shared 타입. 앱 ActionBar·RaiseControls·GameScreen·RoomClient·useRoom(체크 예약), RiverSqueeze(100% 자동 공개·웹 선택 방지·문구), cardPresentation·PokerCards(플랍 시차), RoomSettingsEditor(SB/BB·토스트), HomeScreen·invite(정규화·문구), BuyInSheet·GameInformation·LobbyScreen·ProfitBoard(문구)
+- 실행한 테스트와 결과: 서버 729/729 · 모바일 240/240 · typecheck · 신규 E2E 32/32 · 기존 E2E 9종 통과 · 승률 독립 검증 28/28 · export·release·Pages 검사 · diff --check
+- 미실행·실패·미검증: 실기기·PWA·실제 한글 IME·스크린리더·테스트/운영 배포, `measure-client-render` 미실행. PLAY-01 원 증상 미재현
+- 검수 요청 사항: `preActions.ts` 호환 정책(레거시 `call` → check), 늦은 check 요청 시 broadcast 후 거절 경로, `revealRiver` 보드 5장 무시가 다른 경로를 가리지 않는지, `PlayingCard` delay 계산(복원·백그라운드 복귀), 설정 토스트 타이머 정리, 기존 테스트 기대값 변경 이유([검증 2.1절](../verification/7-5/README.md))
+- 승인 대기: Codex 독립 검수 → 사용자 승인(PLAY-02 호환 정책 포함) → 커밋. push·배포 금지
 
 ### 2026-12-11 KST · Codex · 7-3-7 + 7-4 로컬 마감
 

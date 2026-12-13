@@ -64,7 +64,7 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
       <View testID="buy-in-sheet" accessibilityViewIsModal style={styles.sheet}>
         <Text style={styles.title}>{seat + 1}번 자리 {host ? '앉기' : '착석 요청'}</Text>
         <ScrollView testID="modal-scroll-body" keyboardShouldPersistTaps="handled" style={styles.body} contentContainerStyle={styles.bodyContent}>
-        <View style={styles.line}><Text style={styles.label}>보유 칩 (이 방에서 받은 칩)</Text><Text style={styles.value}>{n(limits.held)}칩</Text></View>
+        <View style={styles.line}><Text style={styles.label}>보유 칩</Text><Text style={styles.value}>{n(limits.held)}칩</Text></View>
         {limits.canAdd ? <>
           <Text style={styles.label}>바이인 금액</Text>
           <TextInput accessibilityLabel="바이인 금액" accessibilityHint={`${n(limits.min)}부터 ${n(limits.max)}까지의 정수`} placeholder={String(limits.held)} placeholderTextColor={outsideGame.disabledText}
@@ -72,11 +72,11 @@ export function BuyInSheet({ room, playerId, connected, seat, onClose, onRequest
             blurOnSubmit={Platform.OS === 'web' ? false : undefined} onSubmitEditing={confirm} style={styles.input} />
           <View style={styles.presets}>{presets.map(v => <GemSurface matte="normal" tone="neutral" key={v} accessibilityLabel={`바이인 ${n(v)}칩`} accessibilityState={{ selected: total === v }} selected={total === v}
             onPress={() => setAmount(String(v))} style={styles.preset}><Text style={styles.presetText}>{n(v)}</Text></GemSurface>)}</View>
-          <Text style={styles.hint}>보유 칩 그대로부터 최대 {n(limits.max)}칩까지 · 보유 칩을 넘는 금액은 칩 추가(리바이, 1회 최대 {n(roomRebuyLimit(room))}칩)로 기록돼요.</Text>
+          <Text style={styles.hint}>최대 {n(limits.max)}칩 · 보유 칩 초과분은 리바이(1회 최대 {n(roomRebuyLimit(room))}칩)</Text>
         </> : <Text style={styles.hint}>{rebuySupported(room) ? '대기 중인 칩 추가 요청이 있어 보유 칩으로 앉아요.' : '보유 칩으로 앉아요.'}</Text>}
         {'error' in plan && <Text accessibilityRole="alert" style={styles.warn}>{plan.error}</Text>}
         <View style={styles.line}><Text style={styles.label}>착석 후 칩</Text><Text style={[styles.value, styles.gold]}>{'error' in plan ? '-' : `${n(limits.held + extra)}${extra ? ` (추가 +${n(extra)})` : ''}`}</Text></View>
-        <Text style={styles.hint}>{host ? '빈자리에 바로 앉고, 추가 칩도 바로 반영돼요.' : '방장이 한 번에 확인해요. 승인되면 자리와 추가 칩이 함께 반영되고, 거절되거나 자리가 없으면 칩도 지급되지 않아요.'}{inHand ? ' 진행 중인 판에는 끼어들지 않고 다음 판부터 참여해요.' : ''}</Text>
+        <Text style={styles.hint}>{host ? '바로 앉아요.' : '방장 승인 후 자리와 추가 칩이 함께 반영돼요.'}{inHand ? ' 다음 판부터 참여해요.' : ''}</Text>
         </ScrollView>
         <View style={styles.actions}>
           <View style={styles.grow}><TableButton matte="secondary" title="닫기" onPress={onClose} /></View>

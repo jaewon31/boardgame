@@ -60,7 +60,7 @@ export function useRoom(accountId: string | null) {
     cancelRebuyRequest: () => current()?.cancelRebuyRequest(),
     resolveRebuyRequest: (requestId: string, approve: boolean) => current()?.resolveRebuyRequest(requestId, approve),
     act: (action: PokerAction, amount?: number) => current()?.act(action, amount),
-    preAction: (action: 'fold' | 'call' | null) => current()?.preAction(action),
+    preAction: (action: 'fold' | 'check' | 'callAny' | null) => current()?.preAction(action),
     // FT-FEAT-011 social and post-hand requests (the server decides).
     sendChat: (text: string) => current()?.sendChat(text) ?? false,
     loadOlderChat: () => current()?.loadOlderChat(),

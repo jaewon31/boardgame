@@ -60,7 +60,7 @@ interface Props {
   onRequestRebuy?: (amount: number) => void;
   onCancelRebuy?: () => void;
   onResolveRebuy?: (requestId: string, approve: boolean) => void;
-  /** Reserve FOLD / unconditional CALL off turn (null cancels). Server-owned. */
+  /** Reserve FOLD / unconditional CALL / CHECK (7-5) off turn (null cancels). Server-owned. */
   onPreAction?: (action: PreActionKind | null) => void;
   social?: SocialProps;
 }
@@ -139,7 +139,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
         {done && ended && <Text numberOfLines={1} style={[styles.text, styles.noteBox]}>칩이 남은 플레이어가 승리했어요.</Text>}
         <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />
       </View>
-      {done ? ended && room.hostId === playerId && <View style={styles.grow}><TableButton matte="primary" role="primary" title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', style: 'destructive', onPress: onReset }])} /></View> : me ? <TurnActions hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.action : null}
+      {done ? ended && room.hostId === playerId && <View style={styles.grow}><TableButton matte="primary" role="primary" title="새 경기 준비" disabled={!connected} onPress={() => Alert.alert('새 경기를 준비할까요?', `모두 ${(room.settings ?? DEFAULT_SETTINGS).startingChips.toLocaleString()}칩으로 대기실에 돌아갑니다. 칩 증감 순위표(순수익)도 0부터 다시 시작해요. 오늘 기록은 유지됩니다.`, [{ text: '취소', style: 'cancel' }, { text: '준비', style: 'destructive', onPress: onReset }])} /></View> : me ? <TurnActions hand={hand} playerId={playerId} connected={connected} inBB={inBB} preAction={room.preAction?.handId === hand.id ? room.preAction.checkOnly ? 'check' : room.preAction.action === 'call' ? 'callAny' : room.preAction.action : null} checkReservation={!!room.checkReservation} callAnyReservation={!!room.callAnyReservation}
         open={panel === 'raise'} onOpen={() => setPanel('raise')} onClose={() => setPanel(null)}
         onAct={(action, amount) => { if (amount === undefined) onAct(action); else onAct(action, amount); }} onPreAction={action => onPreAction?.(action)} /> : null}
     </View>

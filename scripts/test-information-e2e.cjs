@@ -32,8 +32,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await A.getByRole('button',{name:'팟 상세 정보',exact:true}).click();
   check('live blinds show pending bets without a promised refund',await A.getByTestId('pending-bets').count()===1&&await A.getByText(/반환 확정|현재 미콜/).count()===0);
   await A.getByRole('button',{name:'팟 상세 정보 닫기'}).click();
-  await C.getByRole('button',{name:'콜 예약',exact:true}).click();await C.waitForFunction(()=>window.e2e.room.room.preAction?.action==='call');
+  // 7-5 PLAY-02: the BB (C) owes nothing before the shove, so a reservation then would be check-only and cancelled by the
+  // all-in. C reserves the unconditional call after the shove, while B is still to act (same result: C calls the all-in).
   await act(A,'allIn');await wait(B,h=>h.legal!==null,'B turn');
+  await C.getByRole('button',{name:'콜 예약',exact:true}).click();await C.waitForFunction(()=>window.e2e.room.room.preAction?.action==='call'&&!window.e2e.room.room.preAction.checkOnly);
   check('partial all-in keeps equity hidden and opponents private',await A.getByTestId('all-in-equity').count()===0&&(await get(B)).players.filter(p=>p.id!==(a.playerId)).some(p=>p.cards===null));
   const bTimer=await B.getByTestId('turn-timer').getAttribute('aria-label');check('timer moved to B with fresh server deadline',/60초/.test(bTimer),bTimer);
   await act(B,'call');await wait(A,h=>!!h.runout,'reserved C call');
@@ -71,7 +73,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await A.screenshot({path:path.join(out,'pot-details.png')});await A.getByRole('button',{name:'팟 상세 정보 닫기'}).click();
   await wait(A,h=>h.id!==done.id&&h.street==='preflop','next hand');
   check('new hand clears previous rank, equity and the winning-five marks',await A.getByTestId('current-hand').count()===0&&await A.getByTestId('all-in-equity').count()===0&&await A.getByTestId('win-card').count()===0&&await A.getByTestId('win-dim').count()===0);
-  for(const p of [C,A]){await p.getByRole('button',{name:'콜 예약',exact:true}).click();await p.waitForFunction(()=>window.e2e.room.room.preAction?.action==='call');}
+  // 7-5 PLAY-02: C (SB, owes 10) reserves the unconditional call; A (BB, owes nothing) now gets a check reservation.
+  await C.getByRole('button',{name:'콜 예약',exact:true}).click();await C.waitForFunction(()=>window.e2e.room.room.preAction?.action==='call'&&!window.e2e.room.room.preAction.checkOnly);
+  await A.getByRole('button',{name:'체크 예약',exact:true}).click();await A.waitForFunction(()=>window.e2e.room.room.preAction?.checkOnly===true);
   await act(B,'call');await wait(A,h=>h.street==='flop','two consecutive reserved actions');
   check('consecutive reservations leave one timer on the final actor only',await A.getByTestId('turn-timer').count()===1&&await A.getByTestId('turn-timer').evaluate(n=>n.closest('[data-testid="web-seat"]')?.getAttribute('aria-label'))==='C 자리');
   check('reservations consumed through the street change',await A.evaluate(()=>window.e2e.room.room.preAction===null)&&await C.evaluate(()=>window.e2e.room.room.preAction===null));

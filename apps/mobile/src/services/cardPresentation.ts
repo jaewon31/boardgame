@@ -4,6 +4,8 @@ import type { ScheduledCue } from './audioScheduler.ts';
 
 export const HOLE_DURATION_MS = 240;
 export const BOARD_DURATION_MS = 360;
+/** 7-5 PLAY-07: the flop's three cards turn over one after another, this far apart (0 / 100 / 200 ms). */
+export const FLOP_STAGGER_MS = 100;
 export interface CardMotion { id: string; startedAt: number; durationMs: number }
 /** Optional timing observer (diagnostics only); never receives card values. */
 export type CardTimingObserver = (event: string, detail: { handId: string | null; revision?: number; kind: 'hole' | 'board'; index?: number; boardCount?: number; animated: boolean }) => void;
@@ -59,10 +61,14 @@ export class CardPresentation {
     }
     const target = hand?.board.length ?? 0;
     if (hand && target > next.boardCount) {
-      // Every card that became visible in this state shares one motion: the flop is one unit.
-      const from = next.boardCount, motion = { id: `${hand.id}:board:${from}`, startedAt: now, durationMs: BOARD_DURATION_MS };
-      const board = { ...next.board };
-      for (let index = from; index < target; index++) board[index] = motion;
+      // The cards that became visible in this state are one reveal (one sound, see SoundEvents). 7-5 PLAY-07: the
+      // flop's cards start 0 / 100 / 200 ms apart; turn and river are single cards. Only this display is delayed: the
+      // state (and the actions it allows) is applied at once, and a restore (reconnect, refresh) shows them still.
+      const from = next.boardCount, board = { ...next.board };
+      for (let index = from; index < target; index++) {
+        const delay = index < 3 ? Math.min(index - from, 2) * FLOP_STAGGER_MS : 0;
+        board[index] = { id: `${hand.id}:board:${index}`, startedAt: now + delay, durationMs: BOARD_DURATION_MS };
+      }
       this.report('client_card_reveal', { handId: hand.id, revision: hand.revision, kind: 'board', index: from, boardCount: target, animated: true });
       next = { ...next, boardCount: target, board };
     }

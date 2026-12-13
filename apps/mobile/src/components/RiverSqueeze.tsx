@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { Modal, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { Modal, PanResponder, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Card } from '@boardgame/shared';
@@ -38,6 +38,9 @@ export function RiverSqueeze({ card, deadline, connected, onReveal }: Props) {
     // Keep the private peek position if the server acknowledgement is delayed.
     retry.current = setTimeout(() => { sent.current = false; setPending(false); }, 2500);
   }
+  // 7-5 PLAY-05: a card squeezed fully open is published at once through the same request as the button (once; the
+  // server still decides). A partial squeeze or a released drag keeps the private peek position as before.
+  useEffect(() => { if (opening >= 1 && connected) reveal(); }, [opening, connected]);
   const bodyResponder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => latest.current.connected && !sent.current,
     onMoveShouldSetPanResponder: () => latest.current.connected && !sent.current,
@@ -56,7 +59,7 @@ export function RiverSqueeze({ card, deadline, connected, onReveal }: Props) {
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
 
   return <Modal visible statusBarTranslucent navigationBarTranslucent animationType={reduced ? 'none' : 'fade'} presentationStyle="fullScreen" onRequestClose={() => { /* Back must not accidentally publish the river. */ }}>
-    <View testID="river-squeeze" style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
+    <View testID="river-squeeze" style={[styles.screen, WEB_NO_SELECT, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
       <View style={styles.header}><Text style={styles.eyebrow}>RIVER</Text><Text style={styles.clock}>{seconds}초</Text></View>
       <View style={styles.stage} onLayout={e => setSize(e.nativeEvent.layout)}>
         {size.width > 0 && <View style={{ width: cardWidth, height: cardWidth * 1.4 }}>
@@ -90,11 +93,14 @@ export function RiverSqueeze({ card, deadline, connected, onReveal }: Props) {
           </View>
         </View>}
       </View>
-      <Text style={styles.hint}>{pending ? '공개하는 중…' : !connected ? '연결 복구 중 · 시간이 끝나면 자동 공개' : '오른쪽으로 천천히 밀어보세요'}</Text>
-      <TableButton matte="primary" role="primary" title="모두에게 리버 공개" disabled={!connected || pending} onPress={reveal} style={styles.publish} />
+      <Text style={styles.hint}>{pending ? '공개 중…' : !connected ? '연결 복구 중 · 시간 종료 시 자동 공개' : '→ 밀어서 확인'}</Text>
+      <TableButton matte="primary" role="primary" title="공개" accessibilityLabel="모두에게 리버 공개" disabled={!connected || pending} onPress={reveal} style={styles.publish} />
     </View>
   </Modal>;
 }
+// 7-5 PLAY-03: a mouse drag on the squeeze sheet (web) must not select text (blue highlight). Only
+// this sheet: inputs, chat and the invite code elsewhere keep normal selection.
+const WEB_NO_SELECT = Platform.OS === 'web' ? ({ userSelect: 'none' } as object) : null;
 const styles = StyleSheet.create({
   // 6-5-6 (R656-01): D-plan dark charcoal (was green #071B17); the card asset, gesture, clock and auto reveal are unchanged.
   screen: { flex: 1, backgroundColor: outsideGame.background, paddingHorizontal: 16 },

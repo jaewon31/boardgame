@@ -69,7 +69,7 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
 
       <View style={styles.invite}>
         <View style={styles.header}>
-          <View><Text style={styles.label}>우리 방 초대 코드</Text>
+          <View><Text style={styles.label}>초대 코드</Text>
             <Text selectable accessibilityLabel={`초대 코드 ${room.code}`} style={styles.code}>{room.code}</Text></View>
           <View style={styles.inviteActions}>
             <MetalIconButton matte="normal" icon="invite" label="초대 링크 공유" disabled={!connected} onPress={share} />

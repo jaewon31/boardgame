@@ -21,10 +21,12 @@ export function PlayingCard({ card, width = 42, motion, Artwork }: { card?: Card
   const progress = useRef(new Animated.Value(1)).current;
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
-    const remaining = motion ? Math.max(0, motion.durationMs - (performance.now() - motion.startedAt)) : 0;
+    const elapsed = motion ? performance.now() - motion.startedAt : 0;
+    const remaining = motion ? Math.max(0, motion.durationMs - Math.max(0, elapsed)) : 0;
     if (reduced || remaining === 0) { progress.setValue(1); return; }
+    // 7-5 PLAY-07: a motion may start a little later (the 2nd and 3rd flop cards); until then the card stays edge-on.
     progress.setValue(1 - remaining / motion!.durationMs);
-    const animation = Animated.timing(progress, { toValue: 1, duration: remaining, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    const animation = Animated.timing(progress, { toValue: 1, duration: remaining, delay: Math.max(0, -elapsed), easing: Easing.out(Easing.cubic), useNativeDriver: true });
     animation.start();
     return () => animation.stop();
   }, [motion, reduced, progress]);

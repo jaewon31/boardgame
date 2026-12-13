@@ -111,7 +111,8 @@ export interface LobbyRoom {
   /** Seat of each player dealt into `holdem`, kept until the next hand (also for players who left mid-hand). Absent on older servers. */
   handSeats?: Record<string, number>;
   /** The viewer's own reservation for the running hand (never other players'). null = none; absent = older server. */
-  preAction?: { handId: string; action: 'fold' | 'call' } | null;
+  // 7-5 PLAY-02: a check reservation is `action: 'call'` + `checkOnly` (older clients show it on their check/call button).
+  preAction?: { handId: string; action: 'fold' | 'call'; checkOnly?: true } | null;
   /**
    * FT-FEAT-011 table chat session. Changes when the game session ends (new game / restart), so clients
    * drop the chat they hold. Absent = the server has no chat, reactions, rabbit hunting or card showing.
@@ -121,6 +122,10 @@ export interface LobbyRoom {
   cardVisibility?: true;
   /** 7-3: the server takes `transferHost` (manual host transfer). Absent = older server. */
   hostTransfer?: true;
+  /** 7-5 PLAY-02: the server takes `preAction` `check` (a check-only reservation). Absent = older server. */
+  checkReservation?: true;
+  /** 7-5 R1: the server takes `preAction` `callAny` (explicit unconditional call). A bare `call` is check-only there. Absent = older server. */
+  callAnyReservation?: true;
   /**
    * FT-FEAT-011 review index (clients that asked for it): which saved hands exist, newest first, with the
    * revision that changes when a card is shown. Details are fetched with `handReview`. Clients that did
@@ -166,7 +171,10 @@ export type ClientMessage = EntryRequest
   | { type: 'requestSeat'; seat: number; extraChips?: number; clientRequestId?: string }
   // FT-FEAT-009: reserve FOLD or an unconditional CALL for this hand while it is not your turn
   // (null cancels). The server runs it once when the turn arrives, through the normal action checks.
-  | { type: 'preAction'; handId: string; street: 'preflop' | 'flop' | 'turn' | 'river'; requestId: string; action: 'fold' | 'call' | null }
+  // 7-5 PLAY-02 (servers with `checkReservation`): CHECK only checks; a bet or raise, or a new street, cancels it.
+  // 7-5 R1 (servers with `callAnyReservation`): CALL ANY is the explicit unconditional call; a bare CALL (older clients'
+  // combined check/call button) is check-only and refused once chips are owed. Newer clients never send CALL.
+  | { type: 'preAction'; handId: string; street: 'preflop' | 'flop' | 'turn' | 'river'; requestId: string; action: 'fold' | 'call' | 'check' | 'callAny' | null }
   | { type: 'cancelSeatRequest' }
   | { type: 'resolveSeatRequest'; requestId: string; approve: boolean }
   // Leave the seat but stay in the room as a spectator. Takes effect after the current hand;

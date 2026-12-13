@@ -50,32 +50,38 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     check('action bar always shown: off-turn players get reservation buttons', await B.getByTestId('web-game-preactions').isVisible() && await C.getByTestId('web-game-preactions').isVisible());
     check('raise is not reservable off turn', await C.getByRole('button', { name: '레이즈 (내 차례에만)' }).isDisabled());
 
-    // 1. Reservations: call → highlighted + first-use notice (5 s, FT-UI-018); tap again cancels; fold and call replace each other.
-    await C.getByRole('button', { name: '콜 예약', exact: true }).click();
-    await handUntil(C, x => x.preAction?.action === 'call', 'C call reserved');
+    // 1. Reservations. 7-5 PLAY-02 (policy change, 2026-12-13): the BB (C) owes nothing preflop, so its middle button now
+    //    reserves a CHECK only (no auto call). The unconditional-call checks below moved to the SB (B, owes 10) unchanged:
+    //    highlighted + first-use notice (5 s, FT-UI-018); tap again cancels; fold and call replace each other.
+    await C.getByRole('button', { name: '체크 예약', exact: true }).click();
+    await handUntil(C, x => x.preAction?.checkOnly === true, 'C check reserved');
+    check('BB with nothing to call: check reservation only (no call reservation, no auto-call notice)', await C.getByRole('button', { name: '체크 예약 취소' }).isVisible()
+      && await C.getByRole('button', { name: '콜 예약', exact: true }).count() === 0 && await C.getByTestId('pre-action-notice').count() === 0);
+    await shot('C', 'check-reserved', '7-5 PLAY-02: 낼 칩이 없을 때 체크 예약(체크만, 무조건 콜 안내 없음)');
+    await B.getByRole('button', { name: '콜 예약', exact: true }).click();
+    await handUntil(B, x => x.preAction?.action === 'call' && !x.preAction.checkOnly, 'B call reserved');
     // 6-4-4: the reserved gem draws a static champagne ring inside the same 52 px box (was a CSS border).
-    const ring = await C.getByRole('button', { name: '콜 예약 취소' }).evaluate(n => {
+    const ring = await B.getByRole('button', { name: '콜 예약 취소' }).evaluate(n => {
       const marker = n.querySelector('[data-testid="gem-reserved"]');
       if (!marker) return null;
       const style = getComputedStyle(marker);
       return { width: style.borderTopWidth, color: style.borderTopColor };
     });
     check('call reservation highlighted (label + champagne ring)', ring?.width === '1px' && ring.color === 'rgb(220, 195, 143)', ring);
-    check('unconditional call notice shown the first time, approved wording', (await C.getByTestId('pre-action-notice').textContent()) === '상대가 레이즈해도 자동으로 콜합니다.');
-    await shot('C', 'call-reserved', '내 차례가 아닐 때 콜 예약: 버튼 강조 + 최초 1회 무조건 콜 안내(5초)');
+    check('unconditional call notice shown the first time, approved wording', (await B.getByTestId('pre-action-notice').textContent()) === '상대가 레이즈해도 자동으로 콜합니다.');
+    await shot('B', 'call-reserved', '내 차례가 아닐 때 콜 예약: 버튼 강조 + 최초 1회 무조건 콜 안내(5초)');
     await sleep(3000);
-    check('notice still shown at 3 s', await C.getByTestId('pre-action-notice').count() === 1);
+    check('notice still shown at 3 s', await B.getByTestId('pre-action-notice').count() === 1);
     await sleep(2400);
-    check('notice disappears by itself after 5 s', await C.getByTestId('pre-action-notice').count() === 0);
-    await C.getByRole('button', { name: '콜 예약 취소' }).click();
-    await handUntil(C, x => x.preAction === null, 'C cancelled');
+    check('notice disappears by itself after 5 s', await B.getByTestId('pre-action-notice').count() === 0);
+    await B.getByRole('button', { name: '콜 예약 취소' }).click();
+    await handUntil(B, x => x.preAction === null, 'B cancelled');
     // Second reservation on the same device: no warning again; the reserved look stays.
-    await C.getByRole('button', { name: '콜 예약', exact: true }).click();
-    await handUntil(C, x => x.preAction?.action === 'call', 'C call reserved again');
-    check('no repeated call notice on this device', await C.getByTestId('pre-action-notice').count() === 0);
-    check('stored on the device only', await C.evaluate(() => localStorage.getItem('friends-table.settings.v1.table-call-notice')) === '1');
-    await C.getByRole('button', { name: '콜 예약 취소' }).click();
-    await handUntil(C, x => x.preAction === null, 'C cancelled again');
+    await B.getByRole('button', { name: '콜 예약', exact: true }).click();
+    await handUntil(B, x => x.preAction?.action === 'call', 'B call reserved again');
+    check('no repeated call notice on this device', await B.getByTestId('pre-action-notice').count() === 0);
+    check('stored on the device only', await B.evaluate(() => localStorage.getItem('friends-table.settings.v1.table-call-notice')) === '1'
+      && await C.evaluate(() => localStorage.getItem('friends-table.settings.v1.table-call-notice')) === null);
     await B.getByRole('button', { name: '폴드 예약', exact: true }).click();
     await handUntil(B, x => x.preAction?.action === 'fold', 'B fold');
     await B.getByRole('button', { name: '콜 예약', exact: true }).click();
@@ -83,12 +89,10 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     check('fold and call are exclusive (call replaced fold)', await B.getByRole('button', { name: '폴드 예약 취소' }).count() === 0 && await B.getByRole('button', { name: '콜 예약 취소' }).count() === 1);
     await B.getByRole('button', { name: '폴드 예약', exact: true }).click();
     await handUntil(B, x => x.preAction?.action === 'fold', 'B back to fold');
-    await C.getByRole('button', { name: '콜 예약', exact: true }).click();
-    await handUntil(C, x => x.preAction?.action === 'call', 'C call again');
-    // 2. Reload keeps the server-side reservation.
+    // 2. Reload keeps the server-side reservation (C's check reservation).
     await C.reload(); await C.waitForFunction(() => !!window.e2e);
-    await handUntil(C, x => x.preAction?.action === 'call', 'C reservation after reload');
-    check('reservation survives a reload', await C.getByRole('button', { name: '콜 예약 취소' }).isVisible());
+    await handUntil(C, x => x.preAction?.checkOnly === true, 'C reservation after reload');
+    check('reservation survives a reload', await C.getByRole('button', { name: '체크 예약 취소' }).isVisible());
 
     // 3. Host raises in BB mode: presets, gauge and typing all in BB; Enter only closes the keyboard (6-4-3 A) and the
     //    bar's third button submits integer chips.
@@ -121,13 +125,19 @@ const handUntil = async (page, predicate, what, ms = 8000) => { const end = Date
     check('Enter sends nothing (keyboard close only)', (await hand(A)).revision === rev0 && await panel.isVisible());
     await A.getByRole('button', { name: '레이즈 3 BB 확정' }).click();
     h = await handUntil(A, x => x.round[NAMES.A] === 60 || x.street !== 'preflop', 'A raise to 60');
-    // 4. Reservations run on their turns, in order: B folds, C calls the raise (unconditional).
+    // 4. Reservations on their turns. 7-5 PLAY-02: B's fold runs; the raise cancels C's check reservation, so C gets a normal
+    //    turn and calls by hand (before 7-5 the BB's "call" reservation called the raise by itself).
+    h = await handUntil(A, x => x.actor === NAMES.C && x.folded[NAMES.B], 'B folded, C to act');
+    check('B fold reservation ran', h.folded[NAMES.B] === true, h);
+    check('the raise cancelled the check reservation: no auto call, C still at 20', (await hand(C)).preAction === null && h.round[NAMES.C] === 20 && !h.folded[NAMES.C], h);
+    const callNow = C.getByRole('button', { name: /^콜/ }).first();
+    check('C gets the normal buttons on its turn', await callNow.isVisible() && !(await callNow.isDisabled()));
+    await callNow.click();
     h = await handUntil(A, x => x.street === 'flop', 'flop after reservations');
     check('host raised to 3 BB = 60 chips (street total)', h.bets[NAMES.A] === 60, h);
-    check('B fold reservation ran', h.folded[NAMES.B] === true, h);
-    check('C call reservation called the later raise (20 → 60)', h.bets[NAMES.C] === 60 && !h.folded[NAMES.C], h);
+    check('C called the raise by hand (20 → 60)', h.bets[NAMES.C] === 60 && !h.folded[NAMES.C], h);
     check('reservations removed after running', (await hand(B)).preAction === null && (await hand(C)).preAction === null);
-    check('a folded player has its actions disabled', await B.getByRole('button', { name: '콜 예약', exact: true }).isDisabled());
+    check('a folded player has its actions disabled', await B.getByRole('button', { name: /^(콜|체크) 예약$/ }).isDisabled());
 
     // 5. Flop, nobody has bet: BET with pot presets (chip mode).
     h = await handUntil(C, x => x.actor === NAMES.C, 'C to act on the flop');

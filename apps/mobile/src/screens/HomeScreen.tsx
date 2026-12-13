@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionButton } from '../components/ActionButton';
 import { GemSurface } from '../design/GemSurface';
 import { MetalGlyph, MetalLabelButton } from '../design/MetalIcon';
+import { isInviteCode, normalizeInviteInput } from '../services/invite';
 
 interface Props { phase: RoomPhase; notice?: 'room-closed' | 'membership-ended'; onDismissNotice?: () => void; activeRoom?: LobbyRoom | null; playerId?: string | null; onReturn?: () => void; onLeave?: () => void; onRetry?: () => void; connected?: boolean; onFriends?: () => void; accountName?: string; onAccount?: () => void; invite?: { code: string }; onEnter: (request: EntryRequest) => void; busy: boolean; error: string | null; onCancel?: () => void }
 
@@ -36,14 +37,17 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
     if (activeRoom) { onReturn?.(); return; }
     const name = nickname.trim().normalize('NFC');
     if ([...name].length < 1 || [...name].length > 12 || /[\p{Cc}\p{Cf}]/u.test(name)) {
-      setValidation('닉네임은 공백만 입력하지 말고 1~12자로 입력해 주세요.'); return;
+      setValidation('닉네임은 1~12자로 입력해 주세요.'); return;
     }
-    if (action === 'join' && !/^[A-Z2-9]{8}$/.test(code.trim().toUpperCase())) {
-      setValidation('친구에게 받은 8자리 초대 코드를 입력해 주세요.'); return;
+    // 7-5 PLAY-01: read the code back from Korean/full-width keyboard modes, spaces and a pasted link before the same check.
+    const joinCode = normalizeInviteInput(code);
+    if (action === 'join' && !isInviteCode(joinCode)) {
+      setValidation('8자리 초대 코드를 입력해 주세요.'); return;
     }
+    if (action === 'join' && joinCode !== code) setCode(joinCode);
     setValidation(null);
     Keyboard.dismiss();
-    onEnter(action === 'create' ? { type: 'create', nickname: name, game, settings, maxPlayers } : { type: 'join', nickname: name, code: code.trim().toUpperCase() });
+    onEnter(action === 'create' ? { type: 'create', nickname: name, game, settings, maxPlayers } : { type: 'join', nickname: name, code: joinCode });
   }
   return (
     <KeyboardAvoidingView enabled={Platform.OS !== 'web'} testID="web-page" style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -58,9 +62,9 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
           <Text style={styles.gameName}>{activeRoom.game === 'holdem' ? '텍사스 홀덤' : '섯다'} · {activeRoom.code}</Text>
           <Text style={styles.label}>참여 인원: {activeRoom.players.length}/{activeRoom.maxMembers ?? activeRoom.maxPlayers}명 · 착석 정원 {activeRoom.maxPlayers}명</Text>
           <Text style={styles.selection}>{settingsLabel(activeRoom.settings ?? DEFAULT_SETTINGS)}</Text>
-          {!connected && <Text style={styles.hint}>연결 확인 중 · 마지막으로 확인한 방 정보입니다.</Text>}
+          {!connected && <Text style={styles.hint}>연결 확인 중</Text>}
           {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-          <ActionButton matte="primary" compact title="참여 중인 방으로 돌아가기" onPress={()=>onReturn?.()} />
+          <ActionButton matte="primary" compact title="방 복귀" onPress={()=>onReturn?.()} />
           <ActionButton matte="danger" compact danger title="방 나가기" disabled={!connected} onPress={()=>onLeave?.()} />
           {!connected && <ActionButton matte="secondary" compact secondary title="연결 재시도" onPress={()=>onRetry?.()} />}
         </View> : notice ? <View style={styles.activeRoom}>
@@ -72,7 +76,7 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
           <ActionButton matte="secondary" compact secondary title="다시 시도" disabled={phase === 'CHECKING_ROOM' || phase === 'RECONNECTING'} onPress={()=>onRetry?.()} />
           {busy && onCancel && <ActionButton matte="secondary" compact secondary title="연결 취소" onPress={onCancel} />}
         </View> : <>
-        {!accountName && !tight && <Text style={styles.label}>친구들에게 보일 닉네임</Text>}
+        {!accountName && !tight && <Text style={styles.label}>닉네임</Text>}
         {accountName ? <View style={styles.identity}><Text style={styles.identityName}>{accountName}님, 반가워요.</Text></View> : <TextInput accessibilityLabel="닉네임" value={nickname} onChangeText={text => { setNickname(text); setValidation(null); }} editable={!busy}
           placeholder="닉네임 1~12자" placeholderTextColor="#7F9287" maxLength={24} autoCorrect={false} autoCapitalize="none"
           style={styles.input} returnKeyType="done" onSubmitEditing={() => submit(mode)} />}
@@ -89,19 +93,19 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
           <Text accessibilityLiveRegion="polite" style={styles.label}>착석 정원 {maxPlayers}명 · 입장 최대 20명</Text>
           <GemSurface matte="secondary" tone="neutral" disabled={busy} onPress={()=>{Keyboard.dismiss();setDraftCapacity(maxPlayers);setEditing(true);}} style={styles.settings}><MetalGlyph name="settings" size={20} /><Text numberOfLines={2} style={styles.settingsText}>방 설정 ›  {settingsLabel(settings)}</Text></GemSurface>
           {mode === 'create' && (validation || error) && <Text accessibilityRole="alert" style={styles.error}>{validation || error}</Text>}
-          <ActionButton matte="primary" compact title="우리 방 만들기" onPress={() => submit('create')} busy={busy && mode === 'create'} disabled={busy && mode !== 'create'} />
+          <ActionButton matte="primary" compact title="방 만들기" onPress={() => submit('create')} busy={busy && mode === 'create'} disabled={busy && mode !== 'create'} />
         </View>
         <View style={styles.formSection}>
           {!tight && <Text style={styles.label}>초대 코드</Text>}
           <TextInput accessibilityLabel="초대 코드" value={code} onChangeText={text => { setCode(Platform.OS === 'web' ? text : text.toUpperCase().replace(/\s/g, '')); setValidation(null); }}
-            editable={!busy} placeholder="예: AB3D5FGH" placeholderTextColor="#7F9287" maxLength={8} autoCapitalize="characters" autoCorrect={false}
+            editable={!busy} placeholder="예: AB3D5FGH" placeholderTextColor="#7F9287" maxLength={Platform.OS === 'web' ? 96 : 8} autoCapitalize="characters" autoCorrect={false}
             style={[styles.input, styles.codeInput]} returnKeyType="go" onSubmitEditing={() => submit('join')} />
 
           {mode === 'join' && (validation || error) && <Text accessibilityRole="alert" style={styles.error}>{validation || error}</Text>}
-          <ActionButton matte="primary" compact title="친구 방 입장하기" onPress={() => submit('join')} busy={busy && mode === 'join'} disabled={busy && mode !== 'join'} />
+          <ActionButton matte="primary" compact title="방 입장" onPress={() => submit('join')} busy={busy && mode === 'join'} disabled={busy && mode !== 'join'} />
         </View>
         {busy && onCancel && <ActionButton matte="secondary" compact title="연결 취소" secondary onPress={onCancel} />}
-        {busy && !tight && <Text style={styles.hint}>방에 연결하고 있어요…</Text>}
+        {busy && !tight && <Text style={styles.hint}>연결 중…</Text>}
         {error && !busy && onRetry && <ActionButton matte="secondary" compact secondary title="참여 상태 다시 확인" onPress={onRetry} />}
         </>}
 

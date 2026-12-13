@@ -174,6 +174,12 @@ export class HoldemHand {
     // No full blind needs to be completed when the sole opponent is already all-in for less.
     return active.length <= 1 ? Math.max(...this.live().map(p => p.roundBet)) : this.currentBet;
   }
+  /** 7-5 PLAY-02 (observation only): chips a live player still owes this betting round, on turn or not (0 = could check). */
+  owedBy(id: string): number {
+    const p = this.players.find(q => q.id === id);
+    if (!p || p.folded || this.complete) return 0;
+    return Math.max(0, this.targetBet() - p.roundBet);
+  }
   legalFor(id: string): LegalActions | null {
     if (this.complete || this.actorId !== id) return null;
     const p = this.players[this.actorIndex];

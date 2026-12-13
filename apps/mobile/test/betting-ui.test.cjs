@@ -191,17 +191,19 @@ test('action bar off turn: fold/call reservations toggle, replace each other, ra
   let v = r.render(jsx(r.ActionBar, props(null)));
   assert.equal(v.button('레이즈 (내 차례에만)').props.disabled, true);
   v.button('콜 예약').props.onPress();
-  v = r.render(jsx(r.ActionBar, props('call')));
+  // 7-5 R1: the unconditional call is the explicit `callAny` (the legacy `call` is check-only on newer servers).
+  v = r.render(jsx(r.ActionBar, props('callAny')));
   assert.equal(v.button('콜 예약 취소').props.accessibilityState.selected, true, 'reserved button highlighted');
   assert.ok(v.nodes.some(n => n.props?.testID === 'pre-action-notice' && n.props.children === r.CALL_NOTICE), 'call notice shown the first time');
   assert.equal(callNoticeState.first, false, 'remembered on the device');
   v.button('폴드 예약').props.onPress();          // switch to fold (replaces call on the server)
   v = r.render(jsx(r.ActionBar, props('fold')));
   v.button('폴드 예약 취소').props.onPress();      // tap again cancels
-  assert.deepEqual(pre, ['call', 'fold', null]);
+  assert.deepEqual(pre, ['callAny', 'fold', null]);
   for (const me of [hp('me', { folded: true }), hp('me', { stack: 0, allIn: true })]) {
     const done = r.render(jsx(r.ActionBar, { ...props(null), hand: { ...offTurn, players: [me, hp('sb'), hp('bb')] } }));
-    assert.equal(done.button('콜 예약').props.disabled, true);
+    // 7-5 PLAY-02: an all-in player owes nothing, so its middle button is the (disabled) check reservation.
+    assert.equal((done.button('콜 예약') ?? done.button('체크 예약')).props.disabled, true);
     assert.equal(done.button('폴드 예약').props.disabled, true);
   }
   assert.equal(r.render(jsx(r.ActionBar, { ...props(null), connected: false })).button('콜 예약').props.disabled, true);
@@ -210,7 +212,7 @@ test('action bar off turn: fold/call reservations toggle, replace each other, ra
   const fresh = renderer();
   let w = fresh.render(jsx(fresh.ActionBar, props(null)));
   w.button('콜 예약').props.onPress();
-  w = fresh.render(jsx(fresh.ActionBar, props('call')));
+  w = fresh.render(jsx(fresh.ActionBar, props('callAny')));
   assert.equal(w.nodes.some(n => n.props?.testID === 'pre-action-notice'), false, 'not repeated');
   assert.equal(w.button('콜 예약 취소').props.accessibilityState.selected, true, 'still shown as reserved (champagne ring)');
 });
@@ -223,4 +225,65 @@ test('unit changes preserve exact selected chips even when BB display is rounded
  assert.equal(v.byId('raise-chips').props.children.join(''),'1,001칩','BB view keeps the exact 1,001 chips');
  v=r.render(jsx(r.RaiseSheet,props(false)));v=r.render(jsx(r.RaiseSheet,props(false)));
  assert.equal(v.input().props.value,'1001');assert.deepEqual(sent,[]);
+});
+
+// 7-5 PLAY-02: with nothing to call the middle button reserves a CHECK only; with chips to call, the unconditional CALL.
+test('PLAY-02 action bar: check reservation (nothing owed) and unconditional call reservation (chips owed) are separate', () => {
+  const r = renderer(), pre = [];
+  callNoticeState.first = true;
+  const checked = hand({ street: 'flop', actorId: 'sb', legal: null, players: [hp('me'), hp('sb'), hp('bb')] });
+  const facing = hand({ street: 'flop', actorId: 'sb', legal: null, players: [hp('me'), hp('sb', { roundBet: 40 }), hp('bb')] });
+  const props = (h, preAction, extra = {}) => ({ hand: h, playerId: 'me', connected: true, inBB: false, preAction, onAct() { throw Error('no immediate action off turn'); }, onOpenRaise() {}, onPreAction: a => pre.push(a), ...extra });
+  const text = v => v.nodes.filter(n => n.type === 'Text').map(n => [].concat(n.props.children).join('')).join('|');
+  let v = r.render(jsx(r.ActionBar, props(checked, null)));
+  assert.equal(v.button('콜 예약'), undefined, 'no call reservation when nothing is owed');
+  assert.match(text(v), /체크\|예약/);
+  v.button('체크 예약').props.onPress();
+  assert.deepEqual(pre, ['check']);
+  assert.equal(v.nodes.some(n => n.props?.testID === 'pre-action-notice'), false, 'no auto-call warning for a check');
+  assert.equal(callNoticeState.first, true, 'the one-time call warning is kept for a real call reservation');
+  v = r.render(jsx(r.ActionBar, props(checked, 'check')));
+  assert.equal(v.button('체크 예약 취소').props.accessibilityState.selected, true);
+  assert.match(text(v), /체크\|예약 ✓/);
+  v.button('체크 예약 취소').props.onPress();
+  assert.deepEqual(pre, ['check', null]);
+  // The server cancelled it after a bet: the bar now offers the unconditional call (the check is gone, nothing selected).
+  v = r.render(jsx(r.ActionBar, props(facing, null)));
+  assert.equal(v.button('체크 예약'), undefined);
+  assert.equal(v.button('콜 예약').props.accessibilityState.selected, false);
+  assert.match(text(v), /콜 40\|무조건/);
+  v.button('콜 예약').props.onPress();
+  assert.deepEqual(pre, ['check', null, 'callAny']);
+  assert.equal(callNoticeState.first, false, 'call warning shown for the unconditional call');
+  // A stale check reservation (server not yet updated) is never shown as a selected call.
+  v = r.render(jsx(r.ActionBar, props(facing, 'check')));
+  assert.equal(v.button('콜 예약').props.accessibilityState.selected, false);
+  // Older server without check reservations: the check button is unavailable (never sends CALL in its place).
+  v = r.render(jsx(r.ActionBar, props(checked, null, { checkReservation: false })));
+  assert.equal(v.button('체크 예약').props.disabled, true);
+  assert.equal(v.button('폴드 예약').props.disabled, false);
+});
+
+// 7-5 R1 (C75-01): this app never sends the legacy CALL; without the server flags the check / call-any buttons are off.
+test('R1 action bar: unconditional call sends callAny only; no flags → no check / call-any reservation and no CALL fallback', () => {
+  const r = renderer(), pre = [];
+  const checked = hand({ street: 'flop', actorId: 'sb', legal: null, players: [hp('me'), hp('sb'), hp('bb')] });
+  const facing = hand({ street: 'flop', actorId: 'sb', legal: null, players: [hp('me'), hp('sb', { roundBet: 40 }), hp('bb')] });
+  const props = (h, preAction, extra = {}) => ({ hand: h, playerId: 'me', connected: true, inBB: false, preAction, onAct() { throw Error('no immediate action off turn'); }, onOpenRaise() {}, onPreAction: a => pre.push(a), ...extra });
+  for (const h of [checked, facing]) for (const kind of ['체크 예약', '콜 예약', '폴드 예약']) { const b = r.render(jsx(r.ActionBar, props(h, null))).button(kind); if (b) b.props.onPress(); }
+  assert.deepEqual(pre, ['check', 'fold', 'callAny', 'fold']);
+  assert.equal(pre.includes('call'), false, 'never the legacy CALL');
+  // Old server (no checkReservation / callAnyReservation): the middle button is unavailable in both states; FOLD works.
+  const old = { checkReservation: false, callAnyReservation: false };
+  assert.equal(r.render(jsx(r.ActionBar, props(checked, null, old))).button('체크 예약').props.disabled, true);
+  assert.equal(r.render(jsx(r.ActionBar, props(facing, null, old))).button('콜 예약').props.disabled, true);
+  assert.equal(r.render(jsx(r.ActionBar, props(facing, null, old))).button('폴드 예약').props.disabled, false);
+  // A server with check reservations but without call-any (no such release, defensive): call-any stays off.
+  assert.equal(r.render(jsx(r.ActionBar, props(facing, null, { checkReservation: true, callAnyReservation: false }))).button('콜 예약').props.disabled, true);
+  // Source guards: no 'call' reservation path in the app; the snapshot's plain CALL is shown as call-any, checkOnly as check.
+  const src = f => fs.readFileSync(path.join(root, f), 'utf8');
+  assert.doesNotMatch(src('apps/mobile/src/components/ActionBar.tsx'), /reserve\('call'\)/);
+  assert.match(src('apps/mobile/src/services/RoomClient.ts'), /preAction\(action: 'fold' \| 'check' \| 'callAny' \| null\)/);
+  assert.match(src('apps/mobile/src/screens/GameScreen.tsx'), /room\.preAction\.checkOnly \? 'check' : room\.preAction\.action === 'call' \? 'callAny'/);
+  assert.match(src('apps/mobile/src/screens/GameScreen.tsx'), /callAnyReservation=\{!!room\.callAnyReservation\}/);
 });

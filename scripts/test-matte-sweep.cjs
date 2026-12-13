@@ -118,10 +118,10 @@ const check = (name, ok, detail) => { if (ok) passed++; else failed++; console.l
       // River squeeze (my turn to squeeze): D-plan charcoal, champagne Matte reveal button.
       await p.goto(`${origin}/?seats=6&scenario=squeeze`); await p.getByTestId('river-squeeze').waitFor();
       await sweep('river');
-      const river = await p.evaluate(() => { const s = document.querySelector('[data-testid="river-squeeze"]'); const b = [...s.querySelectorAll('[role="button"]')].find(e => e.textContent.includes('리버 공개'));
+      const river = await p.evaluate(() => { const s = document.querySelector('[data-testid="river-squeeze"]'); const b = [...s.querySelectorAll('[role="button"]')].find(e => (e.getAttribute('aria-label') ?? e.textContent).includes('리버 공개'));
         const face = b?.querySelector('[data-testid="matte-face"]'); return { bg: getComputedStyle(s).backgroundColor, button: face && getComputedStyle(face).backgroundColor }; });
       check(`${tag} river squeeze: charcoal background and champagne Matte reveal button (${JSON.stringify(river)})`, river.bg === 'rgb(21, 23, 25)' && river.button === 'rgb(196, 178, 140)', river);
-      check(`${tag} river squeeze: gesture hint kept`, await p.getByText('오른쪽으로 천천히 밀어보세요').count() === 1);
+      check(`${tag} river squeeze: gesture hint kept`, await p.getByText('→ 밀어서 확인').count() === 1 /* 7-5 PLAY-06 shorter hint */);
 
       // Rabbit hunting: SVG icon, 44 px touch box, no emoji.
       await p.goto(`${origin}/?seats=6&scenario=rabbit&rabbit=0`); const rabbit = p.getByTestId('rabbit-hunt'); await rabbit.waitFor();

@@ -361,7 +361,7 @@ async function sample(p, seconds, during) {
 }
 
 // ---- scenarios -------------------------------------------------------------------------------------------------
-async function homePage(c) { const p = await openPage(c.browser, c.srv, 'A', c.extra); await p.page.getByText('우리 방 만들기').waitFor(); return p; }
+async function homePage(c) { const p = await openPage(c.browser, c.srv, 'A', c.extra); await p.page.getByText('방 만들기', { exact: true }).waitFor(); return p; }
 async function friendsPage(c) { const p = await homePage(c); await p.page.getByRole('button', { name: '친구', exact: true }).click(); p.latencyMs = await p.page.evaluate(`window.__latency(${hasText('친구C')})`); return p; }
 const SCENARIOS = {
   login: { screen: 'account entry (nickname setup)', async run(c) { const p = await openPage(c.browser, c.srv, 'A', { ...c.extra, setup: true }); await p.page.getByLabel('닉네임').first().waitFor(); return p; } },
@@ -370,7 +370,7 @@ const SCENARIOS = {
   stats: { screen: 'friend records', async run(c) { const p = await friendsPage(c); await p.page.getByRole('button', { name: '전적', exact: true }).first().click(); p.latencyMs = await p.page.evaluate(`window.__latency(${hasText('함께한 기록')})`); await p.page.getByText('42').first().waitFor().catch(() => {}); return p; } },
   profile: { screen: 'profile', async run(c) { const p = await homePage(c); await p.page.getByRole('button', { name: '내 프로필', exact: true }).click(); p.latencyMs = await p.page.evaluate(`window.__latency(${hasText('PERFAB234567')})`); return p; } },
   'room-settings': { screen: 'room creation + settings editor', async run(c) { const p = await homePage(c); await p.page.getByText(/^방 설정 ›/).click(); p.latencyMs = await p.page.evaluate(`window.__latency(() => document.querySelectorAll('input').length > 2)`); return p; } },
-  lobby: { screen: 'waiting room (host, seated)', async run(c) { const p = await homePage(c); await p.page.getByText('우리 방 만들기').click(); p.latencyMs = await p.page.evaluate(`window.__latency(${hasText('홀덤 시작')})`); return p; } },
+  lobby: { screen: 'waiting room (host, seated)', async run(c) { const p = await homePage(c); await p.page.getByText('방 만들기', { exact: true }).click(); p.latencyMs = await p.page.evaluate(`window.__latency(${hasText('홀덤 시작')})`); return p; } },
 };
 // Game scenarios: a bot host creates the room, bots fill the seats, A joins through the invite link.
 for (const [n, spectator, midJoin] of [[2, false], [6, false], [10, false], [6, true], [6, false, true]]) for (const mode of midJoin ? ['active'] : ['static', 'active']) {
@@ -467,7 +467,7 @@ async function runScenario(browser, name, seconds, throttle) {
 async function lifecycle(browser) {
   const result = { navigation: {}, background: {} };
   const timers = p => p.page.evaluate(audio => ({ ...window.__perfTimers(), ...(audio ? { audioLive: window.__audioSummary().live, audioCreated: window.__audioSummary().created } : {}) }), !!args.audio);
-  const home = p => p.page.getByText('우리 방 만들기').waitFor({ timeout: 10000 });
+  const home = p => p.page.getByText('방 만들기', { exact: true }).waitFor({ timeout: 10000 });
   const button = (p, name) => p.page.getByRole('button', { name, exact: true });
   const confirmLeave = async (p, open) => {
     const before = await p.page.getByText('방 나가기', { exact: true }).count();
@@ -495,7 +495,7 @@ async function lifecycle(browser) {
       await step('room create/leave x5', async () => {
         const inRoom = [];
         for (let i = 0; i < 5; i++) {
-          await p.page.getByText('우리 방 만들기').click(); await p.page.getByText('홀덤 시작').waitFor();
+          await p.page.getByText('방 만들기', { exact: true }).click(); await p.page.getByText('홀덤 시작').waitFor();
           await sleep(500); inRoom.push(args.audio ? await timers(p) : (await timers(p)).intervals);
           await confirmLeave(p, () => p.page.getByText('방 나가기', { exact: true }).first().click());
         }
@@ -511,7 +511,7 @@ async function lifecycle(browser) {
         await host.until(r => !!r.holdem, 'hand');
         const inGame = [];
         for (let i = 0; i < 5; i++) {
-          await p.page.getByLabel('초대 코드').fill(code); await p.page.getByText('친구 방 입장하기').click();
+          await p.page.getByLabel('초대 코드').fill(code); await p.page.getByText('방 입장', { exact: true }).click();
           await p.page.getByTestId('web-game').waitFor({ timeout: 15000 });
           await sleep(1500); inGame.push(args.audio ? await timers(p) : (await timers(p)).intervals);
           await confirmLeave(p, () => p.page.getByTestId('game-leave').click());
@@ -520,7 +520,7 @@ async function lifecycle(browser) {
       });
       if (args.audio) await step('game mute on/off x5', async () => {
         const host = c.bots[0], code = host.room.code;
-        await p.page.getByLabel('초대 코드').fill(code); await p.page.getByText('친구 방 입장하기').click();
+        await p.page.getByLabel('초대 코드').fill(code); await p.page.getByText('방 입장', { exact: true }).click();
         await p.page.getByTestId('web-game').waitFor({ timeout: 15000 });
         await sleep(1000);
         const states = [];
@@ -619,7 +619,7 @@ async function outageLifecycle(browser, debug) {
     result.timersBefore = await timers();
     await phase('B-create-outage-cancel-recheck', async () => {
       await set(true, false);
-      await p.page.getByText('우리 방 만들기').click();
+      await p.page.getByText('방 만들기', { exact: true }).click();
       await sleep(5000);
       const cancel = p.page.getByRole('button', { name: '연결 취소', exact: true });
       const shown = await cancel.count(); if (shown) await cancel.first().click();
@@ -632,11 +632,11 @@ async function outageLifecycle(browser, debug) {
     });
     await phase('C-new-outage-create-then-room', async () => {
       await set(true, false);
-      await p.page.getByText('우리 방 만들기').click();
+      await p.page.getByText('방 만들기', { exact: true }).click();
       await sleep(3500); await set(false, false);
       await sleep(2000);
       const created = await mark();
-      await p.page.getByText('우리 방 만들기').click();
+      await p.page.getByText('방 만들기', { exact: true }).click();
       return { roomCreated: await joined(created) };
     });
     await phase('A-lobby-long-outage-cause-change-recovered', async from => {

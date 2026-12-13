@@ -136,7 +136,7 @@ test('a request dropped because the limit was lowered says why', () => {
 
 test('room settings: all fields share one form and the summary includes the rebuy limit', () => {
   const { settingsLabel, RoomSettingsEditor } = compile('apps/mobile/src/components/RoomSettingsEditor.tsx', {
-    react: { useState: v => [typeof v === 'function' ? v() : v, () => {}], useRef: v => ({ current: v }) },
+    react: { useState: v => [typeof v === 'function' ? v() : v, () => {}], useRef: v => ({ current: v }), useEffect() {} },
     '../design/outsideGame': { outsideGame: {} }, 'react-native': { ...native, ScrollView: 'ScrollView', Keyboard: { dismiss() {} }, Pressable: 'Pressable' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
     '../design/GemSurface': designModules['../design/GemSurface'], '../design/MetalIcon': designModules['../design/MetalIcon'],
@@ -144,7 +144,9 @@ test('room settings: all fields share one form and the summary includes the rebu
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }), /리바이 최대 1,000$/);
   assert.match(settingsLabel({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: 7000 }), /리바이 최대 7,000$/);
   const editor = walk(RoomSettingsEditor({ initial: { startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }, onSave() {}, onClose() {} }));
-  for (const label of ['시작 칩', '스몰 블라인드', '빅 블라인드', '차례당 제한 시간', '리바이 1회 최대']) assert.ok(editor.all.includes(label), label);
+  // 7-5 PLAY-06: SB / BB on screen; every field keeps its full accessible name.
+  for (const label of ['시작 칩', 'SB', 'BB', '차례당 제한 시간', '리바이 1회 최대']) assert.ok(editor.all.includes(label), label);
+  for (const label of ['시작 칩', '스몰 블라인드', '빅 블라인드', '차례당 제한 시간', '리바이 1회 최대']) assert.ok(editor.nodes.some(n => n.props.accessibilityLabel === label && 'maxLength' in n.props), label);
   assert.ok(editor.button('설정 적용'));
   assert.ok(shared.validRoomSettings({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }), 'older settings without maxRebuy stay valid');
   for (const bad of [0, -1, 1.5, 1_000_000_001]) assert.equal(shared.validRoomSettings({ startingChips: 1000, smallBlind: 10, bigBlind: 20, turnSeconds: 30, maxRebuy: bad }), false, String(bad));
@@ -152,7 +154,7 @@ test('room settings: all fields share one form and the summary includes the rebu
 
 test('starting chips: client accepts 999,999 and 1,000,000, refuses 1,000,001, like the shared server rule (7-1-1)', () => {
   const { settingsFieldError, RoomSettingsEditor } = compile('apps/mobile/src/components/RoomSettingsEditor.tsx', {
-    react: { useState: v => [typeof v === 'function' ? v() : v, () => {}], useRef: v => ({ current: v }) },
+    react: { useState: v => [typeof v === 'function' ? v() : v, () => {}], useRef: v => ({ current: v }), useEffect() {} },
     '../design/outsideGame': { outsideGame: {} }, 'react-native': { ...native, ScrollView: 'ScrollView', Keyboard: { dismiss() {} }, Pressable: 'Pressable' }, 'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
     '../design/GemSurface': designModules['../design/GemSurface'], '../design/MetalIcon': designModules['../design/MetalIcon'],
@@ -166,11 +168,12 @@ test('starting chips: client accepts 999,999 and 1,000,000, refuses 1,000,001, l
     assert.equal(shared.validRoomSettings(settings), ok, `shared ${value}`);
   }
   assert.match(settingsFieldError('startingChips', { ...base, startingChips: '1000001' }), /100~1,000,000칩/);
-  // The input can hold every legal value (7 digits) and the note states the range.
+  // The input can hold every legal value (7 digits). 7-5 PLAY-06: the always-on range note is gone; the range is in the error toast.
   const editor = walk(RoomSettingsEditor({ initial: { startingChips: 1_000_000, smallBlind: 10, bigBlind: 20, turnSeconds: 30 }, onSave() {}, onClose() {} }));
   const input = editor.nodes.find(n => n.props.accessibilityLabel === '시작 칩' && 'maxLength' in n.props);
   assert.equal(input.props.maxLength, 7); assert.equal(input.props.value, '1000000');
-  assert.match(editor.all, /100~1,000,000 · 빅 블라인드의 10배 이상/);
+  assert.doesNotMatch(editor.all, /빅 블라인드의 10배 이상/);
+  assert.match(settingsFieldError('startingChips', { ...base, startingChips: '1000001' }), /BB의 10배 이상/);
   // Unset rebuy limit still follows the starting chips.
   assert.equal(editor.nodes.find(n => n.props.accessibilityLabel === '리바이 1회 최대' && 'maxLength' in n.props).props.value, '1000000');
 });

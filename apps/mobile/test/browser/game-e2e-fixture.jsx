@@ -41,7 +41,7 @@ function E2EApp() {
   if (room.room) return <LobbyScreen room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}
     onLeave={room.leave} onHome={() => {}} onRetry={room.refresh} onStart={room.startHand} onSettings={room.updateSettings}
     social={social} {...actions} />;
-  return <HomeScreen phase="NO_ROOM" onEnter={room.enter} busy={false} error={room.error} accountName="방장" />;
+  return <HomeScreen phase="NO_ROOM" onEnter={room.enter} busy={false} error={room.error} accountName={identity?.nickname ?? "방장"} />;
 }
 
 createRoot(document.getElementById('root')).render(<SafeAreaProvider><E2EApp /><WebDialogs /></SafeAreaProvider>);

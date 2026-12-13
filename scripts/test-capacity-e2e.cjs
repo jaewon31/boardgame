@@ -31,7 +31,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PATH || path.join(root,'.qa-web/
     check('capacity upper bound ten',await plus.isDisabled()&&await host.getByText('최대 착석 인원 · 10명',{exact:true}).count()===1);
     await host.getByRole('button',{name:'설정 적용'}).click();
     check('home shows the chosen capacity',await host.getByText('착석 정원 10명 · 입장 최대 20명',{exact:true}).count()===1);
-    await host.getByRole('button',{name:'우리 방 만들기'}).click();
+    await host.getByRole('button',{name:'방 만들기'}).click();
     const first=await until(host,s=>!!s.code,'create');
     check('server receives selected ten',await host.evaluate(()=>window.e2e.room.room.maxPlayers===10));
     check('ten physical seat buttons',await host.getByRole('button',{name:/^\d+번 자리/}).count()===10);
