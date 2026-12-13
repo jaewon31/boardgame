@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as settingsStorage from '../services/settingsStorage';
 import type { HoldemView } from '@boardgame/shared';
@@ -10,6 +10,7 @@ import { AudioPlayerPool, FIRST_SOUNDS } from '../services/audioPlayers';
 import { boardFrameTracker, gameTiming, handRef } from '../services/gameTiming';
 import { audioTraceLogger, debugLog, redactSecrets } from '../services/diagnosticsLog';
 import { defaultSoundGains, readSoundGains, DEFAULT_MASTER_LEVEL, playerGain, type GameSound } from '../services/soundCatalog';
+import { uiClick, UI_CLICK_GAIN } from '../services/uiSound';
 
 // User-provided replacements; other effects retain their original assets. One player per sound (lanes play independently).
 const SOURCES: Record<GameSound, number> = {
@@ -32,6 +33,8 @@ const SOURCES: Record<GameSound, number> = {
   // FT-UI-026 card show: the existing card sound.
   cardShow: require('../../assets/audio/deal-user.wav'),
 };
+// 8-1 (FT-ANIM-017): the UI button click (scripts/generate-ui-click.cjs). Its own player, outside the game pool.
+const UI_CLICK_SOURCE: number = require('../../assets/audio/ui-click.wav');
 
 /**
  * `inRoom`: the account is in a room (waiting room or game, also while the home screen is shown over it).
@@ -72,6 +75,8 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   }), []);
   const [level, setLevelState] = useState(DEFAULT_MASTER_LEVEL), [muted, setMutedState] = useState(false);
   const [gameEnabled, setGameEnabledState] = useState(true);
+  // 8-1 (FT-ANIM-019): UI sound (button clicks). Saved with the other settings; absent in older saves → on.
+  const [uiEnabled, setUiEnabledState] = useState(true);
   const [gains, setGains] = useState({ ...defaultSoundGains });
   const [loaded, setLoaded] = useState(false), [ready, setReady] = useState(false);
   const [active, setActive] = useState(AppState.currentState === 'active');
@@ -96,8 +101,18 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   const writes = useRef(Promise.resolve());
   const mix = useRef({ level, gains });
   mix.current = { level, gains };
-  const gate = useRef({ loaded, ready, muted, gameEnabled, level, connected, previewOpen });
-  gate.current = { loaded, ready, muted, gameEnabled, level, connected, previewOpen };
+  const gate = useRef({ loaded, ready, muted, gameEnabled, uiEnabled, level, connected, previewOpen, active });
+  gate.current = { loaded, ready, muted, gameEnabled, uiEnabled, level, connected, previewOpen, active };
+  // 8-1 R1 (C81-01): the UI click gate from the latest settings and app state. Called by the layout effect below and
+  // directly by the AppState callback and the setters, so an off → on pair inside one React batch (background →
+  // active, mute → unmute) cannot leave the click disabled: that pair leaves the effect's dependencies unchanged.
+  function syncClick() {
+    const g = gate.current;
+    uiClick.configure({ enabled: g.loaded && g.ready && !g.muted && g.uiEnabled && g.level > 0 && g.active,
+      volume: playerGain(g.level, UI_CLICK_GAIN), create: () => createAudioPlayer(UI_CLICK_SOURCE),
+      // C81-04: native seeks complete asynchronously → play after the seek; web stays inside the gesture.
+      waitSeek: Platform.OS !== 'web' });
+  }
   const scheduler = useMemo(() => new AudioScheduler({
     player: sound => pool.get(sound),
     gain: sound => playerGain(mix.current.level, mix.current.gains[sound]),
@@ -129,6 +144,7 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
       if (typeof value.level === 'number' && value.level >= 0 && value.level <= 1) setLevelState(value.level);
       if (typeof value.muted === 'boolean') setMutedState(value.muted);
       if (typeof value.gameEnabled === 'boolean') setGameEnabledState(value.gameEnabled);
+      if (typeof value.uiEnabled === 'boolean') setUiEnabledState(value.uiEnabled);
       setGains(readSoundGains(value.gains));
     }).catch(() => { if (live) setError('소리 설정을 불러오지 못했어요.'); }).finally(() => { if (live) setLoaded(true); });
     void setAudioModeAsync({ playsInSilentMode: false, shouldPlayInBackground: false, allowsRecording: false, interruptionMode: 'mixWithOthers' })
@@ -137,31 +153,42 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   }, []);
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => {
+      gate.current.active = state === 'active';
       if (state !== 'active') {
         scheduler.setEnabled(false);
+        // 8-1: a click still sounding stops now; none is played or resumed on return (nothing is queued).
+        uiClick.configure({ enabled: false, volume: 0 });
         events.current.update(null, null, false, Date.now());
       } else {
         const current = gate.current;
         scheduler.setEnabled(current.loaded && current.ready && !current.muted && current.gameEnabled && current.level > 0 && (current.connected || current.previewOpen));
+        syncClick(); // C81-01: back on only if master and UI sound are on; nothing earlier is replayed.
       }
       setActive(state === 'active');
     });
     return () => { sub.remove(); scheduler.setEnabled(false); };
   }, [scheduler]);
   // Unmount: no tick timer, queued cue or player is left behind.
-  useEffect(() => () => { scheduler.dispose(); pool.release(); }, [scheduler, pool]);
+  useEffect(() => () => { scheduler.dispose(); pool.release(); uiClick.release(); }, [scheduler, pool]);
   useEffect(() => {
     if (!loaded) return;
     let live = true;
-    const raw = JSON.stringify({ level, muted, gameEnabled, gains });
+    const raw = JSON.stringify({ level, muted, gameEnabled, uiEnabled, gains });
     writes.current = writes.current.then(() => settingsStorage.setItemAsync('table-audio', raw))
       .catch(() => { if (live) setError('소리 설정을 저장하지 못했어요.'); });
     return () => { live = false; };
-  }, [level, muted, gameEnabled, gains, loaded]);
+  }, [level, muted, gameEnabled, uiEnabled, gains, loaded]);
   useEffect(() => {
     scheduler.setEnabled(loaded && ready && !muted && gameEnabled && level > 0 && active && (connected || previewOpen));
     scheduler.refreshVolumes();
   }, [scheduler, loaded, ready, muted, gameEnabled, level, gains, active, connected, previewOpen]);
+  // 8-1: the UI click follows the master and UI switches and the app state only (not the game switch or the room
+  // connection: home, login and lobby buttons click too). Off or in the background: the click stops at once.
+  const clicking = loaded && ready && !muted && uiEnabled && level > 0 && active;
+  useLayoutEffect(() => { syncClick(); }, [clicking, level]);
+  // The one click player is prepared after the commit (a passive effect, never the layout pass, no timer), so the first
+  // press of a session can already sound. An account change released it (layout effect above) and prepares a new one.
+  useEffect(() => { if (clicking) uiClick.warm(); }, [clicking, accountId]);
   // Account change (logout or another account): nothing of the previous session keeps playing or stays allocated.
   // R722-R2-01: the entry request that owns a staged preparation (0 = none); a new request re-renders (requests).
   const request = useRef(0), serial = useRef(0);
@@ -172,6 +199,7 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
     account.current = accountId;
     scheduler.cancel();
     pool.release();
+    uiClick.release();
     request.current = 0;
   }, [pool, scheduler, accountId]);
   // Before the presentation below, so a room's first snapshot already finds its players.
@@ -225,7 +253,13 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
   function setMuted(value: boolean) {
     gate.current.muted = value;
     if (value) { scheduler.setEnabled(false); pool.stopPreparing(); }
+    syncClick();
     setMutedState(value);
+  }
+  function setUiEnabled(value: boolean) {
+    gate.current.uiEnabled = value;
+    syncClick();
+    setUiEnabledState(value);
   }
   function setGameEnabled(value: boolean) {
     gate.current.gameEnabled = value;
@@ -257,7 +291,7 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
     setRequests(serial.current);
     pool.prepare(0);
   }, [pool]);
-  return { prepareRoom, presentation, level, muted, gameEnabled, setGameEnabled, gains, loaded, error, setLevel, setMuted, setSoundGain, setPreviewMode,
+  return { prepareRoom, presentation, level, muted, gameEnabled, setGameEnabled, uiEnabled, setUiEnabled, gains, loaded, error, setLevel, setMuted, setSoundGain, setPreviewMode,
     preview: (sound: GameSound = 'myTurn') => scheduler.preview({ id: `preview:${++previews.current}`, sound }) };
 }
 export type GameAudio = ReturnType<typeof useGameAudio>;

@@ -27,6 +27,8 @@ function compile(file, imports = {}) {
     if (id === '../design/tokens') return { font: () => ({}) };
     if (id === '../hooks/useReducedMotion') return { useReducedMotion: () => false };
     if (id === '../design/MetalIcon') return { MetalGlyph: 'MetalGlyph', MetalIconButton: 'MetalIconButton', MetalLabelButton: 'MetalLabelButton' };
+    // 8-1: the real UI click service (off unless configured: a press only runs the caller's handler).
+    if (id === '../services/uiSound') return require('../src/services/uiSound.ts');
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;

@@ -8,6 +8,7 @@ import type { ChatState } from '../services/RoomClient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { unreadCount } from '../services/social';
 import { MetalGlyph, MetalIconButton } from '../design/MetalIcon';
+import { withUiClick } from '../services/uiSound';
 
 // FT-FEAT-011 table chat. The panel is a modal over the table: the table keeps its layout while the
 // keyboard is open (useWebLayout holds the table viewport for focused inputs).
@@ -38,7 +39,7 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
       badge={unread > 0} badgeTestID="chat-unread" onPress={() => setOpen(true)} />
     <Modal visible={open} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setOpen(false)}>
       <KeyboardAvoidingView testID="web-modal-overlay" enabled={Platform.OS !== 'web'} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={[styles.overlay, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]}>
-        <Pressable accessibilityLabel="채팅 닫기" style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
+        <Pressable android_disableSound accessibilityLabel="채팅 닫기" style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
         {/* FT-BUG-014: on web the panel fits the visible viewport (useWebLayout: min(280px, 100%)); only the list shrinks. */}
         <View testID="web-modal-panel" {...({ dataSet: { chatPanel: 'true' } } as object)} style={[styles.panel, Platform.OS !== 'web' && styles.nativeMin]}>
           <View style={styles.head}><View accessibilityLabel="채팅"><MetalGlyph name="chat" size={22} /></View><MetalIconButton matte="normal" icon="close" label="채팅 닫기" shape="round" size={36} onPress={() => setOpen(false)} /></View>
@@ -46,7 +47,7 @@ export function TableChat({ chat, playerId, connected, onSend, onLoadOlder }: Pr
             onScroll={e => { const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
               atBottom.current = contentOffset.y + layoutMeasurement.height >= contentSize.height - 40;
               if (contentOffset.y < 40 && chat.hasMore && !chat.loading) onLoadOlder(); }}>
-            {chat.hasMore && <Pressable testID="chat-older" accessibilityRole="button" accessibilityLabel="이전 메시지" disabled={chat.loading} onPress={onLoadOlder} style={styles.older}><Text style={styles.meta}>{chat.loading ? '…' : '︿'}</Text></Pressable>}
+            {chat.hasMore && <Pressable android_disableSound testID="chat-older" accessibilityRole="button" accessibilityLabel="이전 메시지" disabled={chat.loading} onPress={withUiClick(onLoadOlder)} style={styles.older}><Text style={styles.meta}>{chat.loading ? '…' : '︿'}</Text></Pressable>}
             {!messages.length && !chat.loading && <Text style={styles.meta}>아직 메시지가 없어요.</Text>}
             {messages.map(m => { const mine = m.senderId === playerId;
               return <View key={m.seq} testID="chat-message" style={[styles.message, mine && styles.mine]}>

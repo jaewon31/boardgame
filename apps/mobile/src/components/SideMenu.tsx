@@ -77,7 +77,7 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
     try { await shareInvite(room.code); } catch { setShareError('공유 창을 열지 못했어요. 초대 코드를 직접 전달해 주세요.'); }
   }
   return <View testID="side-menu" style={styles.layer}>
-    <Pressable accessibilityRole="button" accessibilityLabel="메뉴 바깥 눌러 닫기" onPress={close} style={styles.backdrop} />
+    <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="메뉴 바깥 눌러 닫기" onPress={close} style={styles.backdrop} />
     <View style={[styles.panel, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 10 }]}>
       <View style={styles.header}>
         <View><Text style={styles.title}>메뉴</Text><Text style={styles.meta}>{room.code} · 착석 {room.players.filter(p => p.seat !== null && p.seat !== undefined).length}/{room.maxPlayers} · 입장 {room.players.length}/{room.maxMembers ?? room.maxPlayers}</Text></View>

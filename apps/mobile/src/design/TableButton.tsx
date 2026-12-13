@@ -23,11 +23,13 @@ export interface TableButtonProps {
   /** Draw dimmed even when not disabled (the other button of a pair while one is processing). */
   dim?: boolean; selected?: boolean; height?: number;
   testID?: string; accessibilityLabel?: string; style?: StyleProp<ViewStyle>;
+  /** 8-1: UI click on a valid press (default true); false where the press itself executes a game action. */
+  clickSound?: boolean;
 }
-export function TableButton({ actionMatte, matte: matteProp, title, onPress, role = 'secondary', disabled, busy, busyTitle, dim, selected, height = 44, testID, accessibilityLabel, style }: TableButtonProps) {
+export function TableButton({ actionMatte, matte: matteProp, title, onPress, role = 'secondary', disabled, busy, busyTitle, dim, selected, height = 44, testID, accessibilityLabel, style, clickSound }: TableButtonProps) {
   const tone = ROLE_TONE[role], ink = GEM_LOOKS[tone].ink, locked = !!disabled || !!busy;
   const matte = matteProp ?? (actionMatte ? undefined : ROLE_MATTE[role]);
-  return <GemSurface actionMatte={actionMatte} matte={matte} tone={tone} selected={selected} disabled={locked} dim={dim ?? (!!disabled && !busy)} testID={testID}
+  return <GemSurface actionMatte={actionMatte} matte={matte} tone={tone} selected={selected} disabled={locked} dim={dim ?? (!!disabled && !busy)} testID={testID} clickSound={clickSound}
     style={[styles.button, { minHeight: Math.max(44, height) }, style]} {...({ dataSet: { tone, role } } as object)}
     accessibilityLabel={busy ? `${accessibilityLabel ?? title} 처리 중` : accessibilityLabel ?? title}
     accessibilityState={{ disabled: locked, busy: !!busy, selected: !!selected }}

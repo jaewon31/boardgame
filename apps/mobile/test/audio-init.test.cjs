@@ -54,7 +54,7 @@ function hookRuntime() {
   };
   react.useLayoutEffect = react.useEffect;
   const subscriptions = new Set();
-  const native = { AppState: { currentState: 'active', addEventListener(_e, fn) { subscriptions.add(fn); return { remove() { subscriptions.delete(fn); } }; } } };
+  const native = { Platform: { OS: 'web' }, AppState: { currentState: 'active', addEventListener(_e, fn) { subscriptions.add(fn); return { remove() { subscriptions.delete(fn); } }; } } };
   return {
     react, native, subscriptions,
     mount(component) {
@@ -95,12 +95,16 @@ const FILES = { deal: 'deal-user', check: 'check-user', call: 'bet-user', bet: '
  * sound's creation throw. The real pool is used; the wrapper only tags each player with its sound and counts attempts.
  */
 function harness({ saved = null, loadMs = 0, failCreate = 0, failMessage = 'native player unavailable' } = {}) {
-  const time = fakeTime(), runtime = hookRuntime(), players = [], logs = [], attempts = [];
-  const control = { failCreate, failing: () => false };
+  // 8-1: the UI click player (ui-click.wav) is listed apart from the game players (`clickPlayers`); every 7-2-2 count
+  // below is about the game players.
+  const time = fakeTime(), runtime = hookRuntime(), players = [], clickList = [], logs = [], attempts = [];
+  const control = { failCreate, failClick: 0, failing: () => false };
   const audio = {
     setAudioModeAsync: async () => {},
     createAudioPlayer(source) {
-      if (control.failCreate > 0) { control.failCreate--; throw Error(failMessage); }
+      const click = String(source).endsWith('/ui-click.wav');
+      if (!click && control.failCreate > 0) { control.failCreate--; throw Error(failMessage); }
+      if (click && control.failClick > 0) { control.failClick--; throw Error(failMessage); }
       const listeners = new Set();
       const p = { source, loaded: loadMs <= 0, released: false, volume: 0, plays: 0, playsAt: [], pauses: 0, seek: null, playedAfterRelease: 0,
         get isLoaded() { return this.loaded; }, get currentStatus() { return { isLoaded: this.loaded }; },
@@ -111,7 +115,7 @@ function harness({ saved = null, loadMs = 0, failCreate = 0, failMessage = 'nati
         release() { this.released = true; },
         finish() { for (const fn of [...listeners]) fn({ didJustFinish: true }); } };
       if (loadMs > 0) time.setTimeout(() => { if (!p.released) p.loaded = true; }, loadMs);
-      players.push(p); return p;
+      (String(source).endsWith('/ui-click.wav') ? clickList : players).push(p); return p;
     },
   };
   class TaggedPool extends Pool.AudioPlayerPool {
@@ -123,13 +127,14 @@ function harness({ saved = null, loadMs = 0, failCreate = 0, failMessage = 'nati
       }, options);
     }
   }
-  const storage = { getItemAsync: async () => saved, setItemAsync: async () => {} };
+  const writes = [];
+  const storage = { getItemAsync: async () => saved, setItemAsync: async (_key, value) => { writes.push(JSON.parse(value)); } };
   const { useGameAudio } = load('hooks/useGameAudio.ts', time, runtime,
     { 'expo-audio': audio, '../services/settingsStorage': storage, '../services/audioPlayers': { ...Pool, AudioPlayerPool: TaggedPool } }, logs);
   const props = { hand: null, connected: true, nextHandAt: undefined, inRoom: false, accountId: 'acct', entering: false };
   runtime.mount(() => useGameAudio(props.hand, 'a', props.connected, props.nextHandAt, props.inRoom, props.accountId, props.entering));
   const live = () => players.filter(p => !p.released);
-  return { time, runtime, players, live, logs, attempts, control, sound: name => live().find(p => p.sound === name),
+  return { time, runtime, players, clickList, live, logs, attempts, control, writes, sound: name => live().find(p => p.sound === name),
     get audio() { return runtime.result; }, set(next) { Object.assign(props, next); runtime.rerender(); } };
 }
 /** 50 ms steps with promise settling in between (the scheduler starts a sound after an async seek). */
@@ -145,6 +150,7 @@ test('7-2-2 outside a room (login, home, friends): no sound player is created an
   await h.runtime.flush();
   await play(h, 10_000);
   assert.equal(h.players.length, 0, 'no player at app start');
+  assert.ok(h.clickList.length <= 1, '8-1: besides, at most the one UI click player (no game player)');
   assert.deepEqual(h.time.intervals(), [], 'no 16 ms playback tick while idle');
   h.runtime.unmount();
   assert.equal(h.time.pending(), 0);
@@ -790,4 +796,136 @@ test('R722-01 scheduler: a port whose player throws or is missing never throws t
     assert.deepEqual(a.time.intervals(), [], 'the unavailable cue goes stale as before and the tick stops');
     assert.ok(asked > 0);
   }
+});
+
+// ---- 8-1 (FT-ANIM-017 / FT-ANIM-019): the UI click inside the real useGameAudio ----
+// The hook configures the shared UiClick (same module instance as here); its player comes from the same expo-audio stub,
+// tagged by its asset (ui-click.wav). A "press" is warm() at press-in then play() at press, as the shared buttons do.
+const uiSound = require(path.join(root, 'apps/mobile/src/services/uiSound.ts'));
+const clickPlayers = h => h.clickList;
+const gamePlayers = h => h.players;
+async function press(h) { h.time.advance(200); uiSound.warmUiClick(); await h.runtime.flush(); return uiSound.playUiClick(); }
+const clicks = h => clickPlayers(h).reduce((n, p) => n + p.plays, 0);
+async function uiHarness(options) { uiSound.uiClick.release(); uiSound.uiClick.clock = () => Date.now(); const h = harness(options); await h.runtime.flush(); uiSound.uiClick.clock = () => h.time.now; return h; }
+
+test('8-1 home / login / lobby (no room, no connection): a button click plays; only its own player exists, no game player, no idle timer', async () => {
+  const h = await uiHarness();
+  h.set({ connected: false });
+  assert.equal(h.players.length, 0, 'no game player at app start (7-2-2)');
+  assert.equal(clickPlayers(h).length, 1, 'only the one click player, prepared once the settings are loaded');
+  assert.deepEqual(h.time.intervals(), [], 'no timer left running');
+  assert.equal(await press(h), true, 'the first press of the session already clicks');
+  assert.equal(clickPlayers(h).length, 1);
+  assert.equal(gamePlayers(h).length, 0, 'the 16 game players are not created outside a room');
+  for (let i = 0; i < 5; i++) await press(h);
+  assert.equal(clicks(h), 6);
+  assert.equal(clickPlayers(h).length, 1, 'one click player, reused');
+  assert.deepEqual(h.time.intervals(), [], 'a click never starts the game playback tick');
+  assert.equal(h.audio.uiEnabled, true, 'default on (no saved setting)');
+  h.runtime.unmount();
+  assert.ok(clickPlayers(h).every(p => p.released), 'unmount frees the click player');
+  assert.equal(h.time.pending(), 0);
+});
+
+test('8-1 master / game / UI switches: each category stops only itself; master off silences both; master on restores both', async () => {
+  const h = await uiHarness();
+  h.set({ inRoom: true, hand: newHand() });
+  await settle(h);
+  const gameBefore = () => gamePlayers(h).reduce((n, p) => n + p.plays, 0);
+  // Game off: clicks still play, game cues do not.
+  h.audio.setGameEnabled(false); h.runtime.rerender();
+  assert.equal(await press(h), true, 'game off: UI click still plays');
+  const g0 = gameBefore();
+  h.set({ hand: action(1, 'call') }); await play(h, 300);
+  assert.equal(gameBefore(), g0, 'game off: no game sound');
+  h.audio.setGameEnabled(true); h.runtime.rerender();
+  // UI off: game cues play, clicks do not; a click still sounding is paused at once.
+  await press(h);
+  const p = clickPlayers(h)[0], pausesBefore = p.pauses;
+  h.audio.setUiEnabled(false);
+  assert.ok(p.pauses > pausesBefore, 'UI off stops the sounding click immediately');
+  h.runtime.rerender();
+  assert.equal(await press(h), false, 'UI off: no click');
+  h.set({ hand: action(2, 'raise') }); await play(h, 300);
+  assert.ok(gameBefore() > g0, 'UI off: game sound still plays');
+  h.audio.setUiEnabled(true); h.runtime.rerender();
+  assert.equal(await press(h), true);
+  // Master off: nothing; master on: both categories as they were (UI on, game on).
+  h.audio.setMuted(true); h.runtime.rerender();
+  assert.equal(await press(h), false, 'master off: no click');
+  const g1 = gameBefore();
+  h.set({ hand: action(3, 'bet') }); await play(h, 300);
+  assert.equal(gameBefore(), g1, 'master off: no game sound');
+  h.audio.setMuted(false); h.runtime.rerender();
+  assert.equal(await press(h), true, 'master on: UI restored');
+  h.set({ hand: action(4, 'check') }); await play(h, 300);
+  assert.ok(gameBefore() > g1, 'master on: game restored');
+  assert.equal(h.audio.gameEnabled, true); assert.equal(h.audio.uiEnabled, true);
+  // Master level 0 counts as off for clicks too.
+  h.audio.setLevel(0); h.runtime.rerender();
+  assert.equal(await press(h), false);
+  h.runtime.unmount();
+});
+
+test('8-1 the UI setting is saved with the others and restored; older saves without it keep their values and default UI to on', async () => {
+  // Older save (7-5): no uiEnabled → on; the other values are kept, nothing is reset.
+  let h = await uiHarness({ saved: JSON.stringify({ level: 0.5, muted: false, gameEnabled: false, gains: { fold: 0.3 } }) });
+  assert.equal(h.audio.uiEnabled, true);
+  assert.equal(h.audio.level, 0.5); assert.equal(h.audio.gameEnabled, false); assert.equal(h.audio.gains.fold, 0.3);
+  h.audio.setUiEnabled(false); h.runtime.rerender(); await h.runtime.flush();
+  const last = h.writes.at(-1);
+  assert.equal(last.uiEnabled, false);
+  assert.equal(last.gameEnabled, false); assert.equal(last.level, 0.5); assert.equal(last.gains.fold, 0.3);
+  h.runtime.unmount();
+  // Restart with that save: UI stays off, and a press creates no audio at all.
+  h = await uiHarness({ saved: JSON.stringify(last) });
+  assert.equal(h.audio.uiEnabled, false);
+  assert.equal(await press(h), false);
+  assert.equal(h.players.length, 0, 'UI off: no click player is ever created');
+  h.runtime.unmount();
+  // Muted save: no click and no player either.
+  h = await uiHarness({ saved: JSON.stringify({ level: 0.75, muted: true, gameEnabled: true, uiEnabled: true }) });
+  assert.equal(await press(h), false);
+  assert.equal(h.players.length, 0, 'muted: no audio object');
+  h.runtime.unmount();
+  // Invalid stored value: ignored (default on).
+  h = await uiHarness({ saved: JSON.stringify({ uiEnabled: 'no' }) });
+  assert.equal(h.audio.uiEnabled, true);
+  h.runtime.unmount();
+});
+
+test('8-1 background, return, reconnect and account change: the click stops, nothing is replayed, the player is released per account', async () => {
+  const h = await uiHarness();
+  await press(h);
+  const p = clickPlayers(h)[0];
+  const pauses = p.pauses, plays = p.plays;
+  h.runtime.appState('background');
+  assert.ok(p.pauses > pauses, 'background stops the click');
+  assert.equal(await press(h), false, 'no click in the background');
+  h.runtime.appState('active');
+  await play(h, 500);
+  assert.equal(p.plays, plays, 'return to the foreground replays no past click');
+  assert.equal(await press(h), true);
+  // Reconnects / room snapshots do not affect UI clicks and never play one by themselves.
+  const n = clicks(h);
+  for (let i = 0; i < 4; i++) { h.set({ connected: i % 2 === 1 }); await h.runtime.flush(); }
+  h.set({ inRoom: true, hand: newHand() }); await settle(h);
+  assert.equal(clicks(h), n, 'state changes and renders never click');
+  // Account change: released; the next account's first press creates a new one.
+  h.set({ inRoom: false, hand: null, accountId: 'other' });
+  assert.equal(p.released, true);
+  assert.equal(await press(h), true);
+  assert.equal(clickPlayers(h).length, 2);
+  h.runtime.unmount();
+});
+
+test('8-1 a failing click player never breaks the hook or the game sounds', async () => {
+  const h = await uiHarness();
+  uiSound.uiClick.release();
+  h.control.failClick = 2; // the click player's next creations throw
+  assert.doesNotThrow(() => uiSound.warmUiClick());
+  assert.equal(uiSound.playUiClick(), false);
+  h.set({ inRoom: true, hand: newHand() }); await settle(h);
+  assert.equal(gamePlayers(h).length, 16, 'game players unaffected');
+  h.runtime.unmount();
 });

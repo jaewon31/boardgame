@@ -8,6 +8,7 @@ import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 import { font } from './tokens';
 import { ActionMatteFace, FaceSvg } from './GemSurface';
 import { BUTTON_FACE } from './actionFinish';
+import { warmUiClick, withUiClick } from '../services/uiSound';
 import { GLYPHS, ICON_BADGE, ICON_INK, iconLook, iconMetrics, type FunctionIconName, type Glyph, type IconState } from './functionIcons';
 
 const uid = (raw: string) => raw.replace(/[^a-zA-Z0-9_-]/g, '');
@@ -62,7 +63,7 @@ export interface MetalIconButtonProps extends Omit<PressableProps, 'children' | 
   badgeTestID?: string;
 }
 /** Icon tile (or round chip). `label` is the accessibility name; `caption` only where the screen already shows a word. */
-export function MetalIconButton({ actionMatte, matte: matteProp, legacyMetal = false, icon, label, size = 48, shape = 'tile', active, danger, badge, badgeTestID, caption, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalIconButtonProps & { matte?: MatteRole; actionMatte?: boolean; /** Preview only: the superseded 6-4-2 metal frame. */ legacyMetal?: boolean }) {
+export function MetalIconButton({ actionMatte, matte: matteProp, legacyMetal = false, clickSound = true, icon, label, size = 48, shape = 'tile', active, danger, badge, badgeTestID, caption, disabled, style, onPress, onPressIn, onPressOut, accessibilityState, ...props }: MetalIconButtonProps & { matte?: MatteRole; actionMatte?: boolean; /** Preview only: the superseded 6-4-2 metal frame. */ legacyMetal?: boolean; /** 8-1: UI click on a valid press (default true). */ clickSound?: boolean }) {
   // 6-5-6 (R656-14): no `matte` → the approved D-plan face (ruby for danger), never the 6-5-1 metal frame.
   const matte = matteProp ?? (actionMatte || legacyMetal ? undefined : danger ? 'danger' : 'normal');
   const [down, setDown] = useState(false);
@@ -70,10 +71,10 @@ export function MetalIconButton({ actionMatte, matte: matteProp, legacyMetal = f
   const state = stateOf({ disabled, active, danger }), m = iconMetrics(size), radius = m.radius;
   void shape;
   const pressed = down && !disabled;
-  return <Pressable android_disableSound accessibilityRole="button" accessibilityLabel={label} {...props} disabled={disabled}
+  return <Pressable android_disableSound accessibilityRole="button" accessibilityLabel={label} {...props} disabled={disabled} onPress={withUiClick(onPress, clickSound)}
     accessibilityState={{ ...accessibilityState, disabled: !!disabled, selected: !!active }}
     {...(Platform.OS === 'web' ? { 'aria-disabled': !!disabled, 'aria-pressed': active === undefined ? undefined : !!active } : {})}
-    onPressIn={e => { setDown(true); onPressIn?.(e); }} onPressOut={e => { setDown(false); onPressOut?.(e); }}
+    onPressIn={e => { setDown(true); if (clickSound) warmUiClick(); onPressIn?.(e); }} onPressOut={e => { setDown(false); onPressOut?.(e); }}
     style={[styles.column, { minWidth: Math.max(44, size) }, caption ? null : { minHeight: 44, justifyContent: 'center' }, style]}>
     {/* react-native-web ignores hitSlop, so the touch box itself is ≥ 44 px and a smaller tile sits centred in it. */}
     <View testID="metal-icon" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
@@ -94,15 +95,15 @@ export interface MetalLabelButtonProps extends Omit<PressableProps, 'children' |
 /** Pill with symbol + flat ivory label (no metal gradient on the text). Same frame and states as the tiles.
  * Pressed = the frame darkens only (6-4-5: no position or size change, tiles included).
  * The pressable box is at least 44 px tall even when the drawn pill is shorter. */
-export function MetalLabelButton({ matte: matteProp, legacyMetal = false, icon, title, active, danger, height = 44, badge, compact, disabled, style, onPressIn, onPressOut, accessibilityState, ...props }: MetalLabelButtonProps & { matte?: MatteRole; /** Preview only: the superseded 6-4-2 metal frame. */ legacyMetal?: boolean }) {
+export function MetalLabelButton({ matte: matteProp, legacyMetal = false, clickSound = true, icon, title, active, danger, height = 44, badge, compact, disabled, style, onPress, onPressIn, onPressOut, accessibilityState, ...props }: MetalLabelButtonProps & { matte?: MatteRole; /** Preview only: the superseded 6-4-2 metal frame. */ legacyMetal?: boolean; /** 8-1: UI click on a valid press (default true). */ clickSound?: boolean }) {
   const matte = matteProp ?? (legacyMetal ? undefined : danger ? 'danger' : 'normal');
   const [down, setDown] = useState(false);
   const [width, setWidth] = useState(0);
   const state = stateOf({ disabled, active, danger }), pressed = down && !disabled;
-  return <Pressable android_disableSound accessibilityRole="button" accessibilityLabel={title} {...props} disabled={disabled}
+  return <Pressable android_disableSound accessibilityRole="button" accessibilityLabel={title} {...props} disabled={disabled} onPress={withUiClick(onPress, clickSound)}
     accessibilityState={{ ...accessibilityState, disabled: !!disabled, selected: !!active }}
     {...(Platform.OS === 'web' ? { 'aria-disabled': !!disabled } : {})}
-    onPressIn={e => { setDown(true); onPressIn?.(e); }} onPressOut={e => { setDown(false); onPressOut?.(e); }}
+    onPressIn={e => { setDown(true); if (clickSound) warmUiClick(); onPressIn?.(e); }} onPressOut={e => { setDown(false); onPressOut?.(e); }}
     style={[styles.pillTouch, style]}>
     <View testID="metal-pill" onLayout={e => { const w = Math.round(e.nativeEvent.layout.width); setWidth(old => old === w ? old : w); }}
       style={[styles.pill, { height, paddingHorizontal: compact ? 10 : Math.round(height * 0.4), gap: compact ? 5 : 8 }]}>

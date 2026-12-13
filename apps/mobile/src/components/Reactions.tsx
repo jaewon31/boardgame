@@ -5,6 +5,7 @@ import { EMOTE_IDS, THROW_IDS, type ReactionId } from '@boardgame/shared';
 import { REACTION_EMOJI, REACTION_LABEL } from '../services/social';
 import { REACTION_SHOW_MS, type LiveReaction } from '../services/RoomClient';
 import { useReducedMotion } from './PokerCards';
+import { withUiClick } from '../services/uiSound';
 
 // FT-FEAT-011 reactions: simple emoji and movement only (dedicated artwork comes in steps 6~8).
 // The layer never takes touches, so cards, betting buttons and timers stay usable underneath.
@@ -57,10 +58,10 @@ export function ReactionPicker({ mode, at, width, ready, onPick, onClose }: { mo
   const menuWidth = ids.length * 44 + 12;
   const left = Math.max(4, Math.min(width - menuWidth - 4, at.x - menuWidth / 2));
   return <>
-    <Pressable testID="reaction-backdrop" accessibilityLabel="닫기" onPress={onClose} style={StyleSheet.absoluteFill} />
+    <Pressable android_disableSound testID="reaction-backdrop" accessibilityLabel="닫기" onPress={onClose} style={StyleSheet.absoluteFill} />
     <View testID={`reaction-picker-${mode}`} style={[styles.picker, { left, top: Math.max(4, at.y - 58), width: menuWidth }]}>
-      {ids.map(id => <Pressable key={id} testID={`reaction-${id}`} accessibilityRole="button" accessibilityLabel={REACTION_LABEL[id]} accessibilityState={{ disabled: !ready }}
-        disabled={!ready} onPress={() => { onPick(id); onClose(); }} style={[styles.choice, !ready && styles.cooling]}>
+      {ids.map(id => <Pressable android_disableSound key={id} testID={`reaction-${id}`} accessibilityRole="button" accessibilityLabel={REACTION_LABEL[id]} accessibilityState={{ disabled: !ready }}
+        disabled={!ready} onPress={withUiClick(() => { onPick(id); onClose(); })} style={[styles.choice, !ready && styles.cooling]}>
         <Text style={styles.emoji}>{REACTION_EMOJI[id]}</Text>
       </Pressable>)}
     </View>

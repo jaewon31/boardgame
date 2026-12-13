@@ -1879,3 +1879,46 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 ## 2026-12-13 7-5 최종 마감 (재실행 없음)
 
 제품 코드·테스트를 더 수정하지 않았다. R1 추가 보완 최종 실행(서버 742/742 · 모바일 241/241 · typecheck · play-7-5 E2E 32/32 · 웹 빌드·릴리스·Pages)과 Codex 독립 검증([7-5](verification/7-5/codex-review/REPORT.md), [R1](verification/7-5/codex-review-r1/REPORT.md))을 재사용한다. 마감 시 `git diff --check`만 다시 실행했다. Codex 원본 `codex-review/independent.mjs`는 R1 이후 3/5가 정상이다(두 타임아웃은 수정 전 결함 동작을 기다리는 재현 단언).
+
+## 2026-12-13 8-1 사운드 최종 개선 (Claude Code, 미커밋)
+
+| 명령 | 결과 |
+| --- | --- |
+| `npm run typecheck` | 0 오류 |
+| `npm test` (apps/server) | 743/743 (S81-01 1개 추가) |
+| `node --test test/*.test.cjs` (apps/mobile) | 257/257 (신규: `ui-sound.test.cjs` 10, `audio-init` 5, `fold-reveal` 1) |
+| `node scripts/test-sound-8-1-e2e.cjs` (신규, Chrome 3브라우저 · A 390×844 세로 터치) | 48/48 |
+| `test-play-7-5-e2e` · `test-betting-e2e` · `test-social-e2e` · `test-game-e2e` | 32/32 · 37 · 65 · PASSED |
+| `test-table-ux-e2e` · `test-raise-ingame` · `test-menu-approval` · `test-information-e2e` · `test-seat-e2e` | 47 · 93/93 · 53/53 · 26 · PASSED |
+| `export:web` · `check-web-release apps/mobile/dist` · `git diff --check` | 통과 (배포 없음) |
+
+클릭음 에셋 재생성: `node scripts/generate-ui-click.cjs`(결정적 출력). 재생 호출 검증만이며 실제 청취·실기기는 미검증. 상세 [8-1 검증 자료](verification/8-1/README.md).
+
+8-1 후속(클릭음 후보 A 적용): `generate-ui-click.cjs` 재생성 해시 동일 · 오디오 집중 시험 6파일 69/69 · `test-sound-8-1-e2e` 48/48 · `git diff --check` 통과. 전체 회귀는 사용자 지시로 반복하지 않았다.
+
+## 2026-12-13 8-1 R1 (Codex C81-01~04 수정, Claude Code, 미커밋)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/ui-sound.test.cjs test/audio-init.test.cjs test/audio-hook.test.cjs test/render-clock.test.cjs test/sound-settings.test.cjs test/fold-reveal.test.cjs` (apps/mobile) | 76/76 |
+| `node --test test/game-ui.test.cjs test/play-7-5.test.cjs` | 13/13 |
+| `node --test test/*.test.cjs` (apps/mobile) | 264/264 |
+| `node scripts/test-sound-8-1-r1-e2e.cjs` (신규, 수동 리버 공개 UI 클릭 0·리버음 1·공개 요청 1·정산) | 7/7 |
+| `node scripts/test-sound-8-1-e2e.cjs` | 48/48 |
+| `npm run typecheck` · `export:web` · `check-web-release apps/mobile/dist` · `git diff --check` | 통과 (배포 없음) |
+
+서버 코드·시험 무변경으로 743/743 재사용. 상세 [8-1 R1](verification/8-1/r1/README.md).
+
+## 2026-12-13 8-1 R2 (C81-04-R1 네이티브 seek 경합, Claude Code, 미커밋)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/ui-sound.test.cjs` (apps/mobile) | 19/19 |
+| `node --test test/ui-sound.test.cjs test/audio-hook.test.cjs test/audio-init.test.cjs` | 66/66 |
+| `npm run typecheck` · `git diff --check` | 통과 |
+
+전체 모바일·서버·E2E·웹 빌드는 관련 코드 무변경으로 R1 결과 재사용. 상세 [8-1 R2](verification/8-1/r2/README.md).
+
+## 2026-12-13 8-1 최종 마감
+
+`node --test test/*.test.cjs` (apps/mobile) 267/267. 제품 코드는 R2 이후 바뀌지 않았다. 서버 743/743·E2E·웹 빌드는 R1/R2 결과를 재사용했다.

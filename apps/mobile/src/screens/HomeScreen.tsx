@@ -13,6 +13,7 @@ import { ActionButton } from '../components/ActionButton';
 import { GemSurface } from '../design/GemSurface';
 import { MetalGlyph, MetalLabelButton } from '../design/MetalIcon';
 import { isInviteCode, normalizeInviteInput } from '../services/invite';
+import { withUiClick } from '../services/uiSound';
 
 interface Props { phase: RoomPhase; notice?: 'room-closed' | 'membership-ended'; onDismissNotice?: () => void; activeRoom?: LobbyRoom | null; playerId?: string | null; onReturn?: () => void; onLeave?: () => void; onRetry?: () => void; connected?: boolean; onFriends?: () => void; accountName?: string; onAccount?: () => void; invite?: { code: string }; onEnter: (request: EntryRequest) => void; busy: boolean; error: string | null; onCancel?: () => void }
 
@@ -84,7 +85,7 @@ export default function HomeScreen({ phase, notice, onDismissNotice, activeRoom,
 
           <View style={styles.gameRow}>
             {([{ id: 'holdem', symbol: '♠', name: '텍사스 홀덤' }] as const).map(item => (
-              <Pressable key={item.id} disabled={busy} onPress={() => setGame(item.id)} accessibilityRole="radio" accessibilityState={{ checked: game === item.id }} style={[styles.game, tight && { minHeight: 44, justifyContent: 'center' }, game === item.id && styles.selectedGame]}>
+              <Pressable android_disableSound key={item.id} disabled={busy} onPress={withUiClick(() => setGame(item.id))} accessibilityRole="radio" accessibilityState={{ checked: game === item.id }} style={[styles.game, tight && { minHeight: 44, justifyContent: 'center' }, game === item.id && styles.selectedGame]}>
                 <Text style={styles.gameName}>{item.symbol} {item.name}</Text>
 
               </Pressable>

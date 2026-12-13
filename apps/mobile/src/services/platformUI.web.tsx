@@ -61,7 +61,7 @@ export function WebDialogs({ outside = false }: { outside?: boolean } = {}) {
     <View testID="web-modal-overlay" style={[styles.overlay, !allIn && { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}><View testID="web-modal-panel" accessibilityViewIsModal accessibilityLabel={dialog.title} style={[styles.panel, !allIn && styles.commonPanel]}>
       <Text style={styles.title}>{dialog.title}</Text>
       {allIn ? body : <ScrollView testID="modal-scroll-body" style={styles.body} contentContainerStyle={styles.bodyContent}>{body}</ScrollView>}
-      <View style={styles.row}>{dialog.buttons.map((button,i)=><TableButton key={i} actionMatte={allIn ? button.style === "destructive" ? "fold" : "neutral" : undefined} matte={matte ? button.style === "destructive" ? "danger" : "secondary" : undefined} role={button.style==='destructive'?'danger':'secondary'} title={button.text??'확인'} onPress={()=>close(button)} style={styles.button} />)}</View>
+      <View style={styles.row}>{dialog.buttons.map((button,i)=><TableButton key={i} actionMatte={allIn ? button.style === "destructive" ? "fold" : "neutral" : undefined} matte={matte ? button.style === "destructive" ? "danger" : "secondary" : undefined} role={button.style==='destructive'?'danger':'secondary'} title={button.text??'확인'} clickSound={!(allIn && button.style === 'destructive')} onPress={()=>close(button)} style={styles.button} />)}</View>
     </View></View>
   </Modal>;
 }

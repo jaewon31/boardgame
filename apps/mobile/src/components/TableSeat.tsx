@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LobbyRoom } from '@boardgame/shared';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { withUiClick } from '../services/uiSound';
 
 // One physical seat drawn on the table. A press only asks the parent to open the buy-in sheet;
 // the server alone assigns seats.
@@ -59,7 +60,7 @@ export function TableSeat({ info, pickable, blink, width, stack, onPress, onPres
   return <Animated.View style={{ opacity, width }}>
     <Pressable testID={empty ? 'table-empty-seat' : 'table-seat'} android_disableSound accessibilityRole="button"
       accessibilityLabel={`${info.seat + 1}번 자리 ${info.label}${info.host ? ', 방장' : ''}${info.detail ? `, ${info.detail}` : ''}`} accessibilityHint={enabled ? '눌러서 바이인 금액을 고르고 앉기' : undefined}
-      accessibilityState={{ disabled: !enabled && !touch }} disabled={!enabled && !touch} onPress={() => touch ? onPressOccupied!() : onPress(info.seat)}
+      accessibilityState={{ disabled: !enabled && !touch }} disabled={!enabled && !touch} onPress={withUiClick(() => touch ? onPressOccupied!() : onPress(info.seat))}
       style={panel ? t.custom : [t.seat, empty ? [t.empty, { height: width, borderRadius: width / 2 }] : t.panel, enabled && t.open, info.reserved && t.reserved, info.mine && t.mine]}>
       {panel}
       {!panel && empty && <View style={t.number}><Text style={t.numberText}>{info.seat + 1}</Text></View>}

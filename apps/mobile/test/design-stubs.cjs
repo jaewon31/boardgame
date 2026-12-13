@@ -3,11 +3,13 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), ts = require('typescript');
 const root = path.resolve(__dirname, '../../..');
 const jsx = (type, props) => ({ type, props: props || {} });
+// 8-1: the real UI click service (off unless configured, so a press only runs the caller's handler here).
+const uiSound = require(path.join(root, 'apps/mobile/src/services/uiSound.ts'));
 function load(file, imports) {
   const exports = {};
   imports = { 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' }, ...imports };
   const code = ts.transpileModule(fs.readFileSync(path.join(root, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  vm.runInNewContext(code, { exports, require(id) { if (id in imports) return imports[id]; if (id === "./outsideGame") return load("apps/mobile/src/design/outsideGame.ts", {}); throw Error(`Unexpected import in ${file}: ${id}`); } });
+  vm.runInNewContext(code, { exports, require(id) { if (id in imports) return imports[id]; if (id === "./outsideGame") return load("apps/mobile/src/design/outsideGame.ts", {}); if (id === '../services/uiSound') return uiSound; throw Error(`Unexpected import in ${file}: ${id}`); } });
   return exports;
 }
 const reactNative = { Platform: { OS: 'android' }, StyleSheet: { create: x => x, absoluteFill: {} } };
@@ -83,4 +85,4 @@ const tableButton = ActionButton => ({ ROLE_TONE: { primary: 'approve', secondar
 // The real TableButton on the real GemSurface (role → gem tone, busy/disabled states) for its own unit test.
 const tableButtonModule = load('apps/mobile/src/design/TableButton.tsx', { './GemSurface': gemSurface, './actionFinish': actionFinish, './tokens': tokens,
   'react-native': { ...reactNative, Platform: { OS: 'web' }, Text: 'Text' } });
-module.exports = { callNoticeState, tableButton, tableButtonModule, approvalButtons, designModules, showReserve, actionFinish, gemSurface, metal, functionIcons, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };
+module.exports = { uiSound, callNoticeState, tableButton, tableButtonModule, approvalButtons, designModules, showReserve, actionFinish, gemSurface, metal, functionIcons, tokens, tableSkins, tableStage, components, playerPanel, PlayerPanel, betPlacement };

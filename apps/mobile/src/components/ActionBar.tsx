@@ -13,6 +13,8 @@ import { CALL_NOTICE_MS, useCallNoticeOnce } from '../hooks/useCallNotice';
 // 7-5 PLAY-02: with nothing to call the middle button reserves a CHECK only (the server cancels it on a bet or raise);
 // with chips to call it reserves the unconditional CALL. The two are labelled apart.
 // 6-4-4: gem finish (GemSurface). 6-4-3: while the raise sheet is open the third button confirms the amount.
+// 8-1 (FT-ANIM-017): executing fold / check / call / the raise confirmation keeps only its game sound (clickSound off);
+// opening the raise sheet and every reservation / cancel play the UI click.
 
 /** 7-5 R1: `callAny` is the explicit unconditional call; this app never sends the legacy `call` (check-only on newer servers). */
 export type PreActionKind = 'fold' | 'callAny' | 'check';
@@ -60,12 +62,12 @@ export function ActionBar({ hand, playerId, connected, inBB, preAction, checkRes
   if (myTurn && legal) {
     const raiseDisabled = !connected || (!legal.canRaise && !legal.canAllIn);
     return <View testID="web-game-actions" style={styles.row}>
-      <GemSurface actionMatte="fold" tone="fold" disabled={!connected} style={styles.action} onPress={() => onAct('fold')}><Text style={[styles.text, ink("fold", !connected)]}>폴드</Text></GemSurface>
-      <GemSurface actionMatte="call" tone="call" disabled={!connected} style={styles.action} onPress={() => onAct(legal.canCheck ? 'check' : 'call')}>
+      <GemSurface clickSound={false} actionMatte="fold" tone="fold" disabled={!connected} style={styles.action} onPress={() => onAct('fold')}><Text style={[styles.text, ink("fold", !connected)]}>폴드</Text></GemSurface>
+      <GemSurface clickSound={false} actionMatte="call" tone="call" disabled={!connected} style={styles.action} onPress={() => onAct(legal.canCheck ? 'check' : 'call')}>
         <Text style={[styles.text, ink("call", !connected)]}>{legal.canCheck ? '체크' : '콜'}</Text>{!legal.canCheck && <Text style={[styles.amount, ink("call", !connected)]}>{chips(legal.callAmount)}</Text>}</GemSurface>
       {/* Sheet open: the third button confirms the chosen total. Raising closed: it becomes ALL-IN (all-in tone). */}
       {raise && legal.canRaise
-        ? <GemSurface testID="raise-confirm" actionMatte="raise" tone="raise" accessibilityLabel={raise.amount !== null ? `${raiseLabel} ${chips(raise.amount)} 확정` : `${raiseLabel} 확정`}
+        ? <GemSurface clickSound={false} testID="raise-confirm" actionMatte="raise" tone="raise" accessibilityLabel={raise.amount !== null ? `${raiseLabel} ${chips(raise.amount)} 확정` : `${raiseLabel} 확정`}
             disabled={!connected || raise.amount === null} style={styles.action} onPress={raise.onConfirm}>
             <Text style={[styles.text, ink("raise", !connected || raise.amount === null)]}>{raiseLabel}</Text><Text style={[styles.amount, ink("raise", !connected || raise.amount === null)]}>{raise.amount !== null ? chips(raise.amount) : '금액 확인'}</Text></GemSurface>
         : <GemSurface actionMatte={legal.canRaise ? "raise" : "allIn"} tone={legal.canRaise ? 'raise' : 'allIn'} accessibilityLabel={`${raiseLabel} 금액 선택`} disabled={raiseDisabled} style={styles.action} onPress={onOpenRaise}>

@@ -94,7 +94,8 @@ export function RiverSqueeze({ card, deadline, connected, onReveal }: Props) {
         </View>}
       </View>
       <Text style={styles.hint}>{pending ? '공개 중…' : !connected ? '연결 복구 중 · 시간 종료 시 자동 공개' : '→ 밀어서 확인'}</Text>
-      <TableButton matte="primary" role="primary" title="공개" accessibilityLabel="모두에게 리버 공개" disabled={!connected || pending} onPress={reveal} style={styles.publish} />
+      {/* 8-1 R1 (C81-02): the manual reveal is the real reveal → only the game riverReveal sound, no UI click. */}
+      <TableButton matte="primary" role="primary" title="공개" accessibilityLabel="모두에게 리버 공개" clickSound={false} disabled={!connected || pending} onPress={reveal} style={styles.publish} />
     </View>
   </Modal>;
 }

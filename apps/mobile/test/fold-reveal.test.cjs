@@ -24,6 +24,8 @@ function compile(file, imports = {}) {
     if (id === '../design/tokens') return { font: () => ({}) };
     if (id === '../hooks/useReducedMotion') return { useReducedMotion: () => false };
     if (id === '../design/MetalIcon') return { MetalGlyph: 'MetalGlyph', MetalIconButton: 'MetalIconButton', MetalLabelButton: 'MetalLabelButton' };
+    // 8-1: the real UI click service (off unless configured: a press only runs the caller's handler).
+    if (id === '../services/uiSound') return require('../src/services/uiSound.ts');
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;
@@ -180,4 +182,34 @@ test('FT-UI-026 chosen vs forced public cards (what may be hidden and what is dr
   eq(social.chosenOpen(h.players[0], { ...h, street: 'river' }, 0), false);
   eq(social.cardVisibilitySupported({ cardVisibility: true }), true);
   eq(social.cardVisibilitySupported({}), false);
+});
+
+// 8-1 (FT-ANIM-017): the reservation touch clicks; the actual show / hide / show-again touch plays only the card sound
+// (cardShow, from the server event), never the UI click.
+test('8-1 card touches: reserve / cancel click once; show and hide play no UI click', () => {
+  const uiSound = require(path.join(root, 'apps/mobile/src/services/uiSound.ts'));
+  let now = 1, plays = 0;
+  uiSound.uiClick.release();
+  uiSound.uiClick.clock = () => now;
+  uiSound.uiClick.configure({ enabled: true, volume: 0.28, create: () => ({ isLoaded: true, volume: 0, pause() {}, seekTo() {}, play() { plays++; }, release() {} }) });
+  const { PokerTable } = compile('apps/mobile/src/components/PokerTable.tsx', { ...designModules, 'react-native': native, './PokerCards': { PlayingCard: 'PlayingCard' }, './PokerChip': { ChipStack: 'ChipStack' },
+    '../services/betting': { chipLabel: v => String(v) }, '../services/participation': compile('apps/mobile/src/services/participation.ts'), '../services/tableLayout': compile('apps/mobile/src/services/tableLayout.ts'),
+    './TableSeat': compile('apps/mobile/src/components/TableSeat.tsx', { '../hooks/useReducedMotion': { useReducedMotion: () => false }, react: { useEffect() {}, useRef: v => ({ current: v }) }, 'react-native': native }),
+    '../services/handStatus': compile('apps/mobile/src/services/handStatus.ts'), '../services/social': social, './Reactions': { ReactionLayer: 'ReactionLayer', ReactionPicker: 'ReactionPicker' } });
+  const calls = [];
+  const socialProps = (extra = {}) => ({ reactions: [], rabbit: null, reveals: {}, picker: null, reactionReady: true, onPicker() {}, onReact() {}, onRabbit() {},
+    onShowCard: i => calls.push(['show', i]), onReserve: i => calls.push(['reserve', i]), reserved: [false, false], ...extra });
+  const draw = (hand, viewer, s = socialProps()) => walk(PokerTable({ room: room(hand), playerId: viewer, seconds: 9, connected: true, width: 390, height: 640, onReveal() {}, onPickSeat() {}, social: s }));
+  const tap = (v, id) => { now += 200; v.nodes.find(n => n.props?.testID === id).props.onPress(); };
+  let v = draw(running([hp('a', { cards: ['14s', '13s'], folded: true }), hp('b'), hp('c')]), 'a');
+  tap(v, 'reserve-card-0'); tap(v, 'reserve-card-1');
+  v = draw(running([hp('a', { cards: ['14s', '13s'], folded: true }), hp('b'), hp('c')]), 'a', socialProps({ reserved: [true, true] }));
+  tap(v, 'reserve-card-1');
+  eq(calls, [['reserve', 0], ['reserve', 1], ['reserve', 1]]);
+  assert.equal(plays, 3, 'reserve, reserve, cancel: one click each');
+  v = draw(settled({ players: [hp('a', { folded: true, cards: ['14s', '13s'] }), hp('b'), hp('c', { folded: true })] }), 'a');
+  tap(v, 'show-card-0'); tap(v, 'show-card-1');
+  eq(calls.slice(3), [['show', 0], ['show', 1]]);
+  assert.equal(plays, 3, 'show touches: no UI click (cardShow only)');
+  uiSound.uiClick.release();
 });

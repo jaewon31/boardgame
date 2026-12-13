@@ -16,7 +16,9 @@ export class SoundEvents {
     if (before && hand && (hand.number < before.number || (hand.id === before.id && hand.revision < before.revision))) return [];
     this.previous = hand;
     if (before === undefined) {
-      this.warned = hand?.actorId === playerId && hand?.deadline ? `${hand.id}:${hand.deadline}` : '';
+      // Restore (reload, reconnect, foreground return) is silent: a warning already due is not played late. 8-1
+      // (FT-ANIM-018): a turn restored with more than 5 s left keeps its warning for later (it used to be lost).
+      this.warned = hand?.actorId === playerId && hand?.deadline && hand.deadline - now <= 5000 ? `${hand.id}:${hand.deadline}` : '';
       return [];
     }
     if (!hand) { this.warned = ''; return []; }

@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, View, type LayoutChangeEvent, type PressableProp
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ACTION_MATTE, ACTION_SELECTION, type ActionMatteTone, BUTTON_FACE, GEM_LOOKS, RAISE_SHEET, type GemTone } from './actionFinish';
 import { radius as radii } from './tokens';
+import { warmUiClick, withUiClick } from '../services/uiSound';
 
 const uid = (raw: string) => raw.replace(/[^a-zA-Z0-9_-]/g, '');
 const spread = (stops: readonly string[]) => stops.map((c, i) => <Stop key={i} offset={`${(i / (stops.length - 1)) * 100}%`} stopColor={c} />);
@@ -67,7 +68,10 @@ export type GemSurfaceProps =Omit<PressableProps, 'style' | 'children'> & { tone
   /** Draw dimmed (default: when disabled). A button locked while its own request is processed stays at full strength. */
   dim?: boolean; matte?: MatteRole; actionMatte?: ActionMatteTone;
   /** Preview fixtures only: keep the superseded 6-5-1 flat face when no matte is given. */
-  legacyFace?: boolean };
+  legacyFace?: boolean;
+  /** 8-1 (FT-ANIM-017): UI click on a valid press (default). false where the press itself executes a game action
+   * (fold / check / call / bet / raise / all-in): that action keeps only its game sound. */
+  clickSound?: boolean };
 /** 6-5-6 (R656-14): the approved face a tone falls back to when the caller passes neither `matte` nor `actionMatte` —
  * game actions keep their Matte role colour, general buttons the D-plan Matte face. Nothing falls back to the 6-5-1 face. */
 export const TONE_FALLBACK: Record<GemTone, { matte?: MatteRole; actionMatte?: ActionMatteTone }> = {
@@ -75,14 +79,14 @@ export const TONE_FALLBACK: Record<GemTone, { matte?: MatteRole; actionMatte?: A
   approve: { matte: 'primary' }, decline: { matte: 'danger' }, neutral: { matte: 'normal' },
 };
 /** Pressable on the shared face (every app button). `selected` = static champagne ring (reservation, chosen option). */
-export function GemSurface({ actionMatte: actionMatteProp, matte: matteProp, legacyFace = false, tone, selected = false, disabled, dim = !!disabled, style, children, onPressIn, onPressOut, ...props }: GemSurfaceProps) {
+export function GemSurface({ actionMatte: actionMatteProp, matte: matteProp, legacyFace = false, clickSound = true, tone, selected = false, disabled, dim = !!disabled, style, children, onPress, onPressIn, onPressOut, ...props }: GemSurfaceProps) {
   const fallback = matteProp || actionMatteProp || legacyFace ? null : TONE_FALLBACK[tone];
   const matte = matteProp ?? fallback?.matte, actionMatte = actionMatteProp ?? fallback?.actionMatte;
   const [pressed, setPressed] = useState(false);
   const [size, onLayout] = useSize();
   const down = pressed && !disabled;
-  return <Pressable android_disableSound accessibilityRole="button" {...props} disabled={disabled} onLayout={onLayout}
-    onPressIn={e => { setPressed(true); onPressIn?.(e); }} onPressOut={e => { setPressed(false); onPressOut?.(e); }}
+  return <Pressable android_disableSound accessibilityRole="button" {...props} disabled={disabled} onLayout={onLayout} onPress={withUiClick(onPress, clickSound)}
+    onPressIn={e => { setPressed(true); if (clickSound) warmUiClick(); onPressIn?.(e); }} onPressOut={e => { setPressed(false); onPressOut?.(e); }}
     style={[styles.surface, { backgroundColor: matte || actionMatte ? 'transparent' : GEM_LOOKS[tone].body[2] }, style, !matte && !actionMatte && dim && styles.dimFace]}>
     {actionMatte && <ActionMatteFace tone={actionMatte} disabled={dim} pressed={down} selected={selected} />}
     {matte && <View pointerEvents="none" testID="matte-face" style={[StyleSheet.absoluteFill,

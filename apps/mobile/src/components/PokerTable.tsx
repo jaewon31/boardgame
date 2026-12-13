@@ -25,6 +25,7 @@ import { colors, font, gold } from '../design/tokens';
 import { boardMark, holeMark, winningHighlight, type WinHighlight, type WinMarkKind } from '../services/gameInformation';
 import { WinMark } from './WinMark';
 import { MetalGlyph } from '../design/MetalIcon';
+import { withUiClick } from '../services/uiSound';
 /** The card as is, or inside its winning-hand mark (only when there is one, so the usual tree is unchanged). */
 const winWrap = (mark: WinMarkKind, width: number, card: ReactNode, key?: string, kind: 'board' | 'hole' = 'hole') => mark ? <WinMark key={key} mark={mark} width={width} kind={kind}>{card}</WinMark> : card;
 
@@ -110,7 +111,7 @@ function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole, reveals
   // Touching another player's seat opens the throw menu (FT-FEAT-011).
   // 6-4-6 (FT-UI-013): the touch box is inset 2 px on each side (the drawn panel is not: its edge is glow space), so the
   // touch boxes of neighbouring seats, which may sit 1–2 px into each other on 320 px screens, never overlap.
-  return onPress ? <Pressable testID="seat-touch" accessibilityRole="button" accessibilityLabel={`${player.nickname} 에게 이모티콘`} android_disableSound onPress={onPress} style={styles.seatTouch}>
+  return onPress ? <Pressable testID="seat-touch" accessibilityRole="button" accessibilityLabel={`${player.nickname} 에게 이모티콘`} android_disableSound onPress={withUiClick(onPress)} style={styles.seatTouch}>
     <View pointerEvents="none" style={styles.seatDrawn}>{body}</View></Pressable> : body;
 }
 type TableProps = {
@@ -149,7 +150,7 @@ function Community({ room, hand, stage, inBB, visual, social, connected, win }: 
   return <View testID="web-community" pointerEvents="box-none" style={StyleSheet.absoluteFill}>
     <View pointerEvents="box-none" style={[styles.potRow, { top: board.bottom + Math.max(4, image.height * 0.008) }]}>
       <View testID="pot-pill" style={styles.pot}><PotDetails hand={hand} inBB={inBB} /></View>
-      {rabbit && <Pressable testID="rabbit-hunt" accessibilityRole="button" accessibilityLabel="래빗 헌팅" disabled={!connected} onPress={social!.onRabbit} style={styles.rabbit}><MetalGlyph name="rabbit" size={22} state={connected ? 'default' : 'disabled'} /></Pressable>}
+      {rabbit && <Pressable android_disableSound testID="rabbit-hunt" accessibilityRole="button" accessibilityLabel="래빗 헌팅" disabled={!connected} onPress={withUiClick(social!.onRabbit)} style={styles.rabbit}><MetalGlyph name="rabbit" size={22} state={connected ? 'default' : 'disabled'} /></Pressable>}
     </View>
     <View testID="board-cards" pointerEvents="box-none" style={{ position: 'absolute', left: board.cards[0].left, top: board.cards[0].top, height: board.cardWidth * 1.4 }}>
       <View style={[styles.board, { gap }]}>{boardCards(hand, social?.rabbit, visual?.boardCount ?? hand.board.length).map((slot, i) => <PlayingCard key={`${hand.id}-${i}`} card={slot.card} width={board.cardWidth} motion={slot.rabbit ? social?.reveals[`rabbit:${i}`] : visual?.board[i]} />).map((card, i) => winWrap(boardMark(win, hand.board[i]), board.cardWidth, card, `${hand.id}-w${i}`, 'board'))}</View>
@@ -176,14 +177,14 @@ function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visua
       const card = <FoldRevealCard look={look} width={hero.cardWidth} card={own}>{winWrap(holeMark(win, me.id, own), hero.cardWidth, <PlayingCard card={own} width={hero.cardWidth} motion={visual?.hole} />)}</FoldRevealCard>;
       const box = { width: hero.cardWidth, height: hero.cardWidth * 1.4 };
       if (social?.onReserve && canReserve(hand, me) && !visual?.holePending) return <Pressable key={i} testID={`reserve-card-${i}`} accessibilityRole="button" accessibilityState={{ selected: reserved }}
-        accessibilityLabel={`${i + 1}번째 카드 ${reserved ? '공개 예약 취소' : '핸드 후 공개 예약'}`} android_disableSound onPress={() => social.onReserve!(index)} style={box}>{card}</Pressable>;
+        accessibilityLabel={`${i + 1}번째 카드 ${reserved ? '공개 예약 취소' : '핸드 후 공개 예약'}`} android_disableSound onPress={withUiClick(() => social.onReserve!(index))} style={box}>{card}</Pressable>;
       const tappable = social && connected && (social.canTapCard ? social.canTapCard(index) : canShowCard(room, playerId, index) && !reserved);
       return tappable
         ? <Pressable key={i} testID={shown ? `shown-card-${i}` : `show-card-${i}`} accessibilityRole="button" accessibilityState={{ selected: shown }}
           accessibilityLabel={`${i + 1}번째 카드 ${shown ? '다시 숨기기' : '공개'}`} android_disableSound onPress={() => social.onShowCard(index)} style={box}>{card}</Pressable>
         : <View key={i} testID={shown ? `shown-card-${i}` : undefined} style={box}>{card}</View>; })}</View>
     <View testID="hero-label-slot" style={styles.labelSlot}><CurrentHandLabel hand={hand} playerId={playerId} boardCount={visual?.boardCount} hidden={visual?.holePending} /></View>
-    <Pressable testID="hero-emote" accessibilityRole="button" accessibilityLabel="내 이모티콘" android_disableSound disabled={!emote} onPress={emote} style={styles.heroPress}>
+    <Pressable testID="hero-emote" accessibilityRole="button" accessibilityLabel="내 이모티콘" android_disableSound disabled={!emote} onPress={withUiClick(emote)} style={styles.heroPress}>
       <PlayerPanel variant="hero" decorative name={me.nickname} {...stackText(me.stack, hand, inBB)} metrics={heroMetrics(stage.image.width)} state={panelStateFor(me, hand, room, seconds)}
         animal={animalFor(me.id)} badges={badgesOf(me, hand)} durationMs={turnMs(hand, room)} host={room.hostId === me.id} />
     </Pressable>

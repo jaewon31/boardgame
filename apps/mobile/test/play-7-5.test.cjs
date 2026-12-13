@@ -86,6 +86,8 @@ function compile(file, imports, timers) {
     if (id === '../design/outsideGame') return { outsideGame: {} };
     if (id === '../design/tokens') return { font: () => ({}) };
     if (id === '../hooks/useReducedMotion') return { useReducedMotion: () => false };
+    // 8-1: the real UI click service (off unless configured: a press only runs the caller's handler).
+    if (id === '../services/uiSound') return require('../src/services/uiSound.ts');
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;

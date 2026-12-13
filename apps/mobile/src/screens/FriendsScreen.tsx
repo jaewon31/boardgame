@@ -14,6 +14,7 @@ import { animalFor } from '../services/playerPanel';
 import { MetalLabelButton } from '../design/MetalIcon';
 import { FriendComparisonScreen } from './FriendComparisonScreen';
 import { FriendStatsScreen } from './FriendStatsScreen';
+import { withUiClick } from '../services/uiSound';
 
 const tabs = [['friends', '친구'], ['incoming', '받은 요청'], ['outgoing', '보낸 요청']] as const;
 type Tab = typeof tabs[number][0];
@@ -102,8 +103,8 @@ export function FriendsScreen({ profile, onClose }: { profile: Profile; onClose:
       </ScrollView> : <>
         {tab === 'friends' && <ActionButton matte="primary" compact title="상대 전적 비교" onPress={() => setComparing(true)} />}
         <View accessibilityRole="tablist" style={styles.tabs}>
-          {tabs.map(([id, label]) => <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }}
-            onPress={() => { setTab(id); setLimit(batch); setMenu(null); }} style={[styles.tab, tab === id && styles.selected]}>
+          {tabs.map(([id, label]) => <Pressable android_disableSound key={id} accessibilityRole="tab" accessibilityState={{ selected: tab === id }}
+            onPress={withUiClick(() => { setTab(id); setLimit(batch); setMenu(null); })} style={[styles.tab, tab === id && styles.selected]}>
             <Text style={styles.note}>{label} {groups[id].length}</Text>
           </Pressable>)}
         </View>
@@ -126,8 +127,8 @@ export function FriendsScreen({ profile, onClose }: { profile: Profile; onClose:
                 </View>
                 {tab === 'friends' ? <>
                   <ActionButton matte="normal" compact title="전적" onPress={() => setSelected({ id: row.other_id, name: row.display_name })} />
-                  <Pressable accessibilityRole="button" accessibilityLabel={`${row.display_name} 더보기`}
-                    accessibilityState={{ expanded: menu === row.id }} onPress={() => setMenu(menu === row.id ? null : row.id)}
+                  <Pressable android_disableSound accessibilityRole="button" accessibilityLabel={`${row.display_name} 더보기`}
+                    accessibilityState={{ expanded: menu === row.id }} onPress={withUiClick(() => setMenu(menu === row.id ? null : row.id))}
                     style={styles.more}><Text style={styles.moreText}>⋯</Text></Pressable>
                 </> : tab === 'incoming' ? <>
                   <ActionButton matte="normal" compact title="수락" disabled={state.busy} onPress={() => void state.respond(row.id, true)} />

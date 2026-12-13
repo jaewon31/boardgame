@@ -32,6 +32,7 @@ import { useShowReservations } from '../hooks/useShowReservations';
 import { socialSupported, type PickerState } from '../services/social';
 import type { Card, HandReview, ReactionId } from '@boardgame/shared';
 import type { ChatState, LiveReaction } from '../services/RoomClient';
+import { withUiClick } from '../services/uiSound';
 
 /** FT-FEAT-011 chat, reactions, rabbit hunting and card showing (RoomClient state + commands). */
 export interface SocialProps {
@@ -134,7 +135,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
     <View testID="web-game-footer" style={[styles.footer, panel === 'raise' && styles.footerRaised]}>
       {/* Use the reserved footer for viewers without actions. Keep active controls in place. */}
       <View testID="web-game-footer-notes" pointerEvents="box-none" style={[styles.notes, me && !done && styles.notesAboveActions, me && !done && !scrolls && { left: inset + 48, right: inset + 48 }]}>
-        {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={() => Alert.alert('게임 오류', error)}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={[styles.error, styles.noteBox]}>{error}</Text></Pressable>}
+        {!!error && <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="오류 자세히 보기" onPress={withUiClick(() => Alert.alert('게임 오류', error))}><Text accessibilityLiveRegion="polite" numberOfLines={2} style={[styles.error, styles.noteBox]}>{error}</Text></Pressable>}
         {/* 6-4-6: running out of chips is said once, by the participation line below (no second note). */}
         {done && ended && <Text numberOfLines={1} style={[styles.text, styles.noteBox]}>칩이 남은 플레이어가 승리했어요.</Text>}
         <ParticipationBanner compact room={room} playerId={playerId} connected={connected} onCancelSeat={onCancelSeat} />

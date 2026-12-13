@@ -30,6 +30,8 @@ function harness(rows, { loading = false, message = '', height = 800 } = {}) {
       // 6-5-1: design modules now import each other (GemSurface, actionFinish, functionIcons): resolve .tsx or .ts.
       if (id.startsWith('../design/') || (id.startsWith('./') && /[\\/]design[\\/]/.test(file))) { const base = path.resolve(path.dirname(file), id); return compile(fs.existsSync(base + '.tsx') ? base + '.tsx' : base + '.ts', {}); }
       if (id in imports) return imports[id];
+      // 8-1: the real UI click service (off unless configured: a press only runs the caller's handler).
+      if (id === '../services/uiSound') return require('../src/services/uiSound.ts');
       throw Error(`Unexpected import: ${id}`);
     } }, { filename: file });
     return exports;

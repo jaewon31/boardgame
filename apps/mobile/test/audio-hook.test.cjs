@@ -8,7 +8,8 @@ const ts=require(require.resolve('typescript',{paths:[root]}));
 
 // Execute the actual hook and scheduler; only React/native/storage boundaries are stubbed.
 function harness(saved=null){
-  const slots=[],players=[],subscriptions=new Set(),timers=new Set(),writes=[],later=[];
+  // 8-1: the UI click player (ui-click.wav) is kept apart (uiPlayers); `players` stays the game players, in order.
+  const slots=[],players=[],uiPlayers=[],subscriptions=new Set(),timers=new Set(),writes=[],later=[];
   let time=0;
   let cursor=0,dirty=false,effects=[],result,hand=null,connected=true;
   const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));
@@ -19,7 +20,7 @@ function harness(saved=null){
     useEffect(fn,deps){const i=cursor++;if(!slots[i]||!same(slots[i].deps,deps)){const prior=slots[i];slots[i]={deps,cleanup:prior?.cleanup};effects.push(()=>{prior?.cleanup?.();slots[i].cleanup=fn();});}},
   };
   react.useLayoutEffect=react.useEffect;
-  const native={AppState:{currentState:'active',addEventListener(_event,fn){subscriptions.add(fn);return {remove(){subscriptions.delete(fn);}};}}};
+  const native={Platform:{OS:'web'},AppState:{currentState:'active',addEventListener(_event,fn){subscriptions.add(fn);return {remove(){subscriptions.delete(fn);}};}}};
   // 7-2-2: players come from createAudioPlayer (created when a room is entered); same stub player as before.
   const audio={setAudioModeAsync:async()=>{},createAudioPlayer(source){return (()=>{
     const listeners=new Set();
@@ -29,7 +30,7 @@ function harness(saved=null){
       addListener(_event,fn){listeners.add(fn);return {remove(){listeners.delete(fn);}};},
       finish(){this.isLoaded=false;this.ended=true;for(const fn of [...listeners])fn({didJustFinish:true});},
       release(){this.released=true;},
-    };players.push(p);return p;
+    };(String(source).endsWith('/ui-click.wav')?uiPlayers:players).push(p);return p;
   })();}};
   const file=path.join(root,'apps/mobile/src/hooks/useGameAudio.ts');
   const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -51,7 +52,7 @@ function harness(saved=null){
   // Index = the historical one-player-per-sound declaration order the assertions below use.
   const HISTORICAL=['deal','check','call','bet','raise','fold','flopReveal','turnReveal','riverReveal','potCollect','victory','myTurn','warning','shuffle','allIn','cardShow'];
   render();
-  return {get players(){return [...players].sort((a,b)=>HISTORICAL.indexOf(a.sound)-HISTORICAL.indexOf(b.sound));},writes,render,flush,get audio(){return result;},setHand(value){hand=value;render();},
+  return {get players(){return [...players].sort((a,b)=>HISTORICAL.indexOf(a.sound)-HISTORICAL.indexOf(b.sound));},uiPlayers,writes,render,flush,get audio(){return result;},setHand(value){hand=value;render();},
     connect(value){connected=value;render();},tick(ms=400){time+=ms;timers.forEach(fn=>fn());render();},
     appState(value,renderNow=true){native.AppState.currentState=value;subscriptions.forEach(fn=>fn(value));if(renderNow)render();},
     dispose(){slots.forEach(s=>s?.cleanup?.());},
@@ -86,10 +87,42 @@ test('independent event gains persist and apply through the Expo adapter',async(
   h.audio.setSoundGain('call',0);await h.flush();assert.equal(h.players[2].volume,0);h.dispose();
 });
 
+// 8-1 R1 (C81-01): the same instance the hook was compiled against (the harness requires the service by this path).
+const uiSound=require(path.join(root,'apps/mobile/src/services/uiSound.ts'));
+const uiPlays=h=>h.uiPlayers.reduce((n,p)=>n+p.plays,0);
+
 test('batched background/foreground events do not leave playback disabled',async()=>{
   const h=harness();await h.flush();
-  h.appState('background',false);h.appState('active');
-  h.audio.preview();await h.flush();assert.equal(h.players[11].plays,1);h.dispose();
+  assert.equal(uiSound.uiClick.active,true,'UI click on before the switch');
+  h.appState('background',false);
+  assert.equal(uiSound.uiClick.active,false,'background: the click stops at once');
+  h.appState('active');
+  h.audio.preview();await h.flush();assert.equal(h.players[11].plays,1);
+  // C81-01: the UI click is back on after the batched pair, nothing earlier is replayed, and the next press clicks.
+  assert.equal(uiSound.uiClick.active,true,'UI click re-enabled after background → active in one batch');
+  assert.equal(uiPlays(h),0,'no click restored or played late on return');
+  assert.equal(uiSound.playUiClick(),true);assert.equal(uiPlays(h),1,'the next press clicks');
+  assert.equal(h.uiPlayers.length,1,'one UI player');h.dispose();
+});
+
+test('8-1 R1 C81-01: batched return keeps the click off while master or UI sound is off; batched mute → unmute restores it',async()=>{
+  for(const off of ['master','ui']){
+    const h=harness();await h.flush();
+    if(off==='master')h.audio.setMuted(true);else h.audio.setUiEnabled(false);
+    await h.flush();assert.equal(uiSound.uiClick.active,false,off+' off');
+    h.appState('background',false);h.appState('active');await h.flush();
+    assert.equal(uiSound.uiClick.active,false,off+' off stays off after the return');
+    assert.equal(uiSound.playUiClick(),false);assert.equal(uiPlays(h),0,off+' off: silent');
+    h.dispose();
+  }
+  // Off → on inside one batch (no render in between): the switch-on path syncs the gate itself.
+  const h=harness();await h.flush();
+  h.audio.setMuted(true);assert.equal(uiSound.uiClick.active,false,'mute stops at once');
+  h.audio.setMuted(false);await h.flush();
+  assert.equal(uiSound.uiClick.active,true,'unmuted in the same batch: click on again');
+  h.audio.setUiEnabled(false);h.audio.setUiEnabled(true);await h.flush();
+  assert.equal(uiSound.uiClick.active,true,'UI off → on in the same batch: click on again');
+  assert.equal(uiSound.playUiClick(),true);assert.equal(uiPlays(h),1);h.dispose();
 });
 
 test('every preview resolves the expected independent player and asset, including replay after STATE_ENDED',async()=>{

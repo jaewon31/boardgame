@@ -15,6 +15,8 @@ function compile(file, imports = {}) {
   vm.runInNewContext(code, { exports, BigInt, Number, require(id) {
     if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (id in imports) return imports[id];
+    // 8-1: the real UI click service (off unless configured: a press only runs the caller's handler).
+    if (id === '../services/uiSound') return require('../src/services/uiSound.ts');
     throw Error(`Unexpected import: ${id}`);
   } });
   return exports;

@@ -14,6 +14,7 @@ import { ActionMatteFace, GemSurface, SheetBox } from '../design/GemSurface';
 import { MetalIconButton } from '../design/MetalIcon';
 import { ACTION_MATTE, RAISE_SHEET } from '../design/actionFinish';
 import { font } from '../design/tokens';
+import { withUiClick } from '../services/uiSound';
 
 /** The amount being chosen; `initial` exists only so the preview can pin a state. */
 export function useRaiseDraft(hand: HoldemView, legal: LegalActions, inBB: boolean, initial?: { chips: number | null; text?: string }) {
@@ -37,7 +38,7 @@ function Preset({ label, value, selected, clamped, disabled, onPress }: { label:
   const [down, setDown] = useState(false);
   return <Pressable android_disableSound testID="raise-preset" accessibilityRole="button" accessibilityLabel={`${label} ${value}`} accessibilityState={{ selected, disabled: !!disabled }}
     {...(Platform.OS === 'web' ? { 'aria-pressed': selected } : {})}
-    accessibilityHint={clamped ? '합법 범위에 맞춰 조정된 금액' : undefined} disabled={disabled} onPress={onPress}
+    accessibilityHint={clamped ? '합법 범위에 맞춰 조정된 금액' : undefined} disabled={disabled} onPress={withUiClick(onPress)}
     onPressIn={() => setDown(true)} onPressOut={() => setDown(false)}
     style={styles.preset}>
     <ActionMatteFace tone="neutral" radius={10} disabled={disabled} selected={selected} pressed={down && !disabled} />
@@ -109,7 +110,7 @@ export function RaiseSheet({ hand, legal, inBB, connected, draft, confirm, onSub
         <View style={styles.row}>
           {oneRow && presets.map(p => <Preset key={p.label} label={p.label.replace('x', '×')} value={show(p.value)} clamped={p.clamped}
             selected={chips === p.value} disabled={!connected} onPress={() => pick(p.value)} />)}
-          <Pressable testID="raise-field" accessible={false} focusable={false} onPress={() => input.current?.focus()} style={[styles.field, oneRow && styles.fieldWide, focused && styles.fieldFocus, invalid && styles.fieldWarn]}>
+          <Pressable android_disableSound testID="raise-field" accessible={false} focusable={false} onPress={() => input.current?.focus()} style={[styles.field, oneRow && styles.fieldWide, focused && styles.fieldFocus, invalid && styles.fieldWarn]}>
             <View style={styles.fieldChip}><ChipStack amount={1000} chipSize={18} maxColumns={1} maxPerColumn={2} label={false} /></View>
             <View style={styles.fieldText}>
               <TextInput ref={input} testID="raise-input" accessibilityLabel={`${kind} 총 금액`} accessibilityHint={`${inBB ? 'BB' : '칩'} 단위, ${show(min)}부터 ${show(max)}까지`} value={text}
@@ -122,7 +123,7 @@ export function RaiseSheet({ hand, legal, inBB, connected, draft, confirm, onSub
             </View>
             <Text style={styles.unit}>{inBB ? 'BB' : '칩'}</Text>
             {focused && confirm === 'bar' && <Pressable testID="raise-done" accessibilityRole="button" accessibilityLabel="입력 완료" android_disableSound
-              {...(Platform.OS === 'web' ? { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() } : {})} onPress={done} style={styles.done}>
+              {...(Platform.OS === 'web' ? { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() } : {})} onPress={withUiClick(done)} style={styles.done}>
               <Text style={styles.doneText}>완료</Text></Pressable>}
           </Pressable>
           {confirm === 'bar' && allInButton(false)}
@@ -130,7 +131,7 @@ export function RaiseSheet({ hand, legal, inBB, connected, draft, confirm, onSub
         </View>
         {confirm === 'panel' && <View style={styles.row}>
           {allInButton(true)}
-          <GemSurface testID="raise-confirm" actionMatte="raise" tone="raise" accessibilityLabel={kind} accessibilityHint={check.ok ? `${show(check.amount)}까지 ${kind}` : undefined}
+          <GemSurface clickSound={false} testID="raise-confirm" actionMatte="raise" tone="raise" accessibilityLabel={kind} accessibilityHint={check.ok ? `${show(check.amount)}까지 ${kind}` : undefined}
             disabled={!connected || !check.ok} onPress={submit} style={[styles.confirmBtn, { flex: 1.4 }]}>
             <Text numberOfLines={1} style={[styles.gemText, { color: ACTION_MATTE[!connected || !check.ok ? "disabled" : "raise"].ink }]}>{kind}{check.ok ? ` ${show(check.amount)}` : ''}</Text></GemSurface>
         </View>}

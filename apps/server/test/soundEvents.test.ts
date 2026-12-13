@@ -149,3 +149,27 @@ test('FT-UI-026 card show / hide: one flip per server event however close, pair 
   const s4 = new SoundEvents(); s4.update({ ...base, street: 'river', revision: 3, players: [p('a'), p('b')] } as unknown as HoldemView, 'b', true, 0);
   assert.ok(!sounds(s4.update(done(4, [p('a', { revealed: true, cards: ['2c', '3c'] }), p('b', { revealed: true })]), 'b', true, 0)).includes('cardShow'));
 });
+
+// 8-1 (FT-ANIM-018): restoring into my turn (reload, reconnect, foreground return) stays silent, but a turn restored
+// with more than 5 s left still gets its 5 s warning later; one restored inside the window never plays it late.
+test('8-1 restored turn: warning kept for later when > 5 s left, silent when already due, once per turn', () => {
+  const legal = { canCheck: true, callAmount: 0, canRaise: false, canAllIn: false, minRaiseTo: 0, maxRaiseTo: 0 };
+  const mine = { ...base, revision: 3, street: 'flop', board: ['2s', '3s', '4s'], actorId: 'a', deadline: 30_000, legal } as unknown as HoldemView;
+  const s = new SoundEvents();
+  assert.deepEqual(s.update(mine, 'a', true, 10_000), [], 'restore itself is silent (no my-turn, no warning)');
+  assert.deepEqual(s.update(mine, 'a', true, 20_000), [], 'not before 5 s left');
+  assert.deepEqual(sounds(s.update(mine, 'a', true, 26_000)), ['warning'], '5 s warning still plays');
+  assert.deepEqual(s.update(mine, 'a', true, 27_000), [], 'once');
+  // Disconnect / background during the warning window, then restore: nothing is replayed.
+  s.update(null, null, false, 27_500);
+  assert.deepEqual(s.update(mine, 'a', true, 28_000), [], 'restored inside the window: silent');
+  assert.deepEqual(s.update(mine, 'a', true, 29_000), [], 'and stays silent for this turn');
+  // Restored inside the window from the start.
+  const late = new SoundEvents();
+  assert.deepEqual(late.update(mine, 'a', true, 27_000), []);
+  assert.deepEqual(late.update(mine, 'a', true, 28_000), [], 'a due warning is never played late');
+  // Not my turn when restored: unchanged (no warning for someone else's clock).
+  const other = new SoundEvents();
+  assert.deepEqual(other.update({ ...mine, actorId: 'b', legal: null } as HoldemView, 'a', true, 10_000), []);
+  assert.deepEqual(other.update({ ...mine, actorId: 'b', legal: null } as HoldemView, 'a', true, 26_000), []);
+});

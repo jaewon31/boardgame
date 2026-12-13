@@ -9,6 +9,7 @@ import { latestEquityRunner, equityKey, publicEquityInput, type EquityResult } f
 import { PlayingCard } from './PokerCards';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TableButton } from '../design/TableButton';
+import { withUiClick } from '../services/uiSound';
 
 export function CurrentHandLabel({ hand, playerId, boardCount, hidden }: { hand: HoldemView; playerId: string | null; boardCount?: number; hidden?: boolean }) {
   const best = hidden ? null : currentHand(hand, playerId, boardCount);
@@ -37,7 +38,7 @@ export function PotDetails({ hand, inBB }: { hand: HoldemView; inBB: boolean }) 
   const [opened, setOpened] = useState<string | null>(null);
   const name = (id: string) => hand.players.find(p => p.id === id)?.nickname ?? '플레이어';
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel="팟 상세 정보" onPress={() => setOpened(hand.id)} style={styles.potTouch}><Text style={styles.pot}>POT  {chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB)}</Text></Pressable>
+    <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="팟 상세 정보" onPress={withUiClick(() => setOpened(hand.id))} style={styles.potTouch}><Text style={styles.pot}>POT  {chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB)}</Text></Pressable>
     {opened === hand.id && <Sheet title="팟 상세 정보" close={() => setOpened(null)}>
       <View style={styles.section}><Text style={styles.label}>전체 팟 · {chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB)}</Text></View>
       {!hand.potDisplay && <Text style={styles.label}>서버 업데이트 후 상세 정보를 볼 수 있어요.</Text>}
@@ -67,7 +68,7 @@ export function AllInEquity({ hand }: { hand: HoldemView }) {
   const name = (id: string) => hand.players.find(p => p.id === id)?.nickname ?? '플레이어';
   const percent = (n: number) => `${result?.mode === 'sampled' ? '약 ' : ''}${(n * 100).toFixed(1)}%`;
   return <View testID="all-in-equity">
-    <Pressable accessibilityRole="button" accessibilityLabel="올인 승률 상세" onPress={() => setOpened(hand.id)}><Text numberOfLines={2} style={styles.equity}>{result ? `기대 팟 지분 · ${result.shares.map(p => `${name(p.id)} ${percent(p.share)}`).join(' / ')}` : state?.key === key && state.failed ? '승률 계산 불가' : '공개 카드로 승률 계산 중…'}</Text></Pressable>
+    <Pressable android_disableSound accessibilityRole="button" accessibilityLabel="올인 승률 상세" onPress={withUiClick(() => setOpened(hand.id))}><Text numberOfLines={2} style={styles.equity}>{result ? `기대 팟 지분 · ${result.shares.map(p => `${name(p.id)} ${percent(p.share)}`).join(' / ')}` : state?.key === key && state.failed ? '승률 계산 불가' : '공개 카드로 승률 계산 중…'}</Text></Pressable>
     {opened === hand.id && <Sheet title="올인 승률 상세" close={() => setOpened(null)}>
       <Text style={styles.detail}>승리: 단독 1위 · 무승부: 공동 1위 · 지분: 나눔을 반영한 기대 팟 비율(홀수 칩 제외)</Text>
       <Text style={styles.detail}>{result ? result.mode === 'exact' ? `전수 계산 · ${result.samples}개 보드` : `근사 계산 · ${result.samples}회 · 개별 비율의 95% 오차 약 ±2.2%p 이하 (통계적 추정)` : state?.key === key && state.failed ? '승률 계산 불가' : '계산 중…'}</Text>

@@ -9,9 +9,10 @@ import { TableButton } from '../design/TableButton';
 import type { GameAudio } from '../hooks/useGameAudio';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { DEFAULT_MASTER_LEVEL } from '../services/soundCatalog';
+import { playUiClick } from '../services/uiSound';
 
-function SoundSwitch({ label, checked, disabled, upcoming = false, onToggle }: {
-  label: string; checked: boolean; disabled: boolean; upcoming?: boolean; onToggle?: () => void;
+function SoundSwitch({ label, checked, disabled, onToggle }: {
+  label: string; checked: boolean; disabled: boolean; onToggle?: () => void;
 }) {
   const finish = checked ? 'primary' : 'normal';
   const keyboard = Platform.OS === 'web' ? {
@@ -19,15 +20,15 @@ function SoundSwitch({ label, checked, disabled, upcoming = false, onToggle }: {
       const { key, repeat } = event.nativeEvent as unknown as Pick<KeyboardEvent, 'key' | 'repeat'>;
       if (key !== ' ') return;
       event.preventDefault();
-      if (!disabled && !repeat) onToggle?.();
+      // Space is handled here (not by the Pressable), so the UI click is played here too: one per toggle.
+      if (!disabled && !repeat) { playUiClick(); onToggle?.(); }
     },
   } : undefined;
   return <GemSurface {...keyboard} tone="neutral" matte="normal" accessibilityRole="switch"
-    accessibilityLabel={label} accessibilityHint={upcoming ? '준비 중' : undefined}
+    accessibilityLabel={label}
     accessibilityState={{ checked, disabled }} aria-checked={checked} aria-disabled={disabled} disabled={disabled} onPress={onToggle} style={styles.row}>
     <View style={styles.labels}>
       <Text style={[styles.label, disabled && styles.note]}>{label}</Text>
-      {upcoming && <Text style={styles.note}>준비 중</Text>}
     </View>
     <View aria-hidden style={[styles.indicator, matteFace(finish), disabled && styles.locked]}>
       <Text style={[styles.switchText, matteInk(finish)]}>{checked ? 'ON' : 'OFF'}</Text>
@@ -41,7 +42,9 @@ export function SoundSettings({ audio }: { audio: GameAudio }) {
   const [open, setOpen] = useState(false);
   const master = !audio.muted && audio.level > 0;
   const game = audio.gameEnabled !== false;
-  const silent = !master || !game;
+  const ui = audio.uiEnabled !== false;
+  // 8-1: the icon shows sound off only when nothing can sound (master off, or both the game and the UI sound off).
+  const silent = !master || (!game && !ui);
   const close = () => setOpen(false);
 
   function toggleMaster() {
@@ -62,8 +65,7 @@ export function SoundSettings({ audio }: { audio: GameAudio }) {
           <ScrollView testID="modal-scroll-body" style={styles.body} contentContainerStyle={styles.options}>
             <SoundSwitch label="전체 사운드" checked={master} disabled={!audio.loaded} onToggle={toggleMaster} />
             <SoundSwitch label="게임 사운드" checked={game} disabled={!audio.loaded || !master} onToggle={() => audio.setGameEnabled(!game)} />
-            <SoundSwitch label="배경 음악" checked={false} disabled upcoming />
-            <SoundSwitch label="UI 효과음" checked disabled upcoming />
+            <SoundSwitch label="UI 효과음" checked={ui} disabled={!audio.loaded || !master} onToggle={() => audio.setUiEnabled(!ui)} />
             {!!audio.error && <Text accessibilityRole="alert" style={styles.note}>{audio.error}</Text>}
           </ScrollView>
           <TableButton matte="secondary" title="닫기" onPress={close} />

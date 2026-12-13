@@ -2,7 +2,9 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-13) · 7-5 실전 플레이 피드백 마감(VERIFIED 로컬 범위 · feature/seat-management 커밋·push · main 병합·배포 없음).** Codex 7-5 독립 검증 + R1 PASS, C75-01 해결. 다음은 최종 실전 테스트(실제 Windows 숫자 입력·한글 IME·전각, 모바일 실제 터치, 접근성(스크린리더·접근성 조작), 앱 백그라운드 복귀, OS Reduce Motion, 설치형 PWA·캐시된 구 세션 혼용)이며, 8-1 사운드는 미착수. 9절 첫 기록 참조.
+**최신 인계 (2026-12-13) · 8-1 사운드 최종 마감(FT-ANIM-017·018·019 VERIFIED · 로컬 범위 · `feature/seat-management` 커밋·push).** 버튼 클릭음(후보 A), 효과음 점검(S81-01), UI 효과음 설정, 배경 음악 개발 취소, Codex C81-01~04·C81-04-R1 수정. 실기기 항목은 FT-TEST-013 이관. 8-2 미착수. 9절 첫 기록과 [마감 근거](../verification/8-1/README.md#10-최종-마감-2026-12-13) 참조.
+
+**이전 인계 (2026-12-13) · 7-5 실전 플레이 피드백 마감(VERIFIED 로컬 범위 · feature/seat-management 커밋·push · main 병합·배포 없음).** Codex 7-5 독립 검증 + R1 PASS, C75-01 해결. 다음은 최종 실전 테스트(실제 Windows 숫자 입력·한글 IME·전각, 모바일 실제 터치, 접근성(스크린리더·접근성 조작), 앱 백그라운드 복귀, OS Reduce Motion, 설치형 PWA·캐시된 구 세션 혼용)이며, 8-1 사운드는 미착수. 9절 첫 기록 참조.
 
 **이전 인계 (2026-12-11) · 7-3-7 + 7-4 로컬 완료(CONDITIONAL PASS).** FT-OPS-014·FT-TEST-015 VERIFIED. FT-BUG-036(P2)·FT-TEST-018 BACKLOG. 다음 작업은 운영·실기기 후속 항목 확인이며 7-5·7-6·8단계는 미착수다. [검증 마감](../verification/7-3-7-to-4/README.md#15-로컬-마감)
 
@@ -162,6 +164,37 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-13 KST · Claude Code · 마감(8-1 사운드)
+- 브랜치/HEAD/dirty: feature/seat-management · 기준 `e1dcac2` → 8-1 마감 커밋(push). 커밋 제외로 남은 미커밋: 12-11 배포 기록 hunk(체크리스트·PROJECT_STATUS·HANDOFF·web-* 문서), `.agents/`, 007 SQL
+- 한 일: 사용자 승인으로 FT-ANIM-017·018·019 VERIFIED, 마감 근거·실기기 이관 기록(8-1 README 10절, FT-TEST-013). 제품 코드 추가 수정 없음
+- 실행한 테스트와 결과: 모바일 전체 267/267(마감 직전). 서버 743/743·E2E·웹 빌드는 R1/R2 결과 재사용
+- 미실행·미검증: 실기기 항목 전부(FT-TEST-013 이관)
+- 승인 대기: 없음(main 병합·배포는 별도 승인 대상)
+
+### 2026-12-13 KST · Claude Code · 수정(8-1 R2, Codex C81-04-R1)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `e1dcac2` · 8-1 + R1 + R2 미커밋. R2 변경은 `uiSound.ts`·`ui-sound.test.cjs`·`docs/verification/8-1/r2/`와 상태 문서 줄뿐
+- 한 일: 네이티브 `playAfterSeek`에서 80 ms 초과 시 새 seek를 시작하던 분기 삭제 → 플레이어당 미완료 seek 1개, 누름은 합류(최신 시각·의도만 갱신), 완료 시 80 ms·epoch·플레이어·ON 조건 충족 때만 `play@0`. stop/off는 seek 추적 유지, release는 추적 제거
+- 실행한 테스트와 결과: ui-sound 19/19 · ui-sound+audio-hook+audio-init 66/66 · typecheck · diff --check. 신규 시험 3개(연속 누름 seek 1개, Codex 위치 되돌림 경로, 음소거·백그라운드 복귀 중첩)가 R1 코드에서 실패함을 확인. 전체 모바일(264/264)·서버·E2E·웹 빌드는 관련 코드 무변경으로 재사용
+- 미실행·미검증: iOS/Android 실제 seek 시간·위치, 오래 걸리는 seek 동안 클릭 누락 빈도, 실제 OS 백그라운드, 청취
+- 승인 대기: 사용자 검수 → 승인 → 커밋. push·main 병합·배포·운영 DB 변경 금지
+
+### 2026-12-13 KST · Claude Code · 수정(8-1 R1, Codex C81-01~04)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `e1dcac2` · 8-1 + R1 미커밋. R1 신규 `scripts/test-sound-8-1-r1-e2e.cjs`·`docs/verification/8-1/r1/`. Codex 보고서·8-1 검증 원본·`.agents/`·007 SQL·배포 기록 보존
+- 한 일: `useGameAudio` `syncClick()`(최신 gate로 UI 게이트, AppState active·setMuted·setUiEnabled에서 호출) · `RiverSqueeze` 수동 공개 `clickSound={false}` · raw Pressable 14개 `android_disableSound` · `uiSound` `waitSeek`(네이티브: seek 완료 후 최신 유효 클릭만, 80 ms, 합류·epoch·seek id, 웹 동기 유지). 훅 하니스 3곳 `Platform: {OS:'web'}` 스텁
+- 실행한 테스트와 결과: 집중 76/76 · 리버 관련 13/13 · 모바일 264/264 · R1 E2E 7/7(수정 전 6/7) · 8-1 E2E 48/48 · typecheck · export·release · diff --check. 신규 단위 시험은 수정 전 로직에서 실패 확인(웹 동기 시험 제외)
+- 미실행·미검증: Android 실기기 시스템 터치음, iOS/Android 실제 seek 시간·80 ms 적합성, 실제 OS 백그라운드, 청취. 전체 E2E·벤치·soak 제외
+- 검수 요청 사항: 80 ms 유효 시간, 바깥 닫기·입력칸 4곳도 시스템 클릭 제거(앱 음소거 우회 방지), 배치 음소거→해제 경로도 함께 수정
+- 승인 대기: 사용자 검수 → 승인 → 커밋. push·main 병합·배포·운영 DB 변경 금지
+
+### 2026-12-13 KST · Claude Code · 구현(8-1 사운드 최종 개선)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `e1dcac2` · 8-1 제품·시험·스크립트·문서 미커밋. 신규 `uiSound.ts`·`ui-click.wav`·`generate-ui-click.cjs`·`ui-sound.test.cjs`·`test-sound-8-1-e2e.cjs`·`docs/verification/8-1/`. `.agents/`·007 SQL·기존 미커밋 배포 기록은 보존(추가만)
+- 한 일: `GemSurface`·`MetalIconButton`·`MetalLabelButton`에 `clickSound`(기본 ON), `TableButton` 전달, 개별 Pressable 17곳 `withUiClick`, 실제 액션 실행·웹 올인 확인은 `clickSound={false}`. `useGameAudio`에 `uiEnabled` 저장·클릭 서비스 설정·백그라운드 정지·계정/unmount 해제. `SoundSettings` 3항목(배경 음악·준비 중 제거, 아이콘 조건). `soundEvents.ts` S81-01. 시험 하니스에 `../services/uiSound` 허용 추가, 오디오 하니스 3곳에서 클릭 플레이어를 게임 목록과 분리
+- 실행한 테스트와 결과: typecheck 0 · 서버 743/743 · 모바일 257/257 · `test-sound-8-1-e2e` 48/48 · 기존 E2E 9종 회귀 전부 통과 · export·release·diff --check 통과
+- 미실행·실패·미검증: 실제 청취(음색·볼륨·섞임), iOS Safari(볼륨 API 무시)·Android·설치형 PWA·네이티브, 실제 탭 숨김·OS 백그라운드(E2E 미실행), 스크린리더. 벤치마크·soak 범위 밖
+- 검수 요청 사항: 적용 제외 목록([검증 3.3절](../verification/8-1/README.md#33-재생하지-않는-것과-이유)), 10 ms 중복 무시 창, 클릭 플레이어를 설정 로드 후 패시브 effect에서 1개 준비(7-2-2 해석), 웹 `currentStatus.isLoaded` 상시 true 관찰(게임 스케줄러는 미변경), `sound-settings` 기대값 변경 이유(검증 7.1절)
+- 후속(같은 날): 사용자 청취로 클릭음 후보 A(45 ms 기계식 마우스 딸깍) 선택·적용, 생성기 갱신(후보와 바이트 동일). 집중 시험 69/69 · 8-1 E2E 48/48 · diff --check 통과, 전체 회귀는 반복하지 않음([검증 7.3절](../verification/8-1/README.md#73-후보-a-적용-후-집중-시험-2026-12-13))
+- 승인 대기: 사용자 검수(청취 포함) → 승인 → 커밋. push·main 병합·배포·운영 DB 변경 금지
 
 ### 2026-12-13 KST · Claude Code · 마감(7-5 + R1)
 - 브랜치/HEAD/dirty: feature/seat-management · 7-5 구현·검증·문서만 커밋해 origin에 push(해시는 git log). 커밋 제외: `.agents/`, 007 SQL, 미커밋 배포 기록(web-deployment·web-device-checklist·web-existing-server-runbook 및 CHECKLIST·PROJECT_STATUS·HANDOFF의 12-11 배포 섹션)은 작업본에 그대로 둠

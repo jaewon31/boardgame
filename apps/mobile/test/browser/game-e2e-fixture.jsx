@@ -13,6 +13,7 @@ import { useGameAudio } from '../../src/hooks/useGameAudio';
 import { GameScreen } from '../../src/screens/GameScreen';
 import { LobbyScreen } from '../../src/screens/LobbyScreen';
 import { WebDialogs } from '../../src/services/platformUI';
+import { uiClick } from '../../src/services/uiSound';
 
 const identity = window.__friendsTableE2E;
 
@@ -23,7 +24,9 @@ function E2EApp() {
   // Read-only view for the test driver plus the same commands the app's buttons call.
   useEffect(() => {
     window.e2e = { room, audio, enter: request => room.enter(request), revealRiver: id => room.revealRiver(id), resetChips: () => room.resetChips(),
-      setMuted: value => audio.setMuted(value) };
+      setMuted: value => audio.setMuted(value),
+      // 8-1: UI click counters (played / skipped / created), read-only diagnostics for scripts/test-sound-8-1-e2e.cjs.
+      uiClick: () => ({ played: uiClick.played, skipped: uiClick.skipped, created: uiClick.created, active: uiClick.active }) };
   });
   if (!identity) return <div>E2E identity missing</div>;
   // Seat wiring mirrors App.tsx.

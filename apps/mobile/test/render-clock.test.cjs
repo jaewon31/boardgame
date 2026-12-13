@@ -55,7 +55,7 @@ function hookRuntime(time) {
   };
   react.useLayoutEffect = react.useEffect;
   const subscriptions = new Set();
-  const native = { AppState: { currentState: 'active', addEventListener(_e, fn) { subscriptions.add(fn); return { remove() { subscriptions.delete(fn); } }; } } };
+  const native = { Platform: { OS: 'web' }, AppState: { currentState: 'active', addEventListener(_e, fn) { subscriptions.add(fn); return { remove() { subscriptions.delete(fn); } }; } } };
   return {
     react, native, subscriptions,
     get renders() { return renders; },
@@ -90,12 +90,13 @@ function load(file, time, runtime, extra = {}) {
 
 // ---- useGameAudio ---------------------------------------------------------------------------------------------
 function audioHarness() {
-  const time = fakeTime(), runtime = hookRuntime(time), players = [];
+  // 8-1: the UI click player (ui-click.wav) is kept apart; `players` stays the game players.
+  const time = fakeTime(), runtime = hookRuntime(time), players = [], uiPlayers = [];
   const audio = { setAudioModeAsync: async () => {}, createAudioPlayer(source) { return (() => {
     const listeners = new Set();
     const p = { source, isLoaded: true, volume: 0, plays: 0, get currentStatus() { return { isLoaded: true }; }, pause() {}, seekTo: () => Promise.resolve(), play() { this.plays++; },
       addListener(_e, fn) { listeners.add(fn); return { remove() { listeners.delete(fn); } }; }, finish() { for (const fn of [...listeners]) fn({ didJustFinish: true }); }, release() {} };
-    players.push(p); return p; })(); } };
+    (String(source).endsWith('/ui-click.wav') ? uiPlayers : players).push(p); return p; })(); } };
   const storage = { getItemAsync: async () => null, setItemAsync: async () => {} };
   // 7-2-2 R722-02: players are created staged (first-hand sounds first); the real pool tags each with its sound.
   const Pool = require(path.join(root, 'apps/mobile/src/services/audioPlayers.ts'));

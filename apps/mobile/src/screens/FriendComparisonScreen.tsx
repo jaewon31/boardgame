@@ -7,6 +7,7 @@ import { ActionButton } from '../components/ActionButton';
 import { AnimalAvatar } from '../components/AnimalAvatar';
 import { animalFor } from '../services/playerPanel';
 import { FriendStatsScreen } from './FriendStatsScreen';
+import { withUiClick } from '../services/uiSound';
 
 type Slot = 0 | 1;
 
@@ -44,9 +45,9 @@ export function FriendComparisonScreen({ people, selfId, onClose }: { people: { 
       <Text accessibilityRole="header" style={styles.title}>상대 전적 비교</Text>
     </View>
     <View style={styles.slots}>
-      {([left, right] as const).map((person, i) => <Pressable key={i} accessibilityRole="button"
+      {([left, right] as const).map((person, i) => <Pressable android_disableSound key={i} accessibilityRole="button"
         accessibilityLabel={i === 0 ? '첫 번째 대상 선택' : '두 번째 대상 선택'} accessibilityState={{ selected: i === slot }}
-        onPress={() => setSlot(i === 0 ? 0 : 1)} style={[styles.slot, i === slot && styles.selected]}>
+        onPress={withUiClick(() => setSlot(i === 0 ? 0 : 1))} style={[styles.slot, i === slot && styles.selected]}>
         <Text style={styles.note}>{i === 0 ? '첫 번째 대상' : '두 번째 대상'}</Text>
         <Text numberOfLines={2} style={styles.name}>{person ? `${person.name}${person.id === selfId ? ' (나)' : ''}` : '선택하세요'}</Text>
       </Pressable>)}
@@ -55,9 +56,9 @@ export function FriendComparisonScreen({ people, selfId, onClose }: { people: { 
     <Text style={styles.note}>친구 두 명을 비교하려면 두 사람도 서로 친구여야 해요.</Text>
     <Text accessibilityRole="header" style={styles.label}>{slot === 0 ? '첫 번째 대상' : '두 번째 대상'} 고르기</Text>
     {people.length < 2 && <Text style={styles.note}>수락된 친구가 아직 없어요.</Text>}
-    {people.map(p => <Pressable key={p.id} accessibilityRole="button"
+    {people.map(p => <Pressable android_disableSound key={p.id} accessibilityRole="button"
       accessibilityState={{ selected: p.id === ids[slot], disabled: p.id === otherId }}
-      disabled={p.id === otherId} onPress={() => choose(p.id)}
+      disabled={p.id === otherId} onPress={withUiClick(() => choose(p.id))}
       style={[styles.person, p.id === ids[slot] && styles.selected, p.id === otherId && styles.unavailable]}>
       <AnimalAvatar kind={animalFor(p.id)} size={32} />
       <Text style={styles.personName}>{p.name}{p.id === selfId ? ' (나)' : ''}</Text>

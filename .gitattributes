@@ -14,3 +14,6 @@ apps/mobile/assets/brand/OFL.txt -text whitespace=-blank-at-eol
 
 # Raw test-runner output kept byte-for-byte as verification evidence (node --test emits whitespace-only lines).
 docs/verification/7-3-2/results/impl/logs/*.txt whitespace=-blank-at-eol
+
+# Codex independent review reports kept byte-for-byte as delivered (trailing blank line at EOF).
+docs/verification/8-1/codex-review*/REPORT.md whitespace=-blank-at-eof
