@@ -1922,3 +1922,73 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 ## 2026-12-13 8-1 최종 마감
 
 `node --test test/*.test.cjs` (apps/mobile) 267/267. 제품 코드는 R2 이후 바뀌지 않았다. 서버 743/743·E2E·웹 빌드는 R1/R2 결과를 재사용했다.
+
+## 2026-12-13 8-2 칩 이동·게임 애니메이션 (Claude Code, 미커밋)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/table-motion.test.cjs test/table-motion-render.test.cjs` (apps/mobile, 신규) | 23/23 |
+| `node --test test/*.test.cjs` (apps/mobile) | 290/290 |
+| `node scripts/test-motion-8-2-e2e.cjs` (신규, Chrome 1280·390·320·768 관전자 + 10인 320, 결과 `.qa-web/motion-8-2/`) | 28/28 |
+| 기존 `test-game-e2e` · `test-sound-8-1-e2e` · `test-sound-8-1-r1-e2e` · `test-play-7-5-e2e` · `test-table-ux-e2e` | 통과 · 48/48 · 7/7 · 32/32 · 47 |
+| `npm run export:web --workspace=@boardgame/mobile` · `node scripts/check-web-release.cjs apps/mobile/dist` · `git diff --check` | 통과 · 통과 · 통과 |
+
+서버 743/743은 서버 코드 무변경으로 재사용. 자동화 검증만이며 사람이 보는 확인·실기기는 미검증. 상세 [8-2](verification/8-2/README.md).
+
+## 2026-12-14 8-2 R1 사용자 피드백 AN82-01~04 (Claude Code, 미커밋)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/table-motion-r1.test.cjs` (apps/mobile, 신규) | 17/17 (`TABLE_MOTION_SRC=<8-2 빌드>`로 실행 시 10 실패: 수정 전 재현) |
+| `node --test test/*.test.cjs` (apps/mobile) | 307/307 |
+| `node scripts/test-motion-8-2-e2e.cjs` (R1 단언 포함) | 38/38 |
+| `node scripts/test-play-7-5-e2e.cjs` · `node scripts/test-sound-8-1-r1-e2e.cjs` | 32/32 · 7/7 |
+| `npm run export:web --workspace=@boardgame/mobile` · `node scripts/check-web-release.cjs apps/mobile/dist` · `git diff --check` | 통과 · 통과 · 통과 |
+
+서버 743/743 재사용(무변경). 상세 [8-2 R1](verification/8-2/r1/README.md).
+
+2026-12-14 ALL IN 워드마크 보완(관련 집중만): `node --test test/table-motion-render.test.cjs test/table-motion.test.cjs test/table-motion-r1.test.cjs` 40/40 · typecheck 통과 · `node scripts/test-motion-8-2-e2e.cjs` 38/38. [8-2 R1 §10](verification/8-2/r1/README.md)
+
+## 2026-12-14 8-2 R2 독립 UX 검수 승인 5건 (Claude Code, 미커밋)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/table-motion-r2.test.cjs` (apps/mobile, 신규) | 12/12 (`R2_SRC=<R2 이전 src>`로 실행 시 0/12: 수정 전 재현) |
+| `node --test test/*.test.cjs` (apps/mobile) | 319/319 |
+| `npx tsc -p tsconfig.json --noEmit` (apps/mobile) | 통과 |
+| `node scripts/test-motion-8-2-e2e.cjs` (R2 단언 포함) | 60/60 (R2 이전 빌드: R2 단언 11 실패) |
+| `node scripts/test-sound-8-1-e2e.cjs` · `node scripts/test-sound-8-1-r1-e2e.cjs` | 48/48 · 7/7 |
+| `node scripts/test-play-7-5-e2e.cjs` · `node scripts/test-game-e2e.cjs` | 32/32 · 통과 |
+| `npm run export:web --workspace=@boardgame/mobile` · `node scripts/check-web-release.cjs apps/mobile/dist` · `git diff --check` | 통과 · 통과 · 통과 |
+
+서버 743/743 재사용(무변경). 지급–팟 효과음 Δ와 화면 비교는 [8-2 R2](verification/8-2/r2/README.md).
+
+## 2026-12-14 8-2 R3 Codex 최종 검증 결함 C82-F01~03 (Claude Code, 미커밋)
+
+| 명령 | 결과 |
+| --- | --- |
+| `node --test test/table-motion-r3.test.cjs` (apps/mobile, 신규) | 17/17 (`R3_SRC=<R3 이전 src>`: 14 실패) |
+| `node docs/verification/8-2/r3/evidence/probe-r3.cjs [<src>]` | 이후 0 실패 · 이전 3 실패 |
+| `node --test test/*.test.cjs` (apps/mobile) | 336/336 |
+| `npm test --workspace=apps/server` (신규 `pot-awards` 3 포함) | 746/746 |
+| `npm run typecheck` (전 워크스페이스) | 통과 |
+| `node scripts/test-motion-8-2-e2e.cjs` (R3 단언 포함, 62개) | R3 단언 통과 · 전체 59/62 · 59/62 · 57/62 · 59/62 (환경 부하로 시간 단언 실패, R3 이전 클라이언트 대조 56/62 동일 유형) → 재실행 필요 |
+| `node scripts/test-sound-8-1-e2e.cjs` · `test-sound-8-1-r1-e2e.cjs` · `test-play-7-5-e2e.cjs` · `test-game-e2e.cjs` | 48/48 · 7/7 · 32/32 · 통과 |
+| `npm run export:web --workspace=@boardgame/mobile` · `node scripts/check-web-release.cjs apps/mobile/dist` · `git diff --check` | 통과 · 통과 · 통과 |
+
+상세 [8-2 R3](verification/8-2/r3/README.md).
+
+## 2026-12-14 8-2 최종 마감 집계 (사용자 승인, Codex R3 최종 PASS)
+
+전체 테스트는 다시 실행하지 않았다(사용자 지시). 아래는 마감에 사용한 최종 결과다.
+
+| 대상 | 결과 | 근거 |
+| --- | --- | --- |
+| 서버 전체 | 746/746 | [R3](verification/8-2/r3/README.md) |
+| 모바일 전체 | 336/336 | [R3](verification/8-2/r3/README.md) |
+| 8-2 Chrome E2E | 62/62 (2026-12-14 14:27 KST 낮은 부하 재실행. 이전 59/62·57/62는 프레임 지연, 외부 원인 미확정) | [R3 8절](verification/8-2/r3/README.md#8-낮은-동시-부하-조건에서-8-2-chrome-e2e-재검증) |
+| 8-1 Chrome · 8-1 R1 · 7-5 Chrome | 48/48 · 7/7 · 32/32 | [R3](verification/8-2/r3/README.md) |
+| TypeScript · web export · release check | PASS | [R3](verification/8-2/r3/README.md) |
+| Codex R3 최종 독립 검증 | PASS | [Codex R3](verification/8-2/codex-r3/README.md) |
+
+실기기·실제 청취·Safari/PWA/native·장기 성능은 10단계로 이관한다.

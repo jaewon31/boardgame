@@ -1,0 +1,8 @@
+(node:26976) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"case":"C82-F01 pot not ready at payout (400), ready at 650","ok":true,"expected":{"at399":[],"played":[["victory",400]]},"observed":{"at399":[],"played":[["victory",400]]}}
+{"case":"C82-F03 paidIn 1000 → 1500 → 1000 → 1500","ok":true,"expected":[0,1,0,1],"observed":[0,1,0,1]}
+{"case":"C82-F02 split pot chip amounts","ok":true,"expected":{"amounts":[960,960,960,620,620],"perPlayer":{"a":960,"b":1580,"c":1580},"total":4120},"observed":{"amounts":[960,960,960,620,620],"perPlayer":{"a":960,"b":1580,"c":1580},"total":4120}}
+{"src":"apps\\mobile\\src\\services","failed":0}

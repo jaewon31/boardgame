@@ -45,6 +45,8 @@ const PlayerPanel = load('apps/mobile/src/components/PlayerPanel.tsx', {
   './PokerCards': { CardFace: 'CardFace', useReducedMotion: () => false },
   './AnimalAvatar': { AnimalAvatar: 'AnimalAvatar' },
   '../services/playerPanel': playerPanel, '../design/tokens': tokens,
+  // 8-2 R1: the all-in light keyframes come from the motion service (pure; its other imports are types).
+  '../services/tableMotion': load('apps/mobile/src/services/tableMotion.ts', {}),
 });
 // 6-4-2 (FT-UI-012): the real metal icon buttons (Pressable with the caller's name, testID, handler and disabled); SVG is opaque.
 const metal = load('apps/mobile/src/design/MetalIcon.tsx', { './tokens': tokens, './functionIcons': functionIcons, './GemSurface': gemSurface, './actionFinish': actionFinish,
@@ -65,6 +67,8 @@ const designModules = {
   '../design/tokens': tokens, '../design/tableSkins': tableSkins, '../services/tableStage': tableStage,
   '../design/components': components, '../design/MetalIcon': metal, '../design/functionIcons': functionIcons, '../services/playerPanel': playerPanel, './PlayerPanel': PlayerPanel, '../services/betPlacement': betPlacement,
   '../design/actionFinish': actionFinish, '../design/GemSurface': gemSurface,
+  // 8-2: the table's motion layer (its own tests load the real one); the table tests draw it as an opaque node.
+  './TableMotion': { TableMotionLayer: 'TableMotionLayer' },
 };
 /**
  * 6-4-4 wrap-up: contract stand-in for ApprovalButtons (the real one draws GemSurface; its lock / double-tap guard is checked

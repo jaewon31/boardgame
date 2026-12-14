@@ -45,7 +45,8 @@ export class SoundEvents {
         emit('cardShow', 'show:' + hand.revision);
       if (hand.street === 'complete' && before.street !== 'complete') {
         this.completedHand = hand.id;
-        emit('potCollect');
+        // 8-2 R2 (UX-M1): heard when the payout starts on the table (the motion tracker's start time), not on receipt.
+        cues.push({ id: `${hand.id}:${hand.revision}:potCollect`, sound: 'potCollect', waitFor: 'payout' });
         if (hand.payouts.some(p => p.playerId === playerId && p.amount > 0)) emit('victory');
       }
     }

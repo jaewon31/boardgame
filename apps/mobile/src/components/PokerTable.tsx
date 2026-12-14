@@ -1,4 +1,4 @@
-import { AllInEquity, CurrentHandLabel, PotDetails } from './GameInformation';
+import { AllInEquity, CurrentHandLabel, PotDetails, showsAllInEquity } from './GameInformation';
 import type { CardPresentationState, CardMotion } from '../services/cardPresentation';
 import { chipLabel } from '../services/betting';
 import type { ReactNode } from 'react';
@@ -26,6 +26,8 @@ import { boardMark, holeMark, winningHighlight, type WinHighlight, type WinMarkK
 import { WinMark } from './WinMark';
 import { MetalGlyph } from '../design/MetalIcon';
 import { withUiClick } from '../services/uiSound';
+import { TableMotionLayer, type MotionGeometry, type MotionPt } from './TableMotion';
+import type { MotionState, PanelFlash } from '../services/tableMotion';
 /** The card as is, or inside its winning-hand mark (only when there is one, so the usual tree is unchanged). */
 const winWrap = (mark: WinMarkKind, width: number, card: ReactNode, key?: string, kind: 'board' | 'hole' = 'hole') => mark ? <WinMark key={key} mark={mark} width={width} kind={kind}>{card}</WinMark> : card;
 
@@ -78,11 +80,13 @@ function BetPill({ chips, label, full, testID, variant, size }: { chips: number;
 /**
  * A seat's bet spot: this street's bet, or — when there is none — the pot contribution of a player whose own
  * client may not show it any more (left / disconnected, handStatus.showContribution). Keeps the panel one line high.
+ * 8-2 R2 (UX-M2): a settled hand has no street bets on the felt any more (the chips went to the pot): no bet pill on any
+ * seat, as for the viewer's own; the server's bets, pots and review are unchanged.
  */
 function betEntry(player: HandPlayer, hand: HoldemView, room: LobbyRoom, inBB: boolean): BetEntry | null {
   // Short form only in chip mode (BB amounts are already short); used by the placement as its very last step (FT-UI-025).
   const short = (v: number) => inBB ? undefined : compactChips(v);
-  if (player.roundBet > 0) return { amount: player.roundBet, label: chipLabel(player.roundBet, hand.bigBlind, inBB), short: short(player.roundBet) };
+  if (player.roundBet > 0) return hand.street === 'complete' ? null : { amount: player.roundBet, label: chipLabel(player.roundBet, hand.bigBlind, inBB), short: short(player.roundBet) };
   if (showContribution(player, room)) { const s = short(player.totalBet); return { amount: player.totalBet, label: `팟 기여 ${chipLabel(player.totalBet, hand.bigBlind, inBB)}`, short: s && `팟 기여 ${s}` }; }
   return null;
 }
@@ -100,13 +104,13 @@ function TableBets({ stage, hand, inBB, seats, hero, heroPanelHeight }: { stage:
   return <>{placed.seats.map((box, i) => pill(box, seats[i], 'seat-bet', `b${i}`))}{pill(placed.hero, hero, 'hero-bet', 'hero')}</>;
 }
 /** 6-4-1 (FT-UI-022) dealt seat: animal avatar + black panel, one status pill, fixed size; cards keep their deal/reveal motion. */
-function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole, reveals, onPress, layout, cardSide, win }: { win?: WinHighlight | null; hideHole?: boolean; holeMotion?: CardMotion; inBB: boolean; player: HandPlayer; hand: HoldemView; room: LobbyRoom; seconds: number;
+function Seat({ player, hand, room, seconds, inBB, holeMotion, hideHole, reveals, onPress, layout, cardSide, win, flash }: { flash?: PanelFlash; win?: WinHighlight | null; hideHole?: boolean; holeMotion?: CardMotion; inBB: boolean; player: HandPlayer; hand: HoldemView; room: LobbyRoom; seconds: number;
   reveals?: Record<string, CardMotion>; onPress?: () => void; layout: PanelMetrics; cardSide: 'start' | 'end' }) {
   const cards = visibleCards(player);
   // FT-UI-026: a folded player's cards stay on the seat as grey, smaller backs (faces only when shown), so nobody's seat changes on a fold.
   const state = panelStateFor(player, hand, room, seconds);
   const body = <PlayerPanel name={player.nickname} {...stackText(player.stack, hand, inBB)} metrics={layout} state={state} animal={animalFor(player.id)} badges={badgesOf(player, hand)} host={room.hostId === player.id}
-    cards={[0, 1].map(i => hideHole ? undefined : cards[i])} durationMs={turnMs(hand, room)} cardSide={cardSide} decorative={!!onPress}
+    cards={[0, 1].map(i => hideHole ? undefined : cards[i])} durationMs={turnMs(hand, room)} cardSide={cardSide} decorative={!!onPress} flash={flash}
     dimCards={false} renderCard={(card, i, w) => <FoldRevealCard look={seatLook(player, hand, i)} width={w} card={card} flipBack={hand.street === 'complete'}>{winWrap(holeMark(win ?? null, player.id, card), w, <PlayingCard card={card} width={w} motion={reveals?.[`p:${player.id}:${i}`] ?? holeMotion} />)}</FoldRevealCard>} />;
   // Touching another player's seat opens the throw menu (FT-FEAT-011).
   // 6-4-6 (FT-UI-013): the touch box is inset 2 px on each side (the drawn panel is not: its edge is glow space), so the
@@ -119,6 +123,8 @@ type TableProps = {
   presentation?: CardPresentationState; room: LobbyRoom; playerId: string | null; seconds: number; inBB?: boolean; connected: boolean; width: number; height: number;
   /** Empty physical seat pressed (opens the buy-in sheet). */
   onPickSeat?: (seat: number) => void;
+  /** 8-2 chip / all-in / rebuy motion (useTableMotion); absent = none (tests, previews). */
+  motion?: MotionState;
 };
 export function PokerTable(props: TableProps) {
   // Servers with fixed seats: draw every physical seat. Older servers: the dealt players only.
@@ -155,11 +161,11 @@ function Community({ room, hand, stage, inBB, visual, social, connected, win }: 
     <View testID="board-cards" pointerEvents="box-none" style={{ position: 'absolute', left: board.cards[0].left, top: board.cards[0].top, height: board.cardWidth * 1.4 }}>
       <View style={[styles.board, { gap }]}>{boardCards(hand, social?.rabbit, visual?.boardCount ?? hand.board.length).map((slot, i) => <PlayingCard key={`${hand.id}-${i}`} card={slot.card} width={board.cardWidth} motion={slot.rabbit ? social?.reveals[`rabbit:${i}`] : visual?.board[i]} />).map((card, i) => winWrap(boardMark(win, hand.board[i]), board.cardWidth, card, `${hand.id}-w${i}`, 'board'))}</View>
     </View>
-    <View pointerEvents="box-none" style={[styles.info, { left: image.left + image.width * 0.07, width: image.width * 0.86, bottom: stage.height - board.top + 6 }]}>{info}</View>
+    <View pointerEvents="box-none" style={[styles.info, { left: image.left + image.width * 0.07, width: image.width * 0.86, bottom: stage.height - board.top + EQUITY_GAP }]}>{info}</View>
   </View>;
 }
 
-function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visual, social, emote, win }: { win: WinHighlight | null; hand: HoldemView; room: LobbyRoom; me: HandPlayer; playerId: string | null; seconds: number; inBB: boolean; connected: boolean;
+function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visual, social, emote, win, flash }: { flash?: PanelFlash; win: WinHighlight | null; hand: HoldemView; room: LobbyRoom; me: HandPlayer; playerId: string | null; seconds: number; inBB: boolean; connected: boolean;
   stage: StageLayout; visual?: CardPresentationState; social?: TableSocial; emote?: () => void }) {
   const myWin = hand.payouts.find(p => p.amount > 0 && p.playerId === playerId);
   const { hero } = stage;
@@ -186,7 +192,7 @@ function Hero({ hand, room, me, playerId, seconds, inBB, connected, stage, visua
     <View testID="hero-label-slot" style={styles.labelSlot}><CurrentHandLabel hand={hand} playerId={playerId} boardCount={visual?.boardCount} hidden={visual?.holePending} /></View>
     <Pressable testID="hero-emote" accessibilityRole="button" accessibilityLabel="내 이모티콘" android_disableSound disabled={!emote} onPress={withUiClick(emote)} style={styles.heroPress}>
       <PlayerPanel variant="hero" decorative name={me.nickname} {...stackText(me.stack, hand, inBB)} metrics={heroMetrics(stage.image.width)} state={panelStateFor(me, hand, room, seconds)}
-        animal={animalFor(me.id)} badges={badgesOf(me, hand)} durationMs={turnMs(hand, room)} host={room.hostId === me.id} />
+        animal={animalFor(me.id)} badges={badgesOf(me, hand)} durationMs={turnMs(hand, room)} host={room.hostId === me.id} flash={flash} />
     </Pressable>
     <View testID="hero-note-slot" style={styles.noteSlot}>{!!note && <Text numberOfLines={1} style={[styles.heroStatus, myWin && styles.gold]}>{note}</Text>}</View>
   </View>;
@@ -199,8 +205,39 @@ function Stage({ stage, width, viewportHeight, children }: { stage: StageLayout;
 // Seat footprint; the panel row (not the card strip above it) sits on the anchor (pod.offset, FT-UI-022).
 const podBox = (slot: StageSlot, pod: StageLayout['pod'], w = pod.width) => ({ width: w, left: slot.x - w / 2, top: slot.y + (pod.offset ?? 0) - pod.height / 2 });
 const cardSideOf = (slot: StageSlot): 'start' | 'end' => slot.betAlign === 'end' ? 'end' : 'start';
+/**
+ * 8-2 motion geometry from the drawn table: seat panel centres (slot anchors; the viewer's own panel), the POT pill
+ * centre, the splash spot over the felt above the board, and bet spots from the same placement as TableBets.
+ */
+/** The equity line's gap above the board (Community `info`) and its tallest size (two 15 px lines + 2 px padding). */
+const EQUITY_GAP = 6, EQUITY_MAX_H = 34;
+/** Half the splash capsule's height in splash sizes (TableMotion: height 1.5 × size × 0.86). */
+const SPLASH_PLATE_HALF = 0.645;
+function motionGeometry(stage: StageLayout, width: number, hand: HoldemView, inBB: boolean, slotIds: (string | null)[], heroId: string | null, heroPanelHeight?: number): MotionGeometry {
+  const seats: Record<string, MotionPt> = {};
+  slotIds.forEach((id, i) => { if (id && stage.slots[i]) seats[id] = { x: stage.slots[i].x, y: stage.slots[i].y }; });
+  // Viewer: the panel sits above the 17 px note slot at the bottom of its block.
+  if (heroId) seats[heroId] = { x: stage.hero.centerX, y: stage.hero.bottom - 17 - heroMetrics(stage.image.width).height / 2 };
+  const splashSize = Math.round(Math.max(28, Math.min(52, stage.image.width * 0.1)));
+  // 8-2 R2 (UX-R3): while the all-in equity line is shown (above the board, at most two lines), the splash capsule sits on
+  // top of that two-line box: the smallest move that never covers it (no extra margin: at 320 px · 10 seats the upper
+  // side panels end right above).
+  const plain = stage.board.top - splashSize * 0.9, aboveEquity = stage.board.top - EQUITY_GAP - EQUITY_MAX_H - splashSize * SPLASH_PLATE_HALF;
+  const size = betTextSize(stage.image.width), potLabel = chipLabel(hand.potDisplay?.total ?? hand.pot, hand.bigBlind, inBB);
+  const entry = (amount?: number): BetEntry | null => amount && amount > 0 ? { amount, label: chipLabel(amount, hand.bigBlind, inBB), short: inBB ? undefined : compactChips(amount) } : null;
+  return { seats, splashSize,
+    pot: { x: width / 2, y: stage.board.bottom + Math.max(4, stage.image.height * 0.008) + 15 },
+    splash: { x: width / 2, y: showsAllInEquity(hand) ? Math.min(plain, aboveEquity) : plain },
+    spots: bets => {
+      const placed = placeBets({ stage, felt: tableSkinFor('holdem').felt, seats: slotIds.map(id => id ? entry(bets[id]) : null), hero: heroId ? entry(bets[heroId]) : null, heroPanelHeight, potLabel, labelSize: size });
+      const at: Record<string, MotionPt> = {}, centre = (b: BetBox) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+      placed.seats.forEach((b, i) => { const id = slotIds[i]; if (b && id) at[id] = centre(b); });
+      if (placed.hero && heroId) at[heroId] = centre(placed.hero);
+      return at;
+    } };
+}
 
-function DealtTable({ room, playerId, seconds, inBB = false, connected, width, height, presentation }: TableProps) {
+function DealtTable({ room, playerId, seconds, inBB = false, connected, width, height, presentation, motion }: TableProps) {
   const hand = room.holdem!;
   const visual = presentation?.handId === hand.id ? presentation : undefined;
   const index = hand.players.findIndex(p => p.id === playerId);
@@ -216,18 +253,19 @@ function DealtTable({ room, playerId, seconds, inBB = false, connected, width, h
       // Each participant has a distinct clockwise position, including spectators viewing all ten.
       const slot = stage.slots[i];
       return <View key={p.id} testID="web-seat" accessibilityLabel={`${p.nickname} 자리${room.hostId === p.id ? ', 방장' : ''}`} style={[styles.position, podBox(slot, stage.pod)]}>
-        <Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} layout={pod} cardSide={cardSideOf(slot)} win={win} />
+        <Seat player={p} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} layout={pod} cardSide={cardSideOf(slot)} win={win} flash={motion?.flashes[p.id]} />
       </View>;
     })}
     <Community room={room} hand={hand} stage={stage} inBB={inBB} visual={visual} connected={connected} win={win} />
     <TableBets stage={stage} hand={hand} inBB={inBB} seats={ordered.map(p => betEntry(p, hand, room, inBB))} hero={me && me.roundBet > 0 && hand.street !== 'complete' ? betEntry(me, hand, room, inBB) : null}
       heroPanelHeight={me ? heroMetrics(stage.image.width).height + 16 : undefined} />
-    {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} win={win} />}
+    {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} win={win} flash={motion?.flashes[me.id]} />}
+    {motion && <TableMotionLayer motion={motion} geometry={motionGeometry(stage, width, hand, inBB, ordered.map(p => p.id), me?.id ?? null, me ? heroMetrics(stage.image.width).height + 16 : undefined)} />}
   </Stage>;
 }
 
 /** All physical seats around the felt; the viewer's own seat is the hero area at the bottom centre. */
-function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onPickSeat, width, height: viewportHeight, presentation, social }: TableProps) {
+function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onPickSeat, width, height: viewportHeight, presentation, social, motion }: TableProps) {
   const hand = room.holdem!;
   const visual = presentation?.handId === hand.id ? presentation : undefined;
   const handBySeat = new Map<number, HandPlayer>();
@@ -257,12 +295,12 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onPic
       // Reactions start/end at the avatar, which sits on the seat anchor.
       points[seat] = { x: slot.x, y: slot.y };
       if (dealt) return <View key={seat} testID="web-seat" accessibilityLabel={`${dealt.nickname} 자리${room.hostId === dealt.id ? ', 방장' : ''}`} style={[styles.position, podBox(slot, stage.pod)]}>
-        <Seat player={dealt} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} reveals={social?.reveals} onPress={throwAt(dealt.id, seat)} layout={pod} cardSide={cardSideOf(slot)} win={win} />
+        <Seat player={dealt} hand={hand} room={room} seconds={seconds} inBB={inBB} holeMotion={visual?.hole} hideHole={visual?.holePending} reveals={social?.reveals} onPress={throwAt(dealt.id, seat)} layout={pod} cardSide={cardSideOf(slot)} win={win} flash={motion?.flashes[dealt.id]} />
       </View>;
       const occupant = room.players.find(p => p.seat === seat);
       // Seats without a hand player keep TableSeat's button (labels, buy-in press, pulse) with the new look inside.
       const look = info.occupied && occupant
-        ? <PlayerPanel decorative name={occupant.nickname} stack={(occupant.stack ?? 0).toLocaleString()} stackShort={compactChips(occupant.stack ?? 0)} metrics={pod} animal={animalFor(occupant.id)} host={room.hostId === occupant.id}
+        ? <PlayerPanel decorative name={occupant.nickname} stack={(occupant.stack ?? 0).toLocaleString()} stackShort={compactChips(occupant.stack ?? 0)} metrics={pod} animal={animalFor(occupant.id)} host={room.hostId === occupant.id} flash={motion?.flashes[occupant.id]}
             state={{ connected: occupant.connected, held: !!occupant.seatHeldUntil, standingUp: !!occupant.standingUp }} />
         : <EmptySeatPanel decorative metrics={pod} kind={info.reserved ? 'pending' : pickable ? 'open' : 'idle'} />;
       return <View key={seat} style={[styles.position, podBox(slot, stage.pod)]}><TableSeat variant="table" info={info} pickable={pickable} blink={blink} width={pod.width} stack={occupant?.stack} onPress={s => onPickSeat?.(s)}
@@ -271,13 +309,14 @@ function PhysicalTable({ room, playerId, seconds, inBB = false, connected, onPic
     <Community room={room} hand={hand} stage={stage} inBB={inBB} visual={visual} social={social} connected={connected} win={win} />
     <TableBets stage={stage} hand={hand} inBB={inBB} seats={ring.map(seat => { const d = handBySeat.get(seat); return d ? betEntry(d, hand, room, inBB) : null; })}
       hero={me && me.roundBet > 0 && hand.street !== 'complete' ? betEntry(me, hand, room, inBB) : null} heroPanelHeight={mine !== null ? heroMetrics(stage.image.width).height + 16 : undefined} />
-    {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} social={social} emote={emote} win={win} />}
+    {me && <Hero hand={hand} room={room} me={me} playerId={playerId} seconds={seconds} inBB={inBB} connected={connected} stage={stage} visual={visual} social={social} emote={emote} win={win} flash={motion?.flashes[me.id]} />}
     {!me && mine !== null && (() => { const hm = heroMetrics(stage.image.width), self = room.players.find(p => p.id === playerId);
       return <View testID="web-hero-waiting" style={[styles.position, { width: hm.width, left: stage.hero.centerX - hm.width / 2, top: stage.hero.bottom - hm.height }]}>
         <TableSeat variant="table" info={seatInfo(room, mine, playerId)} pickable={false} width={hm.width} stack={self?.stack} onPress={() => {}} onPressOccupied={emote}
-          panel={self ? <PlayerPanel variant="hero" decorative name={self.nickname} stack={(self.stack ?? 0).toLocaleString()} stackShort={compactChips(self.stack ?? 0)} metrics={hm} animal={animalFor(self.id)} host={room.hostId === self.id}
+          panel={self ? <PlayerPanel variant="hero" decorative name={self.nickname} stack={(self.stack ?? 0).toLocaleString()} stackShort={compactChips(self.stack ?? 0)} metrics={hm} animal={animalFor(self.id)} host={room.hostId === self.id} flash={motion?.flashes[self.id]}
             state={{ connected: self.connected, standingUp: !!self.standingUp }} /> : undefined} />
       </View>; })()}
+    {motion && <TableMotionLayer motion={motion} geometry={motionGeometry(stage, width, hand, inBB, ring.map(seat => handBySeat.get(seat)?.id ?? null), me?.id ?? null, mine !== null ? heroMetrics(stage.image.width).height + 16 : undefined)} />}
     {social && <ReactionLayer reactions={social.reactions} points={mine === null ? points : { ...points, [mine]: heroPoint }} />}
     {social?.picker && (() => { const at = social.picker.mode === 'emote' ? (mine === null ? undefined : heroPoint) : points[social.picker.seat];
       const target = social.picker.mode === 'throw' ? social.picker.targetId : undefined;

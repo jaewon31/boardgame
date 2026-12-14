@@ -13,6 +13,7 @@ import { inviteCode } from './src/services/invite';
 import { consumeInvite } from './src/services/consumeInvite';
 import { LeaveRoomDialog } from './src/components/LeaveRoomDialog';
 import { GameScreen } from './src/screens/GameScreen';
+import { useTableMotion } from './src/hooks/useTableMotion';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useRoom } from './src/hooks/useRoom';
@@ -49,6 +50,8 @@ function Screens() {
   useEffect(()=>{if(account.user)setAccountOpen(false);},[account.user?.id]);
   const audio = useGameAudio(room.room?.holdem ?? null, room.playerId, room.status === 'connected', room.room?.nextHandAt, !!room.room, account.user?.id ?? null,
     room.status === 'connecting' || room.status === 'reconnecting');
+  // 8-2: chip / all-in / rebuy motion, from the same room snapshots (display only).
+  const motion = useTableMotion(room.room, room.status === 'connected', audio.presentation, audio.payoutStarted);
   const [incoming,setIncoming] = useState<string | null>(null);
   const [afterLeave,setAfterLeave] = useState<string | null>(null);
   const [invite,setInvite] = useState<{code:string} | undefined>();
@@ -85,7 +88,7 @@ function Screens() {
   if(friendsOpen && account.profile && (!room.room || !roomOpen)) return <><StatusBar style="light"/><FriendsScreen profile={account.profile} onClose={()=>setFriendsOpen(false)}/><WebDialogs outside /></>;
   return <>
     <StatusBar style="light" />
-    {roomOpen && room.room?.holdem ? <GameScreen audio={audio} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error} onLeave={leaveRoom} onReset={room.resetChips} onAct={room.act} onRevealRiver={room.revealRiver} onPreAction={room.preAction} social={social} {...roomActions} /> : roomOpen && room.room ? <LobbyScreen key={`${account.user?.id}:${room.room.code}`} onRetry={room.refresh} onHome={()=>setRoomOpen(false)} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error} onLeave={leaveRoom} onStart={room.startHand} onSettings={room.updateSettings} social={social} {...roomActions} />
+    {roomOpen && room.room?.holdem ? <GameScreen audio={audio} motion={motion} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error} onLeave={leaveRoom} onReset={room.resetChips} onAct={room.act} onRevealRiver={room.revealRiver} onPreAction={room.preAction} social={social} {...roomActions} /> : roomOpen && room.room ? <LobbyScreen key={`${account.user?.id}:${room.room.code}`} onRetry={room.refresh} onHome={()=>setRoomOpen(false)} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error} onLeave={leaveRoom} onStart={room.startHand} onSettings={room.updateSettings} social={social} {...roomActions} />
       : <HomeScreen phase={room.phase} notice={room.notice} onDismissNotice={room.clearNotice} activeRoom={room.room} playerId={room.playerId} connected={room.status === 'connected'} onReturn={returnToRoom} onLeave={leaveRoom} onRetry={room.refresh} onFriends={()=>setFriendsOpen(true)} accountName={account.profile?.display_name} onAccount={()=>setAccountOpen(true)} invite={invite} onCancel={room.cancel} onEnter={request=>{if(!account.user||!account.profile||setup||account.sessionBlocked){setAccountOpen(true);return;}setRoomOpen(true);audio.prepareRoom();room.enter(request);}} busy={room.status === 'connecting' || room.status === 'reconnecting'} error={room.error} />}
     {leaveRoomCode && leaveRoomCode === room.room?.code && <LeaveRoomDialog onCancel={() => setLeaveRoomCode(null)} onConfirm={confirmLeave} />}
     <WebDialogs outside={!(roomOpen && room.room)} />

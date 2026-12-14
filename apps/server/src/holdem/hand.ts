@@ -387,9 +387,12 @@ export class HoldemHand {
       const winners = eligible.filter(p => scores.get(p.id)!.score === best);
       // Odd chips go clockwise from the button; suits never break ties.
       winners.sort((a, b) => this.distance(a) - this.distance(b));
-      pots.push({ amount, winnerIds: winners.map(p => p.id) });
+      // 8-2 R3 (C82-F02): each winner's share of this pot is recorded as paid (same order as winnerIds), for display only.
+      const awards: number[] = [];
+      pots.push({ amount, winnerIds: winners.map(p => p.id), awards });
       winners.forEach((p, index) => {
         const award = Math.floor(amount / winners.length) + (index < amount % winners.length ? 1 : 0);
+        awards.push(award);
         stacks.set(p.id, stacks.get(p.id)! + award);
         const existing = payouts.find(result => result.playerId === p.id);
         if (existing) existing.amount += award;
@@ -574,7 +577,7 @@ export class HoldemHand {
         ...(open.has(p.id) && !this.isRevealed(p.id, history) ? { shownCards: [0, 1].map(i => open.get(p.id)!.includes(i) ? p.hole[i] : null) } : {}),
         ...(this.shown.has(p.id) ? { voluntaryShown: [...this.shown.get(p.id)!] } : {}) })),
       payouts: this.payouts.map(p => ({ ...p })), refunds: this.refunds.map(p => ({ ...p })),
-      pots: this.pots.map(p => ({ ...p, winnerIds: [...p.winnerIds] })),
+      pots: this.pots.map(p => ({ ...p, winnerIds: [...p.winnerIds], ...(p.awards ? { awards: [...p.awards] } : {}) })),
     };
   }
 }

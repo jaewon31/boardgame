@@ -50,7 +50,7 @@ flowchart LR
 
 ## 2026-11-28 독립 검토 후 표시 모델/확률 실행 보완
 
-정산 pots.ts/finish는 그대로 두고 server holdem/potDisplay.ts를 추가한다. 진행 베팅과 확정 팟, 올인 한도 및 동일 승리 자격의 표시 통합, 반환 제외 header total, 원시 settlementIndexes와 winnerIds를 제공한다. optional potDisplay만 추가하고 원시 필드·checkpoint/DB는 그대로다. 클라이언트 팟 상세·승자 번호·승률이 같은 표시 팟을 소비한다. equitySeed.ts는 공개 정규화·결정적 PRNG/균일 위치 선택, equityScheduling.ts는 웹 MessageChannel/호환 timer·자원 정리만 담당한다. 기존 evaluator와 서버 공개/진행/정산에는 확률 계산이 연결되지 않는다.
+정산 pots.ts/finish는 그대로 두고 server holdem/potDisplay.ts를 추가한다. 진행 베팅과 확정 팟, 올인 한도 및 동일 승리 자격의 표시 통합, 반환 제외 header total, 원시 settlementIndexes와 winnerIds를 제공한다. optional potDisplay만 추가하고 원시 필드·checkpoint/DB는 그대로다. 2026-12-14 8-2 R3: `hand.finish`가 확정 지급액을 `pots[i].awards`(선택, `winnerIds`와 같은 순서)로 기록하고 view·checkpoint에 복사한다. 정산 로직은 그대로이고 필드가 없는 이전 checkpoint도 복원된다. 클라이언트 `tableMotion.awardFlights`가 지급 칩 금액에만 사용한다. 클라이언트 팟 상세·승자 번호·승률이 같은 표시 팟을 소비한다. equitySeed.ts는 공개 정규화·결정적 PRNG/균일 위치 선택, equityScheduling.ts는 웹 MessageChannel/호환 timer·자원 정리만 담당한다. 기존 evaluator와 서버 공개/진행/정산에는 확률 계산이 연결되지 않는다.
 
 ## 2026-11-28 5단계 소셜·복기 (FT-FEAT-011)
 

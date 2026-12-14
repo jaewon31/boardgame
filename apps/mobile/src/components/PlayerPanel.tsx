@@ -6,6 +6,7 @@ import { CardFace, useReducedMotion } from './PokerCards';
 import { AnimalAvatar } from './AnimalAvatar';
 import { GLOW, STATUS_ROW, haloLayers, lowPowerHint, panelLabel, resolveGlow, panelStatus, presence, stackFont, turnGlow, turnRing, type AnimalKind, type GlowStyle, type PanelMetrics, type PanelState, type TurnGlow } from '../services/playerPanel';
 import { font } from '../design/tokens';
+import { ALL_IN_KEYS, type PanelFlash } from '../services/tableMotion';
 
 // 6-4-1 (FT-UI-022) player panel — PREVIEW STAGE, not used by the game screen yet.
 // Layout (prototype docs/design/references/player-panel-prototype.png): round avatar overlapping the left end of
@@ -201,7 +202,38 @@ export interface PlayerPanelProps {
   decorative?: boolean;
   /** 7-3: this player is the room's host (room.hostId): a small crown in the panel's top-right corner. */
   host?: boolean;
+  /** 8-2: a short highlight over the panel (all-in purple rim + halo, or the rebuy's brighter stack area). Display only. */
+  flash?: PanelFlash | null;
 }
+
+/**
+ * 8-2 panel highlight, drawn in the panel's own footprint (no size or position change) and gone after its time.
+ * All-in: amethyst rim and halo (the ALL-IN button family), distinct from the gold turn neon and the champagne winner.
+ * Rebuy: the panel body lights up once (250 ms). Runs from the flash's own start time, so a re-render does not restart it.
+ */
+function PanelFlashView({ flash, left, top, right, height, radius }: { flash: PanelFlash; left: number; top: number; right: number; height: number; radius: number }) {
+  const p = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const elapsed = Math.max(0, performance.now() - flash.startedAt);
+    if (elapsed >= flash.durationMs) { p.setValue(1); return; }
+    p.setValue(elapsed / flash.durationMs);
+    const run = Animated.timing(p, { toValue: 1, duration: flash.durationMs - elapsed, easing: Easing.linear, useNativeDriver: true });
+    run.start();
+    return () => run.stop();
+  }, [p, flash]);
+  const allIn = flash.kind === 'allIn';
+  // 8-2 R1 (AN82-03): the all-in light follows the splash (in 150 · hold 650 · out 200 of 1,000 ms).
+  const opacity = p.interpolate(allIn ? { inputRange: [0, ALL_IN_KEYS.in, ALL_IN_KEYS.out, 1], outputRange: [0, 1, 1, 0] } : { inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] });
+  return <Animated.View testID={`panel-flash-${flash.kind}`} {...({ dataSet: { start: Math.round(flash.startedAt) } } as object)} pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity }]}>
+    {allIn ? <>
+      {[{ spread: 2, width: 1.5, alpha: 0.7 }, { spread: 5, width: 3, alpha: 0.32 }, { spread: 9, width: 4, alpha: 0.14 }].map((l, i) =>
+        <View key={i} style={{ position: 'absolute', left: left - l.spread, top: top - l.spread, right: right - l.spread, height: height + l.spread * 2, borderRadius: radius + l.spread, borderWidth: l.width, borderColor: `rgba(${FLASH_INK.halo},${l.alpha})` }} />)}
+      <View style={[{ position: 'absolute', left, top, right, height, borderRadius: radius, borderWidth: 2, borderColor: FLASH_INK.rim }, styles.allInShadow]} />
+    </> : <View style={{ position: 'absolute', left, top, right, height, borderRadius: radius, borderWidth: 1.5, borderColor: FLASH_INK.rebuyRim, backgroundColor: FLASH_INK.rebuyFill }} />}
+  </Animated.View>;
+}
+/** 8-2 highlight colours: all-in amethyst (actionFinish GEM_LOOKS.allIn family), rebuy warm light. */
+export const FLASH_INK = { rim: '#B57AD8', halo: '160,96,204', rebuyRim: 'rgba(255,230,170,0.9)', rebuyFill: 'rgba(255,232,180,0.22)' } as const;
 
 /** Strong turn glow around the panel: sharp core rim is the panel border; these soft rims spread outward. */
 function PanelHalo({ left, top, right, height, radius, look, pulse }: { left: number; top: number; right: number; height: number; radius: number; look: TurnGlow; pulse: Pulse }) {
@@ -211,7 +243,7 @@ function PanelHalo({ left, top, right, height, radius, look, pulse }: { left: nu
   </Animated.View>;
 }
 
-export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, metrics: m, state, animal, avatar, badges = [], cards, durationMs = 30000, variant = 'seat', cardSide = 'start', glow = 'animated', lowPower, renderCard, dimCards = true, decorative = false, host = false }: PlayerPanelProps) {
+export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, metrics: m, state, animal, avatar, badges = [], cards, durationMs = 30000, variant = 'seat', cardSide = 'start', glow = 'animated', lowPower, renderCard, dimCards = true, decorative = false, host = false, flash }: PlayerPanelProps) {
   const hero = variant === 'hero';
   // 6-4-6 (FT-UI-016): roomier seat panels (360 px+ tables) get 12 px names and larger D/SB/BB letters; 320 px keeps 11 px.
   const roomy = !hero && m.panelHeight >= 38 && m.width >= 104;
@@ -263,6 +295,8 @@ export const PlayerPanel = memo(function PlayerPanel({ name, stack, stackShort, 
     {host && <View testID="panel-host" pointerEvents="none" style={{ position: 'absolute', right: GLOW + 3, top: panelTop + 2, width: crown, height: crown }}>
       <Icon d={ICONS.crown} size={crown} color={muted ? panelInk.mutedStack : panelInk.stack} /></View>}
     {badges.length > 0 && <View testID="panel-badges" pointerEvents="none" style={[styles.badges, { left: 0, top: avatarTop + GLOW + A - 12 }]}>{badges.map(b => <BadgeDisc key={b} badge={b} big={roomy || hero} />)}</View>}
+    {/* 8-2 R2 (UX82-01): the all-in light is drawn under the status row, so its rim never crosses the ALL-IN / FOLD / WINNER pill. */}
+    {flash && <PanelFlashView key={flash.id} flash={flash} left={panelLeft} top={panelTop} right={GLOW} height={P} radius={radius} />}
     <View testID="panel-status" pointerEvents="none" style={[styles.statusRow, { top: panelTop + P - STATUS_ROW / 2, left: panelLeft, right: GLOW, height: STATUS_ROW }]}>
       <StatusPill state={state} durationMs={durationMs} mine={hero} glowLook={look} />
     </View>
@@ -298,6 +332,7 @@ const styles = StyleSheet.create({
   halo: { position: 'absolute', borderWidth: 2, borderColor: panelInk.neonHalo },
   winHalo: { position: 'absolute', borderWidth: 1.5, borderColor: panelInk.winnerHalo },
   winShadow: Platform.select({ web: { boxShadow: '0 0 10px rgba(227,201,138,0.32)' } as object, ios: { shadowColor: panelInk.winner, shadowOpacity: 0.32, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } }, default: {} }) as object,
+  allInShadow: Platform.select({ web: { boxShadow: '0 0 6px rgba(160,96,204,0.75), 0 0 16px rgba(160,96,204,0.4)' } as object, ios: { shadowColor: '#A060CC', shadowOpacity: 0.7, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } }, default: {} }) as object,
   neonShadow: Platform.select({ web: { boxShadow: '0 0 8px rgba(242,207,107,0.45)' } as object, ios: { shadowColor: panelInk.neon, shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } }, default: {} }) as object,
   name: { color: panelInk.name, fontSize: 11, lineHeight: 13, ...font('medium') },
   heroName: { fontSize: 12, lineHeight: 14 },

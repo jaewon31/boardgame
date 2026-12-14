@@ -1,0 +1,33 @@
+PASS PLAY-01 paste (link + spaces) → Enter joins {"pastedLength":44}
+PASS PLAY-01 keyboard typing (number row + numpad + Backspace + arrows) keeps every character {"typed":8,"digits":3}
+PASS PLAY-01 keyboard Enter joins (spectator)
+PASS PLAY-06 toast text = field · reason {"toastText":"SB · 1 이상이고 BB보다 작아야 해요.","second":"시작 칩 · 100~1,000,000칩, BB의 10배 이상이어야 해요."}
+PASS PLAY-06 toast restarts and hides ~3 s after the latest 적용 {"shownFor":3377}
+PASS PLAY-06 invalid values not saved; draft kept
+PASS PLAY-06 no always-on range notes in the editor
+PASS PLAY-07 flop stagger (PC, rAF opacity start, ms) {"start":[5,117,213],"done":[284,401,496]}
+PASS PLAY-07 flop stagger (phone spectator) {"start":[2,117,209]}
+PASS PLAY-02 check reservation shown as selected
+PASS PLAY-02 no unconditional-call warning for a check
+PASS PLAY-02 sent CHECK (not CALL)
+PASS PLAY-02 bet cancels the check reservation (no auto call / fold) null
+PASS PLAY-02 the player gets the normal buttons
+PASS PLAY-02/table: table coordinates unchanged by the reservation {"coordsBefore":{"community":[0,48,1280,684],"seats":[[417,386,115,68],[417,280,115,68],[463,174,115,68],[583,112,115,68],[702,174,115,68],[748,280,115,68],[748,386,115,68],[733,492,115,68]]}}
+PASS PLAY-02 reserved check executes when nothing is owed
+PASS chat: message delivered (badge + panel)
+PASS table coordinates unchanged with the chat open (PC)
+PASS hand 1 settled (pot paid, chips conserved) {"chips0":3000,"chips1":3000}
+PASS table coordinates unchanged with the chat open (phone portrait) [0,48,390,728]
+PASS PLAY-07 all-in runout flop stagger {"start":[0,103,199]}
+PASS PLAY-05 partial squeeze keeps the river private
+PASS PLAY-03 no text selection during the mouse squeeze {"selPartial":"","selDuring":""}
+PASS PLAY-05 fully open → river public to the other player without the button {"latencyMsAfterMouseUp":1}
+PASS PLAY-05 one reveal request {"reveals":1}
+PASS hand 2 settled once, chips conserved {"total2":3000,"chips1":3000}
+PASS no extra hand started after settlement (before the scheduled next hand)
+PASS PLAY-03 body user-select unchanged "auto"
+PASS PLAY-07 A: one flopReveal per flop (2 flops) {"flopSounds":2,"turn":2,"river":2,"all":["deal","myTurn","call","check","flopReveal","bet","turnReveal","riverReveal","potCollect","shuffle","allIn"]}
+PASS PLAY-07 B: one flopReveal per flop (2 flops) {"flopSounds":2,"turn":2,"river":2,"all":["deal","call","myTurn","check","flopReveal","bet","turnReveal","riverReveal","potCollect","victory","shuffle","allIn"]}
+PASS PLAY-07 C: one flopReveal per flop (2 flops) {"flopSounds":2,"turn":2,"river":2,"all":["deal","call","check","flopReveal","bet","turnReveal","riverReveal","potCollect","shuffle","allIn"]}
+PASS no page errors [{"user":"A","type":"console","text":"Failed to load resource: the server responded with a status of 404 (Not Found)"},{"user":"B","type":"console","text":"Failed to load resource: the server responded with a status of 404 (Not Found)"},{"user":"C","type":"console","text":"Failed to load resource: the server responded with a status of 404 (Not Found)"},{"user":"A","type":"console","text":"Failed to load resource: the server responded with a status of 404 (Not Found)"},{"user":"B","type":"console","text":"Failed to load resource: the server responded with a status of 404 (Not Found)"}]
+{"passed":32,"failed":0}

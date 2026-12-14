@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useRoom } from '../../src/hooks/useRoom';
 import { useGameAudio } from '../../src/hooks/useGameAudio';
 import { GameScreen } from '../../src/screens/GameScreen';
+import { useTableMotion } from '../../src/hooks/useTableMotion';
 import { LobbyScreen } from '../../src/screens/LobbyScreen';
 import { WebDialogs } from '../../src/services/platformUI';
 import { uiClick } from '../../src/services/uiSound';
@@ -21,6 +22,12 @@ function E2EApp() {
   useWebLayout();
   const room = useRoom(identity?.accountId ?? null);
   const audio = useGameAudio(room.room?.holdem ?? null, room.playerId, room.status === 'connected', room.room?.nextHandAt, !!room.room);
+  const motion = useTableMotion(room.room, room.status === 'connected', audio.presentation, audio.payoutStarted);
+  // 8-2 R3 (C82-F02): read-only record of the award flights drawn (amount = chip picture input), for the E2E.
+  useEffect(() => {
+    const drawn = (window.__awardFlights ??= {});
+    for (const b of motion.batches) for (const f of b.flights) if (f.kind === 'award') drawn[f.id] = { handId: b.handId, playerId: f.playerId, amount: f.amount, pot: f.pot };
+  }, [motion]);
   // Read-only view for the test driver plus the same commands the app's buttons call.
   useEffect(() => {
     window.e2e = { room, audio, enter: request => room.enter(request), revealRiver: id => room.revealRiver(id), resetChips: () => room.resetChips(),
@@ -39,7 +46,7 @@ function E2EApp() {
     releaseReview: room.releaseReview, reviewFailed: room.reviewFailed };
   const actions = { onRequestSeat: seats.onRequest, onCancelSeat: seats.onCancel, onResolveSeat: seats.onResolve, onStandUp: seats.onStandUp,
     onRequestRebuy: rebuys.onRequest, onCancelRebuy: rebuys.onCancel, onResolveRebuy: rebuys.onResolve };
-  if (room.room?.holdem) return <GameScreen audio={audio} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}
+  if (room.room?.holdem) return <GameScreen audio={audio} motion={motion} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}
     onLeave={room.leave} onReset={room.resetChips} onAct={room.act} onRevealRiver={room.revealRiver} onPreAction={room.preAction} social={social} {...actions} />;
   if (room.room) return <LobbyScreen room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error}
     onLeave={room.leave} onHome={() => {}} onRetry={room.refresh} onStart={room.startHand} onSettings={room.updateSettings}

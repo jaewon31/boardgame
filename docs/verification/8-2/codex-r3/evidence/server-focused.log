@@ -1,0 +1,11 @@
+✔ C82-F02 server: split main pot with odd chips, a side pot, dead money, one player in three pots — shares as paid (3.3567ms)
+✔ C82-F02 server: single winners and several side pots — one share each, equal to the pot (1.2313ms)
+✔ C82-F02 server: shares survive a checkpoint; a saved hand from before (no shares) restores and shows unchanged (1.1768ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.7849

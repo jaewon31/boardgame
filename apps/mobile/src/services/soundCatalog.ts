@@ -23,7 +23,11 @@ export const soundCatalog = {
 } as const;
 export type GameSound = keyof typeof soundCatalog;
 export type SoundGains = Record<GameSound, number>;
-export interface SoundCue { id: string; sound: GameSound; presentation?: { kind: 'hole' | 'board'; index?: number } }
+/**
+ * `waitFor: 'payout'` (8-2 R2, UX-M1): the cue waits in its lane until the table's payout starts (AudioScheduler.release
+ * with that moment), so the pot sound and the winners' chips begin together; it is never played before that moment.
+ */
+export interface SoundCue { id: string; sound: GameSound; presentation?: { kind: 'hole' | 'board'; index?: number }; waitFor?: 'payout' }
 // Preserve saved settings. Compensation is linear until the native volume ceiling.
 export const DEFAULT_MASTER_LEVEL = 0.75;
 export const MAX_PLAYER_VOLUME = 0.8;

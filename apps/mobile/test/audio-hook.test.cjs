@@ -54,6 +54,7 @@ function harness(saved=null){
   render();
   return {get players(){return [...players].sort((a,b)=>HISTORICAL.indexOf(a.sound)-HISTORICAL.indexOf(b.sound));},uiPlayers,writes,render,flush,get audio(){return result;},setHand(value){hand=value;render();},
     connect(value){connected=value;render();},tick(ms=400){time+=ms;timers.forEach(fn=>fn());render();},
+    get now(){return time;},
     appState(value,renderNow=true){native.AppState.currentState=value;subscriptions.forEach(fn=>fn(value));if(renderNow)render();},
     dispose(){slots.forEach(s=>s?.cleanup?.());},
   };
@@ -150,7 +151,12 @@ test('real winning hand sends pot and victory through the hook once',async()=>{
   const {HoldemHand}=require(path.join(root,'apps/server/src/holdem/hand.ts'));
   const hand=new HoldemHand([{id:'a',nickname:'A',stack:100},{id:'b',nickname:'B',stack:100}]);
   const h=harness();await h.flush();h.setHand(hand.viewFor('a',true));await h.flush();h.players[0].finish();h.tick();
-  hand.depart('b');h.setHand(hand.viewFor('a',true));await h.flush();assert.equal(h.players[5].plays,1);h.players[5].finish();h.tick();await h.flush();assert.equal(h.players[9].plays,1);
+  hand.depart('b');h.setHand(hand.viewFor('a',true));await h.flush();assert.equal(h.players[5].plays,1);h.players[5].finish();h.tick();await h.flush();
+  // 8-2 R2 (UX-M1): the pot sound waits for the table's payout (released by the motion hook), then plays once.
+  assert.equal(h.players[9].plays,0,'not before the payout starts');h.tick();await h.flush();assert.equal(h.players[10].plays,0,'victory stays behind the pot');
+  // 8-2 R3 (C82-F01): the payout moment is the current page time, as the motion hook reports it (a moment more than
+  // PAYOUT_LATE_MS old would be dropped as late).
+  h.audio.payoutStarted(hand.viewFor('a',true).id,h.now);await h.flush();assert.equal(h.players[9].plays,1);
   h.players[9].finish();h.tick();await h.flush();assert.equal(h.players[10].plays,1);
   h.setHand(hand.viewFor('a',true));h.tick();await h.flush();assert.equal(h.players[10].plays,1);h.dispose();
 });

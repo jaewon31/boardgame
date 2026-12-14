@@ -1,0 +1,2510 @@
+{
+ "stats": {
+  "bet": {
+   "n": 33,
+   "min": 118.9,
+   "p50": 121.7,
+   "max": 126.5,
+   "target": 120
+  },
+  "collect": {
+   "n": 33,
+   "min": 151.7,
+   "p50": 152.8,
+   "max": 164.9,
+   "target": 150
+  },
+  "refund": {
+   "n": 4,
+   "min": 221.7,
+   "p50": 221.8,
+   "max": 222.1,
+   "target": 220
+  },
+  "award": {
+   "n": 31,
+   "min": 221.1,
+   "p50": 232.5,
+   "max": 234.4,
+   "target": 220
+  },
+  "panel-flash-rebuy": {
+   "n": 8,
+   "min": 248.9,
+   "p50": 249.8,
+   "max": 249.9,
+   "target": 250
+  },
+  "panel-flash-allIn": {
+   "n": 6,
+   "min": 998.8,
+   "p50": 1001.1,
+   "max": 1001.5,
+   "target": 1000
+  },
+  "allin-splash": {
+   "n": 3,
+   "min": 1000.9,
+   "p50": 1001.1,
+   "max": 1001.5,
+   "target": 1000
+  }
+ },
+ "durations": [
+  {
+   "label": "blinds",
+   "user": "A",
+   "kind": "bet",
+   "begin": 3270,
+   "ms": 159.6,
+   "span": 79.3,
+   "hit": true,
+   "start": {
+    "x": 540.0264892578125,
+    "y": 502.57525634765625
+   },
+   "end": {
+    "x": 543.6739501953125,
+    "y": 500.4909973144531
+   },
+   "samples": 4,
+   "life": null
+  },
+  {
+   "label": "blinds",
+   "user": "A",
+   "kind": "bet",
+   "begin": 3270,
+   "ms": 159.6,
+   "span": 79.3,
+   "hit": true,
+   "start": {
+    "x": 549.7621459960938,
+    "y": 418.8213806152344
+   },
+   "end": {
+    "x": 555.216552734375,
+    "y": 418.3019104003906
+   },
+   "samples": 4,
+   "life": null
+  },
+  {
+   "label": "blinds",
+   "user": "B",
+   "kind": "bet",
+   "begin": 2749,
+   "ms": 200.2,
+   "span": 123.9,
+   "hit": true,
+   "start": {
+    "x": 195.7183074951172,
+    "y": 532.0933837890625
+   },
+   "end": {
+    "x": 195.76730346679688,
+    "y": 524.473876953125
+   },
+   "samples": 4,
+   "life": null
+  },
+  {
+   "label": "blinds",
+   "user": "B",
+   "kind": "bet",
+   "begin": 2749,
+   "ms": 200.2,
+   "span": 123.9,
+   "hit": true,
+   "start": {
+    "x": 93.56050109863281,
+    "y": 524.2753295898438
+   },
+   "end": {
+    "x": 95.92060852050781,
+    "y": 522.017822265625
+   },
+   "samples": 4,
+   "life": null
+  },
+  {
+   "label": "blinds",
+   "user": "C",
+   "kind": "bet",
+   "begin": 2246,
+   "ms": 156.5,
+   "span": 87.2,
+   "hit": true,
+   "start": {
+    "x": 242.21859741210938,
+    "y": 385.8670349121094
+   },
+   "end": {
+    "x": 239.38499450683594,
+    "y": 383.033447265625
+   },
+   "samples": 4,
+   "life": null
+  },
+  {
+   "label": "blinds",
+   "user": "C",
+   "kind": "bet",
+   "begin": 2246,
+   "ms": 156.5,
+   "span": 87.2,
+   "hit": true,
+   "start": {
+    "x": 159.30909729003906,
+    "y": 380.3914489746094
+   },
+   "end": {
+    "x": 159.24749755859375,
+    "y": 371.91375732421875
+   },
+   "samples": 4,
+   "life": null
+  },
+  {
+   "label": "blinds",
+   "user": "D",
+   "kind": "bet",
+   "begin": 1715,
+   "ms": 161.5,
+   "span": 92.4,
+   "hit": true,
+   "start": {
+    "x": 242.82501220703125,
+    "y": 654.9912719726562
+   },
+   "end": {
+    "x": 247.93893432617188,
+    "y": 651.8864135742188
+   },
+   "samples": 4,
+   "life": null
+  },
+  {
+   "label": "blinds",
+   "user": "D",
+   "kind": "bet",
+   "begin": 1715,
+   "ms": 161.5,
+   "span": 92.4,
+   "hit": true,
+   "start": {
+    "x": 236.22979736328125,
+    "y": 542.70703125
+   },
+   "end": {
+    "x": 242.56130981445312,
+    "y": 542.037353515625
+   },
+   "samples": 4,
+   "life": null
+  },
+  {
+   "label": "raise",
+   "user": "A",
+   "kind": "bet",
+   "begin": 4320,
+   "ms": 119.5,
+   "span": 83.3,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 548.2164916992188
+   },
+   "end": {
+    "x": 640,
+    "y": 494.6837463378906
+   },
+   "samples": 17,
+   "life": null
+  },
+  {
+   "label": "raise",
+   "user": "B",
+   "kind": "bet",
+   "begin": 3798,
+   "ms": 119.8,
+   "span": 87.8,
+   "hit": true,
+   "start": {
+    "x": 308.1621398925781,
+    "y": 535.1988525390625
+   },
+   "end": {
+    "x": 290.309814453125,
+    "y": 519.168212890625
+   },
+   "samples": 23,
+   "life": null
+  },
+  {
+   "label": "raise",
+   "user": "C",
+   "kind": "bet",
+   "begin": 3294,
+   "ms": 120.2,
+   "span": 94.5,
+   "hit": true,
+   "start": {
+    "x": 241.24351501464844,
+    "y": 345.5514221191406
+   },
+   "end": {
+    "x": 197.22177124023438,
+    "y": 358.84967041015625
+   },
+   "samples": 25,
+   "life": null
+  },
+  {
+   "label": "raise",
+   "user": "D",
+   "kind": "bet",
+   "begin": 2764,
+   "ms": 120.2,
+   "span": 89.5,
+   "hit": true,
+   "start": {
+    "x": 383.5960693359375,
+    "y": 754.1614379882812
+   },
+   "end": {
+    "x": 383.20025634765625,
+    "y": 724.07861328125
+   },
+   "samples": 21,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "A",
+   "kind": "bet",
+   "begin": 5305,
+   "ms": 122,
+   "span": 97,
+   "hit": true,
+   "start": {
+    "x": 517.2948608398438,
+    "y": 512.1784057617188
+   },
+   "end": {
+    "x": 549.8508911132812,
+    "y": 490.47442626953125
+   },
+   "samples": 26,
+   "life": 464.3
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "A",
+   "kind": "bet",
+   "begin": 5763,
+   "ms": 122.5,
+   "span": 90.2,
+   "hit": false,
+   "start": {
+    "x": 503.9637451171875,
+    "y": 443.3421936035156
+   },
+   "end": {
+    "x": 542.4630737304688,
+    "y": 465.9888610839844
+   },
+   "samples": 24,
+   "life": null,
+   "pills": []
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "A",
+   "kind": "collect",
+   "begin": 5883,
+   "ms": 164.9,
+   "span": 145.8,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 494.640625
+   },
+   "end": {
+    "x": 640,
+    "y": 414.28326416015625
+   },
+   "samples": 63,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "A",
+   "kind": "collect",
+   "begin": 5883,
+   "ms": 152.8,
+   "span": 146.2,
+   "hit": true,
+   "start": {
+    "x": 549.859375,
+    "y": 490.46875
+   },
+   "end": {
+    "x": 639.9856567382812,
+    "y": 414.2603759765625
+   },
+   "samples": 60,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "A",
+   "kind": "collect",
+   "begin": 5883,
+   "ms": 152.8,
+   "span": 146.2,
+   "hit": true,
+   "start": {
+    "x": 542.46875,
+    "y": 464.453125
+   },
+   "end": {
+    "x": 639.99267578125,
+    "y": 414.26300048828125
+   },
+   "samples": 37,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "B",
+   "kind": "bet",
+   "begin": 4783,
+   "ms": 122.4,
+   "span": 95.6,
+   "hit": true,
+   "start": {
+    "x": 195.352783203125,
+    "y": 588.1572875976562
+   },
+   "end": {
+    "x": 195.79989624023438,
+    "y": 518.6322021484375
+   },
+   "samples": 26,
+   "life": 469.2
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "B",
+   "kind": "bet",
+   "begin": 5242,
+   "ms": 122,
+   "span": 85.8,
+   "hit": false,
+   "start": {
+    "x": 82.20037078857422,
+    "y": 538.84814453125
+   },
+   "end": {
+    "x": 105.29551696777344,
+    "y": 520.7019653320312
+   },
+   "samples": 23,
+   "life": null,
+   "pills": []
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "B",
+   "kind": "collect",
+   "begin": 5362,
+   "ms": 152,
+   "span": 146,
+   "hit": true,
+   "start": {
+    "x": 290.296875,
+    "y": 519.15625
+   },
+   "end": {
+    "x": 195.01593017578125,
+    "y": 436.4395751953125
+   },
+   "samples": 59,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "B",
+   "kind": "collect",
+   "begin": 5362,
+   "ms": 152,
+   "span": 146,
+   "hit": true,
+   "start": {
+    "x": 195.796875,
+    "y": 518.625
+   },
+   "end": {
+    "x": 194.99703979492188,
+    "y": 436.44488525390625
+   },
+   "samples": 59,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "B",
+   "kind": "collect",
+   "begin": 5362,
+   "ms": 152,
+   "span": 146,
+   "hit": true,
+   "start": {
+    "x": 105.296875,
+    "y": 519.15625
+   },
+   "end": {
+    "x": 194.97894287109375,
+    "y": 436.4395751953125
+   },
+   "samples": 37,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "C",
+   "kind": "bet",
+   "begin": 4280,
+   "ms": 121.7,
+   "span": 100.6,
+   "hit": true,
+   "start": {
+    "x": 259.9678421020508,
+    "y": 404.3680725097656
+   },
+   "end": {
+    "x": 237.20582580566406,
+    "y": 384.0802001953125
+   },
+   "samples": 20,
+   "life": 437
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "C",
+   "kind": "bet",
+   "begin": 4738,
+   "ms": 122.4,
+   "span": 87.6,
+   "hit": false,
+   "start": {
+    "x": 149.37753295898438,
+    "y": 428.3179931640625
+   },
+   "end": {
+    "x": 135.2026824951172,
+    "y": 365.38848876953125
+   },
+   "samples": 24,
+   "life": null,
+   "pills": []
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "C",
+   "kind": "collect",
+   "begin": 4858,
+   "ms": 155.7,
+   "span": 149.4,
+   "hit": true,
+   "start": {
+    "x": 197.1875,
+    "y": 358.859375
+   },
+   "end": {
+    "x": 159.99246215820312,
+    "y": 331.36279296875
+   },
+   "samples": 60,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "C",
+   "kind": "collect",
+   "begin": 4858,
+   "ms": 155.7,
+   "span": 149.4,
+   "hit": true,
+   "start": {
+    "x": 237.1875,
+    "y": 384.078125
+   },
+   "end": {
+    "x": 159.997802734375,
+    "y": 331.3648986816406
+   },
+   "samples": 60,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "C",
+   "kind": "collect",
+   "begin": 4858,
+   "ms": 155.7,
+   "span": 149.4,
+   "hit": true,
+   "start": {
+    "x": 135.1875,
+    "y": 363.84375
+   },
+   "end": {
+    "x": 159.98419189453125,
+    "y": 331.3678283691406
+   },
+   "samples": 37,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "D",
+   "kind": "bet",
+   "begin": 3750,
+   "ms": 121.7,
+   "span": 100.5,
+   "hit": true,
+   "start": {
+    "x": 212.0941619873047,
+    "y": 670.7312622070312
+   },
+   "end": {
+    "x": 255.88335418701172,
+    "y": 640.7184448242188
+   },
+   "samples": 26,
+   "life": 469.8
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "D",
+   "kind": "bet",
+   "begin": 4208,
+   "ms": 122.4,
+   "span": 89,
+   "hit": false,
+   "start": {
+    "x": 203.313232421875,
+    "y": 546.551025390625
+   },
+   "end": {
+    "x": 255.44012451171875,
+    "y": 541.521240234375
+   },
+   "samples": 24,
+   "life": null,
+   "pills": []
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "D",
+   "kind": "collect",
+   "begin": 4328,
+   "ms": 164.7,
+   "span": 145.6,
+   "hit": true,
+   "start": {
+    "x": 383.1875,
+    "y": 724.0625
+   },
+   "end": {
+    "x": 383.9873962402344,
+    "y": 530.3643798828125
+   },
+   "samples": 63,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "D",
+   "kind": "collect",
+   "begin": 4328,
+   "ms": 164.7,
+   "span": 145.6,
+   "hit": true,
+   "start": {
+    "x": 255.890625,
+    "y": 640.71875
+   },
+   "end": {
+    "x": 383.971923828125,
+    "y": 530.3494873046875
+   },
+   "samples": 63,
+   "life": null
+  },
+  {
+   "label": "call+streetEnd",
+   "user": "D",
+   "kind": "collect",
+   "begin": 4328,
+   "ms": 164.7,
+   "span": 145.6,
+   "hit": true,
+   "start": {
+    "x": 255.453125,
+    "y": 539.96875
+   },
+   "end": {
+    "x": 383.9752502441406,
+    "y": 530.3260498046875
+   },
+   "samples": 37,
+   "life": null
+  },
+  {
+   "label": "foldWin",
+   "user": "A",
+   "kind": "bet",
+   "begin": 8396,
+   "ms": 118.9,
+   "span": 102.3,
+   "hit": true,
+   "start": {
+    "x": 505.94677734375,
+    "y": 522.8150024414062
+   },
+   "end": {
+    "x": 545.8355712890625,
+    "y": 500.02142333984375
+   },
+   "samples": 27,
+   "life": 360.3
+  },
+  {
+   "label": "foldWin",
+   "user": "A",
+   "kind": "refund",
+   "begin": 9064,
+   "ms": 221.8,
+   "span": 204,
+   "hit": true,
+   "start": {
+    "x": 536.6157836914062,
+    "y": 505.28985595703125
+   },
+   "end": {
+    "x": 489.86346435546875,
+    "y": 532.0054931640625
+   },
+   "samples": 52,
+   "life": null
+  },
+  {
+   "label": "foldWin",
+   "user": "A",
+   "kind": "award",
+   "begin": 9064,
+   "ms": 221.8,
+   "span": 204,
+   "hit": true,
+   "start": {
+    "x": 615.5885009765625,
+    "y": 433.16192626953125
+   },
+   "end": {
+    "x": 489.8800048828125,
+    "y": 530.4696044921875
+   },
+   "samples": 52,
+   "life": null
+  },
+  {
+   "label": "foldWin",
+   "user": "B",
+   "kind": "bet",
+   "begin": 7875,
+   "ms": 122.3,
+   "span": 99.7,
+   "hit": true,
+   "start": {
+    "x": 195.26309204101562,
+    "y": 603.6436767578125
+   },
+   "end": {
+    "x": 195.79994201660156,
+    "y": 520.1629638671875
+   },
+   "samples": 27,
+   "life": 356.2
+  },
+  {
+   "label": "foldWin",
+   "user": "B",
+   "kind": "refund",
+   "begin": 8542,
+   "ms": 222.1,
+   "span": 203.2,
+   "hit": true,
+   "start": {
+    "x": 195.66580200195312,
+    "y": 540.5447387695312
+   },
+   "end": {
+    "x": 194.99693298339844,
+    "y": 644.554443359375
+   },
+   "samples": 51,
+   "life": null
+  },
+  {
+   "label": "foldWin",
+   "user": "B",
+   "kind": "award",
+   "begin": 8543,
+   "ms": 221.1,
+   "span": 203.2,
+   "hit": true,
+   "start": {
+    "x": 195,
+    "y": 469.7599792480469
+   },
+   "end": {
+    "x": 195,
+    "y": 643.0006103515625
+   },
+   "samples": 51,
+   "life": null
+  },
+  {
+   "label": "foldWin",
+   "user": "C",
+   "kind": "bet",
+   "begin": 7371,
+   "ms": 122.9,
+   "span": 107.8,
+   "hit": true,
+   "start": {
+    "x": 265.02447509765625,
+    "y": 409.43853759765625
+   },
+   "end": {
+    "x": 237.20062255859375,
+    "y": 381.61468505859375
+   },
+   "samples": 28,
+   "life": 351.7
+  },
+  {
+   "label": "foldWin",
+   "user": "C",
+   "kind": "refund",
+   "begin": 8039,
+   "ms": 221.7,
+   "span": 207.9,
+   "hit": true,
+   "start": {
+    "x": 241.81124877929688,
+    "y": 386.2409362792969
+   },
+   "end": {
+    "x": 273.9844970703125,
+    "y": 418.4141845703125
+   },
+   "samples": 52,
+   "life": null
+  },
+  {
+   "label": "foldWin",
+   "user": "C",
+   "kind": "award",
+   "begin": 8039,
+   "ms": 221.7,
+   "span": 207.9,
+   "hit": true,
+   "start": {
+    "x": 174.32357788085938,
+    "y": 342.1046142578125
+   },
+   "end": {
+    "x": 273.99066162109375,
+    "y": 416.87261962890625
+   },
+   "samples": 52,
+   "life": null
+  },
+  {
+   "label": "foldWin",
+   "user": "D",
+   "kind": "bet",
+   "begin": 6841,
+   "ms": 122.9,
+   "span": 105.8,
+   "hit": true,
+   "start": {
+    "x": 205.0860595703125,
+    "y": 678.6698608398438
+   },
+   "end": {
+    "x": 251.88638305664062,
+    "y": 650.25537109375
+   },
+   "samples": 28,
+   "life": 358.5
+  },
+  {
+   "label": "foldWin",
+   "user": "D",
+   "kind": "refund",
+   "begin": 7509,
+   "ms": 221.8,
+   "span": 207.4,
+   "hit": true,
+   "start": {
+    "x": 242.61947631835938,
+    "y": 655.88671875
+   },
+   "end": {
+    "x": 184.6961212158203,
+    "y": 691.054443359375
+   },
+   "samples": 52,
+   "life": null
+  },
+  {
+   "label": "foldWin",
+   "user": "D",
+   "kind": "award",
+   "begin": 7509,
+   "ms": 221.8,
+   "span": 207.4,
+   "hit": true,
+   "start": {
+    "x": 356.5040588378906,
+    "y": 552.2897338867188
+   },
+   "end": {
+    "x": 184.71791076660156,
+    "y": 689.4990234375
+   },
+   "samples": 52,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "A",
+   "kind": "panel-flash-rebuy",
+   "begin": 17067,
+   "ms": 249.8,
+   "span": 223.1,
+   "hit": null,
+   "start": {
+    "x": 489.859375,
+    "y": 525.625
+   },
+   "end": {
+    "x": 489.859375,
+    "y": 525.625
+   },
+   "samples": 52,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "A",
+   "kind": "panel-flash-rebuy",
+   "begin": 17067,
+   "ms": 249.8,
+   "span": 223.1,
+   "hit": null,
+   "start": {
+    "x": 640,
+    "y": 621.109375
+   },
+   "end": {
+    "x": 640,
+    "y": 621.109375
+   },
+   "samples": 52,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "A",
+   "kind": "bet",
+   "begin": 17067,
+   "ms": 119.7,
+   "span": 77.2,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 568.8937377929688
+   },
+   "end": {
+    "x": 640,
+    "y": 496.2001953125
+   },
+   "samples": 21,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "A",
+   "kind": "bet",
+   "begin": 17067,
+   "ms": 119.7,
+   "span": 77.2,
+   "hit": true,
+   "start": {
+    "x": 509.08094787597656,
+    "y": 421.93017578125
+   },
+   "end": {
+    "x": 558.453369140625,
+    "y": 417.22802734375
+   },
+   "samples": 21,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "B",
+   "kind": "panel-flash-rebuy",
+   "begin": 16545,
+   "ms": 249.7,
+   "span": 214.5,
+   "hit": null,
+   "start": {
+    "x": 329.5,
+    "y": 549.515625
+   },
+   "end": {
+    "x": 329.5,
+    "y": 549.515625
+   },
+   "samples": 48,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "B",
+   "kind": "panel-flash-rebuy",
+   "begin": 16545,
+   "ms": 249.7,
+   "span": 214.5,
+   "hit": null,
+   "start": {
+    "x": 195,
+    "y": 646.1875
+   },
+   "end": {
+    "x": 195,
+    "y": 646.1875
+   },
+   "samples": 48,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "B",
+   "kind": "bet",
+   "begin": 16545,
+   "ms": 120.2,
+   "span": 69.5,
+   "hit": true,
+   "start": {
+    "x": 316.9825744628906,
+    "y": 541.7761840820312
+   },
+   "end": {
+    "x": 298.3072814941406,
+    "y": 520.7066650390625
+   },
+   "samples": 17,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "B",
+   "kind": "bet",
+   "begin": 16545,
+   "ms": 120.2,
+   "span": 69.5,
+   "hit": true,
+   "start": {
+    "x": 75.26416015625,
+    "y": 541.0105590820312
+   },
+   "end": {
+    "x": 97.29141235351562,
+    "y": 519.9410400390625
+   },
+   "samples": 17,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "C",
+   "kind": "panel-flash-rebuy",
+   "begin": 16041,
+   "ms": 249.9,
+   "span": 222.8,
+   "hit": null,
+   "start": {
+    "x": 274,
+    "y": 332.8125
+   },
+   "end": {
+    "x": 274,
+    "y": 332.8125
+   },
+   "samples": 53,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "C",
+   "kind": "panel-flash-rebuy",
+   "begin": 16041,
+   "ms": 249.9,
+   "span": 222.8,
+   "hit": null,
+   "start": {
+    "x": 274,
+    "y": 414.03125
+   },
+   "end": {
+    "x": 274,
+    "y": 414.03125
+   },
+   "samples": 53,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "C",
+   "kind": "bet",
+   "begin": 16041,
+   "ms": 120.8,
+   "span": 82.2,
+   "hit": true,
+   "start": {
+    "x": 249.756591796875,
+    "y": 345.37042236328125
+   },
+   "end": {
+    "x": 205.21432495117188,
+    "y": 360.3904724121094
+   },
+   "samples": 22,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "C",
+   "kind": "bet",
+   "begin": 16041,
+   "ms": 120.8,
+   "span": 82.2,
+   "hit": true,
+   "start": {
+    "x": 159.7180938720703,
+    "y": 435.9144592285156
+   },
+   "end": {
+    "x": 159.20016479492188,
+    "y": 364.6338806152344
+   },
+   "samples": 22,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "D",
+   "kind": "panel-flash-rebuy",
+   "begin": 15512,
+   "ms": 248.9,
+   "span": 220,
+   "hit": null,
+   "start": {
+    "x": 384,
+    "y": 778.015625
+   },
+   "end": {
+    "x": 384,
+    "y": 778.015625
+   },
+   "samples": 53,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "D",
+   "kind": "panel-flash-rebuy",
+   "begin": 15512,
+   "ms": 248.9,
+   "span": 220,
+   "hit": null,
+   "start": {
+    "x": 184.6875,
+    "y": 682.671875
+   },
+   "end": {
+    "x": 184.6875,
+    "y": 682.671875
+   },
+   "samples": 53,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "D",
+   "kind": "bet",
+   "begin": 15512,
+   "ms": 120.2,
+   "span": 81.7,
+   "hit": true,
+   "start": {
+    "x": 383.6790466308594,
+    "y": 762.0054931640625
+   },
+   "end": {
+    "x": 383.2001953125,
+    "y": 725.6126098632812
+   },
+   "samples": 22,
+   "life": null
+  },
+  {
+   "label": "rebuy",
+   "user": "D",
+   "kind": "bet",
+   "begin": 15512,
+   "ms": 120.2,
+   "span": 81.7,
+   "hit": true,
+   "start": {
+    "x": 197.78028869628906,
+    "y": 546.0081787109375
+   },
+   "end": {
+    "x": 247.4312744140625,
+    "y": 540.7566528320312
+   },
+   "samples": 22,
+   "life": null
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "panel-flash-allIn",
+   "begin": 18140,
+   "ms": 1001.2,
+   "span": 972.1,
+   "hit": null,
+   "start": {
+    "x": 489.859375,
+    "y": 525.625
+   },
+   "end": {
+    "x": 489.859375,
+    "y": 525.625
+   },
+   "samples": 228,
+   "life": 1427.7
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "bet",
+   "begin": 18140,
+   "ms": 121.9,
+   "span": 89.3,
+   "hit": true,
+   "start": {
+    "x": 526.3952026367188,
+    "y": 506.8279113769531
+   },
+   "end": {
+    "x": 557.8508911132812,
+    "y": 486.4742431640625
+   },
+   "samples": 22,
+   "life": 709.4
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "allin-splash",
+   "begin": 18140,
+   "ms": 713.7,
+   "span": 684.6,
+   "hit": null,
+   "start": {
+    "x": 639.984375,
+    "y": 316.921875
+   },
+   "end": {
+    "x": 639.984375,
+    "y": 316.921875
+   },
+   "samples": 164,
+   "life": 709.4
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "panel-flash-allIn",
+   "begin": 18857,
+   "ms": 1000.9,
+   "span": 979.4,
+   "hit": null,
+   "start": {
+    "x": 474.46875,
+    "y": 419.609375
+   },
+   "end": {
+    "x": 474.46875,
+    "y": 419.609375
+   },
+   "samples": 203,
+   "life": 1401.5
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "bet",
+   "begin": 18857,
+   "ms": 121.7,
+   "span": 96.6,
+   "hit": true,
+   "start": {
+    "x": 513.5047607421875,
+    "y": 432.58563232421875
+   },
+   "end": {
+    "x": 570.4647216796875,
+    "y": 444.4523010253906
+   },
+   "samples": 25,
+   "life": 681.2
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "allin-splash",
+   "begin": 18857,
+   "ms": 1000.9,
+   "span": 979.4,
+   "hit": null,
+   "start": {
+    "x": 639.9844055175781,
+    "y": 316.921875
+   },
+   "end": {
+    "x": 639.984375,
+    "y": 316.921875
+   },
+   "samples": 203,
+   "life": 1401.5
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "bet",
+   "begin": 19562,
+   "ms": 126.5,
+   "span": 77.9,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 556.7252197265625
+   },
+   "end": {
+    "x": 640,
+    "y": 494.67242431640625
+   },
+   "samples": 10,
+   "life": 683.2
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "collect",
+   "begin": 20259,
+   "ms": 153.1,
+   "span": 121.4,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 485.7829284667969
+   },
+   "end": {
+    "x": 640,
+    "y": 414.2720031738281
+   },
+   "samples": 24,
+   "life": 708.5
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "collect",
+   "begin": 20259,
+   "ms": 153.1,
+   "span": 121.4,
+   "hit": true,
+   "start": {
+    "x": 567.0592651367188,
+    "y": 478.3798828125
+   },
+   "end": {
+    "x": 639.9872436523438,
+    "y": 414.2591552734375
+   },
+   "samples": 24,
+   "life": 708.5
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "collect",
+   "begin": 20259,
+   "ms": 153.1,
+   "span": 121.4,
+   "hit": true,
+   "start": {
+    "x": 578.257080078125,
+    "y": 441.071044921875
+   },
+   "end": {
+    "x": 639.9954833984375,
+    "y": 414.26129150390625
+   },
+   "samples": 24,
+   "life": 708.5
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "award",
+   "begin": 24301,
+   "ms": 232.7,
+   "span": 216.8,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 415.0390625
+   },
+   "end": {
+    "x": 474.47705078125,
+    "y": 425.2320556640625
+   },
+   "samples": 54,
+   "life": 1124.7
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "award",
+   "begin": 24301,
+   "ms": 232.7,
+   "span": 216.8,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 415.0390625
+   },
+   "end": {
+    "x": 640,
+    "y": 618.7032470703125
+   },
+   "samples": 54,
+   "life": 1124.7
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "award",
+   "begin": 24301,
+   "ms": 232.7,
+   "span": 216.8,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 415.0390625
+   },
+   "end": {
+    "x": 489.87457275390625,
+    "y": 531.2472534179688
+   },
+   "samples": 54,
+   "life": 1124.7
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "award",
+   "begin": 24301,
+   "ms": 232.7,
+   "span": 216.8,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 414.265625
+   },
+   "end": {
+    "x": 640,
+    "y": 617.9298095703125
+   },
+   "samples": 54,
+   "life": 1124.7
+  },
+  {
+   "label": "allIn",
+   "user": "A",
+   "kind": "award",
+   "begin": 24301,
+   "ms": 232.7,
+   "span": 216.8,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 414.265625
+   },
+   "end": {
+    "x": 489.87457275390625,
+    "y": 530.4738159179688
+   },
+   "samples": 54,
+   "life": 1124.7
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "panel-flash-allIn",
+   "begin": 17625,
+   "ms": 998.8,
+   "span": 966.7,
+   "hit": null,
+   "start": {
+    "x": 195,
+    "y": 646.1875
+   },
+   "end": {
+    "x": 195,
+    "y": 646.1875
+   },
+   "samples": 226,
+   "life": 1409.9
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "bet",
+   "begin": 17625,
+   "ms": 119.5,
+   "span": 84.8,
+   "hit": true,
+   "start": {
+    "x": 195.45236206054688,
+    "y": 572.672607421875
+   },
+   "end": {
+    "x": 195.79969787597656,
+    "y": 518.6622924804688
+   },
+   "samples": 21,
+   "life": 706.2
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "allin-splash",
+   "begin": 17625,
+   "ms": 707,
+   "span": 674.9,
+   "hit": null,
+   "start": {
+    "x": 194.98438262939453,
+    "y": 337.51560974121094
+   },
+   "end": {
+    "x": 194.984375,
+    "y": 337.515625
+   },
+   "samples": 162,
+   "life": 706.2
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "panel-flash-allIn",
+   "begin": 18335,
+   "ms": 1001.5,
+   "span": 973.2,
+   "hit": null,
+   "start": {
+    "x": 60.5,
+    "y": 549.515625
+   },
+   "end": {
+    "x": 60.5,
+    "y": 549.515625
+   },
+   "samples": 204,
+   "life": 1396.1
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "bet",
+   "begin": 18335,
+   "ms": 122,
+   "span": 91.5,
+   "hit": true,
+   "start": {
+    "x": 85.48275756835938,
+    "y": 536.3389892578125
+   },
+   "end": {
+    "x": 109.29470825195312,
+    "y": 519.1632080078125
+   },
+   "samples": 24,
+   "life": 703.7
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "allin-splash",
+   "begin": 18335,
+   "ms": 1001.5,
+   "span": 973.2,
+   "hit": null,
+   "start": {
+    "x": 194.98438262939453,
+    "y": 337.51560974121094
+   },
+   "end": {
+    "x": 194.984375,
+    "y": 337.515625
+   },
+   "samples": 204,
+   "life": 1396.1
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "bet",
+   "begin": 19033,
+   "ms": 124.3,
+   "span": 78.7,
+   "hit": true,
+   "start": {
+    "x": 308.8562927246094,
+    "y": 538.964111328125
+   },
+   "end": {
+    "x": 282.3188781738281,
+    "y": 519.1734619140625
+   },
+   "samples": 10,
+   "life": 692.4
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "collect",
+   "begin": 19737,
+   "ms": 153.5,
+   "span": 121.6,
+   "hit": true,
+   "start": {
+    "x": 272.3603820800781,
+    "y": 509.73956298828125
+   },
+   "end": {
+    "x": 195.00094604492188,
+    "y": 436.4268798828125
+   },
+   "samples": 24,
+   "life": 707.3
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "collect",
+   "begin": 19737,
+   "ms": 153.5,
+   "span": 121.6,
+   "hit": true,
+   "start": {
+    "x": 195.70582580566406,
+    "y": 509.26939392089844
+   },
+   "end": {
+    "x": 194.99691772460938,
+    "y": 436.4322814941406
+   },
+   "samples": 24,
+   "life": 707.3
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "collect",
+   "begin": 19737,
+   "ms": 153.5,
+   "span": 121.6,
+   "hit": true,
+   "start": {
+    "x": 119.0512466430664,
+    "y": 509.73956298828125
+   },
+   "end": {
+    "x": 194.9928741455078,
+    "y": 436.4268798828125
+   },
+   "samples": 24,
+   "life": 707.3
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "award",
+   "begin": 23779,
+   "ms": 233.1,
+   "span": 217,
+   "hit": true,
+   "start": {
+    "x": 195,
+    "y": 437.1953125
+   },
+   "end": {
+    "x": 60.50611877441406,
+    "y": 555.1231689453125
+   },
+   "samples": 54,
+   "life": 1123.2
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "award",
+   "begin": 23779,
+   "ms": 233.1,
+   "span": 217,
+   "hit": true,
+   "start": {
+    "x": 195,
+    "y": 437.1953125
+   },
+   "end": {
+    "x": 329.493896484375,
+    "y": 555.1231689453125
+   },
+   "samples": 54,
+   "life": 1123.2
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "award",
+   "begin": 23779,
+   "ms": 233.1,
+   "span": 217,
+   "hit": true,
+   "start": {
+    "x": 195,
+    "y": 437.1953125
+   },
+   "end": {
+    "x": 195,
+    "y": 643.782470703125
+   },
+   "samples": 54,
+   "life": 1123.2
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "award",
+   "begin": 23779,
+   "ms": 233.1,
+   "span": 217,
+   "hit": true,
+   "start": {
+    "x": 195,
+    "y": 436.421875
+   },
+   "end": {
+    "x": 329.493896484375,
+    "y": 554.3497314453125
+   },
+   "samples": 54,
+   "life": 1123.2
+  },
+  {
+   "label": "allIn",
+   "user": "B",
+   "kind": "award",
+   "begin": 23779,
+   "ms": 233.1,
+   "span": 217,
+   "hit": true,
+   "start": {
+    "x": 195,
+    "y": 436.421875
+   },
+   "end": {
+    "x": 195,
+    "y": 643.009033203125
+   },
+   "samples": 54,
+   "life": 1123.2
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "panel-flash-allIn",
+   "begin": 17115,
+   "ms": 1001,
+   "span": 978.4,
+   "hit": null,
+   "start": {
+    "x": 274,
+    "y": 414.03125
+   },
+   "end": {
+    "x": 274,
+    "y": 414.03125
+   },
+   "samples": 228,
+   "life": 1427.1
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "bet",
+   "begin": 17115,
+   "ms": 121.7,
+   "span": 97.5,
+   "hit": true,
+   "start": {
+    "x": 255.62116241455078,
+    "y": 403.4190673828125
+   },
+   "end": {
+    "x": 229.20484924316406,
+    "y": 384.07855224609375
+   },
+   "samples": 24,
+   "life": 700.3
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "allin-splash",
+   "begin": 17115,
+   "ms": 724.2,
+   "span": 701.6,
+   "hit": null,
+   "start": {
+    "x": 159.984375,
+    "y": 254.125
+   },
+   "end": {
+    "x": 159.984375,
+    "y": 254.125
+   },
+   "samples": 168,
+   "life": 726.1
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "panel-flash-allIn",
+   "begin": 17840,
+   "ms": 1001.1,
+   "span": 977.4,
+   "hit": null,
+   "start": {
+    "x": 160,
+    "y": 477.109375
+   },
+   "end": {
+    "x": 160,
+    "y": 477.109375
+   },
+   "samples": 204,
+   "life": 1394.6
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "bet",
+   "begin": 17840,
+   "ms": 122.3,
+   "span": 95.6,
+   "hit": true,
+   "start": {
+    "x": 154.35540771484375,
+    "y": 425.3852233886719
+   },
+   "end": {
+    "x": 147.2017059326172,
+    "y": 363.8521728515625
+   },
+   "samples": 23,
+   "life": 701
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "allin-splash",
+   "begin": 17840,
+   "ms": 1001.1,
+   "span": 977.4,
+   "hit": null,
+   "start": {
+    "x": 159.984375,
+    "y": 254.12499237060547
+   },
+   "end": {
+    "x": 159.984375,
+    "y": 254.125
+   },
+   "samples": 204,
+   "life": 1394.6
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "bet",
+   "begin": 18530,
+   "ms": 124.7,
+   "span": 79.7,
+   "hit": true,
+   "start": {
+    "x": 238.46591186523438,
+    "y": 346.3905029296875
+   },
+   "end": {
+    "x": 197.2281494140625,
+    "y": 358.8477478027344
+   },
+   "samples": 10,
+   "life": 693.6
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "collect",
+   "begin": 19234,
+   "ms": 153,
+   "span": 118.5,
+   "hit": true,
+   "start": {
+    "x": 192.8861846923828,
+    "y": 355.67962646484375
+   },
+   "end": {
+    "x": 159.99147033691406,
+    "y": 331.362060546875
+   },
+   "samples": 24,
+   "life": 704.3
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "collect",
+   "begin": 19234,
+   "ms": 153,
+   "span": 118.5,
+   "hit": true,
+   "start": {
+    "x": 220.93609619140625,
+    "y": 377.791748046875
+   },
+   "end": {
+    "x": 159.99395751953125,
+    "y": 331.36279296875
+   },
+   "samples": 24,
+   "life": 704.3
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "collect",
+   "begin": 19234,
+   "ms": 153,
+   "span": 118.5,
+   "hit": true,
+   "start": {
+    "x": 134.62161254882812,
+    "y": 359.9707946777344
+   },
+   "end": {
+    "x": 159.9848175048828,
+    "y": 331.36651611328125
+   },
+   "samples": 24,
+   "life": 704.3
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "award",
+   "begin": 23276,
+   "ms": 232.5,
+   "span": 216.9,
+   "hit": true,
+   "start": {
+    "x": 160,
+    "y": 332.1328125
+   },
+   "end": {
+    "x": 160,
+    "y": 474.7065734863281
+   },
+   "samples": 54,
+   "life": 1123.3
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "award",
+   "begin": 23276,
+   "ms": 232.5,
+   "span": 216.9,
+   "hit": true,
+   "start": {
+    "x": 160,
+    "y": 332.1328125
+   },
+   "end": {
+    "x": 273.99481201171875,
+    "y": 336.432861328125
+   },
+   "samples": 54,
+   "life": 1123.3
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "award",
+   "begin": 23276,
+   "ms": 232.5,
+   "span": 216.9,
+   "hit": true,
+   "start": {
+    "x": 160,
+    "y": 332.1328125
+   },
+   "end": {
+    "x": 273.99481201171875,
+    "y": 417.649169921875
+   },
+   "samples": 54,
+   "life": 1123.3
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "award",
+   "begin": 23276,
+   "ms": 232.5,
+   "span": 216.9,
+   "hit": true,
+   "start": {
+    "x": 160,
+    "y": 331.359375
+   },
+   "end": {
+    "x": 273.99481201171875,
+    "y": 335.659423828125
+   },
+   "samples": 54,
+   "life": 1123.3
+  },
+  {
+   "label": "allIn",
+   "user": "C",
+   "kind": "award",
+   "begin": 23276,
+   "ms": 232.5,
+   "span": 216.9,
+   "hit": true,
+   "start": {
+    "x": 160,
+    "y": 331.359375
+   },
+   "end": {
+    "x": 273.99481201171875,
+    "y": 416.875732421875
+   },
+   "samples": 54,
+   "life": 1123.3
+  },
+  {
+   "label": "showdown",
+   "user": "A",
+   "kind": "collect",
+   "begin": 35362,
+   "ms": 152.3,
+   "span": 133.7,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 486.8863830566406
+   },
+   "end": {
+    "x": 640,
+    "y": 415.8148193359375
+   },
+   "samples": 34,
+   "life": 163.1
+  },
+  {
+   "label": "showdown",
+   "user": "A",
+   "kind": "collect",
+   "begin": 35362,
+   "ms": 152.3,
+   "span": 133.7,
+   "hit": true,
+   "start": {
+    "x": 556.9136352539062,
+    "y": 490.11834716796875
+   },
+   "end": {
+    "x": 639.9822387695312,
+    "y": 415.80279541015625
+   },
+   "samples": 34,
+   "life": 163.1
+  },
+  {
+   "label": "showdown",
+   "user": "A",
+   "kind": "collect",
+   "begin": 35362,
+   "ms": 152.3,
+   "span": 133.7,
+   "hit": true,
+   "start": {
+    "x": 568.0431518554688,
+    "y": 417.7345886230469
+   },
+   "end": {
+    "x": 639.9910278320312,
+    "y": 415.7989501953125
+   },
+   "samples": 34,
+   "life": 163.1
+  },
+  {
+   "label": "showdown",
+   "user": "A",
+   "kind": "award",
+   "begin": 37342,
+   "ms": 222.4,
+   "span": 216.6,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 415.0390625
+   },
+   "end": {
+    "x": 640,
+    "y": 618.6847534179688
+   },
+   "samples": 54,
+   "life": 1082.5
+  },
+  {
+   "label": "showdown",
+   "user": "A",
+   "kind": "award",
+   "begin": 37342,
+   "ms": 222.4,
+   "span": 216.6,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 415.0390625
+   },
+   "end": {
+    "x": 489.88818359375,
+    "y": 531.2366943359375
+   },
+   "samples": 54,
+   "life": 1082.5
+  },
+  {
+   "label": "showdown",
+   "user": "A",
+   "kind": "award",
+   "begin": 37342,
+   "ms": 222.4,
+   "span": 216.6,
+   "hit": true,
+   "start": {
+    "x": 640,
+    "y": 415.0390625
+   },
+   "end": {
+    "x": 474.49212646484375,
+    "y": 425.23114013671875
+   },
+   "samples": 54,
+   "life": 1082.5
+  },
+  {
+   "label": "showdown",
+   "user": "B",
+   "kind": "collect",
+   "begin": 34849,
+   "ms": 151.7,
+   "span": 126.9,
+   "hit": true,
+   "start": {
+    "x": 283.3665771484375,
+    "y": 508.73760986328125
+   },
+   "end": {
+    "x": 195.01065063476562,
+    "y": 437.9731140136719
+   },
+   "samples": 33,
+   "life": 153.4
+  },
+  {
+   "label": "showdown",
+   "user": "B",
+   "kind": "collect",
+   "begin": 34849,
+   "ms": 151.7,
+   "span": 126.9,
+   "hit": true,
+   "start": {
+    "x": 195.6798095703125,
+    "y": 508.13539123535156
+   },
+   "end": {
+    "x": 194.99697875976562,
+    "y": 437.9779052734375
+   },
+   "samples": 33,
+   "life": 153.4
+  },
+  {
+   "label": "showdown",
+   "user": "B",
+   "kind": "collect",
+   "begin": 34849,
+   "ms": 151.7,
+   "span": 126.9,
+   "hit": true,
+   "start": {
+    "x": 111.59429168701172,
+    "y": 508.588134765625
+   },
+   "end": {
+    "x": 194.9844970703125,
+    "y": 437.9725646972656
+   },
+   "samples": 33,
+   "life": 153.4
+  },
+  {
+   "label": "showdown",
+   "user": "B",
+   "kind": "award",
+   "begin": 36821,
+   "ms": 225.8,
+   "span": 212.7,
+   "hit": true,
+   "start": {
+    "x": 195,
+    "y": 437.1953125
+   },
+   "end": {
+    "x": 329.47552490234375,
+    "y": 555.1070556640625
+   },
+   "samples": 53,
+   "life": 1088.1
+  },
+  {
+   "label": "showdown",
+   "user": "B",
+   "kind": "award",
+   "begin": 36821,
+   "ms": 225.8,
+   "span": 212.7,
+   "hit": true,
+   "start": {
+    "x": 195,
+    "y": 437.1953125
+   },
+   "end": {
+    "x": 195,
+    "y": 643.7542724609375
+   },
+   "samples": 53,
+   "life": 1088.1
+  },
+  {
+   "label": "showdown",
+   "user": "B",
+   "kind": "award",
+   "begin": 36821,
+   "ms": 225.8,
+   "span": 212.7,
+   "hit": true,
+   "start": {
+    "x": 195,
+    "y": 437.1953125
+   },
+   "end": {
+    "x": 60.52445983886719,
+    "y": 555.1070556640625
+   },
+   "samples": 53,
+   "life": 1088.1
+  },
+  {
+   "label": "showdown",
+   "user": "C",
+   "kind": "collect",
+   "begin": 1729,
+   "ms": 151.9,
+   "span": 132.4,
+   "hit": true,
+   "start": {
+    "x": 198.2462921142578,
+    "y": 356.1753234863281
+   },
+   "end": {
+    "x": 159.989013671875,
+    "y": 332.89910888671875
+   },
+   "samples": 34,
+   "life": 164.8
+  },
+  {
+   "label": "showdown",
+   "user": "C",
+   "kind": "collect",
+   "begin": 1729,
+   "ms": 151.9,
+   "span": 132.4,
+   "hit": true,
+   "start": {
+    "x": 221.81417846679688,
+    "y": 377.4258728027344
+   },
+   "end": {
+    "x": 159.98944091796875,
+    "y": 332.8983459472656
+   },
+   "samples": 34,
+   "life": 164.8
+  },
+  {
+   "label": "showdown",
+   "user": "C",
+   "kind": "collect",
+   "begin": 1729,
+   "ms": 151.9,
+   "span": 132.4,
+   "hit": true,
+   "start": {
+    "x": 159.31179809570312,
+    "y": 360.33624267578125
+   },
+   "end": {
+    "x": 159.9874725341797,
+    "y": 332.9034423828125
+   },
+   "samples": 34,
+   "life": 164.8
+  },
+  {
+   "label": "showdown",
+   "user": "C",
+   "kind": "award",
+   "begin": 3714,
+   "ms": 229.2,
+   "span": 211.8,
+   "hit": true,
+   "start": {
+    "x": 160,
+    "y": 332.1328125
+   },
+   "end": {
+    "x": 273.98443603515625,
+    "y": 336.4324645996094
+   },
+   "samples": 54,
+   "life": 1073.9
+  },
+  {
+   "label": "showdown",
+   "user": "C",
+   "kind": "award",
+   "begin": 3714,
+   "ms": 229.2,
+   "span": 211.8,
+   "hit": true,
+   "start": {
+    "x": 160,
+    "y": 332.1328125
+   },
+   "end": {
+    "x": 273.98443603515625,
+    "y": 417.64141845703125
+   },
+   "samples": 54,
+   "life": 1073.9
+  },
+  {
+   "label": "showdown",
+   "user": "C",
+   "kind": "award",
+   "begin": 3714,
+   "ms": 229.2,
+   "span": 211.8,
+   "hit": true,
+   "start": {
+    "x": 160,
+    "y": 332.1328125
+   },
+   "end": {
+    "x": 160,
+    "y": 474.693603515625
+   },
+   "samples": 54,
+   "life": 1073.9
+  },
+  {
+   "label": "showdown",
+   "user": "D",
+   "kind": "collect",
+   "begin": 33807,
+   "ms": 152.2,
+   "span": 134.1,
+   "hit": true,
+   "start": {
+    "x": 383.2872314453125,
+    "y": 701.4519653320312
+   },
+   "end": {
+    "x": 383.9873962402344,
+    "y": 531.9047241210938
+   },
+   "samples": 34,
+   "life": 165.9
+  },
+  {
+   "label": "showdown",
+   "user": "D",
+   "kind": "collect",
+   "begin": 33807,
+   "ms": 152.2,
+   "span": 134.1,
+   "hit": true,
+   "start": {
+    "x": 268.3580017089844,
+    "y": 635.5000610351562
+   },
+   "end": {
+    "x": 383.97052001953125,
+    "y": 531.8904418945312
+   },
+   "samples": 34,
+   "life": 165.9
+  },
+  {
+   "label": "showdown",
+   "user": "D",
+   "kind": "collect",
+   "begin": 33807,
+   "ms": 152.2,
+   "span": 134.1,
+   "hit": true,
+   "start": {
+    "x": 264.47412109375,
+    "y": 540.3056030273438
+   },
+   "end": {
+    "x": 383.9732666015625,
+    "y": 531.865234375
+   },
+   "samples": 34,
+   "life": 165.9
+  },
+  {
+   "label": "showdown",
+   "user": "D",
+   "kind": "award",
+   "begin": 35787,
+   "ms": 234.4,
+   "span": 215.9,
+   "hit": true,
+   "start": {
+    "x": 384,
+    "y": 531.1015625
+   },
+   "end": {
+    "x": 384,
+    "y": 785.6023559570312
+   },
+   "samples": 54,
+   "life": 1075.9
+  },
+  {
+   "label": "showdown",
+   "user": "D",
+   "kind": "award",
+   "begin": 35787,
+   "ms": 234.4,
+   "span": 215.9,
+   "hit": true,
+   "start": {
+    "x": 384,
+    "y": 531.1015625
+   },
+   "end": {
+    "x": 184.7197265625,
+    "y": 690.27099609375
+   },
+   "samples": 54,
+   "life": 1075.9
+  },
+  {
+   "label": "showdown",
+   "user": "D",
+   "kind": "award",
+   "begin": 35787,
+   "ms": 234.4,
+   "span": 215.9,
+   "hit": true,
+   "start": {
+    "x": 384,
+    "y": 531.1015625
+   },
+   "end": {
+    "x": 164.2807159423828,
+    "y": 549.5438232421875
+   },
+   "samples": 54,
+   "life": 1075.9
+  }
+ ]
+}

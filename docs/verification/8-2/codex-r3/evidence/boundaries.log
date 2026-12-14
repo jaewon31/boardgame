@@ -1,0 +1,15 @@
+(node:36356) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"case":"seek","delay":219,"starts":[["potCollect",619]]}
+{"case":"seek","delay":220,"starts":[["potCollect",620]]}
+{"case":"seek","delay":221,"starts":[]}
+{"case":"first-tick","delay":219,"starts":[["potCollect",619]]}
+{"case":"first-tick","delay":220,"starts":[["potCollect",620]]}
+{"case":"first-tick","delay":221,"starts":[]}
+{"case":"unready at due tick","readinessAt":401,"starts":[]}
+{"case":"unready at due tick","readinessAt":619,"starts":[]}
+{"case":"actual server through JSON","awards":[[150],[100]],"refunds":[],"payouts":[["0",150],["1",100]],"stacks":[150,100,100]}
+{"case":"odd chips + multi-pot","awards":[[14,13,13],[991,991,991],[1000,1000]],"refunds":[],"paid":{"bb":2005,"utg":1004,"d":2004},"legacyFlights":[{"w":"bb","index":0,"amount":2005},{"w":"utg","index":0,"amount":1004},{"w":"d","index":0,"amount":2004}],"legacyWithoutPayouts":[]}
+{"case":"actual fold win and uncalled raise","payouts":[{"playerId":"a","amount":40,"handName":"상대 폴드"}],"refunds":[{"playerId":"a","amount":80}],"stacks":[1020,980]}

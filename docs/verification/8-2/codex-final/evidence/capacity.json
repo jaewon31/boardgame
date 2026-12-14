@@ -1,0 +1,120 @@
+{
+ "passed": 3,
+ "failed": 0,
+ "results": [
+  {
+   "name": "random 2 players reached showdown",
+   "ok": true,
+   "detail": {
+    "board": [
+     "9h",
+     "2s",
+     "6d",
+     "2d",
+     "13d"
+    ],
+    "pots": 1,
+    "paid": 80,
+    "audio": [
+     "pot-collect"
+    ]
+   }
+  },
+  {
+   "name": "random 6 players reached showdown",
+   "ok": true,
+   "detail": {
+    "board": [
+     "6h",
+     "11c",
+     "6c",
+     "2d",
+     "8h"
+    ],
+    "pots": 1,
+    "paid": 100,
+    "audio": [
+     "pot-collect"
+    ]
+   }
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [
+    {
+     "user": "I",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+     "url": "http://127.0.0.1:57019/favicon.ico"
+    },
+    {
+     "user": "I",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+     "url": "http://127.0.0.1:57019/favicon.ico"
+    },
+    {
+     "user": "J",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+     "url": "http://127.0.0.1:57019/favicon.ico"
+    },
+    {
+     "user": "A",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+     "url": "http://127.0.0.1:57019/favicon.ico"
+    },
+    {
+     "user": "B",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+     "url": "http://127.0.0.1:57019/favicon.ico"
+    }
+   ]
+  }
+ ],
+ "logs": [
+  {
+   "user": "I",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://127.0.0.1:57019/favicon.ico"
+  },
+  {
+   "user": "I",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://127.0.0.1:57019/favicon.ico"
+  },
+  {
+   "user": "J",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://127.0.0.1:57019/favicon.ico"
+  },
+  {
+   "user": "A",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://127.0.0.1:57019/favicon.ico"
+  },
+  {
+   "user": "B",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://127.0.0.1:57019/favicon.ico"
+  },
+  {
+   "user": "C",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://127.0.0.1:57019/favicon.ico"
+  },
+  {
+   "user": "D",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://127.0.0.1:57019/favicon.ico"
+  },
+  {
+   "user": "E",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://127.0.0.1:57019/favicon.ico"
+  },
+  {
+   "user": "F",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "url": "http://127.0.0.1:57019/favicon.ico"
+  }
+ ]
+}

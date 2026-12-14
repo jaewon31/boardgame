@@ -102,7 +102,7 @@ test('different all-in stacks create main/side pots and refund unmatched excess'
   drainRunout(h);
   const v = h.viewFor('0');
   assert.ok(h.complete);
-  assert.deepEqual(v.pots, [{ amount: 150, winnerIds: ['0'] }, { amount: 100, winnerIds: ['1'] }]);
+  assert.deepEqual(v.pots, [{ amount: 150, winnerIds: ['0'], awards: [150] }, { amount: 100, winnerIds: ['1'], awards: [100] }]); // awards: 8-2 R3
   assert.deepEqual(v.players.map(p => p.stack), [150, 100, 100]);
 });
 test('shared board splits pot; odd chip starts left of dealer', () => {

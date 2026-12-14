@@ -87,7 +87,7 @@ test('multiway side pots keep their payouts and choose one turn trailer clockwis
   assert.equal(h.viewFor('0').runout?.playerId,'1');
   assert.equal(h.viewFor('2').runout?.card,null);
   h.revealRiver('1'); h.timeout();
-  assert.deepEqual(h.viewFor('0').pots,[{amount:150,winnerIds:['0']},{amount:100,winnerIds:['1']}]);
+  assert.deepEqual(h.viewFor('0').pots,[{amount:150,winnerIds:['0'],awards:[150]},{amount:100,winnerIds:['1'],awards:[100]}]); // awards: 8-2 R3
   assert.deepEqual(h.players.map(p=>p.stack),[150,100,100]);
 });
 

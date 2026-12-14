@@ -1,0 +1,51 @@
+PASS home: only the click player exists before any press (no game player, 7-2-2) ["ui-click"]
+PASS home: the first press of the session clicks once (90 ms press) {"clicks":1}
+PASS home: the click player is the only one created before the room request ["ui-click","deal-user","turn","check-user","bet-user","bet-user","raise-user","cards-fold","allin-user","warning","deal-user","deal-user","deal-user","deal-user","pot-collect"]
+PASS home: "방 입장" press = 1 click {"joinClicks":1}
+PASS keyboard Enter in the code field is not a button press: no click 0
+PASS lobby menu: open + 2 approvals + close = 4 clicks {"approveClicks":4}
+PASS lobby: seat touch + buy-in confirm on B clicked (>= 2) {"totalOnB":4}
+PASS off-turn fold reservation + cancel = 2 clicks {"resClicks":2,"on":"B"}
+PASS fold execution: no UI click {"foldUi":0,"on":"A"}
+PASS fold execution: the fold game sound was requested
+PASS card show reservation / cancel / reserve = 3 clicks {"reserveClicks":3}
+PASS reservation itself plays no card sound
+PASS preflop call execution on B: no UI click {"n":0}
+PASS preflop closing call/check execution on C: no UI click {"n":0}
+PASS flop on A: one card sound for three cards {"n":1}
+PASS flop on B: one card sound for three cards {"n":1}
+PASS flop on C: one card sound for three cards {"n":1}
+PASS settlement on A: no UI click from state changes {"before":11,"after":11}
+PASS settlement on B: no UI click from state changes {"before":6,"after":6}
+PASS settlement on C: no UI click from state changes {"before":2,"after":2}
+PASS reserved card shown at settlement → one card sound on B {"n":1}
+PASS reserved card shown at settlement → one card sound on C {"n":1}
+PASS hiding the shown card: no UI click {"hideUi":0}
+PASS hide → one card sound on B {"n":1}
+PASS hide → one card sound on C {"n":1}
+INFO rapid presses: intervals between Playwright clicks (ms) and service counters {"gaps":[16,16,12,17,16],"counters0":{"played":11,"skipped":0,"created":1,"active":true},"counters1":{"played":17,"skipped":0,"created":1,"active":true},"playGaps":[16,13,17,16,13]}
+PASS 6 rapid presses = 6 clicks, each from the start (currentTime 0) [0,0,0,0,0,0]
+PASS one click player only (no stacking voices) 1
+PASS sound settings opener = 1 click {"settingsClicks":1}
+PASS settings: exactly 전체 사운드 / 게임 사운드 / UI 효과음 ["전체 사운드","게임 사운드","UI 효과음"]
+PASS settings: no background music, no "준비 중"
+PASS settings: all on by default
+PASS settings panel fits the 390×844 portrait screen {"x":16,"y":274,"width":358,"height":296}
+PASS UI off: switch shows OFF
+PASS UI off: switch presses play no click {"offClicks":0}
+PASS UI off: the icon still shows sound on (game on)
+PASS game + UI off: sound-off icon
+PASS UI on again: next press clicks once (game switch on) {"backOn":1}
+PASS master off: game and UI switches locked
+PASS master off: no click {"masterOff":0}
+PASS master on: game and UI restored ON
+PASS game off: UI press still clicks {"gameOffUi":1}
+PASS next hand on A: no previous-hand result sound starts after it began []
+PASS next hand on B: no previous-hand result sound starts after it began []
+PASS next hand on C: no previous-hand result sound starts after it began []
+INFO menu counters {"m0":{"played":25,"skipped":0,"created":1,"active":true},"m1":{"played":26,"skipped":0,"created":1,"active":true},"m2":{"played":27,"skipped":0,"created":1,"active":true},"appState":"visible"}
+PASS in-game menu open + close = 2 clicks {"menuClicks":2}
+PASS reload: UI off restored from storage
+PASS reload: game sound setting kept
+PASS no page errors []
+48/48 PASS

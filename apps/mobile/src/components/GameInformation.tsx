@@ -49,6 +49,8 @@ export function PotDetails({ hand, inBB }: { hand: HoldemView; inBB: boolean }) 
     </Sheet>}
   </>;
 }
+/** 8-2 R2 (UX-R3): whether the all-in equity line is shown for this state (the table keeps the ALL IN splash above it). */
+export const showsAllInEquity = (hand: HoldemView) => publicEquityInput(hand) !== null;
 export function AllInEquity({ hand }: { hand: HoldemView }) {
   const runner = useMemo(() => latestEquityRunner(), []);
   const input = publicEquityInput(hand), key = equityKey(input);

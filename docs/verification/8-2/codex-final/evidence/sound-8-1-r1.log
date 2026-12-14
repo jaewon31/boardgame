@@ -1,0 +1,8 @@
+PASS C81-02 manual river reveal: no UI click {"ui":0,"after":["deal-user"]}
+PASS C81-02 manual river reveal: one riverReveal game sound {"river":1}
+PASS C81-02 one revealRiver request sent
+PASS C81-02 the other player sees the river (board 5)
+PASS C81-02 hand settles, chips conserved {"chips0":2000,"chips1":2000}
+PASS C81-02 other game sounds still requested (pot collect after the reveal)
+PASS no page errors []
+7/7 PASS

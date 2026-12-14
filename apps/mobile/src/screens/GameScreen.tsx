@@ -5,6 +5,7 @@ import { useBettingUnit } from '../hooks/useBettingUnit';
 import { useDisplayClock } from '../hooks/useDisplayClock';
 import { SoundSettings } from '../components/SoundSettings';
 import type { GameAudio } from '../hooks/useGameAudio';
+import type { MotionState } from '../services/tableMotion';
 import { HandReviewButton } from '../components/HandReview';
 import { DEFAULT_SETTINGS } from '@boardgame/shared';
 import { RoomRecords } from '../components/RoomRecords';
@@ -47,6 +48,8 @@ export interface SocialProps {
 
 interface Props {
   audio: GameAudio;
+  /** 8-2 chip / all-in / rebuy motion (App: useTableMotion). Optional: without it the table has no motion. */
+  motion?: MotionState;
   room: LobbyRoom; playerId: string | null; connected: boolean; error: string | null;
   onRevealRiver: (handId: string) => void;
   onLeave: () => void; onReset: () => void;
@@ -68,7 +71,7 @@ interface Props {
 /** Below this window width the header shows icon-only records/leave buttons (6-4-2). */
 export const NARROW_HEADER = 400;
 const streets = { preflop: '프리플롭', flop: '플롭', turn: '턴', river: '리버', complete: '결과' };
-export function GameScreen({ audio, room, playerId, connected, error, onLeave, onReset, onAct, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onTransferHost, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
+export function GameScreen({ audio, motion, room, playerId, connected, error, onLeave, onReset, onAct, onRevealRiver, onRequestSeat, onCancelSeat, onResolveSeat, onStandUp, onTransferHost, onRequestRebuy, onCancelRebuy, onResolveRebuy, onPreAction, social }: Props) {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickSeat, setPickSeat] = useState<number | null>(null);
@@ -127,7 +130,7 @@ export function GameScreen({ audio, room, playerId, connected, error, onLeave, o
       {narrowHeader ? <MetalIconButton matte="danger" testID="game-leave" icon="leave" label="나가기" size={36} danger onPress={leave} />
         : <MetalLabelButton matte="danger" testID="game-leave" icon="leave" title="나가기" height={34} compact danger onPress={leave} />}</View>
     <View testID="web-game-table" style={styles.table} onLayout={e => { const {width,height,y}=e.nativeEvent.layout; setSize(old=>old.width===width&&old.height===height&&old.y===y?old:{width,height,y}); }}>
-      {size.width > 0 && size.height > 0 && <PokerTable social={tableSocial} presentation={audio.presentation} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onPickSeat={setPickSeat} />}
+      {size.width > 0 && size.height > 0 && <PokerTable social={tableSocial} presentation={audio.presentation} motion={motion} room={room} playerId={playerId} width={size.width} height={size.height} seconds={seconds} inBB={inBB} connected={connected} onPickSeat={setPickSeat} />}
       {/* Status and table preferences float over the room backdrop above the table; chat sits at the lower-left corner. */}
       <View testID="web-game-ribbon" pointerEvents="box-none" style={[styles.ribbon, { left: inset, right: inset + (scrolls ? 48 : 0) }]}>{!!status && <Text testID="ribbon-status" numberOfLines={1} style={styles.status}>{status}</Text>}<Text testID="turn-announce" accessibilityLiveRegion="polite" style={styles.srOnly}>{turnNote}</Text><View style={styles.grow} />{scrolls && chat}<SoundSettings audio={audio} /><MetalLabelButton matte="normal" testID="unit-toggle" icon="unitSwap" title={inBB ? 'BB' : '칩'} height={34} compact accessibilityLabel="칩과 BB 표시 전환" onPress={() => setInBB(value => !value)} /></View>
       {!scrolls && chat && <View style={[styles.chat, { left: inset }]}>{chat}</View>}

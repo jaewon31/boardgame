@@ -1,0 +1,7 @@
+(node:17016) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/jwseo/Desktop/boardgame/apps/mobile/src/services/soundCatalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\jwseo\Desktop\boardgame\apps\mobile\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"case":"pot unavailable at payout but ready 250ms after","payoutAt":400,"expectedOrder":["potCollect","victory"],"played":[["victory",400],["potCollect",650]]}
+{"case":"same rebuy amount after reset in same room","paidIn":[1000,1500,1000,1500],"expected":[0,1,0,1],"observed":[0,1,0,0]}
+{"case":"split pot visual amounts","payouts":[{"playerId":"a","amount":960},{"playerId":"b","amount":1580},{"playerId":"c","amount":1580}],"rendered":[{"playerId":"a","amount":2880,"pot":0},{"playerId":"b","amount":2880,"pot":0},{"playerId":"c","amount":2880,"pot":0},{"playerId":"b","amount":1240,"pot":1},{"playerId":"c","amount":1240,"pot":1}],"visualTotal":11120,"settledTotal":4120}

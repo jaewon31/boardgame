@@ -291,7 +291,9 @@ export function useGameAudio(hand: HoldemView | null, playerId: string | null, c
     setRequests(serial.current);
     pool.prepare(0);
   }, [pool]);
-  return { prepareRoom, presentation, level, muted, gameEnabled, setGameEnabled, uiEnabled, setUiEnabled, gains, loaded, error, setLevel, setMuted, setSoundGain, setPreviewMode,
+  /** 8-2 R2 (UX-M1): the table's payout of this hand starts at `at` (performance.now clock): its pot sound starts then. */
+  const payoutStarted = useMemo(() => (handId: string, at: number) => scheduler.release(handId, at), [scheduler]);
+  return { payoutStarted, prepareRoom, presentation, level, muted, gameEnabled, setGameEnabled, uiEnabled, setUiEnabled, gains, loaded, error, setLevel, setMuted, setSoundGain, setPreviewMode,
     preview: (sound: GameSound = 'myTurn') => scheduler.preview({ id: `preview:${++previews.current}`, sound }) };
 }
 export type GameAudio = ReturnType<typeof useGameAudio>;

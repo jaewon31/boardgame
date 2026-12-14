@@ -58,7 +58,8 @@ test('engine: big-stack multi all-in with dead money splits pots with exact odd 
   assert.equal(stackSum(hand), seeds.reduce((s, p) => s + p.stack, 0));
   const view = hand.viewFor('');
   assert.equal(view.pots.length, 3, 'main pot + two side pots');
-  assert.deepEqual(view.pots[0], { amount: 40, winnerIds: ['bb', 'utg', 'd'] });
+  // 8-2 R3 (C82-F02): each winner's paid share is recorded with the pot (odd chip clockwise from the button).
+  assert.deepEqual(view.pots[0], { amount: 40, winnerIds: ['bb', 'utg', 'd'], awards: [14, 13, 13] });
 });
 
 test('engine: an uncalled big all-in is returned exactly and a win can pass 1,000,000', () => {

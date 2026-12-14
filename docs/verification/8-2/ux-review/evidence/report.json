@@ -1,0 +1,741 @@
+{
+ "passed": 38,
+ "failed": 0,
+ "results": [
+  {
+   "name": "blinds: SB and BB chips move from the seat to their bets on every client (players + spectator)",
+   "ok": true,
+   "detail": {
+    "A": "bet,bet",
+    "B": "bet,bet",
+    "C": "bet,bet",
+    "D": "bet,bet"
+   }
+  },
+  {
+   "name": "raise: one bet chip motion (the added chips) on every client",
+   "ok": true,
+   "detail": {
+    "A": "bet",
+    "B": "bet",
+    "C": "bet",
+    "D": "bet"
+   }
+  },
+  {
+   "name": "R1 AN82-02 partial call (one player still to act): bet motions only, no collection, on every client",
+   "ok": true,
+   "detail": {
+    "A": "bet",
+    "B": "bet",
+    "C": "bet",
+    "D": "bet"
+   }
+  },
+  {
+   "name": "input during motion: the next action is accepted while chips fly (layer pointer-events none)",
+   "ok": true,
+   "detail": {
+    "flying": 1,
+    "layer": "none",
+    "ms": 970
+   }
+  },
+  {
+   "name": "street-ending call + flop in one snapshot: the call moves, then all three bets are collected to the pot",
+   "ok": true,
+   "detail": {
+    "A": "bet,bet,collect,collect,collect",
+    "B": "bet,bet,collect,collect,collect",
+    "C": "bet,bet,collect,collect,collect",
+    "D": "bet,bet,collect,collect,collect"
+   }
+  },
+  {
+   "name": "card reveal is not delayed: the flop faces and the collect motion start in the same frames",
+   "ok": true,
+   "detail": [
+    {
+     "user": "A",
+     "gap": 0
+    },
+    {
+     "user": "B",
+     "gap": 0
+    },
+    {
+     "user": "C",
+     "gap": 0
+    },
+    {
+     "user": "D",
+     "gap": 0
+    }
+   ]
+  },
+  {
+   "name": "R1 AN82-02 last call + next street in one snapshot: collection starts when the call has landed (≥ 120 ms after it), all bets together",
+   "ok": true,
+   "detail": [
+    {
+     "user": "A",
+     "afterCall": 120,
+     "together": 0
+    },
+    {
+     "user": "B",
+     "afterCall": 120,
+     "together": 0
+    },
+    {
+     "user": "C",
+     "afterCall": 120,
+     "together": 0
+    },
+    {
+     "user": "D",
+     "afterCall": 120,
+     "together": 0
+    }
+   ]
+  },
+  {
+   "name": "checks and a street change with no bets: no chip motion",
+   "ok": true,
+   "detail": {
+    "A": "",
+    "B": "",
+    "C": "",
+    "D": ""
+   }
+  },
+  {
+   "name": "fold win: bet, then the unmatched bet goes back to the bettor (refund, from its bet) and the pot to the winner (award)",
+   "ok": true,
+   "detail": {
+    "A": "award,bet,refund",
+    "B": "award,bet,refund",
+    "C": "award,bet,refund",
+    "D": "award,bet,refund"
+   }
+  },
+  {
+   "name": "R1 AN82-01 fold win: no board / showdown wait — refund and pot go as soon as the hand ends (< 100 ms)",
+   "ok": true,
+   "detail": [
+    {
+     "user": "A",
+     "awardAfterSettle": -14.8,
+     "refundAfterSettle": -14.8
+    },
+    {
+     "user": "B",
+     "awardAfterSettle": -15.9,
+     "refundAfterSettle": -16.9
+    },
+    {
+     "user": "C",
+     "awardAfterSettle": -12.3,
+     "refundAfterSettle": -12.3
+    },
+    {
+     "user": "D",
+     "awardAfterSettle": -12.9,
+     "refundAfterSettle": -12.9
+    }
+   ]
+  },
+  {
+   "name": "fold win uses the server settlement: one pot, the bettor the only winner, refund to the bettor",
+   "ok": true,
+   "detail": {
+    "pots": [
+     {
+      "amount": 120,
+      "winnerIds": [
+       "262e2376-9b4a-4f05-bbfb-88a0d06fe319"
+      ]
+     }
+    ],
+    "refunds": [
+     {
+      "playerId": "262e2376-9b4a-4f05-bbfb-88a0d06fe319",
+      "amount": 20
+     }
+    ]
+   }
+  },
+  {
+   "name": "sounds: one pot-collect per client and one victory only for the winner (nothing added by the motion)",
+   "ok": true,
+   "detail": [
+    {
+     "user": "A",
+     "potCollect": 1,
+     "win": 0,
+     "me": "8a482b2b-0124-446a-a0de-8e49f0a6464b"
+    },
+    {
+     "user": "B",
+     "potCollect": 1,
+     "win": 1,
+     "me": "262e2376-9b4a-4f05-bbfb-88a0d06fe319"
+    },
+    {
+     "user": "C",
+     "potCollect": 1,
+     "win": 0,
+     "me": "7c314be9-826f-460b-b149-967a1feeb846"
+    }
+   ]
+  },
+  {
+   "name": "chips conserved after H1",
+   "ok": true,
+   "detail": {
+    "before": 4000,
+    "after": 4000
+   }
+  },
+  {
+   "name": "cleanup: no motion element remains after the motions end",
+   "ok": true,
+   "detail": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rebuy: nothing while the settled hand is still on screen (its seats show that hand's stacks)",
+   "ok": true
+  },
+  {
+   "name": "rebuy: the approved grants (B and the host) light up once when the next hand shows the new stacks; the refused one never",
+   "ok": true,
+   "detail": {
+    "A": 2,
+    "B": 2,
+    "C": 2,
+    "D": 2
+   }
+  },
+  {
+   "name": "chips conserved after the rebuys (+1500 granted, refused 300 not added)",
+   "ok": true,
+   "detail": {
+    "expected": 5500,
+    "got": 5500
+   }
+  },
+  {
+   "name": "all-in: a splash and the all-in seat light for every all-in (own and others) on every client",
+   "ok": true,
+   "detail": {
+    "allInPlayers": 2,
+    "splashes": {
+     "A": 2,
+     "B": 2,
+     "C": 2
+    },
+    "lights": {
+     "A": 2,
+     "B": 2,
+     "C": 2
+    }
+   }
+  },
+  {
+   "name": "settlement motion follows the server: one award motion per (pot, winner) pair, a refund motion per server refund",
+   "ok": true,
+   "detail": {
+    "pots": [
+     {
+      "amount": 2880,
+      "winnerIds": [
+       "7c314be9-826f-460b-b149-967a1feeb846",
+       "8a482b2b-0124-446a-a0de-8e49f0a6464b",
+       "262e2376-9b4a-4f05-bbfb-88a0d06fe319"
+      ]
+     },
+     {
+      "amount": 1240,
+      "winnerIds": [
+       "8a482b2b-0124-446a-a0de-8e49f0a6464b",
+       "262e2376-9b4a-4f05-bbfb-88a0d06fe319"
+      ]
+     }
+    ],
+    "refunds": [
+     0,
+     0,
+     0
+    ],
+    "awards": [
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "name": "side pots / split: several pots, all split between their eligible winners (royal board), payouts = server",
+   "ok": true,
+   "detail": {
+    "pots": [
+     {
+      "amount": 2880,
+      "winnerIds": [
+       "7c314be9-826f-460b-b149-967a1feeb846",
+       "8a482b2b-0124-446a-a0de-8e49f0a6464b",
+       "262e2376-9b4a-4f05-bbfb-88a0d06fe319"
+      ]
+     },
+     {
+      "amount": 1240,
+      "winnerIds": [
+       "8a482b2b-0124-446a-a0de-8e49f0a6464b",
+       "262e2376-9b4a-4f05-bbfb-88a0d06fe319"
+      ]
+     }
+    ],
+    "payouts": [
+     [
+      "46",
+      960
+     ],
+     [
+      "4b",
+      1580
+     ],
+     [
+      "19",
+      1580
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Reduce Motion (spectator D): no chip motion, splash or light at all",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "R1 AN82-01 all-in runout + squeeze: payout only after the river card is fully on screen (360 ms) and the WINNER look + hold (400 ms)",
+   "ok": true,
+   "detail": [
+    {
+     "user": "A",
+     "afterRiverFace": 1103.8,
+     "afterSettle": 389.9,
+     "afterWinner": 389.9
+    },
+    {
+     "user": "B",
+     "afterRiverFace": 1103.4,
+     "afterSettle": 388.1,
+     "afterWinner": 388.1
+    },
+    {
+     "user": "C",
+     "afterRiverFace": 1102.6,
+     "afterSettle": 387.9,
+     "afterWinner": 387.9
+    }
+   ]
+  },
+  {
+   "name": "R1 AN82-03 consecutive all-ins: one ALL IN splash at a time (the newest replaces it); several seats lit at once, each for its own all-in",
+   "ok": true,
+   "detail": [
+    {
+     "user": "A",
+     "splash": 1,
+     "lights": 2
+    },
+    {
+     "user": "B",
+     "splash": 1,
+     "lights": 2
+    },
+    {
+     "user": "C",
+     "splash": 1,
+     "lights": 2
+    }
+   ]
+  },
+  {
+   "name": "sounds: one allIn sound per all-in action (no duplicate from the splash), one pot-collect per client",
+   "ok": true,
+   "detail": {
+    "allInPlayers": 2,
+    "snd": [
+     {
+      "user": "A",
+      "allIn": 2,
+      "potCollect": 1
+     },
+     {
+      "user": "B",
+      "allIn": 2,
+      "potCollect": 1
+     },
+     {
+      "user": "C",
+      "allIn": 2,
+      "potCollect": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "chips conserved after H2",
+   "ok": true
+  },
+  {
+   "name": "background return: the action made while hidden does not play afterwards",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "reload / reconnect: the restored table plays no past motion",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "after a restore, the next new action plays normally (no backlog, nothing doubled)",
+   "ok": true,
+   "detail": {
+    "B": "bet",
+    "C": "bet"
+   }
+  },
+  {
+   "name": "R1 AN82-01 river showdown: WINNER first, payout ≥ 400 ms after it and after the settlement; one award per (pot, winner)",
+   "ok": true,
+   "detail": [
+    {
+     "user": "A",
+     "awards": 3,
+     "afterSettle": 386.6,
+     "afterWinner": 386.6,
+     "rounds": 1
+    },
+    {
+     "user": "B",
+     "awards": 3,
+     "afterSettle": 386.8,
+     "afterWinner": 386.8,
+     "rounds": 1
+    },
+    {
+     "user": "C",
+     "awards": 3,
+     "afterSettle": 389.1,
+     "afterWinner": 389.1,
+     "rounds": 1
+    },
+    {
+     "user": "D",
+     "awards": 3,
+     "afterSettle": 385.4,
+     "afterWinner": 385.4,
+     "rounds": 1
+    }
+   ]
+  },
+  {
+   "name": "measured lengths match the plan (R1: bet 120 · collect 150 · award/refund 220 · all-in 1,000 · rebuy 250): start → last visible frame, every sample within −45 / +20 ms",
+   "ok": true,
+   "detail": {
+    "bet": {
+     "n": 33,
+     "min": 118.9,
+     "p50": 121.7,
+     "max": 126.5,
+     "target": 120
+    },
+    "collect": {
+     "n": 33,
+     "min": 151.7,
+     "p50": 152.8,
+     "max": 164.9,
+     "target": 150
+    },
+    "refund": {
+     "n": 4,
+     "min": 221.7,
+     "p50": 221.8,
+     "max": 222.1,
+     "target": 220
+    },
+    "award": {
+     "n": 31,
+     "min": 221.1,
+     "p50": 232.5,
+     "max": 234.4,
+     "target": 220
+    },
+    "panel-flash-rebuy": {
+     "n": 8,
+     "min": 248.9,
+     "p50": 249.8,
+     "max": 249.9,
+     "target": 250
+    },
+    "panel-flash-allIn": {
+     "n": 6,
+     "min": 998.8,
+     "p50": 1001.1,
+     "max": 1001.5,
+     "target": 1000
+    },
+    "allin-splash": {
+     "n": 3,
+     "min": 1000.9,
+     "p50": 1001.1,
+     "max": 1001.5,
+     "target": 1000
+    }
+   }
+  },
+  {
+   "name": "first-hand blinds: the chips move in ≤ 160 ms; the last frame may wait for the table's first paint (≤ +120 ms, headless)",
+   "ok": true,
+   "detail": [
+    [
+     "A",
+     159.6,
+     79.3
+    ],
+    [
+     "A",
+     159.6,
+     79.3
+    ],
+    [
+     "B",
+     200.2,
+     123.9
+    ],
+    [
+     "B",
+     200.2,
+     123.9
+    ],
+    [
+     "C",
+     156.5,
+     87.2
+    ],
+    [
+     "C",
+     156.5,
+     87.2
+    ],
+    [
+     "D",
+     161.5,
+     92.4
+    ],
+    [
+     "D",
+     161.5,
+     92.4
+    ]
+   ]
+  },
+  {
+   "name": "R1 AN82-03 a splash replaced by a newer all-in ends early (one at a time)",
+   "ok": true,
+   "detail": [
+    [
+     "A",
+     713.7
+    ],
+    [
+     "B",
+     707
+    ],
+    [
+     "C",
+     724.2
+    ]
+   ]
+  },
+  {
+   "name": "every chip ends where it belongs (bet → its pill, collect → POT, award/refund → a player panel)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "R1 AN82-02 every bet chip that reaches a pill reaches its own player's pill (the pill shows that player's street bet)",
+   "ok": true,
+   "detail": {
+    "checked": 39,
+    "wrong": []
+   }
+  },
+  {
+   "name": "R1 AN82-02 oversized all-in: the uncalled part returns with the runout collection (before the settlement), once",
+   "ok": true,
+   "detail": {
+    "serverRefunds": [
+     {
+      "playerId": "8a482b2b-0124-446a-a0de-8e49f0a6464b",
+      "amount": 380
+     }
+    ],
+    "ret": [
+     {
+      "user": "A",
+      "refunds": 1,
+      "beforeSettle": [
+       3636
+      ],
+      "withCollect": [
+       0
+      ]
+     },
+     {
+      "user": "B",
+      "refunds": 1,
+      "beforeSettle": [
+       3633
+      ],
+      "withCollect": [
+       0
+      ]
+     },
+     {
+      "user": "C",
+      "refunds": 1,
+      "beforeSettle": [
+       3627
+      ],
+      "withCollect": [
+       0
+      ]
+     },
+     {
+      "user": "D",
+      "refunds": 1,
+      "beforeSettle": [
+       3632
+      ],
+      "withCollect": [
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "10 seats · 320 px: the blinds move on a full table",
+   "ok": true,
+   "detail": [
+    "bet",
+    "bet"
+   ]
+  },
+  {
+   "name": "10 seats · 320 px: every chip ended at its pill / pot / panel",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": [
+    {
+     "user": "A",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "user": "B",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "user": "C",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "user": "D",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+     "user": "A",
+     "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+   ]
+  }
+ ],
+ "logs": [
+  {
+   "user": "A",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "B",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "C",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "D",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "A",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "B",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "C",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "D",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "C",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "E",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "F",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "G",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "H",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "I",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "J",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "user": "E",
+   "console": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  }
+ ]
+}

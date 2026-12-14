@@ -43,7 +43,17 @@ export const TICK_MS = 16;
  * running, stopped as soon as both are empty (home, waiting room, a quiet table). Without it the owner calls tick().
  */
 export interface TickTimer { start(tick: () => void, ms: number): unknown; stop(handle: unknown): void }
-interface Queued extends ScheduledCue { at: number }
+/** `startAt`: the monotonic moment a released payout cue is due (8-2 R2). */
+interface Queued extends ScheduledCue { at: number; startAt?: number }
+/** Payout moments released before their cue arrived (same commit, other effect order); a few hands at most. */
+const RELEASES_KEPT = 8;
+/**
+ * 8-2 R3 (C82-F01): a pot sound is heard with the payout or not at all. A due payout cue that cannot start at its moment
+ * (voice not ready, seek still busy, lane taken) is dropped, never played later; one whose start (seek) has not
+ * reached play() this long after the moment is ended unplayed. Same length as the payout chips' flight (MOTION_MS.award):
+ * after it the chips have landed. Checked on the existing ticks and after the seek; no timer of its own.
+ */
+export const PAYOUT_LATE_MS = 220;
 interface Run { cue: Queued; started: number; playing: boolean; ended?: boolean; remove?: () => void; outcome?: string }
 
 // Sound only: card visuals never wait for this scheduler (see CardPresentation).
@@ -51,6 +61,13 @@ interface Run { cue: Queued; started: number; playing: boolean; ended?: boolean;
 //   still waiting, so sounds never pile up behind the game state; a cue that cannot start within
 //   its short maxWaitMs (unloaded voice, slow seek) is skipped as stale.
 // - result: pot → victory → shuffle in event order. It yields briefly to the final action sound.
+//   8-2 R2 (UX-M1): the pot cue waits for the table's payout (`waitFor: 'payout'`) and starts at that moment
+//   (release); the result cues after it keep their order. Exception (reported): at its moment it neither waits for nor
+//   interrupts a running action sound — both play (as board and action already can), so the pot sound starts with
+//   the chips and the last action (a fold win's fold) is still heard in full. Other result cues keep the yield above.
+//   8-2 R3 (C82-F01): only for that pot cue, "first ready cue wins" does not apply: at its moment it starts or is
+//   dropped (PAYOUT_LATE_MS), so a late voice never plays an old pot sound after the victory sound. Every other cue keeps
+//   the ready-first search.
 // - notice: my-turn/warning, independent of the table.
 // - flip (FT-UI-026 card show / hide): latest-wins on its own voice, so a new flip restarts it and never stops other lanes.
 export class AudioScheduler {
@@ -63,6 +80,7 @@ export class AudioScheduler {
   private clock: () => number;
   private timer: TickTimer | undefined;
   private ticker: unknown = null;
+  private releases = new Map<string, number>();
   constructor(port: AudioPort, clock: () => number = () => performance.now(), timer?: TickTimer) { this.port = port; this.clock = clock; this.timer = timer; }
   setEnabled(enabled: boolean) {
     if (!enabled) this.cancel();
@@ -117,13 +135,35 @@ export class AudioScheduler {
     this.cancel();
     this.enqueue([cue]);
   }
+  /**
+   * 8-2 R2: the payout of hand `handId` starts at `at` (monotonic, same clock). Its waiting pot cue becomes due then;
+   * a cue not queued yet takes the moment when it arrives. A cancelled cue (hand change, background, account change,
+   * mute) is gone and is not brought back.
+   */
+  release(handId: string, at: number) {
+    let found = false;
+    for (const cue of this.queue) if (cue.waitFor === 'payout' && cue.startAt === undefined && cue.id.startsWith(handId + ':')) { cue.startAt = at; found = true; }
+    if (!found) {
+      this.releases.set(handId, at);
+      if (this.releases.size > RELEASES_KEPT) this.releases.delete(this.releases.keys().next().value!);
+    }
+    this.tick();
+  }
+  /** A queued cue that is not due yet (waiting for its payout, or released for a later moment). */
+  private waiting(cue: Queued, now: number) { return cue.waitFor === 'payout' && (cue.startAt === undefined || now < cue.startAt); }
+  /** Time since the cue became due (enqueue, or its payout moment). */
+  private since(cue: Queued, now: number) { return now - (cue.startAt ?? cue.at); }
   enqueue(cues: ScheduledCue[]) {
     for (const cue of cues) {
       if (this.seen.has(cue.id)) continue;
       this.seen.add(cue.id);
       if (this.seen.size > 512) this.seen.delete(this.seen.values().next().value!);
       if (!this.enabled || this.port.gain(cue.sound) <= 0) continue;
-      const queued = { ...cue, at: this.clock() }, lane = this.lane(cue.sound);
+      const queued: Queued = { ...cue, at: this.clock() }, lane = this.lane(cue.sound);
+      if (cue.waitFor === 'payout') {
+        const hand = cue.id.split(':')[0], at = this.releases.get(hand);
+        if (at !== undefined) { queued.startAt = at; this.releases.delete(hand); }
+      }
       if (LATEST_WINS.has(lane)) {
         this.queue = this.queue.filter(old => {
           if (this.lane(old.sound) !== lane) return true;
@@ -142,7 +182,7 @@ export class AudioScheduler {
   tick() {
     const now = this.clock();
     this.queue = this.queue.filter(cue => {
-      const keep = (cue.endAt === undefined || now < cue.endAt) && now - cue.at <= this.maxWait(cue.sound)
+      const keep = (cue.endAt === undefined || now < cue.endAt) && now - cue.at <= this.maxWait(cue.sound) && this.since(cue, now) <= this.maxWait(cue.sound)
         && this.enabled && this.port.gain(cue.sound) > 0;
       if (!keep) this.timing('client_audio_dropped', cue, { reason: 'stale', waitedMs: Math.round(now - cue.at) });
       return keep;
@@ -155,17 +195,31 @@ export class AudioScheduler {
         if (player) player.volume = this.volume(current, now);
       }
       if (current?.ended) this.finish(lane, current, false);
+      // C82-F01: a pot cue whose async start (seek) is still pending past its payout window never plays.
+      if (current && this.running.get(lane) === current && !current.playing && this.lateForPayout(current.cue, now)) { current.outcome = 'payout_late'; this.finish(lane, current, true); }
       // A broken native completion callback must not block the lane indefinitely.
       if (current && this.running.get(lane) === current && now - current.started > ('maxPlayMs' in soundCatalog[current.cue.sound] ? (soundCatalog[current.cue.sound] as { maxPlayMs: number }).maxPlayMs : 5000)) { current.outcome = 'max_play_timeout'; this.finish(lane, current, true); this.port.error(); }
-      if (this.running.has(lane)) continue;
-      const index = this.queue.findIndex(cue => this.lane(cue.sound) === lane && !this.seeking.has(cue.sound) && this.ready(cue.sound));
+      if (this.running.has(lane)) { this.dropDuePayouts(lane, now); continue; }
+      // A cue waiting for its moment holds the cues behind it in the same lane (event order: pot → victory → shuffle).
+      let index = -1;
+      for (let i = 0; i < this.queue.length; i++) {
+        const cue = this.queue[i];
+        if (this.lane(cue.sound) !== lane) continue;
+        if (this.waiting(cue, now)) break;
+        const playable = !this.seeking.has(cue.sound) && this.ready(cue.sound);
+        // C82-F01: a due pot cue is not skipped for a ready cue behind it: it starts now or is dropped.
+        if (cue.startAt !== undefined && (!playable || this.lateForPayout(cue, now))) { this.dropPayout(i, now); i--; continue; }
+        if (playable) { index = i; break; }
+      }
       if (index < 0) continue;
       const cue = this.queue[index];
       if (lane === 'result') {
         // Event order: the action that ended the hand is heard first, but only briefly.
         const action = this.running.get('action');
-        if (action && now - cue.at < RESULT_YIELD_MS) continue;
-        if (action) { action.outcome = 'interrupted'; this.finish('action', action, true); }
+        if (action && cue.startAt === undefined) {
+          if (now - cue.at < RESULT_YIELD_MS) continue;
+          action.outcome = 'interrupted'; this.finish('action', action, true);
+        }
       }
       // An unavailable voice must not block ready effects behind it.
       this.queue.splice(index, 1);
@@ -195,7 +249,7 @@ export class AudioScheduler {
       if (run.cue.endAt !== undefined && this.clock() >= run.cue.endAt) { run.outcome = 'window_end'; this.finish(lane, run, true); return; }
       // Android applies the native volume setter asynchronously; do not read it back.
       // A slow seek must never start a sound that no longer matches the table.
-      if (gain <= 0 || this.clock() - run.cue.at > this.maxWait(sound)) { run.outcome = 'expired'; this.finish(lane, run, false); return; }
+      if (gain <= 0 || this.since(run.cue, this.clock()) > this.maxWait(sound) || this.lateForPayout(run.cue, this.clock())) { run.outcome = 'expired'; this.finish(lane, run, false); return; }
       run.remove = this.port.onEnd(sound, () => {
         if (!run.playing || this.running.get(lane) !== run) return;
         run.ended = true;
@@ -211,6 +265,19 @@ export class AudioScheduler {
     } catch {
       if (this.running.get(lane) === run) { run.outcome = 'play_failed'; this.finish(lane, run, true); this.port.error(); }
     } finally { this.seeking.delete(sound); }
+  }
+  /** A released pot cue past its payout window (C82-F01). */
+  private lateForPayout(cue: Queued, now: number) { return cue.startAt !== undefined && now - cue.startAt > PAYOUT_LATE_MS; }
+  private dropPayout(index: number, now: number) {
+    const [cue] = this.queue.splice(index, 1);
+    this.timing('client_audio_dropped', cue, { reason: 'not_ready_at_payout', waitedMs: Math.round(now - cue.at) });
+  }
+  /** The lane is taken at a pot cue's moment: the cue cannot start with its payout, so it is dropped (C82-F01). */
+  private dropDuePayouts(lane: Lane, now: number) {
+    for (let i = 0; i < this.queue.length; i++) {
+      const cue = this.queue[i];
+      if (this.lane(cue.sound) === lane && cue.startAt !== undefined && now >= cue.startAt) { this.dropPayout(i, now); i--; }
+    }
   }
   private finish(lane: Lane, run: Run, pause: boolean) {
     if (this.running.get(lane) !== run) return;
@@ -240,6 +307,7 @@ export class AudioScheduler {
   }
   cancel() {
     this.queue = [];
+    this.releases.clear();
     for (const [lane, run] of this.running) this.finish(lane, run, true);
     // Outstanding seeks retain their lock until settled, even after re-enable.
     this.idle();

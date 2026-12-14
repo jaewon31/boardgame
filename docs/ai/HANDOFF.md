@@ -2,6 +2,16 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
+**최신 인계 (2026-12-14) · 8-2 최종 마감(FT-ANIM-001·005~009·013·014 VERIFIED · 로컬 범위 · `feature/seat-management` 커밋·push).** 사용자 승인, Codex R3 최종 PASS. main 병합·배포 없음. 다음 9단계는 별도 승인 전 미착수. 실기기·실제 청취·Safari/PWA/native·장기 성능은 10단계. [Codex R3](../verification/8-2/codex-r3/README.md) · [8-2 R3](../verification/8-2/r3/README.md)
+
+**이전 인계 (2026-12-14) · 8-2 R3 Codex 최종 검증 결함 C82-F01~03 수정(IMPLEMENTED · 미커밋 · 배포 없음 · 사용자 검수 대기).** 스케줄러 지급 시점 판정(`PAYOUT_LATE_MS`), 서버 `pots[].awards`(선택) → `tableMotion.awardFlights`, 리바이 `forgetAbove`. **서버·공유 코드 변경 포함**(정산 알고리즘 무변경). 8-2 Chrome E2E 62/62 재확인 필요(환경 부하). 상세 [8-2 R3](../verification/8-2/r3/README.md). 아래 R2 인계는 이전 기록이다.
+
+**이전 인계 (2026-12-14) · 8-2 R2 독립 UX 검수 승인 5건 반영(IMPLEMENTED · 미커밋 · 배포 없음 · 사용자 검수 대기).** 팟 효과음 = 지급 시작(`useTableMotion` `onPayout` → `useGameAudio.payoutStarted` → `AudioScheduler.release`), 정산 시 알약 제거, 올인 강조 레이어, 스플래시 이어받기·위치. 상세 [8-2 R2](../verification/8-2/r2/README.md) · [결정](../verification/8-2/ux-review/DECISION.md). 아래 R1 인계는 이전 기록이다.
+
+**이전 인계 (2026-12-14) · 8-2 R1 사용자 피드백 AN82-01~04 반영(IMPLEMENTED · 미커밋 · 배포 없음 · 사용자 검수 대기).** 지급은 `armPayout`(카드 표시 상태 기준), 런아웃 미콜 반환, 올인 1,000 ms·글씨, 칩 시간 단축. 상세 [8-2 R1](../verification/8-2/r1/README.md). 아래 8-2 인계는 이전 기록이다.
+
+**최신 인계 (2026-12-13) · 8-2 칩 이동·게임 애니메이션 구현(IMPLEMENTED · 미커밋 · 배포 없음 · 사용자 검수 대기).** 신규 `services/tableMotion.ts`·`hooks/useTableMotion.ts`·`components/TableMotion.tsx`, `PlayerPanel` `flash`, `PokerTable` `motionGeometry`. 상세·확인 환경 [8-2](../verification/8-2/README.md). 아래 8-1 인계는 이전 기록이다.
+
 **최신 인계 (2026-12-13) · 8-1 사운드 최종 마감(FT-ANIM-017·018·019 VERIFIED · 로컬 범위 · `feature/seat-management` 커밋·push).** 버튼 클릭음(후보 A), 효과음 점검(S81-01), UI 효과음 설정, 배경 음악 개발 취소, Codex C81-01~04·C81-04-R1 수정. 실기기 항목은 FT-TEST-013 이관. 8-2 미착수. 9절 첫 기록과 [마감 근거](../verification/8-1/README.md#10-최종-마감-2026-12-13) 참조.
 
 **이전 인계 (2026-12-13) · 7-5 실전 플레이 피드백 마감(VERIFIED 로컬 범위 · feature/seat-management 커밋·push · main 병합·배포 없음).** Codex 7-5 독립 검증 + R1 PASS, C75-01 해결. 다음은 최종 실전 테스트(실제 Windows 숫자 입력·한글 IME·전각, 모바일 실제 터치, 접근성(스크린리더·접근성 조작), 앱 백그라운드 복귀, OS Reduce Motion, 설치형 PWA·캐시된 구 세션 혼용)이며, 8-1 사운드는 미착수. 9절 첫 기록 참조.
@@ -164,6 +174,46 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-14 KST · Claude Code · 마감(8-2 최종 완료 처리·커밋·push)
+- 브랜치/HEAD/dirty: feature/seat-management · 기준 `9d7867d` → 8-2 마감 커밋(해시는 커밋 로그 참조). 제외해 보존: 12-11 배포 기록(`web-deployment.md`, `web-device-checklist.md`, `web-existing-server-runbook.md` 및 체크리스트·PROJECT_STATUS·HANDOFF의 12-11 hunk), `.agents/`, 007 SQL, UX 검수 원본 영상 webm 7개(약 35 MB, 로컬 보존).
+- 한 일: 사용자 승인으로 FT-ANIM-001·005~009·013·014 VERIFIED(조건부 · 로컬 범위). 체크리스트·PROJECT_STATUS·HANDOFF·testing·decisions·architecture·8-2/R3 보고서 상태 갱신. 제품 코드 추가 수정 없음.
+- 실행한 테스트와 결과: 전체 테스트 재실행 없음(사용자 지시). 최종 집계 서버 746/746 · 모바일 336/336 · 8-2 Chrome 62/62 · 8-1 48/48 · 8-1 R1 7/7 · 7-5 32/32 · TypeScript·export·release PASS · Codex R3 PASS. `git diff --check`는 커밋 전 실행.
+- 미검증: 실기기·실제 청취·Safari/PWA/native·장기 성능(FT-ANIM-016) → 10단계. 이전 Chrome 프레임 지연의 외부 원인 미확정. 구 웹 번들 ↔ 신 서버 교차 버전 브라우저 실행 없음(소스·JSON 구조로 확인).
+- 검수 요청 사항: 없음(마감).
+- 승인 대기: 9단계 착수, main 병합, 배포.
+
+### 2026-12-14 KST · Claude Code · 수정(8-2 R3, Codex 최종 검증 C82-F01~03)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `9d7867d` · 8-2 + R1 + R2 + R3 미커밋. Codex FAIL 보고서·증거, 12-11 배포 기록 hunk, `.agents/`, 007 SQL 보존.
+- 한 일: F01 `audioScheduler.ts` 해제된 팟 큐는 시작 시각 틱에서 시작 또는 제거(준비 우선 탐색 예외는 이 큐만), seek가 `PAYOUT_LATE_MS`(220) 넘으면 미재생, 레인 점유 시 제거. F02 `hand.ts` `finish`가 `pots[i].awards` 기록(`viewFor` 복사), `shared` 선택 필드, `tableMotion.awardFlights`(검증된 awards → 단독 팟 총액 → 구 서버는 `payouts` 합산, 없으면 칩 없음). F03 `forgetAbove`(현재 paidIn 초과 키·대기 강조 정리, 복원 포함).
+- 실행한 테스트와 결과: R3 집중 17/17(이전 14 실패) · probe-r3 이전 3 실패 → 0 · 모바일 336/336 · 서버 746/746(신규 pot-awards 3, 기존 3개 pots 비교에 awards 추가) · typecheck · 8-1 48/48 · 8-1 R1 7/7 · 7-5 32/32 · 게임 E2E · export·릴리스·diff 통과 · 8-2 E2E R3 단언 통과, 전체 59/62·59/62·57/62(시간 단언, R3 이전 코드 대조 56/62 동일 유형).
+- 미검증: 8-2 E2E 62/62(부하 낮은 환경 재실행), 실기기 음원 준비 지연 빈도와 팟 생략 청취 체감, 운영 체크포인트.
+- 검수 요청 사항: `PAYOUT_LATE_MS` 220 ms의 적정성, 구 서버 분할 팟 대체 정책(수령자당 합산액), 서버 `awards` 추가가 정산과 독립인지.
+- 승인 대기: 사용자 검수, 커밋.
+
+### 2026-12-14 KST · Claude Code · 수정(8-2 R2, 독립 UX 검수 승인 5건)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `9d7867d` · 8-2 + R1 + R2 미커밋. 12-11 배포 기록 hunk, `.agents/`, 007 SQL 보존. 두 독립 검수 보고서·evidence 보존.
+- 한 일: UX-M1 `potCollect` 큐 `waitFor: 'payout'`, 지급 시작 시각(`payoutAt`)을 `onPayout`으로 알리고 스케줄러 `release`가 그 시각에 시작(팟→승리→셔플 순서 유지, cancel이 보관 시각 제거). 예외: 해제된 팟 큐는 액션음을 기다리지도 끊지도 않음(다른 결과 큐는 8-1 규칙). UX-M2 `betEntry` complete → 알약 없음, 마지막 수집 `early`. UX82-01 `PanelFlashView`를 `panel-status` 앞으로. UX-R2 `mergeMotion` 스플래시 `from`(`allInOpacity`). UX-R3 `showsAllInEquity`일 때만 스플래시를 지분 문구 위로.
+- 실행한 테스트와 결과: R2 집중 12/12(`R2_SRC=<이전 src>` 0/12) · 모바일 319/319 · typecheck · 8-2 E2E 60/60 · 8-1 48/48 · 8-1 R1 7/7 · 7-5 32/32 · 게임 E2E · export·릴리스·diff 통과 · 서버 743/743 재사용.
+- 미검증: 실제 청취(폴드음+팟음 동시 재생 체감 포함), 실기기·Safari·PWA·네이티브, 실제 OS 백그라운드 → 10단계.
+- 검수 요청 사항: 결과 레인 예외 범위(해제된 팟 큐만), 해제가 큐보다 먼저 오는 경로(보관 8핸드), 스플래시 상향으로 상대 베팅 알약과 일시 겹침 증가(R2 보고서 4절).
+- 승인 대기: 사용자 검수, 커밋.
+
+### 2026-12-14 KST · Claude Code · 수정(8-2 R1, 사용자 피드백 AN82-01~04)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `9d7867d` · 8-2 + R1 미커밋. 12-11 배포 기록 hunk, `.agents/`, 007 SQL 보존.
+- 한 일: AN82-01 결과 스냅샷에서 지급을 분리해 카드 표시 상태(`CardPresentation`)로 시작 시각 계산(`armPayout`, `SHOWDOWN_HOLD_MS` 400, 타이머 없음). AN82-02 원인 = 런아웃 미콜 금액 수집 → `potDisplay.refunds`(runout) 반환. AN82-03 올인 1,000 ms·직립 TM Inter Bold·라벤더·반투명 캡슐. AN82-04 `MOTION_MS` 120/150/220. 테스트 E2E·런처 페이지에 번들 폰트 주입(픽스처는 폰트를 불러오지 않았음).
+- 실행한 테스트와 결과: R1 집중 17/17(8-2 빌드 10 실패) · 모바일 307/307 · typecheck · 8-2+R1 E2E 38/38 · 7-5 32/32 · 8-1 R1 7/7 · export·릴리스·diff 통과 · 서버 743/743 재사용.
+- 미검증: 사람 확인, 실기기, 쇼다운 대기 400 ms 체감(지시서에 수치 없음 → 사용자 확인), 첫 핸드 블라인드 마지막 프레임 지연(헤드리스).
+- 검수 요청 사항: 런아웃 반환 1회 보장(`returned`), 지급 대기 중 핸드 전환·재접속 폐기, `cards` 미전달 호스트의 즉시 지급 동작.
+- 승인 대기: 사용자 검수, 커밋.
+
+### 2026-12-13 KST · Claude Code · 구현(8-2 칩 이동·게임 애니메이션)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `9d7867d` · 8-2 제품·시험·스크립트·문서 미커밋. 12-11 배포 기록 hunk, `.agents/`, `007_friend_stats_permission.sql`은 기존 미커밋으로 보존(손대지 않음).
+- 한 일: 서버 스냅샷 diff 추적기(`tableMotion.ts`, App 단계 `useTableMotion`) → 표시 전용 레이어(`TableMotion.tsx`, pointerEvents none, 타이머 없음, Reduce Motion이면 끔). 베팅 180·수집 220·지급/반환 320·올인 C안 550·리바이 250 ms. FT-ANIM-001·005~009·013·014 IMPLEMENTED.
+- 실행한 테스트와 결과: 신규 단위 16/16 · 렌더 7/7 · 돌연변이 2건 검출 · 모바일 290/290 · typecheck · 신규 E2E `test-motion-8-2-e2e` 28/28 · 기존 E2E(game·sound-8-1 48·r1 7·play-7-5 32·table-ux 47) 통과 · export·릴리스 검사·diff 검사 통과 · 서버 743/743 재사용(서버 무변경).
+- 미검증: 사람이 보는 확인, 실기기(iOS·Android·PWA·네이티브), FT-ANIM-016 성능.
+- 검수 요청 사항: 반환 출발점(알약/팟) 규칙, 연결 끊긴 뒤 첫 스냅샷 무연출, 핸드 종료 시 상대 알약만 남는 기존 특이점(8-2 README 3절, 사용자 결정 필요).
+- 승인 대기: 사용자 검수, 커밋.
 
 ### 2026-12-13 KST · Claude Code · 마감(8-1 사운드)
 - 브랜치/HEAD/dirty: feature/seat-management · 기준 `e1dcac2` → 8-1 마감 커밋(push). 커밋 제외로 남은 미커밋: 12-11 배포 기록 hunk(체크리스트·PROJECT_STATUS·HANDOFF·web-* 문서), `.agents/`, 007 SQL

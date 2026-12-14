@@ -89,5 +89,9 @@ export interface HoldemView {
   lastEvent: string;
   payouts: { playerId: string; amount: number; handName: string }[];
   refunds: { playerId: string; amount: number }[];
-  pots: { amount: number; winnerIds: string[] }[];
+  /**
+   * Settled pots (main pot first). `awards` (8-2 R3, optional): the chips each of `winnerIds` received from this pot, in
+   * the same order (odd chips included, as the server paid them). Absent from servers and saved hands before it.
+   */
+  pots: { amount: number; winnerIds: string[]; awards?: number[] }[];
 }
