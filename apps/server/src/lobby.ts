@@ -20,6 +20,7 @@ import { MAX_TABLE_CHIPS, rebuyLimit } from '@boardgame/shared';
 import { chipGrantRefusal, roomChips } from './chips.ts';
 import { createSeatEvents, type SeatEventSink } from './seatEvents.ts';
 import { AuthUnavailableError, isAuthRejection, type AuthResult } from './accountSession.ts';
+import { createPresence, type JoinRefusal, type MemberInfo } from './presence.ts';
 import { SEAT_COUNT, cancelSeatRequest, dropMemberRequests, freeSeat, releaseSeat, requestSeat, resolveSeatRequest, restoreSeats, seatRequestView, seatedMembers, standUp, takeSeat, type SeatRequest } from './seating.ts';
 
 interface Member {
@@ -256,6 +257,13 @@ interface LobbyOptions {
   rabbitWaitMs?: number;
   /** Test hook: chat messages per user per second (default 2). */
   chatRatePerSecond?: number;
+  /**
+   * 9-1: accepted friends of the account owning a verified token (production: Supabase `list_friends`). With
+   * `authorize`, it turns on friend presence and direct game invites; without it the requests are refused as unknown.
+   */
+  friends?: (token: string) => Promise<string[]>;
+  /** Test hook: game invite lifetime (default GAME_INVITE_TTL_MS, 60 s). */
+  inviteTtlMs?: number;
   /** FT-UI-026 show / hide requests a member may send per second (default 12). */
   showRatePerSecond?: number;
   /** FT-BUG-027 room failure log sink (default: console.error JSON). Fixed fields only: no codes, ids, tokens or cards. */
@@ -310,7 +318,9 @@ export function cleanChat(raw: string): string | null {
 /** Entry requests of clients that fetch hand review details on demand (FT-FEAT-011). */
 const reviewIndexFlag = (v: Record<string, unknown>) => v.reviewIndex === true ? { reviewIndex: true } : {};
 
-function parseMessage(raw: string): ClientMessage | null {
+const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** `joinInvite` arrives as an internal `join` with the invite id (and no code until the invite is committed). */
+function parseMessage(raw: string): Exclude<ClientMessage, { type: 'joinInvite' }> | null {
   let value: unknown;
   try { value = JSON.parse(raw); } catch { return null; }
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -322,7 +332,7 @@ function parseMessage(raw: string): ClientMessage | null {
   if (v.type === 'resetChips' && typeof v.handId === 'string') return { type: 'resetChips', handId: v.handId };
   if (v.type === 'act' && typeof v.handId === 'string' && Number.isSafeInteger(v.revision)
     && ['fold', 'check', 'call', 'raise', 'allIn'].includes(String(v.action))
-    && (v.amount === undefined || Number.isSafeInteger(v.amount))) return v as unknown as ClientMessage;
+    && (v.amount === undefined || Number.isSafeInteger(v.amount))) return v as unknown as Extract<ClientMessage, { type: 'act' }>;
   if (v.type === 'updateSettings' && validRoomSettings(v.settings)) {
     if (v.expectedRevision !== undefined && (!Number.isSafeInteger(v.expectedRevision) || Number(v.expectedRevision) < 0)) return null;
     if (v.requestId !== undefined && (typeof v.requestId !== 'string' || v.requestId.length > 80)) return null;
@@ -369,6 +379,12 @@ function parseMessage(raw: string): ClientMessage | null {
   }
   if (v.type === 'currentRoom') return { type: 'currentRoom', previousCode: typeof v.previousCode === 'string' && /^[A-Z2-9]{8}$/.test(v.previousCode) ? v.previousCode : undefined, ...reviewIndexFlag(v) };
   if (v.type === 'leave') return { type: 'leave' };
+  // 9-1 presence connection requests.
+  if (v.type === 'presence') return { type: 'presence' };
+  if (v.type === 'gameInvite' && typeof v.friendId === 'string' && UUID_TEXT.test(v.friendId) && typeof v.requestId === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(v.requestId))
+    return { type: 'gameInvite', friendId: v.friendId.toLowerCase(), requestId: v.requestId };
+  if (v.type === 'inviteResponse' && typeof v.inviteId === 'string' && UUID_TEXT.test(v.inviteId) && typeof v.accept === 'boolean')
+    return { type: 'inviteResponse', inviteId: v.inviteId.toLowerCase(), accept: v.accept };
   if (v.type === 'resume' && typeof v.code === 'string' && /^[A-Z2-9]{8}$/.test(v.code)
     && typeof v.token === 'string' && /^[a-f0-9]{64}$/.test(v.token)) {
     return { type: 'resume', code: v.code, token: v.token, ...reviewIndexFlag(v) };
@@ -383,8 +399,14 @@ function parseMessage(raw: string): ClientMessage | null {
   }
   if (v.type === 'join' && typeof v.code === 'string' && v.code.length <= 16) {
     const code = v.code.trim().toUpperCase();
+    // A code join is the ordinary join (no friendship needed); it never carries a game invite (R2).
+    if (v.inviteId !== undefined) return null;
     if (/^[A-Z2-9]{8}$/.test(code)) return { type: 'join', code, nickname, ...reviewIndexFlag(v) };
   }
+  // R2 (R1-01): accepting a game invite = joining with its id only. The client does not know the room; the server finds
+  // it from the invite and fills in the code only once the invite is committed (an internal join without a code until then).
+  if (v.type === 'joinInvite' && typeof v.inviteId === 'string' && UUID_TEXT.test(v.inviteId))
+    return { type: 'join', code: '', nickname, inviteId: v.inviteId.toLowerCase(), ...reviewIndexFlag(v) };
   return null;
 }
 
@@ -417,9 +439,13 @@ export function attachLobby(server: Server, options: LobbyOptions = {}) {
    * 4 s timeout), and the socket's close does not end it early. Memory only: after a restart every check is newer.
    */
   const loginChanges = new Map<string, { loginId: string | undefined; order: number }[]>();
+  /** R2: invite joins waiting for their friend read, per account (removed when the read ends: bounded by requests in flight). */
+  const inviteJoins = new Map<string, Set<{ loginId: string | undefined; moved: boolean }>>();
   /** A login of this account now holds a membership: record when, for any auth check started before now. */
   function noteLogin(accountId: string | undefined, loginId: string | undefined) {
     const order = ++loginOrder;
+    // R2 (R1-02): an invite join waiting for its friend read is told that another login of the account took a membership.
+    if (accountId) for (const watch of inviteJoins.get(accountId) ?? []) if (watch.loginId !== loginId) watch.moved = true;
     // No check is pending: every later check starts after this change, so nothing needs to remember it.
     if (!accountId || authPending.size === 0) return;
     const changes = loginChanges.get(accountId);
@@ -628,16 +654,34 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
     closeSocket(old, code, reason);
   }
 
-  function send(socket: WebSocket, message: ServerMessage) {
+  /** False = not delivered (held back by the auth gate, backpressure, or a closed socket). */
+  function send(socket: WebSocket, message: ServerMessage): boolean {
     // 7-3-2 (D4): room data only to a connection whose verified auth is still valid at this very moment.
     if (!AUTH_FREE_MESSAGES.has(message.type) && !roomDataAllowed(socket)) {
       authCounters.sendBlocked++;
       const state = authStates.get(socket);
       if (state && !state.ended) state.missed = true;
-      return;
+      return false;
     }
-    if (socket.bufferedAmount > 256 * 1024) { terminateSocket(socket, 'backpressure'); return; }
-    if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+    if (socket.bufferedAmount > 256 * 1024) { terminateSocket(socket, 'backpressure'); return false; }
+    if (socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(JSON.stringify(message));
+    return true;
+  }
+  // 9-1 friend presence and game invites (memory only). On only with verified accounts and a friend source.
+  // R1 (C91-02): a room instance id, so an invite never follows a room code to a later room that reuses it.
+  const roomIds = new WeakMap<Room, string>();
+  const roomId = (room: Room) => { let id = roomIds.get(room); if (!id) roomIds.set(room, id = randomUUID()); return id; };
+  const memberInfo = (room: Room, member: Member): MemberInfo => ({ code: room.code, roomId: roomId(room), connected: !!member.socket, nickname: member.nickname, full: room.players.length >= MAX_ROOM_MEMBERS });
+  const presence = options.authorize && options.friends ? createPresence({
+    send: (socket, message) => send(socket, message),
+    memberOf: accountId => { for (const room of rooms.values()) { const member = room.players.find(p => p.accountId === accountId); if (member) return memberInfo(room, member); } return null; },
+    friends: options.friends, inviteTtlMs: options.inviteTtlMs,
+  }) : undefined;
+  /** Membership or member sockets of this room may have changed: friends watching its members are told. */
+  function touchRoom(room: Room) {
+    if (!presence) return;
+    presence.touch(room.players.map(p => p.accountId));
   }
   function snapshot(room: Room, viewer: string): LobbyRoom {
     return {
@@ -691,6 +735,7 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
     let recipients = 0;
     for (const member of room.players) if (member.socket) { send(member.socket, { type: 'room', room: snapshot(room, member.id) }); recipients++; }
     if (timing.enabled) observeBroadcast(room, startedAt, persistedAt, recipients);
+    touchRoom(room);
   }
   function cancelNextHand(room: Room, reason = 'cancelled') {
     timerCleared(room, 'next', reason);
@@ -808,6 +853,11 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
     return () => { roomOperation(room, where, run); };
   }
   const ROOM_SUSPENDED = '서버 오류로 이 방의 진행을 멈췄어요. 칩과 기록은 오류 직전 상태로 보존되며 서버 점검 후 이어집니다.';
+  /** R1 (C91-02): why a join with a game invite was refused (the invite is over in every case). */
+  const INVITE_REFUSED: Record<JoinRefusal, string> = {
+    unavailable: '초대가 더 이상 유효하지 않아요.', expired: '초대 시간이 지났어요.', not_friend: '친구인 사용자만 초대로 입장할 수 있어요.',
+    busy: '이미 다른 방에 있어요.', full: '방이 가득 찼어요.',
+  };
   /**
    * Class B (see roomOperation): stop the room and keep its last trustworthy state for checkpoints.
    * R711-R2-01: that state is the room as last *saved*, not the memory before the failed operation. A saved
@@ -1069,6 +1119,7 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
     member.expiresAt = Date.now() + seatRetentionMs;
     scheduleExpiry(room, member);
     holdSeat(room, member);
+    presence?.touch([member.accountId]);
   }
   /**
    * The same account signed in again (other device or browser) and is coming back to this room:
@@ -1155,6 +1206,9 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
     member.expiry.unref();
   }
   function remove(room: Room, member: Member) {
+    try { removeMember(room, member); } finally { presence?.touch([member.accountId]); }
+  }
+  function removeMember(room: Room, member: Member) {
     if (rooms.get(room.code) !== room || !room.players.includes(member)) return;
     // R711-R2-02: a stopped room's memory is not trustworthy: no departure, settlement, ledger or statistics
     // change and no deletion. Its saved state stays as it is for the restart.
@@ -1305,13 +1359,15 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
     diagnostic(socket, 'ws_admitted', {connectionsForIp: count + 1});
     alive.add(socket);
     let membership: { room: Room; member: Member } | undefined;
+    /** 9-1: this connection is its account's presence connection (no room); the identity it registered with. */
+    let presenceOwner: { accountId: string; loginId: string } | undefined;
     let messages = 0, heartbeats = 0;
     let windowStart = Date.now();
     // FT-BUG-033: set once this socket's auth was definitely refused. From then on it is no member's socket, gets no
     // room data and none of its requests (queued or in flight) are handled.
     let authRefused = false;
     const authTimeout = setTimeout(() => {
-      if (!membership) closeSocket(socket, 1008, 'Join timeout');
+      if (!membership && !presenceOwner) closeSocket(socket, 1008, 'Join timeout');
     }, 15_000);
     authTimeout.unref();
     const fail = (code: ErrorCode, message: string, requestId?: string) => {
@@ -1369,6 +1425,7 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
     function detachForAuth(why: string) {
       authRefused = true;
       auth.end(why);
+      if (presenceOwner) { presenceOwner = undefined; presence?.unregister(socket); }
       const owned = membership;
       membership = undefined;
       if (owned) {
@@ -1460,6 +1517,11 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
         send(socket, { type: 'room', room: snapshot(membership.room, membership.member.id) });
         send(socket, chatPage(membership.room));
       }
+      // R3 (R2-02): a presence connection that missed frames gets, after a new friend read, what it may show now.
+      if (!wasValid && auth.missed && presenceOwner && presence && auth.validUntil > monotonicNow()) {
+        auth.missed = false; authCounters.resynced++;
+        void presence.resume(socket);
+      }
       return true;
     }
     function scheduleAuthTimers() {
@@ -1480,15 +1542,16 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
     }
     /** D0/D2: the server checks the login again, whether or not the client sends anything. */
     async function recheck() {
-      if (auth.ended || authRefused || stopping || !membership || membership.member.socket !== socket || !auth.presented) return;
+      if (auth.ended || authRefused || stopping || !authOwner() || !auth.presented) return;
       if ([...auth.waits.values()].some(c => c.token === auth.presented)) return; // already being checked
       authCounters.rechecks++;
       const { check, verdict } = await verifyToken(auth.presented, true);
       // Late answer: only for this still-open socket that still owns its membership (invariants 3, 4).
-      if (auth.ended || authRefused || stopping || socket.readyState !== WebSocket.OPEN || !membership || membership.member.socket !== socket) return;
+      const owner = authOwner();
+      if (auth.ended || authRefused || stopping || socket.readyState !== WebSocket.OPEN || !owner) return;
       if (check.token !== auth.presented) return; // a newer token arrived; its own request decides
       if (verdict.kind === 'ok') {
-        if (verdict.accountId !== membership.member.accountId || verdict.loginId !== membership.member.loginId) { authCounters.recheckRejected++; refuseAuthentication('session_mismatch', 'recheck'); return; }
+        if (verdict.accountId !== owner.accountId || verdict.loginId !== owner.loginId) { authCounters.recheckRejected++; refuseAuthentication('session_mismatch', 'recheck'); return; }
         authCounters.recheckOk++;
         applyVerified(check, verdict);
         return;
@@ -1508,13 +1571,19 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
       const left = auth.validUntil - monotonicNow();
       if (left > 0) { auth.expiryTimer = setTimeout(onAuthExpiry, left); auth.expiryTimer.unref?.(); return; }
       authCounters.expired++;
-      if (!membership || membership.member.socket !== socket) return; // not a member: no room data to protect
+      if (!authOwner()) return; // neither a member nor a presence connection: no protected data
+      if (presenceOwner) presence?.touch([presenceOwner.accountId]); // counts as offline until verified again
       if (auth.waits.size > 0) return; // a check is in flight: its answer decides (success resumes, outage → 1013)
       if (auth.unavailable) { expireUnavailable(); return; }
       if (auth.expLimited) { authCounters.expiredToken++; refuseAuthentication('token_expired', 'expiry'); return; }
       void recheck(); // the re-check did not run (late timers): check now, data stays blocked meanwhile
     }
 
+    /** The identity this connection's verified login must keep: its membership's, or (9-1) its presence registration's. */
+    function authOwner(): { accountId: string | undefined; loginId: string | undefined } | undefined {
+      if (membership && membership.member.socket === socket) return { accountId: membership.member.accountId, loginId: membership.member.loginId };
+      return presenceOwner;
+    }
     async function handle(data:import('ws').RawData,isBinary:boolean,receivedAt:number,sequence:number,receivedMono=0) {
       if (stopping || socket.readyState!==WebSocket.OPEN || authRefused) return;
       if (membership && membership.member.socket !== socket) return;
@@ -1551,6 +1620,8 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
       // FT-BUG-033 (R2 P1-01): another login took a membership after the check behind this request STARTED (for a
       // shared check: the shared RPC's start, never the moment this request joined it).
       let superseded = false;
+      /** R2: the start order of the auth check behind this entry request (for the re-check after an invite's friend read). */
+      let entryOrder: number | undefined;
       if(options.authorize) {
         let token:unknown;
         try { token=JSON.parse(data.toString()).accessToken; } catch { /* parser already validated */ }
@@ -1564,7 +1635,8 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
           accountId = auth.accountId; loginId = auth.loginId;
           if (traced) { authMono = 0; timing.emit('game_auth_started', { trace: traceId, command: input.type }); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'verified', source: 'cache', authMs: 0 }); }
           // Same ownership rule as a fresh answer (invariant 3): the result must still describe this member's login.
-          if (membership && (membership.member.accountId !== accountId || membership.member.loginId !== loginId)) {
+          if ((membership && (membership.member.accountId !== accountId || membership.member.loginId !== loginId))
+            || (presenceOwner && (presenceOwner.accountId !== accountId || presenceOwner.loginId !== loginId))) {
             refuseAuthentication('session_mismatch', input.type); requestDone('auth_rejected'); return;
           }
         } else {
@@ -1573,6 +1645,7 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
           if (traced) timing.emit('game_auth_started', { trace: traceId, command: input.type });
           // D3/D6: a request after expiry (or with a new token) joins a running check of the same token, if any.
           const { check, verdict } = await verifyToken(presented, !entry);
+          entryOrder = check.order;
           if (verdict.kind === 'unavailable') {
             const reason = verdict.reason;
             if (traced) { authMono = elapsed(authMonoStart, timing.now()); timing.emit('game_auth_finished', { trace: traceId, command: input.type, outcome: 'unavailable', authMs: authMono }); requestDone('auth_unavailable'); }
@@ -1580,8 +1653,8 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
             if (stopping || authRefused || socket.readyState !== WebSocket.OPEN) return;
             if (check.token === auth.presented) auth.unavailable = true;
             // D5: the verified validity is over and the service cannot confirm it again: end the connection (1013).
-            if (membership && membership.member.socket === socket && auth.validUntil <= monotonicNow()) { expireUnavailable(); return; }
-            send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership});if(!membership)closeSocket(socket, 1013, 'Authentication unavailable');return;
+            if (authOwner() && auth.validUntil <= monotonicNow()) { expireUnavailable(); return; }
+            send(socket,{type:'error',code:'AUTH_UNAVAILABLE',message:'로그인 확인 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',recoverable:!!membership || !!presenceOwner});if(!membership && !presenceOwner)closeSocket(socket, 1013, 'Authentication unavailable');return;
           }
           if (verdict.kind === 'rejected') rejection = verdict.reason;
           else { accountId = verdict.accountId; loginId = verdict.loginId; superseded = verdict.superseded; }
@@ -1590,7 +1663,8 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
           if (debugLog || authMs >= DIAGNOSTIC_SLOW_MS) diagnostic(socket, 'ws_auth_completed', {command: input.type, receiveSequence: sequence, pingId: input.type === 'ping' ? input.id : undefined, authMs}, authMs >= DIAGNOSTIC_SLOW_MS ? 'warn' : 'debug');
           // The answer may be late: act only if this socket still owns what it owned (else a newer login took over).
           if(stopping || authRefused || socket.readyState!==WebSocket.OPEN || (membership && membership.member.socket!==socket)) { requestDone('stale_socket'); return; }
-          if(!accountId || (membership && (membership.member.accountId!==accountId || membership.member.loginId!==loginId))) {
+          if(!accountId || (membership && (membership.member.accountId!==accountId || membership.member.loginId!==loginId))
+            || (presenceOwner && (presenceOwner.accountId!==accountId || presenceOwner.loginId!==loginId))) {
             refuseAuthentication(rejection ?? (accountId ? 'session_mismatch' : 'invalid'), input.type);
             requestDone('auth_rejected'); return;
           }
@@ -1609,12 +1683,35 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
         }
       }
       if (input.type === 'ping') {
-        if (!membership) { requestDone('no_membership'); fail('SESSION_EXPIRED', '방에 다시 입장해 주세요.'); return; }
+        if (!membership && !presenceOwner) { requestDone('no_membership'); fail('SESSION_EXPIRED', '방에 다시 입장해 주세요.'); return; }
         if (debugLog) diagnostic(socket, 'ws_app_pong_sent', {pingId: input.id, authMs: Date.now() - authStarted}, 'debug');
         send(socket, { type: 'pong', id: input.id });
         requestDone('pong');
         return;
       }
+      // 9-1: a presence connection holds no room; a room connection never registers presence.
+      if (input.type === 'presence' || input.type === 'gameInvite' || input.type === 'inviteResponse') {
+        requestDone('presence');
+        if (!presence || !accountId || membership) { fail('INVALID_REQUEST', '지원하지 않는 요청이에요.'); return; }
+        if (input.type === 'presence') {
+          if (presenceOwner) { await presence.sync(socket); return; }
+          if (superseded) { diagnostic(socket, 'ws_auth_superseded', {command: input.type}, 'warn'); closeSocket(socket, 4003, 'Account replaced'); return; }
+          presenceOwner = { accountId, loginId: loginId! };
+          clearTimeout(authTimeout);
+          const registered = await presence.register(socket, accountId, loginId!, () => !authRefused && !auth.ended && auth.validUntil > monotonicNow() ? auth.token : undefined);
+          if (!registered && presenceOwner && socket.readyState === WebSocket.OPEN && !authRefused) {
+            presenceOwner = undefined;
+            send(socket, { type: 'error', code: 'AUTH_UNAVAILABLE', message: '친구 목록을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.', recoverable: false });
+            closeSocket(socket, 1013, 'Friends unavailable');
+          }
+          return;
+        }
+        if (!presenceOwner) { fail('SESSION_EXPIRED', '먼저 친구 연결을 시작해 주세요.'); return; }
+        if (input.type === 'gameInvite') await presence.invite(socket, input.friendId, input.requestId);
+        else await presence.respond(socket, input.inviteId, input.accept);
+        return;
+      }
+      if (presenceOwner) { requestDone('presence_connection'); fail('INVALID_REQUEST', '방 요청은 방 연결에서 보내 주세요.'); return; }
       if (membership?.room.quarantine && input.type !== 'leave') { requestDone('room_suspended'); fail('GAME_ERROR', ROOM_SUSPENDED); return; }
       if (input.type === 'leave') {
         if (membership) {
@@ -1878,6 +1975,50 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
         diagnostic(socket, 'ws_auth_superseded', {command: input.type}, 'warn');
         requestDone('auth_superseded'); closeSocket(socket, 4003, 'Account replaced'); return;
       }
+      // R1 (C91-02) / R2 (R1-01, R1-02): a join that carries a game invite id (and no room code) is that invite's
+      // acceptance. A friend read started for this request alone with its verified token; after it, this socket, its
+      // login and the auth validity are checked again (the answer may be late), then, synchronously and right before the
+      // existing join path below, every invite condition again and the invite is consumed. It never takes over or retires
+      // another membership: an account that is a member anywhere is refused. The room code is known to the client only
+      // from `joined`. The sender is told the outcome only after the join path ran.
+      if (input.type === 'join' && input.inviteId) {
+        if (!presence || !accountId || entryOrder === undefined) { requestDone('invite_unsupported'); fail('INVALID_REQUEST', '지원하지 않는 요청이에요.'); return; }
+        const inviteId = input.inviteId;
+        const watch = { loginId, moved: false };
+        let watching = inviteJoins.get(accountId); if (!watching) inviteJoins.set(accountId, watching = new Set());
+        watching.add(watch);
+        let claim: Awaited<ReturnType<NonNullable<typeof presence>['prepareJoin']>>;
+        try { claim = await presence.prepareJoin(accountId, inviteId, auth.token); }
+        finally { watching.delete(watch); if (watching.size === 0 && inviteJoins.get(accountId) === watching) inviteJoins.delete(accountId); }
+        if (stopping || authRefused || auth.ended || socket.readyState !== WebSocket.OPEN) { requestDone('stale_socket'); return; }
+        // R3 (R2-03): only this invite's own recipient (prepareJoin accepted the ownership) may end it on a refusal below.
+        const owner = typeof claim !== 'string';
+        // The auth result still belongs to this login, and is still valid now (it may have run out during the read).
+        if (auth.accountId !== accountId || auth.loginId !== loginId) {
+          if (owner) presence.abandonJoin(accountId, inviteId); refuseAuthentication('session_mismatch', input.type); requestDone('auth_rejected'); return;
+        }
+        if (auth.validUntil <= monotonicNow()) {
+          authCounters.expiredToken++; if (owner) presence.abandonJoin(accountId, inviteId); refuseAuthentication('token_expired', input.type); requestDone('auth_rejected'); return;
+        }
+        // Another login of this account took a membership since this request's auth check began (FT-BUG-033 rule).
+        if (watch.moved || supersededLogin(accountId, loginId, entryOrder)) {
+          if (owner) presence.abandonJoin(accountId, inviteId);
+          diagnostic(socket, 'ws_auth_superseded', {command: input.type}, 'warn');
+          requestDone('auth_superseded'); closeSocket(socket, 4003, 'Account replaced'); return;
+        }
+        if (membership) { fail('ALREADY_JOINED', '현재 방에서 먼저 나가 주세요.'); return; }
+        const committed = presence.commitJoin(accountId, inviteId, claim);
+        if ('refused' in committed) { requestDone('invite_refused'); fail('GAME_ERROR', INVITE_REFUSED[committed.refused]); return; }
+        const invite = committed.invite;
+        const target = rooms.get(invite.code);
+        if (!target || roomId(target) !== invite.roomId) { presence.joinSettled(invite, false); requestDone('invite_refused'); fail('GAME_ERROR', INVITE_REFUSED.unavailable); return; }
+        if (target.quarantine || [...rooms.values()].some(r => r.quarantine && r.players.some(p => p.accountId === accountId))) {
+          presence.joinSettled(invite, false); requestDone('room_suspended'); fail('GAME_ERROR', ROOM_SUSPENDED); return;
+        }
+        input.code = invite.code; // the existing join path below, for this room
+        // The rest of this request is synchronous (no await below): settle once it has run.
+        queueMicrotask(() => presence.joinSettled(invite, !!membership && roomId(membership.room) === invite.roomId && !membership.room.quarantine));
+      }
       if(accountId)for(const previousRoom of [...rooms.values()])for(const previous of [...previousRoom.players]) {
         if(previous.accountId!==accountId || previous.loginId===loginId) continue;
         const returning = input.type === 'currentRoom' || (input.type === 'join' && input.code === previousRoom.code)
@@ -1997,6 +2138,7 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
       diagnostic(socket, 'ws_cleanup', {ownsMembership: membership?.member.socket === socket});
       clearTimeout(authTimeout);
       auth.end('closed'); // 7-3-2 (D7, D8): timers, waits (the last waiter cancels its RPC) and validity
+      if (presenceOwner) { presenceOwner = undefined; presence?.unregister(socket); }
       const remaining = (connectionsByIp.get(ip) ?? 1) - 1;
       if (remaining <= 0) connectionsByIp.delete(ip); else connectionsByIp.set(ip, remaining);
       if (!membership || membership.member.socket !== socket || stopping) return;
@@ -2057,6 +2199,7 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
     if (stopping) return;
     stopping = true;
     loginChanges.clear(); // nothing is handled after stopping (handle checks it after every answer)
+    presence?.clear(); // 9-1: invites and presence are memory only (never restored)
     // 7-3-2 (D8): every connection's auth timers and waits end; unfinished checks are cancelled.
     for (const state of [...authStates.values()]) state.end('server_shutdown');
     for (const check of [...liveChecks]) { check.cancelled = true; check.controller.abort(); check.home.clear(); }
@@ -2145,6 +2288,7 @@ const AUTH_VALIDITY_MAX_MS = 15_000;
       loginChanges: [...loginChanges.values()].reduce((n, changes) => n + changes.length, 0),
       // 7-3-2: counts only (no token, account or login). authStates = connections holding auth state;
       // authChecksJoinable = unsettled checks a request or re-check of the same connection may still join.
+      ...(presence ? { friends: presence.stats() } : {}),
       authStates: authStates.size, authChecksJoinable: [...liveChecks].filter(c => !c.cancelled && c.home.get(c.token) === c).length, auth: { ...authCounters } }),
     close() { if (!stopping) persist(); stop(); },
   };

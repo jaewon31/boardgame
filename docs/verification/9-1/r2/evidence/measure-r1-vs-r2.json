@@ -1,0 +1,90 @@
+{
+ "r1": [
+  {
+   "scenario": "B 1 social tab(s), A watching",
+   "authCalls": 2,
+   "friendReads": 2,
+   "statusFrames": 3,
+   "connections": 2
+  },
+  {
+   "scenario": "B 2 social tab(s), A watching",
+   "authCalls": 3,
+   "friendReads": 2,
+   "statusFrames": 4,
+   "connections": 3
+  },
+  {
+   "scenario": "B 5 social tab(s), A watching",
+   "authCalls": 6,
+   "friendReads": 2,
+   "statusFrames": 7,
+   "connections": 6
+  },
+  {
+   "scenario": "B game socket + 2 social tabs, enters a room",
+   "authCalls": 4,
+   "friendReads": 3,
+   "statusFrames": 5,
+   "connections": 4
+  },
+  {
+   "scenario": "B 3 social tabs, 6 status changes in a row",
+   "authCalls": 7,
+   "friendReads": 8,
+   "statusFrames": 11,
+   "connections": 4
+  },
+  {
+   "scenario": "B 2 social tabs + A 2 tabs, B logs out (all B tabs close)",
+   "authCalls": 4,
+   "friendReads": 3,
+   "statusFrames": 8,
+   "connections": 2
+  }
+ ],
+ "r2": [
+  {
+   "scenario": "B 1 social tab(s), A watching",
+   "authCalls": 2,
+   "friendReads": 2,
+   "statusFrames": 3,
+   "connections": 2
+  },
+  {
+   "scenario": "B 2 social tab(s), A watching",
+   "authCalls": 3,
+   "friendReads": 3,
+   "statusFrames": 4,
+   "connections": 3
+  },
+  {
+   "scenario": "B 5 social tab(s), A watching",
+   "authCalls": 6,
+   "friendReads": 6,
+   "statusFrames": 7,
+   "connections": 6
+  },
+  {
+   "scenario": "B game socket + 2 social tabs, enters a room",
+   "authCalls": 4,
+   "friendReads": 4,
+   "statusFrames": 5,
+   "connections": 4
+  },
+  {
+   "scenario": "B 3 social tabs, 6 status changes in a row",
+   "authCalls": 7,
+   "friendReads": 10,
+   "statusFrames": 11,
+   "connections": 4
+  },
+  {
+   "scenario": "B 2 social tabs + A 2 tabs, B logs out (all B tabs close)",
+   "authCalls": 4,
+   "friendReads": 5,
+   "statusFrames": 8,
+   "connections": 2
+  }
+ ]
+}

@@ -7,6 +7,7 @@ import { parseEnv } from 'node:util';
 import { accountAuthorizer, accountSessionVerifier } from './accountSession.ts';
 import { createAppServer } from './http.ts';
 import { attachLobby } from './lobby.ts';
+import { friendDirectory } from './friendDirectory.ts';
 import { SqliteStateStore } from './stateStore.ts';
 import { serverConfig } from './config.ts';
 
@@ -23,7 +24,8 @@ const stats=new FriendStatsStore(process.env.STATS_DB_PATH??join(dirname(config.
 // FT-BUG-033: the lobby gets the classified result (rejection cause); the HTTP API keeps identity | null | throw.
 const authorize=accountSessionVerifier(authUrl,authKey);
 const server = createAppServer(() => ready,friendStatsApi(stats,accountAuthorizer(authUrl,authKey),authUrl,authKey,config.trustedProxies),config.allowedOrigins);
-const lobby = attachLobby(server, { ...config, authorize, recordHand:(id,players)=>stats.record(id,players), store, onFatal: () => setImmediate(() => shutdown(1)),
+// 9-1: friend presence and direct invites read each user's accepted friends with that user's own token (list_friends).
+const lobby = attachLobby(server, { ...config, authorize, friends: friendDirectory(authUrl, authKey), recordHand:(id,players)=>stats.record(id,players), store, onFatal: () => setImmediate(() => shutdown(1)),
   gameTiming: config.gameTimingLog ? entry => console.info(JSON.stringify(entry)) : undefined,
   seatEvents: config.seatEventLog ? entry => (entry.level === 'error' ? console.error : console.info)(JSON.stringify(entry)) : undefined });
 server.listen(config.port, config.host, () => {

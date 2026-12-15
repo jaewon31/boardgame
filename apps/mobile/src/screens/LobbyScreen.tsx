@@ -17,6 +17,7 @@ import { HostMark } from '../components/HostMark';
 import { ParticipationBanner } from '../components/ParticipationBanner';
 import { BuyInSheet } from '../components/BuyInSheet';
 import { SideMenuButton, SideMenuDrawer } from '../components/SideMenu';
+import { usePresenceContext } from '../hooks/usePresence';
 import { useState } from 'react';
 import { MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
 /** Same threshold as GameScreen.NARROW_HEADER: below it header buttons show only their icons. */
@@ -55,6 +56,8 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
   const { width } = useWindowDimensions();
   const [shareError, setShareError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // 9-1: direct invites live in the menu's invite section; this only opens it (shown when the server offers them).
+  const presence = usePresenceContext();
   const [pickSeat, setPickSeat] = useState<number | null>(null);
   async function share() {
     setShareError(null);
@@ -74,6 +77,7 @@ export function LobbyScreen({ room, playerId, connected, error, onHome, onRetry,
           <View style={styles.inviteActions}>
             <MetalIconButton matte="normal" icon="invite" label="초대 링크 공유" disabled={!connected} onPress={share} />
             {Platform.OS === 'web' && <MetalIconButton matte="normal" icon="copy" label="방 코드 복사" onPress={() => void copyText(room.code)} />}
+            {presence.connected && <MetalIconButton matte="normal" icon="friends" label="친구 초대" testID="lobby-friend-invite" onPress={() => setMenuOpen(true)} />}
           </View>
         </View>
         {shareError && <Text accessibilityRole="alert" style={styles.error}>{shareError}</Text>}

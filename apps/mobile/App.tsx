@@ -6,7 +6,7 @@ import { needsNickname, showAccountEntry } from './src/services/accountFlow';
 import { useAccount } from './src/hooks/useAccount';
 import { AccountScreen } from './src/screens/AccountScreen';
 import { useGameAudio } from './src/hooks/useGameAudio';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Linking, Platform } from 'react-native';
 import { Alert, WebDialogs } from './src/services/platformUI';
 import { inviteCode } from './src/services/invite';
@@ -20,11 +20,28 @@ import { useRoom } from './src/hooks/useRoom';
 import HomeScreen from './src/screens/HomeScreen';
 import { useDesignFonts } from './src/design/fonts';
 import { LobbyScreen } from './src/screens/LobbyScreen';
+import { PresenceProvider, usePresence } from './src/hooks/usePresence';
+import { GameInviteDialog } from './src/components/GameInviteDialog';
+import type { PresenceAnswer } from './src/services/presenceClient';
+
+// 9-1: why an accepted invite could not be used (a decline needs no message).
+const INVITE_REFUSED: Record<string, string> = {
+  expired: '초대 시간이 지났어요.', unavailable: '초대가 더 이상 유효하지 않아요.', not_friend: '친구인 사용자만 초대로 입장할 수 있어요.',
+  busy: '이미 다른 방에 있어요.', full: '방이 가득 찼어요.',
+};
 
 function Screens() {
   const account = useAccount();
   const setup = needsNickname(account.profile);
-  const room = useRoom(!account.loading && !!account.user && !!account.profile && !setup && !account.sessionBlocked ? account.user.id : null);
+  const signedIn = !account.loading && !!account.user && !!account.profile && !setup && !account.sessionBlocked ? account.user.id : null;
+  const room = useRoom(signedIn);
+  // 9-1 R2 (R1-01): an accepted invite enters with a join that carries only the invite id (the app is never told the
+  // room code before it is in); the server checks the invite and the friendship again and runs the existing join path
+  // (capacity, unseated entry, seat approval).
+  const presence = usePresence(signedIn, (answer: PresenceAnswer) => {
+    if (answer.outcome === 'join') setInvited({ inviteId: answer.inviteId });
+    else if (INVITE_REFUSED[answer.outcome]) Alert.alert('게임 초대', INVITE_REFUSED[answer.outcome]);
+  });
   const [roomOpen, setRoomOpen] = useState(true);
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -53,6 +70,9 @@ function Screens() {
   // 8-2: chip / all-in / rebuy motion, from the same room snapshots (display only).
   const motion = useTableMotion(room.room, room.status === 'connected', audio.presentation, audio.payoutStarted);
   const [incoming,setIncoming] = useState<string | null>(null);
+  const [invited,setInvited] = useState<{inviteId:string} | null>(null);
+  /** An invite join in progress: its refusal is shown like the other invite answers. */
+  const inviteEntry = useRef(false);
   const [afterLeave,setAfterLeave] = useState<string | null>(null);
   const [invite,setInvite] = useState<{code:string} | undefined>();
   useEffect(() => {
@@ -74,6 +94,22 @@ function Screens() {
     ]);
     else {setInvite({code});setRoomOpen(true);audio.prepareRoom();room.enter({type:'join',code,nickname:account.profile.display_name});}
   },[incoming,room.status,room.room?.code,room.checked,account.loading,account.profile,setup,account.sessionBlocked]);
+  // 9-1 R1: an invite never leaves another room (its seat and chips stay); the server refuses such a join as well.
+  useEffect(() => {
+    if(!invited || account.loading || !account.profile || setup || account.sessionBlocked || !room.checked || room.status==='connecting' || room.status==='reconnecting') return;
+    // Same states as an ordinary entry (RoomClient.enter): idle, or after a refused/ended attempt.
+    if(!room.room && room.status!=='idle' && room.status!=='error' && room.status!=='disconnected')return;
+    const target=invited;
+    setInvited(null);
+    if(room.room) { Alert.alert('게임 초대','이미 다른 방에 있어요.'); return; }
+    inviteEntry.current=true;setRoomOpen(true);audio.prepareRoom();
+    room.enter({type:'joinInvite',nickname:account.profile.display_name,inviteId:target.inviteId});
+  },[invited,room.status,room.room?.code,room.checked,account.loading,account.profile,setup,account.sessionBlocked]);
+  useEffect(()=>{
+    if(!inviteEntry.current)return;
+    if(room.room){inviteEntry.current=false;return;}
+    if(room.status==='error'&&room.error){inviteEntry.current=false;Alert.alert('게임 초대',room.error);}
+  },[room.room,room.status,room.error]);
   useEffect(()=>{if(afterLeave&&!room.room&&room.status==='idle'&&room.checked){setIncoming(afterLeave);setAfterLeave(null);}},[afterLeave,room.room,room.status,room.checked]);
   const seatActions = { onRequest: (seat: number, extraChips?: number) => room.requestSeat(seat, extraChips), onCancel: () => room.cancelSeatRequest(), onResolve: (id: string, approve: boolean) => room.resolveSeatRequest(id, approve), onStandUp: () => room.standUp() };
   const rebuyActions = { onRequest: (amount: number) => room.requestRebuy(amount), onCancel: () => room.cancelRebuyRequest(), onResolve: (id: string, approve: boolean) => room.resolveRebuyRequest(id, approve) };
@@ -84,15 +120,16 @@ function Screens() {
     releaseReview: room.releaseReview, reviewFailed: room.reviewFailed };
   const roomActions = { onRequestSeat: seatActions.onRequest, onCancelSeat: seatActions.onCancel, onResolveSeat: seatActions.onResolve, onStandUp: seatActions.onStandUp, onTransferHost: (playerId: string) => room.transferHost(playerId),
     onRequestRebuy: rebuyActions.onRequest, onCancelRebuy: rebuyActions.onCancel, onResolveRebuy: rebuyActions.onResolve };
-  if(showAccountEntry({hasRoom:!!room.room && roomOpen,configured:account.configured,loading:account.loading,user:!!account.user,profile:!!account.profile,setup,blocked:account.sessionBlocked,opened:accountOpen})) return <><StatusBar style="light"/><AccountScreen account={account} setup={setup} onClose={()=>{account.clearMessage();setAccountOpen(false);}} /><WebDialogs outside /></>;
-  if(friendsOpen && account.profile && (!room.room || !roomOpen)) return <><StatusBar style="light"/><FriendsScreen profile={account.profile} onClose={()=>setFriendsOpen(false)}/><WebDialogs outside /></>;
-  return <>
+  const wrap = (node: ReactNode) => <PresenceProvider value={presence}>{node}<GameInviteDialog hidden={!!room.room} /></PresenceProvider>;
+  if(showAccountEntry({hasRoom:!!room.room && roomOpen,configured:account.configured,loading:account.loading,user:!!account.user,profile:!!account.profile,setup,blocked:account.sessionBlocked,opened:accountOpen})) return wrap(<><StatusBar style="light"/><AccountScreen account={account} setup={setup} onClose={()=>{account.clearMessage();setAccountOpen(false);}} /><WebDialogs outside /></>);
+  if(friendsOpen && account.profile && (!room.room || !roomOpen)) return wrap(<><StatusBar style="light"/><FriendsScreen profile={account.profile} onClose={()=>setFriendsOpen(false)}/><WebDialogs outside /></>);
+  return wrap(<>
     <StatusBar style="light" />
     {roomOpen && room.room?.holdem ? <GameScreen audio={audio} motion={motion} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error} onLeave={leaveRoom} onReset={room.resetChips} onAct={room.act} onRevealRiver={room.revealRiver} onPreAction={room.preAction} social={social} {...roomActions} /> : roomOpen && room.room ? <LobbyScreen key={`${account.user?.id}:${room.room.code}`} onRetry={room.refresh} onHome={()=>setRoomOpen(false)} room={room.room} playerId={room.playerId} connected={room.status === 'connected'} error={room.error} onLeave={leaveRoom} onStart={room.startHand} onSettings={room.updateSettings} social={social} {...roomActions} />
       : <HomeScreen phase={room.phase} notice={room.notice} onDismissNotice={room.clearNotice} activeRoom={room.room} playerId={room.playerId} connected={room.status === 'connected'} onReturn={returnToRoom} onLeave={leaveRoom} onRetry={room.refresh} onFriends={()=>setFriendsOpen(true)} accountName={account.profile?.display_name} onAccount={()=>setAccountOpen(true)} invite={invite} onCancel={room.cancel} onEnter={request=>{if(!account.user||!account.profile||setup||account.sessionBlocked){setAccountOpen(true);return;}setRoomOpen(true);audio.prepareRoom();room.enter(request);}} busy={room.status === 'connecting' || room.status === 'reconnecting'} error={room.error} />}
     {leaveRoomCode && leaveRoomCode === room.room?.code && <LeaveRoomDialog onCancel={() => setLeaveRoomCode(null)} onConfirm={confirmLeave} />}
     <WebDialogs outside={!(roomOpen && room.room)} />
-  </>;
+  </>);
 }
 export default function App() {
   useWebLayout();

@@ -12,6 +12,7 @@ import { RebuyForm, RebuyPanel, rebuySupported, roomRebuyLimit } from './RebuyPa
 import { MetalGlyph, MetalIconButton, MetalLabelButton } from '../design/MetalIcon';
 import type { FunctionIconName } from '../design/functionIcons';
 import { Alert } from '../services/platformUI';
+import { FriendInviteList } from './FriendPresence';
 
 // Left slide menu, independent of the right-hand hand history panel. It opens only when the
 // player asks; new requests show a badge on the button instead of a popup over the game.
@@ -114,6 +115,8 @@ export function SideMenuDrawer({ room, playerId, connected, open, onClose, onLea
           {heading(null, '초대')}
           {button('invite', '초대 링크 공유', () => void share(), { disabled: !connected })}
           {shareError && <Text accessibilityRole="alert" style={styles.error}>{shareError}</Text>}
+          {/* 9-1: accepted friends and their status; only online ones can be invited (hidden on servers without it). */}
+          <FriendInviteList connected={connected} />
         </View>
         <View testID="menu-section" style={styles.section}>
           {heading('rank', '방 누적 순수익')}

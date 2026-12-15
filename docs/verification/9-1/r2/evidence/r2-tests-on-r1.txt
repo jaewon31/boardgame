@@ -1,0 +1,18 @@
+# presence-r2.test.ts on the R1 implementation, R1 wire protocol (PRESENCE_PROTOCOL=r1), 2026-12-14T17:21:05+09:00
+ℹ fail 7
+ℹ pass 7
+ℹ tests 14
+✔ R2 R1-01: a status read in flight is never the permission of an invite; the invite reads, sees the removal, and the late status answer cannot restore the pair (3452.5594ms)
+✔ R2 R1-01: the friend read fails or times out → creation and join both fail closed (170.0593ms)
+✔ R2 R1-01: the server already observed the removal; the join's own older snapshot cannot undo it → refused, never "accepted" (3311.5879ms)
+✔ R2 R1-02: the joining connection closes (logout) during the read → nothing is stored, never "accepted" (345.7545ms)
+✔ R2 R1-02: the same login enters another room during the read → refused, that room and seat untouched; entered and left again → still refused (entering withdrew the invite), in no room (34.2612ms)
+✔ R2 R1-04: the last tab closes while its read is pending: the late answer recreates nothing and sends nothing (225.6845ms)
+✔ R2 approved limit (recorded, not a defect): a removal committed in the database after the join's read took its snapshot, and seen by no other read, does not stop that join (16.5477ms)
+✖ R2 R1-01: no room code reaches the recipient before the join is committed; creation and join each read for themselves, acceptance reads nothing (192.7737ms)
+✖ R2 R1-02: another login of the account takes a membership and leaves while the join's read is pending → refused (4003), invite ends, never "accepted" (2022.0815ms)
+✖ R2 R1-02: auth validity ends during the join's friend read: 1 ms before → joined; exactly at the end → refused, nothing stored, sender never "accepted" (7046.7891ms)
+✖ R2 R1-03: friend removed, then a new tab: its first state comes from a new read (no ex-friend), and the open tab drops the ex-friend too (3.9416ms)
+✖ R2 R1-03: removed, then a re-check within 3 s: nothing stale is sent; one read when the 3 s end removes the ex-friend (303.9235ms)
+✖ R2 R1-04: 1, 2 and 5 tabs registering together and re-checking together: one read each time (plus one follow-up per login), one full state per tab, then only changes (6967.3556ms)
+✖ R2 R1-04: a refreshed token of the same login shares its state; another session of the account is separate and reads for itself (6.6823ms)

@@ -46,13 +46,13 @@ const { TableSeatMap } = compile('apps/mobile/src/components/TableSeatMap.tsx', 
   '../services/participation': participationModule, '../services/tableLayout': layout, './TableSeat': tableSeat,
   './PlayerPanel': { EmptySeatPanel: 'EmptySeatPanel', PlayerPanel: 'PlayerPanel' }, '../services/playerPanel': playerPanel,
   '../design/tableSkins': compile('apps/mobile/src/design/tableSkins.ts', { './assets': { assets: { tables: { holdemPortrait: { aspectRatio: 941 / 1672 } } } } }) });
-const { ParticipationBanner } = compile('apps/mobile/src/components/ParticipationBanner.tsx', { 'react-native': native, '../services/participation': participationModule, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
+const { ParticipationBanner } = compile('apps/mobile/src/components/ParticipationBanner.tsx', { 'react-native': native, '../services/participation': participationModule, './ActionButton': { ActionButton }, './FriendPresence': { FriendInviteList: () => null }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
 const approvals = compile('apps/mobile/src/components/ApprovalPanel.tsx', { 'react-native': native, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
 const rebuyPanel = compile('apps/mobile/src/components/RebuyPanel.tsx', { 'react-native': native, '@boardgame/shared': shared, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton) });
 const profitBoard = compile('apps/mobile/src/components/ProfitBoard.tsx', { 'react-native': native, '../services/profit': compile('apps/mobile/src/services/profit.ts') });
 const { SideMenuDrawer } = compile('apps/mobile/src/components/SideMenu.tsx', { react: hooks, 'react-native': native,
   'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }, '../services/shareInvite': { shareInvite: async () => {} },
-  '../services/platformUI': { copyText: async () => {} }, '../services/participation': participationModule, './ActionButton': { ActionButton }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
+  '../services/platformUI': { copyText: async () => {} }, '../services/participation': participationModule, './ActionButton': { ActionButton }, './FriendPresence': { FriendInviteList: () => null }, './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
   './ApprovalPanel': approvals, './ProfitBoard': profitBoard, './RebuyPanel': rebuyPanel, '../design/MetalIcon': designModules['../design/MetalIcon'] });
 const { seatsOf, viewerSeat: mySeat } = participationModule;
 
@@ -358,7 +358,7 @@ function transferMenu(room, playerId, connected = true) {
   const react = { useState: v => { const i = cursor++; if (!(i in states)) states[i] = typeof v === 'function' ? v() : v; return [states[i], x => { states[i] = typeof x === 'function' ? x(states[i]) : x; }]; } };
   const { SideMenuDrawer: Drawer, hostCandidates } = compile('apps/mobile/src/components/SideMenu.tsx', { react, 'react-native': native,
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }, '../services/shareInvite': { shareInvite: async () => {} },
-    '../services/platformUI': { copyText: async () => {}, Alert: { alert: (...a) => alerts.push(a) } }, '../services/participation': participationModule, './ActionButton': { ActionButton },
+    '../services/platformUI': { copyText: async () => {}, Alert: { alert: (...a) => alerts.push(a) } }, '../services/participation': participationModule, './ActionButton': { ActionButton }, './FriendPresence': { FriendInviteList: () => null },
     './ApprovalButtons': approvalButtons(ActionButton), '../design/TableButton': tableButton(ActionButton),
     './ApprovalPanel': approvals, './ProfitBoard': profitBoard, './RebuyPanel': rebuyPanel, '../design/MetalIcon': designModules['../design/MetalIcon'] });
   const render = () => { cursor = 0; return walk(Drawer({ room, playerId, connected, open: true, onClose() {}, onLeave() {}, onResolveSeat() {}, onTransferHost: id => sent.push(id) })); };

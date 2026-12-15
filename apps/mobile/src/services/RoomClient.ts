@@ -44,7 +44,7 @@ export interface LiveReaction extends ReactionEvent { receivedAt: number }
 export const REACTION_SHOW_MS = 2400;
 export const emptyState: RoomState = { status: 'idle', room: null, playerId: null, error: null, chat: null, reactions: [], rabbit: null, reviewDetails: {}, reviewFailed: null };
 /** Entry requests announce that this client fetches review details on demand (servers that know it send only the index). */
-const ENTRY_TYPES = new Set(['create', 'join', 'currentRoom', 'resume']);
+const ENTRY_TYPES = new Set(['create', 'join', 'joinInvite', 'currentRoom', 'resume']);
 
 // Keep networking separate from React so reconnect and cancellation can be tested.
 export interface ConnectionTiming { heartbeatMs?: number; heartbeatTimeoutMs?: number; retryMs?: number; retryWindowMs?: number; commandTimeoutMs?: number }

@@ -1,0 +1,26 @@
+# R5 regressions on the R4 implementation, 2026-12-14T23:49:56+09:00
+## r5-repro-on-r4
+ℹ fail 2
+ℹ pass 0
+ℹ tests 2
+✖ R5 repro: accept refused by AUTH_UNAVAILABLE, the list still holds the card → answerable again (2.8639ms)
+✖ R5 repro: decline refused by AUTH_UNAVAILABLE, the list still holds the card → answerable again (1.5343ms)
+## r5-client-on-r4
+ℹ fail 6
+ℹ pass 0
+ℹ tests 6
+✖ R5: accept refused by an auth error → one list request → the still-open invite can be answered again (no automatic answer) (3.6528ms)
+✖ R5: an answer on its way (no error since it was sent) stays waiting through a list that still holds it (0.7987ms)
+✖ R5: decline refused by an auth error → one list request → the still-open invite can be answered again (no automatic answer) (1.0161ms)
+✖ R5: one list request per error, at most one outstanding (no loop); late frames of a replaced socket change nothing (0.6643ms)
+✖ R5: refused, then cancelled or expired → not restored; only the still-open one is answerable (0.9751ms)
+✖ R5: the invite card waits exactly while the connection waits (no separate local flag); design unchanged (0.562ms)
+## r5-on-r4
+ℹ fail 5
+ℹ pass 0
+ℹ tests 5
+✖ R5 R4-01: accept refused unprocessed (AUTH_UNAVAILABLE, connection kept) → the open invite can be answered again; it then works (29.5296ms)
+✖ R5 R4-01: an answer on its way (its auth check still running) is not released: a second tap sends nothing; one answer arrives (200.7749ms)
+✖ R5 R4-01: decline refused unprocessed (AUTH_UNAVAILABLE, connection kept) → the open invite can be answered again; it then works (10.6747ms)
+✖ R5 R4-01: refused unprocessed, then the invite is cancelled before the list arrives → the card goes and is not restored (4033.7666ms)
+✖ R5 R4-01: the list request fails too → still waiting (no retry loop); the next error may ask once more; then answerable (4025.3531ms)

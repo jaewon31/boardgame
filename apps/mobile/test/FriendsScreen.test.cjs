@@ -38,10 +38,13 @@ function harness(rows, { loading = false, message = '', height = 800 } = {}) {
   }
   const { ActionButton } = compile(path.join(root, 'apps/mobile/src/components/ActionButton.tsx'), {});
   const { FriendsScreen } = compile(process.env.FRIENDS_SCREEN_SOURCE || path.join(root, 'apps/mobile/src/screens/FriendsScreen.tsx'), {
-    react: { useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], value => { slots[i] = value; }]; } },
+    react: { useEffect: () => {}, useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], value => { slots[i] = value; }]; } },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     '../brand': compile(path.join(root, 'apps/mobile/src/brand.ts'), {}),
     '../hooks/useFriends': { useFriends: () => state },
+    // 9-1 friend status: off here (no presence connection), so the rows render as before.
+    '../hooks/usePresence': { usePresenceContext: () => ({ connected: false, statuses: {}, sync() {} }) },
+    '../components/FriendPresence': { FriendStatusBadge: () => null },
     '../services/platformUI': {Alert:native.Alert,shareFriendCode:text=>native.Share.share({message:text})},
     '../services/friendTypes': { normalizeFriendCode: x => x },
     '../components/ActionButton': { ActionButton },

@@ -175,6 +175,94 @@
 - 승인 대기:
 ```
 
+### 2026-12-15 KST · Claude Code · 마감(9-1 최종 완료 및 원격 백업)
+- 브랜치/HEAD: feature/seat-management · 기준 HEAD `a13a837` · 9-1 + R1~R5를 커밋 `feat: finalize friend presence and direct game invitations`으로 origin에 push(해시는 `git log`). 제외(작업 트리에 미커밋 보존): `.agents/`, `supabase/migrations/007_friend_stats_permission.sql`, 12-11 배포 기록(`web-*.md` 3개 및 체크리스트·PROJECT_STATUS·HANDOFF의 12-11 절), 8-2 UX webm.
+- 한 일: 사용자 승인으로 Codex R5 최종 PASS 반영. FT-FEAT-016 VERIFIED 유지, FT-FEAT-017 VERIFIED 전환, 9-1 조건부 완료(로컬 범위). 제품 코드 추가 수정 없음, 전체 테스트 재실행 없음(최종 집계 인용).
+- 최종 집계: 서버 826/826 · 모바일 354/354 · Chrome E2E 21/21 · presence 집중 80/80 · 인증·세션 인계 집중 81/81 · R5 서버 5/5·모바일 8/8 · Codex R5 독립 서버 15/15·모바일 11/11 · TypeScript·export·release·diff-check PASS · 4인 게임 E2E R3 PASS 참조.
+- 승인 정책: 최종 친구 RPC 스냅숏 이후의 미관측 외부 DB 변경, 서버 단일 처리가 보장되는 중복 응답 경합은 사용자 승인 정책.
+- 10단계 이관: 실제 Supabase RPC·iOS·Android 실기기·설치형 PWA·백그라운드·스크린리더는 10단계 필수 검증.
+- 미실행: main 병합, Cloudflare Pages·Railway 배포, 운영 Supabase·DB 변경. 8191 로컬 테스트 서버 종료.
+- 다음: 9-2는 별도 승인 전 미착수.
+
+### 2026-12-14 KST · Claude Code · 수정(9-1 R5 — 초대 응답 대기 복구, Codex R4-01)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `a13a837` · 9-1 + R1~R5 미커밋. 기존 보고서·codex-*·E2E 결과·12-11 배포 기록·`.agents/`·007 SQL·8-2 webm 보존.
+- 한 일: `presenceClient.ts`(응답 대기 Map·`answering` 상태·오류 후 목록 요청 1회·목록 기준 해제), `GameInviteDialog.tsx`(대기 판정을 연결 상태로, 디자인 무변경), `presence.ts`(`sync`에도 `inviteList`). 신규 `presence-r5.test.ts`(5), `presence-client-r5.test.cjs`(6), `presence-client-r5-repro.test.cjs`(2). FT-FEAT-016 VERIFIED(로컬 범위, 사용자 승인), FT-FEAT-017 IMPLEMENTED 유지. [R5](../verification/9-1/r5/README.md)
+- 실행한 테스트와 결과: R5 서버 5/5·모바일 8/8(R4에서 재현 FAIL), presence 집중 80/80, 인증 집중 81/81, 서버 826/826, 모바일 354/354, Chrome E2E 21/21(`r5/e2e`), typecheck·export·release·diff-check PASS. 8191 서버 R5 코드로 재시작.
+- 미검증: 실제 Supabase 일시 장애, 실기기·PWA·백그라운드·스크린리더 → 10단계. 다른 요청의 오류와 응답 자신의 복구 목록이 엇갈리는 이론적 경계(서버 1회 처리로 상태 불변)는 보고서 2절.
+- 승인 대기: Codex 재검수, FT-FEAT-017 상태 판단, 커밋·push·배포, 9-2 착수.
+
+### 2026-12-14 KST · Claude Code · 수정(9-1 R4 — 소셜 상태 복구 결함 2건, Codex R3-01·02)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `a13a837` · 9-1 + R1~R4 미커밋. 기존 보고서·codex-*·E2E 결과(`r2/e2e`·`r3/e2e` 포함)·12-11 배포 기록·`.agents/`·007 SQL·8-2 webm 보존.
+- 한 일: `presence.ts` `resume`(조회 실패 시 `new` 소켓에 빈 전체 상태, 이후 `inviteList`), 공유 `inviteList` 메시지, `presenceClient.ts` `inviteList` 처리(카드 교체). lobby 변경 없음. 신규 `presence-r4.test.ts`(10), `presence-client-r4.test.cjs`(3). [R4](../verification/9-1/r4/README.md)
+- 실행한 테스트와 결과: R4 서버 10/10·클라이언트 3/3(R3 구현에서 8·2 FAIL 재현), presence 집중 75/75, 인증 집중 81/81, 서버 821/821, 모바일 346/346, Chrome E2E 21/21(`r4/e2e`), typecheck·export·release·diff-check PASS. 8191 서버 R4 코드로 재시작.
+- 미검증: 실제 Supabase RPC, 실기기·PWA·백그라운드·스크린리더 → 10단계. 4인 게임 E2E는 게임 경로 무변경으로 재실행하지 않음(R3 PASS 참조).
+- 검수 요청 사항: `resume`의 빈 상태 조건(`!ok && state === 'new'`)과 전송 결과에 따른 상태 전이, `inviteList` 전송 시점(`ready` 이후·`sweep` 후), 클라이언트의 등록 전·이전 소켓 목록 무시.
+- 승인 대기: Codex 재검수, 커밋·push·배포, 9-2 착수.
+
+### 2026-12-14 KST · Claude Code · 수정(9-1 R3 — 잔여 결함 3건, Codex R2-01~03)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `a13a837` · 9-1 + R1 + R2 + R3 미커밋. 보존: 9-1·R1·R2 보고서, `codex-final/`·`codex-r1/`·`codex-r2/`, 기존 E2E 결과·캡처(`r2/e2e` 포함), 12-11 배포 기록 hunk, `.agents/`, 007 SQL, 8-2 UX webm 7개.
+- 한 일:
+  - `presence.ts`: 생성 중 초대 쌍 추적·무효화(`pendingOf`), 소켓별 전달 상태(`new`/`ready`/`resync`), `resume`, `abandonJoin(account, id)`.
+  - `lobby.ts`: `send()`가 전달 여부를 반환, 인증 복구 시 presence `resume`, 소유권 인정 요청만 초대 취소.
+  - 신규 `presence-r3.test.ts`(10). 클라이언트 변경 없음.
+  - [R3](../verification/9-1/r3/README.md)
+- 실행한 테스트와 결과:
+  - R3 10/10(R2 구현에서 9 FAIL 재현).
+  - presence 집중 65/65 · 인증 집중 81/81 · 서버 811/811 · 모바일 343/343.
+  - Chrome E2E 21/21(`r3/e2e`) · 게임 E2E PASS.
+  - typecheck · export · release · diff-check PASS.
+  - 8191 서버를 R3 코드로 재시작했다.
+- 미검증: 실제 Supabase RPC, 실기기·PWA·백그라운드·스크린리더 → 10단계. R2-03의 제3자 인증 실패 경로는 와이어로 결정적 재현이 불가해 presence 수준 호출로 검증했다.
+- 검수 요청 사항: `pendingOf` 해제 경로(`finally`), 전달 실패 시 상태 전이, `resume` 호출 조건(`!wasValid && auth.missed && presenceOwner`), 초대 변경 경로의 소유권 검사 순서.
+- 승인 대기: Codex 재검수, 커밋·push·배포, 9-2 착수.
+
+### 2026-12-14 KST · Claude Code · 수정(9-1 R2 — 초대 권한 확정 및 인증 경합, Codex R1-01~04)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `a13a837` · 9-1 + R1 + R2 미커밋. 보존: 9-1·R1 보고서, `codex-final/`, `codex-r1/`, 기존 `e2e-result.json`·`captures/`, 12-11 배포 기록 hunk, `.agents/`, 007 SQL, 8-2 UX webm 7개.
+- 한 일:
+  - `presence.ts`: 단일 조회 + 1회 게시, 새 연결은 새 조회 후에만 상태, 3초 지연 조회, 초대 조회는 요청 연결 토큰, 수락 시 코드 없음, `abandonJoin`.
+  - `lobby.ts`: `joinInvite` 파싱, 조회 후 `validUntil`·로그인·인계 재검사, 방 인스턴스 확인.
+  - 공유 타입: `joinInvite`.
+  - 모바일 `App.tsx`·`RoomClient.ts`: 초대 ID 입장, 거절 알림.
+  - 신규 `presence-r2.test.ts`(14), 기존 presence 테스트 R2 프로토콜 반영.
+  - [R2](../verification/9-1/r2/README.md)
+- 실행한 테스트와 결과:
+  - R2 14/14(R1 구현·R1 형식에서 7 FAIL 재현).
+  - 서버 801/801 · 모바일 343/343 · Chrome E2E 21/21(`r2/e2e`) · 게임 E2E PASS.
+  - typecheck · export · release · diff-check PASS.
+  - 8191 서버를 R2 코드로 재시작했다.
+- 미검증: 실제 Supabase RPC, 실기기·PWA·백그라운드·스크린리더 → 10단계. 외부 DB 스냅숏 경계는 승인된 한계로 기록했다.
+- 검수 요청 사항: 조회 후 동기 구간에 `await`가 없는지, `inviteJoins` 감시의 인계 판정, `publish` 1회 게시와 지연 조회 타이머 정리, 방 코드가 `joined` 이전 어떤 프레임에도 없는지.
+- 승인 대기: Codex 재검수, 커밋·push·배포, 9-2 착수.
+
+### 2026-12-14 KST · Claude Code · 수정(9-1 R1 — 친구 권한·초대 경합·서버 자원, Codex C91-01~04)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `a13a837` · 9-1 + R1 미커밋. 보존: Codex FAIL 보고서 `verification/9-1/codex-final/`, 12-11 배포 기록 hunk, `.agents/`, 007 SQL, 8-2 UX webm 7개.
+- 한 일:
+  - 서버 `presence.ts` 재작성(계정+로그인 범위, 모든 상태 전송을 새 친구 읽기로 허가, 회수 순번 가드·`removed`·실패 시 닫힘, 수락 시 친구 재확인, `prepareJoin`/`commitJoin`/`joinSettled`, 제한 동기 재확인).
+  - `lobby.ts`: 방 인스턴스 id, `join.inviteId` 입장 블록, 거절 문구.
+  - 공유 타입: 선택 필드 2개.
+  - 모바일: `removed` 처리, 초대 입장 `inviteId`·다른 방에서 이동 안 함, 목록 새로고침 시 재확인.
+  - 테스트: `presence-r1.test.ts`(18), `support/measure-presence-r1.ts`, 기존 presence 테스트 R1 흐름 반영(삭제·무력화 없음).
+  - E2E: 진행 중 게임 초대·관전·착석 요청 추가.
+  - [R1](../verification/9-1/r1/README.md)
+- 실행한 테스트와 결과:
+  - R1 회귀 18/18(수정 전 코드로 14 FAIL 재현).
+  - 서버 787/787 · 모바일 343/343 · Chrome E2E 21/21 · `test-game-e2e.cjs` PASS.
+  - typecheck · export:web · check-web-release · `git diff --check` PASS.
+  - 로컬 사용자 테스트 서버 8191을 R1 코드로 재시작했다.
+- 미실행·실패·미검증:
+  - 실제 Supabase RPC, 실기기·PWA·백그라운드·스크린리더 → 10단계.
+  - 잔여 경합: 삭제 직전 시작·직후 응답한 읽기의 1회 전송(≤4초), DB만 삭제되고 양쪽 변경이 없을 때 표시 잔존(목록 새로고침 10초 내 회수). 신규 SQL 불필요.
+- 검수 요청 사항: 회수 순번 가드의 늦은 응답 처리, `commitJoin` 동기 구간과 기존 입장 경로 사이에 await가 없는지, 계정+로그인 범위가 다른 세션 결과를 공유하지 않는지.
+- 승인 대기: 사용자·Codex 재검수, 커밋·push·배포, 9-2 착수.
+
+### 2026-12-14 KST · Claude Code · 구현(9-1 친구 접속 상태·직접 게임 초대)
+- 브랜치/HEAD/dirty: feature/seat-management · HEAD `a13a837` · 9-1 미커밋. 보존(무관): 12-11 배포 기록 hunk, `.agents/`, 007 SQL, 8-2 UX webm 7개.
+- 한 일: 서버 `presence.ts`(접속 상태·초대, 메모리 전용, 초대별 타이머 없음)·`friendDirectory.ts`(본인 토큰 `list_friends`)·`lobby.ts`(옵션 `friends`/`inviteTtlMs`, 메시지 3종 파싱, 접속 상태 연결의 인증 재검증·만료·세션 불일치 일반화, 상태 변경 훅)·`index.ts` 연결. 공유 타입(`packages/shared`). 모바일 `presenceClient.ts`·`usePresence.tsx`·`FriendPresence.tsx`·`GameInviteDialog.tsx`, App·SideMenu·LobbyScreen·FriendsScreen 연결. 테스트 3파일 신규, 기존 하네스 2개 import 스텁 추가. E2E·로컬 사용자 테스트 `scripts/test-friends-9-1-e2e.cjs`. [9-1](../verification/9-1/README.md)
+- 실행한 테스트와 결과: 서버 766/766 · 모바일 342/342 · Chrome 다계정 E2E 19/19 · `test-game-e2e.cjs` PASS · TypeScript(mobile·server) · export:web · check-web-release · `git diff --check` 통과.
+- 미실행·실패·미검증: 실기기·네이티브 백그라운드·실제 모바일 네트워크, 운영 Supabase `list_friends` 실호출, 화면 낭독기, 진행 중 핸드에 초대로 입장하는 브라우저 시나리오.
+- 검수 요청 사항: 접속 상태 연결의 인증 일반화(`authOwner`)가 회원 연결 동작을 바꾸지 않는지, 상태가 비친구에게 새지 않는지, 수락 재확인 순서, 구버전 서버에서 기능이 꺼지는지.
+- 승인 대기: 사용자 검수, 대기실 "친구 초대" 아이콘 유지 여부, 커밋·push·배포, 9-2 착수.
+
 ### 2026-12-14 KST · Claude Code · 마감(8-2 최종 완료 처리·커밋·push)
 - 브랜치/HEAD/dirty: feature/seat-management · 기준 `9d7867d` → 8-2 마감 커밋(해시는 커밋 로그 참조). 제외해 보존: 12-11 배포 기록(`web-deployment.md`, `web-device-checklist.md`, `web-existing-server-runbook.md` 및 체크리스트·PROJECT_STATUS·HANDOFF의 12-11 hunk), `.agents/`, 007 SQL, UX 검수 원본 영상 webm 7개(약 35 MB, 로컬 보존).
 - 한 일: 사용자 승인으로 FT-ANIM-001·005~009·013·014 VERIFIED(조건부 · 로컬 범위). 체크리스트·PROJECT_STATUS·HANDOFF·testing·decisions·architecture·8-2/R3 보고서 상태 갱신. 제품 코드 추가 수정 없음.

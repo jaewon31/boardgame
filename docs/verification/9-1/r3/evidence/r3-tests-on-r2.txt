@@ -1,0 +1,14 @@
+# presence-r3.test.ts on the R2 implementation, 2026-12-14T18:11:36+09:00
+ℹ fail 9
+ℹ pass 1
+ℹ tests 10
+✔ R3 R2-03: someone else's invite id, a forged id, or an ended session changes nothing; the real recipient still joins (175.0332ms)
+✖ R3 R2-01: a pair no status state knows; while the invite's own read is pending, a read of the recipient shows the removal → the late answer creates and sends nothing (136.9637ms)
+✖ R3 R2-01: a pair no status state knows; while the invite's own read is pending, a read of the sender shows the removal → the late answer creates and sends nothing (152.9649ms)
+✖ R3 R2-01: several pending requests for one pair; one ends first (failure) without releasing the others' tracking; the removal voids those still pending (235.0283ms)
+✖ R3 R2-01: tracking ends with every request: success, failure/timeout, and a connection closed while its read is pending (122.6718ms)
+✖ R3 R2-02: an open tab misses a change and a removal while expired → after recovery, one full state with the current truth; the healthy tab gets nothing extra (4038.7025ms)
+✖ R3 R2-02: the first full state is held back by the auth gate → the tab stays uninitialized; after auth recovery a new read gives it the full state once (4224.5421ms)
+✖ R3 R2-02: the recovery read fails → fail closed (the recovering tab is told to show nothing) (4182.6824ms)
+✖ R3 R2-02: the tab closes while its recovery read is pending → nothing is sent, nothing is kept (4167.6682ms)
+✖ R3 R2-03: ending an invite after a refused join is the recipient's alone (the lobby's auth-failure paths after prepareJoin) (0.9781ms)

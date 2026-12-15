@@ -1,0 +1,22 @@
+# R4 regressions on R4, 2026-12-14T21:59:28+09:00
+## server
+ℹ fail 0
+ℹ pass 10
+ℹ tests 10
+✔ R4 R3-01: first state held back, then the recovery read fails → an empty full state starts the app (no status of anyone); a later read fills it (211.8332ms)
+✔ R4 R3-01: the empty state is held back too (auth ended again) → the tab stays not started; the next recovery starts it with the truth (353.5902ms)
+✔ R4 R3-01: the tab closes while its failing recovery read is pending → nothing is sent, nothing is kept (404.9134ms)
+✔ R4 R3-02: a healthy tab (no gap) gets no list; the existing accept / decline / cancel paths are unchanged (110.3788ms)
+✔ R4 R3-02: all of two (0 left) cancelled while the recipient's auth lapsed → after recovery the app shows exactly the server's open invites (171.8281ms)
+✔ R4 R3-02: an invite that expired during the gap is not restored (server sweep, and the client drops anything already past) (841.4001ms)
+✔ R4 R3-02: one of three (2 left) cancelled while the recipient's auth lapsed → after recovery the app shows exactly the server's open invites (188.063ms)
+✔ R4 R3-02: one of two (1 left) cancelled while the recipient's auth lapsed → after recovery the app shows exactly the server's open invites (174.7786ms)
+✔ R4 R3-02: the only invite (0 left) cancelled while the recipient's auth lapsed → after recovery the app shows exactly the server's open invites (172.0876ms)
+✔ R4 R3-02: the resync itself is held back (auth ended again before it could be sent) → not counted; the next recovery sends the state and the list (186.6462ms)
+## client
+ℹ fail 0
+ℹ pass 3
+ℹ tests 3
+✔ R4: a list before registration, from a replaced socket, or after an account change (stop/start) is not applied (0.5126ms)
+✔ R4: an already expired invite is not restored; a card answered meanwhile can be answered again only if still listed (1.1551ms)
+✔ R4: the list replaces the cards: 0, 1 and several valid; partly cancelled keeps the rest; until from the server lifetime (2.3119ms)

@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { usePresenceContext } from '../hooks/usePresence';
+import { FriendStatusBadge } from '../components/FriendPresence';
 import { font } from '../design/tokens';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,6 +40,11 @@ export function FriendsScreen({ profile, onClose }: { profile: Profile; onClose:
     outgoing: state.rows.filter(r => r.status === 'pending' && !r.incoming),
   };
   const rows = groups[tab];
+  // 9-1: statuses come from the server (accepted friends only); after this list changes, ask it to read the list again.
+  const presence = usePresenceContext();
+  const friendIds = groups.friends.map(r => r.other_id).sort().join(',');
+  // R1: also after each list refresh while this screen is open (the server reads again at most every 3 s per login).
+  useEffect(() => { presence.sync(); }, [friendIds, state.rows]);
   const normalized = normalizeFriendCode(code);
   const valid = /^[A-F0-9]{12}$/.test(normalized);
   const self = { id: profile.id, name: profile.display_name };
@@ -124,6 +131,7 @@ export function FriendsScreen({ profile, onClose }: { profile: Profile; onClose:
                 <View style={styles.identity}>
                   <Text numberOfLines={2} style={styles.name}>{row.display_name}</Text>
                   {tab !== 'friends' && <Text style={styles.note}>{tab === 'incoming' ? '수락 대기' : '상대 응답 대기'}</Text>}
+                  {tab === 'friends' && presence.connected && <FriendStatusBadge testID="friend-status" status={presence.statuses[row.other_id] ?? 'offline'} />}
                 </View>
                 {tab === 'friends' ? <>
                   <ActionButton matte="normal" compact title="전적" onPress={() => setSelected({ id: row.other_id, name: row.display_name })} />

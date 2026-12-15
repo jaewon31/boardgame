@@ -149,10 +149,31 @@ export type ReactionId = EmoteId | ThrowId;
 export const REACTION_COOLDOWN_MS = 3000;
 export interface ReactionEvent { id: string; kind: ReactionId; fromId: string; fromSeat: number; targetId?: string; toSeat?: number; at: number }
 
+/**
+ * 9-1 friend presence, as the server sees it (sent only for the viewer's accepted friends; never a room code or game detail).
+ * online = a verified presence connection and no room; playing = a member of a waiting room or a game; offline = otherwise.
+ */
+export type FriendStatus = 'online' | 'playing' | 'offline';
+/** 9-1 direct game invite lifetime (server clock). */
+export const GAME_INVITE_TTL_MS = 60_000;
+/** A game invite as its recipient sees it. The room code is given only after an accepted answer. */
+export interface GameInviteView { id: string; fromId: string; fromNickname: string; expiresAt: number; serverNow: number }
+/** The sender's view of one invite attempt or of what became of it. */
+export type InviteOutcome = 'sent' | 'duplicate' | 'accepted' | 'declined' | 'expired' | 'cancelled'
+  | 'not_friend' | 'offline' | 'busy' | 'not_in_room' | 'limited' | 'unavailable';
+/** The recipient's answer: `join` carries the room code for the ordinary join request. */
+export type InviteAnswerOutcome = 'join' | 'declined' | 'expired' | 'unavailable' | 'not_friend' | 'busy' | 'full';
+
 /** `reviewIndex`: this client fetches hand review details on demand (snapshots carry only the index). */
 export type EntryRequest =
   | { type: 'create'; nickname: string; game: GameId; settings?: RoomSettings; maxPlayers?: number; reviewIndex?: boolean }
-  | { type: 'join'; nickname: string; code: string; reviewIndex?: boolean };
+  /** `inviteId` is server-internal (set from `joinInvite`); a code join on the wire never carries one. */
+  | { type: 'join'; nickname: string; code: string; reviewIndex?: boolean; inviteId?: string }
+  /**
+   * 9-1 R2: accept a game invite by joining with its id only. The server finds the room from the invite, checks the
+   * invite and the friendship again and runs the ordinary join; the room code first reaches the client in `joined`.
+   */
+  | { type: 'joinInvite'; nickname: string; inviteId: string; reviewIndex?: boolean };
 
 export type ClientMessage = EntryRequest
   | { type: 'currentRoom'; previousCode?: string; reviewIndex?: boolean }
@@ -200,7 +221,13 @@ export type ClientMessage = EntryRequest
   /** FT-UI-026 (servers with `cardVisibility`): show or hide one or both of my voluntarily shown cards as one event. */
   | { type: 'setShownCards'; handId: string; indexes: (0 | 1)[]; shown: boolean }
   /** One saved hand review for this viewer; `knownRevision` = the revision already cached. */
-  | { type: 'handReview'; handId: string; knownRevision?: number };
+  | { type: 'handReview'; handId: string; knownRevision?: number }
+  // 9-1 (servers that answer `friendPresence`). Sent on a connection that holds no room membership (the presence
+  // connection): `presence` registers it (or asks for a fresh friend check); older servers answer INVALID_REQUEST.
+  | { type: 'presence' }
+  /** Invite an accepted, online friend (account id) to the room this account is a member of. */
+  | { type: 'gameInvite'; friendId: string; requestId: string }
+  | { type: 'inviteResponse'; inviteId: string; accept: boolean };
 
 export { safeCloseReason, logRecord, validConnectionId, transportFailure, DIAGNOSTIC_SLOW_MS, redactSecrets, stackFrames } from './connectionDiagnostics.ts';
 export type { LogLevel } from './connectionDiagnostics.ts';
@@ -226,4 +253,16 @@ export type ServerMessage =
   /** Quiet refusal of a FT-FEAT-011 request (the client keeps the game error line clear). */
   | { type: 'handReview'; review: HandReview }
   | { type: 'handReviewNotModified'; handId: string; revision: number }
-  | { type: 'requestRejected'; request: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard' | 'setShownCards' | 'handReview'; reason: string };
+  | { type: 'requestRejected'; request: 'chat' | 'chatHistory' | 'reaction' | 'rabbitHunt' | 'showCard' | 'setShownCards' | 'handReview'; reason: string }
+  // 9-1, presence connection only. `full` = every accepted friend (replaces the list); otherwise only changed ones.
+  | { type: 'friendPresence'; statuses: Record<string, FriendStatus>; full: boolean; /** 9-1 R1: no longer authorized: show nothing for these. */ removed?: string[] }
+  | { type: 'gameInvite'; invite: GameInviteView }
+  /** The invite is gone for this recipient (expired, cancelled because a party lost eligibility, or answered elsewhere). */
+  | { type: 'inviteClosed'; inviteId: string; reason: 'expired' | 'cancelled' | 'answered' }
+  /**
+   * 9-1 R4: every invite this account may still answer, in full, after frames were held back (auth gap). A card not in
+   * it is gone. Never carries a room code. Older clients ignore it.
+   */
+  | { type: 'inviteList'; invites: GameInviteView[] }
+  | { type: 'inviteResult'; friendId: string; outcome: InviteOutcome; requestId?: string; inviteId?: string; expiresAt?: number; serverNow?: number }
+  | { type: 'inviteAnswer'; inviteId: string; outcome: InviteAnswerOutcome; code?: string };

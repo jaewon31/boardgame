@@ -1992,3 +1992,78 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 | Codex R3 최종 독립 검증 | PASS | [Codex R3](verification/8-2/codex-r3/README.md) |
 
 실기기·실제 청취·Safari/PWA/native·장기 성능은 10단계로 이관한다.
+
+## 9-1 친구 접속 상태·직접 게임 초대 (2026-12-14, IMPLEMENTED)
+
+| 명령 | 결과 | 근거 |
+| --- | --- | --- |
+| `node --test apps/server/test/presence.test.ts apps/server/test/presence-limits.test.ts` | 20/20 | [9-1](verification/9-1/README.md) |
+| `npm test --workspace=@boardgame/server` | 766/766 | 〃 |
+| `npm test --workspace=@boardgame/mobile` | 342/342 | 〃 |
+| `node scripts/test-friends-9-1-e2e.cjs` (실제 App.tsx · Chrome 다계정) | 19/19 | [결과](verification/9-1/e2e-result.json) |
+| `node scripts/test-game-e2e.cjs` · typecheck · export:web · check-web-release · `git diff --check` | PASS | 〃 |
+
+### 9-1 최종 마감 (2026-12-15)
+
+| 검증 | 결과 | 근거 |
+| --- | --- | --- |
+| 서버 전체 · 모바일 전체 · Chrome E2E | 826/826 · 354/354 · 21/21 | [R5](verification/9-1/r5/README.md) |
+| presence 집중 · 인증·세션 인계 집중 | 80/80 · 81/81 | 〃 |
+| R5 신규 서버 · 모바일 | 5/5 · 8/8 | 〃 |
+| Codex R5 독립 서버 · 모바일 | 15/15 · 11/11 | [Codex R5](verification/9-1/codex-r5/README.md) |
+| TypeScript · web export · release check · `git diff --check` | PASS | [R5](verification/9-1/r5/README.md) |
+| 4인 게임 E2E | R3 PASS 참조(게임 경로 무변경) | [R3](verification/9-1/r3/README.md) |
+
+마감 시 전체 테스트는 재실행하지 않았다(사용자 지시). 실제 Supabase RPC·iOS·Android 실기기·설치형 PWA·백그라운드·스크린리더는 10단계 필수 검증.
+
+### 9-1 R5 (2026-12-14)
+
+| 명령 | 결과 | 근거 |
+| --- | --- | --- |
+| `node --test apps/server/test/presence-r5.test.ts` (실제 lobby + 실제 PresenceClient) | 5/5 | [9-1 R5](verification/9-1/r5/README.md) |
+| `node --test apps/mobile/test/presence-client-r5.test.cjs apps/mobile/test/presence-client-r5-repro.test.cjs` | 8/8 (R4 구현: 재현 2 FAIL) | 〃 |
+| presence 집중(서버 R5~R1) · 인증 집중 · 서버 전체 · 모바일 전체 | 80/80 · 81/81 · 826/826 · 354/354 | 〃 |
+| `node scripts/test-friends-9-1-e2e.cjs --out docs/verification/9-1/r5/e2e` · typecheck · export · release · `git diff --check` | 21/21 · PASS | [결과](verification/9-1/r5/e2e/e2e-result.json) |
+
+### 9-1 R4 (2026-12-14)
+
+| 명령 | 결과 | 근거 |
+| --- | --- | --- |
+| `node --test apps/server/test/presence-r4.test.ts` · `node --test apps/mobile/test/presence-client-r4.test.cjs` | 10/10 · 3/3 (R3 구현: 8 FAIL · 2 FAIL) | [9-1 R4](verification/9-1/r4/README.md) |
+| presence 집중(R4~R1·presence·제한) · 인증 집중 | 75/75 · 81/81 | 〃 |
+| 서버 전체 · 모바일 전체 | 821/821 · 346/346 | 〃 |
+| `node scripts/test-friends-9-1-e2e.cjs --out docs/verification/9-1/r4/e2e` | 21/21 | [결과](verification/9-1/r4/e2e/e2e-result.json) |
+| typecheck · export:web · check-web-release · `git diff --check` | PASS | 〃 |
+
+### 9-1 R3 (2026-12-14)
+
+| 명령 | 결과 | 근거 |
+| --- | --- | --- |
+| `node --test apps/server/test/presence-r3.test.ts` (R2-01~03, 친구 RPC·인증 시계 제어) | 10/10 (R2 구현: 9 FAIL) | [9-1 R3](verification/9-1/r3/README.md) |
+| presence 집중(R3·R2·R1·presence·제한) · 인증 집중(`auth-validity`·`auth-recovery`·`auth-takeover-race`·`auth-handover-lifetime`·`auth-quarantine`) | 65/65 · 81/81 | 〃 |
+| `npm test --workspace=@boardgame/server` · `--workspace=@boardgame/mobile` | 811/811 · 343/343 | 〃 |
+| `node scripts/test-friends-9-1-e2e.cjs --out docs/verification/9-1/r3/e2e` | 21/21 | [결과](verification/9-1/r3/e2e/e2e-result.json) |
+| `node scripts/test-game-e2e.cjs` · typecheck · export:web · check-web-release · `git diff --check` | PASS | 〃 |
+
+### 9-1 R2 (2026-12-14)
+
+| 명령 | 결과 | 근거 |
+| --- | --- | --- |
+| `node --test apps/server/test/presence-r2.test.ts` (R1-01~04 경합, 친구 RPC·인증 시계 제어) | 14/14 (R1 구현·R1 형식 `PRESENCE_PROTOCOL=r1`: 7 FAIL) | [9-1 R2](verification/9-1/r2/README.md) |
+| `node --test apps/server/test/presence-r1.test.ts apps/server/test/presence.test.ts apps/server/test/presence-limits.test.ts` | 41/41 | 〃 |
+| `npm test --workspace=@boardgame/server` · `--workspace=@boardgame/mobile` | 801/801 · 343/343 | 〃 |
+| `node scripts/test-friends-9-1-e2e.cjs --out docs/verification/9-1/r2/e2e` | 21/21 | [결과](verification/9-1/r2/e2e/e2e-result.json) |
+| `node scripts/test-game-e2e.cjs` · typecheck · export:web · check-web-release · `git diff --check` | PASS | 〃 |
+
+### 9-1 R1 (2026-12-14)
+
+| 명령 | 결과 | 근거 |
+| --- | --- | --- |
+| `node --test apps/server/test/presence-r1.test.ts` (C91-01~04 경합, 친구 RPC 시점 제어) | 18/18 (수정 전 코드: 14 FAIL) | [9-1 R1](verification/9-1/r1/README.md) |
+| `node --test apps/server/test/presence.test.ts apps/server/test/presence-limits.test.ts` | 23/23 | 〃 |
+| `node --test apps/server/test/support/measure-presence-r1.ts` (RPC·메시지량 측정, npm test 제외) | 측정표 | 〃 5절 |
+| `npm test --workspace=@boardgame/server` · `--workspace=@boardgame/mobile` | 787/787 · 343/343 | 〃 |
+| `node scripts/test-friends-9-1-e2e.cjs` (진행 중 게임 초대·관전·착석 요청 추가) | 21/21 | [결과](verification/9-1/e2e-result.json) |
+| `node scripts/test-game-e2e.cjs` · typecheck · export:web · check-web-release · `git diff --check` | PASS | 〃 |
+
+로컬 사용자 테스트: `node scripts/test-friends-9-1-e2e.cjs --serve --port 8191` 후 `http://127.0.0.1:8191/?user=A`(B·C 친구, D 대기, E 비친구). 실기기·운영 Supabase 경로는 미검증.

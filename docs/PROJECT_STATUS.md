@@ -2,6 +2,20 @@
 
 갱신 2026-12-11 KST · 7-3-7 + 7-4 로컬 마감.
 
+> **2026-12-15 · 9-1 친구 접속 상태·직접 게임 초대 — 완료(조건부, 로컬 검증 범위 · 배포 없음).** Codex R5 최종 독립 검증 PASS를 사용자가 승인했다. FT-FEAT-016·017 **VERIFIED(로컬 범위)**. 서버 826/826 · 모바일 354/354 · Chrome E2E 21/21 · presence 집중 80/80 · 인증·세션 인계 집중 81/81 · R5 서버 5/5·모바일 8/8 · Codex R5 독립 서버 15/15·모바일 11/11 · TypeScript·export·release·diff-check PASS · 4인 게임 E2E R3 PASS 참조. 최종 친구 RPC 스냅숏 이후의 미관측 외부 DB 변경, 서버 단일 처리가 보장되는 중복 응답 경합은 사용자 승인 정책. 실제 Supabase RPC·iOS·Android 실기기·설치형 PWA·백그라운드·스크린리더는 10단계 필수 검증으로 유지. 9-1 변경을 `feature/seat-management`에 커밋·push했고 main 병합·Pages·Railway 배포·운영 Supabase 변경은 없다. 9-2는 별도 승인 전 미착수. [최종 마감](verification/9-1/r5/README.md#7-최종-마감-2026-12-15)
+
+> **2026-12-14 · 9-1 R5 — 초대 응답 대기 복구(미커밋 · 배포 없음).** Codex R4-01: 인증 오류로 처리되지 않은 응답은 서버 `inviteList`(오류 후 1회 요청)에 초대가 남아 있으면 다시 응답 가능, 진행 중 응답은 유지. FT-FEAT-016 **VERIFIED(로컬 범위, 사용자 승인)** · FT-FEAT-017 IMPLEMENTED 유지. 서버 826/826 · 모바일 354/354 · Chrome E2E 21/21 PASS. [9-1 R5](verification/9-1/r5/README.md)
+
+> **2026-12-14 · 9-1 R4 — 소셜 상태 복구 결함 2건 수정(미커밋 · 배포 없음).** Codex R3-01: 인증 복구 후 친구 조회 실패 시 미초기화 탭에 빈 전체 상태를 보내 앱이 시작되게 함. R3-02: 인증 복구 시 받은 초대 전체 목록(`inviteList`)으로 취소된 카드 제거. 서버 821/821 · 모바일 346/346 · Chrome E2E 21/21 · typecheck · export·release PASS. [9-1 R4](verification/9-1/r4/README.md)
+
+> **2026-12-14 · 9-1 R3 — 잔여 결함 3건 집중 수정(미커밋 · 배포 없음).** Codex R2-01~03: 초대 생성 조회 대기 중 다른 조회가 관계 삭제를 확인하면 그 요청 무효(카드·발신자 정보 미전송), 인증 게이트에 막힌 상태 프레임은 소켓별로 미전달 기록 후 인증 복구 시 새 조회로 전체 상태 복구, 초대 취소는 실제 수신자만. 서버 811/811 · 모바일 343/343 · Chrome E2E 21/21 · 게임 E2E · typecheck · export·release PASS. [9-1 R3](verification/9-1/r3/README.md)
+
+> **2026-12-14 · 9-1 R2 — 초대 권한 확정 및 인증 경합 수정(미커밋 · 배포 없음).** Codex R1-01~04 수정. 초대 수락은 방 코드를 주지 않고 초대 ID만으로 입장(코드는 입장 확정 후 `joined`에서 처음 공개), 초대 생성·입장은 각자 새 친구 조회, 조회 후 인증 유효기간·세션·인계 재검사, 새 탭·3초 내 동기화는 새 조회 후에만 상태 제공, 조회 1회당 게시 1회. 서버 801/801 · 모바일 343/343 · Chrome E2E 21/21 · 게임 E2E · typecheck · export·release PASS. 친구 권한은 요청별 최종 조회 스냅숏 기준(외부 DB 원자 보장 한계는 승인 정책). 실제 Supabase·실기기는 10단계. [9-1 R2](verification/9-1/r2/README.md)
+
+> **2026-12-14 · 9-1 R1 — 친구 권한·초대 경합·서버 자원 안정화(미커밋 · 배포 없음).** Codex FAIL C91-01~04 수정. 친구 삭제 후 상태 전송 차단·표시 회수(모든 전송을 새 친구 읽기로 허가, 늦은 응답 차단, RPC 실패 시 닫힘), 초대 수락→입장을 초대 id로 결합해 입장 직전 동기 재확인·실제 입장 후에만 "수락했어요", 동시 초대 제한 재확인, 같은 로그인 탭들의 친구 읽기 공유(5탭 6→2회). 서버 787/787 · 모바일 343/343 · Chrome E2E 21/21 · 게임 E2E · typecheck · export·release PASS. 신규 SQL 없음. 잔여 경합·실제 Supabase·실기기는 10단계. [9-1 R1](verification/9-1/r1/README.md)
+
+> **2026-12-14 · 9-1 친구 접속 상태·직접 게임 초대 — IMPLEMENTED(미커밋 · 배포 없음 · 사용자 검수 대기).** FT-FEAT-016·017. 같은 `/lobby` 서버에 방 밖 경량 접속 상태 연결(인증·재검증·제한 재사용), 서버가 온라인/게임 중/오프라인 판정, 상호 친구(accepted)에게만 변경 시 전송. 메뉴 초대 섹션에서 온라인 친구 직접 초대(TTL 60초 서버 시각, 1회 처리, 수락 시 친구·방·정원 재확인 후 기존 초대 링크 입장). 운영 DB·Supabase 변경 없음, 신규 SQL 없음(기존 `list_friends`를 사용자 토큰으로). 서버 766/766 · 모바일 342/342 · Chrome 다계정 E2E 19/19 · 기존 게임 E2E · typecheck · export·release PASS. 실기기·운영 Supabase 경로 미검증. 9-2 미착수. [9-1](verification/9-1/README.md)
+
 > **2026-12-14 · 8-2 칩 이동·게임 애니메이션 최종 마감 — VERIFIED(조건부 · 로컬 범위) · `feature/seat-management` 커밋·push · main 병합·배포 없음.** 사용자 승인, Codex R3 최종 독립 검증 PASS. FT-ANIM-001·005~009·013·014. 서버 746/746 · 모바일 336/336 · 8-2 Chrome 62/62 · 8-1 Chrome 48/48 · 8-1 R1 7/7 · 7-5 Chrome 32/32 · TypeScript·export·release check PASS. 서버·공유 프로토콜에 선택 필드 `pots[].awards` 추가(정산 무변경, 하위 호환). 이전 Chrome 프레임 지연의 외부 원인은 미확정. 실기기·실제 청취·Safari/PWA/native·장기 성능은 10단계. 9단계는 별도 승인 전 미착수. [8-2 R3](verification/8-2/r3/README.md) · [Codex R3](verification/8-2/codex-r3/README.md)
 
 > **2026-12-14 · 8-2 R3 Codex 최종 검증 결함 수정(C82-F01~03) — IMPLEMENTED(미커밋 · 배포 없음 · 사용자 검수 대기).** 팟 음원 미준비 시 그 팟 효과음 생략(역전·늦은 재생 없음), 공동 승리 칩 그림에 서버 확정 팟별 지급액(`pots[].awards`, 서버·공유 선택 필드 추가, 정산 무변경), 칩 초기화 후 같은 금액 리바이 강조. 모바일 336/336 · 서버 746/746. 8-2 Chrome E2E는 R3 단언 통과·전체 59/62(환경 부하, 재실행 필요). [8-2 R3](verification/8-2/r3/README.md)

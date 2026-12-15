@@ -1,0 +1,121 @@
+{
+  "at": "2026-12-14T07:24:45.470Z",
+  "results": [
+    {
+      "name": "A: B offline before B signs in",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: B online after sign-in",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: C online after sign-in",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: pending D and stranger E not in the friends list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: B playing after B enters a room",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: C invite button enabled (online)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C: invite card shows the sender",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: button shows sent (no duplicate)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: decline shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C: card gone after expiry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: expiry shown, can invite again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C: entered B's room after accepting",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: acceptance shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: C playing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: C now playing → invite disabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: acceptance after unfriend refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D: code join still works (no friendship needed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: joined the game in progress by invite (B sees A accepted after the join)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: A's seat request reaches the host (approval badge)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: C offline after closing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "stats": {
+    "presence": 2,
+    "logins": 2,
+    "invites": 0,
+    "tracked": 3,
+    "windows": 1,
+    "revocations": 0,
+    "readsInFlight": 0,
+    "friendReads": 23,
+    "statusFrames": 27
+  }
+}
