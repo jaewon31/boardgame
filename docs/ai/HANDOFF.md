@@ -6,7 +6,13 @@
 
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
-**최신 인계 (2026-12-14) · 8-2 최종 마감(FT-ANIM-001·005~009·013·014 VERIFIED · 로컬 범위 · `feature/seat-management` 커밋·push).** 사용자 승인, Codex R3 최종 PASS. main 병합·배포 없음. 다음 9단계는 별도 승인 전 미착수. 실기기·실제 청취·Safari/PWA/native·장기 성능은 10단계. [Codex R3](../verification/8-2/codex-r3/README.md) · [8-2 R3](../verification/8-2/r3/README.md)
+**최신 인계 (2026-12-15) · 10-2 마감·10-3 사전 준비.** P-3 로컬 롤백·혼용 검증 PASS(구↔신 서버가 같은 SQLite를 번갈아 읽어도 방·칩·좌석·방장·전적 보존, 중복 정산 0, 신→구 롤백 시 체크·무조건 콜 예약만 제거). R-6 운영 백업 세트 `20261215T083736Z` 완료(서버 무중단, 유휴 상태 파일 복사 + 전후 해시 동일·무결성 ok, Git 밖 로컬 보관). 007 migrations 등록·문서/12-11 기록 분리 커밋. 10-3은 변수(R-9)·서버(R-7)·TEST 웹(R-8) 실행 승인 대기. [10-2 7절](../verification/10-2/README.md#7-10-2-마감--10-3-사전-준비-2026-12-15-추가-승인-작업)
+
+**이전 인계 (2026-12-15) · 10-2 서버·인증·DB 읽기 전용 검증(원격 변경·커밋·배포 없음).** D-2(TEST·운영 공유)·D-3(7-6 철회)·D-4·D-9 확정. 다음은 D-9 분리 커밋, P-3 로컬 rollback 재현, R-9 연결 한도 결정, 10-3 착수 승인. [10-2 보고서](../verification/10-2/README.md)
+
+**이전 인계 (2026-12-15) · 10-1 최종 배포 준비 및 잔여 작업 분류(조사·계획 전용 · 커밋·배포 없음).** 9-2 철회, FT-OPS-012 CANCELLED(사용자 결정). 다음은 사용자 결정 D-1~D-10과 10-2 착수 승인. [10-1 보고서](../verification/10-1/README.md) · 9절 첫 기록.
+
+**이전 인계 (2026-12-14) · 8-2 최종 마감(FT-ANIM-001·005~009·013·014 VERIFIED · 로컬 범위 · `feature/seat-management` 커밋·push).** 사용자 승인, Codex R3 최종 PASS. main 병합·배포 없음. 다음 9단계는 별도 승인 전 미착수. 실기기·실제 청취·Safari/PWA/native·장기 성능은 10단계. [Codex R3](../verification/8-2/codex-r3/README.md) · [8-2 R3](../verification/8-2/r3/README.md)
 
 **이전 인계 (2026-12-14) · 8-2 R3 Codex 최종 검증 결함 C82-F01~03 수정(IMPLEMENTED · 미커밋 · 배포 없음 · 사용자 검수 대기).** 스케줄러 지급 시점 판정(`PAYOUT_LATE_MS`), 서버 `pots[].awards`(선택) → `tableMotion.awardFlights`, 리바이 `forgetAbove`. **서버·공유 코드 변경 포함**(정산 알고리즘 무변경). 8-2 Chrome E2E 62/62 재확인 필요(환경 부하). 상세 [8-2 R3](../verification/8-2/r3/README.md). 아래 R2 인계는 이전 기록이다.
 
@@ -113,6 +119,8 @@
   - 7-3-7과 7-4의 로컬 검증을 마감했다. 운영·실기기 검증은 후속 범위로 넘겼다.
   - 기존 완료 작업과 검증 자료는 삭제하지 않는다.
 
+- **2026-12-15 운영 정책 변경(사용자 결정, 위 내용보다 우선):** 9-2 관리자 승인 기반 폐쇄형 서비스 구현 철회, FT-OPS-012 CANCELLED. 접속 링크를 직접 전달하는 지인 중심 무료 운영(링크 전달은 기술적 가입 제한이 아님). 기존 익명·이메일 인증, 서버 인증·세션·친구 관계·게임 권한 정책 유지. 관리자 가입 승인·관리자 UI 미구현. 홍보·광고·결제·후원·수익화·GTO 제외 유지. 기존 계정·친구·전적 보존. [결정](../decisions.md#2026-12-15--9-2-관리자-승인-기반-폐쇄형-서비스-철회와-운영-정책-사용자-결정)
+
 ## 4. 확정 게임 정책 (원본 문서가 기준)
 
 | 정책 | 원본 | 구현 확인(2026-12-03) |
@@ -178,6 +186,30 @@
 - 검수 요청 사항 (상대 AI가 확인할 지점):
 - 승인 대기:
 ```
+
+### 2026-12-15 KST · Claude Code · 마감(10-2 P-3·운영 백업·커밋)
+- 브랜치/HEAD: feature/seat-management · `16b47f4` 기준, 문서·SQL 커밋 A(10단계 문서)·B(12-11 배포 기록)·C(007 등록) 후 push.
+- P-3: `git archive f6f34f4` 서버와 작업 트리 서버로 격리 SQLite 공유 5단계 + 실제 진입점 4조합 PASS. 관련 서버 테스트 42/42, 모바일 31/31 PASS. 스크립트·결과 `docs/verification/10-2/p3/`.
+- R-6: 세트 `ft-ops-014-f6f34f4-20261215T083736Z`, 서버 무중단(SSH로 /tmp 복사, 원본 전후 해시 동일, 저널 헤더 0, WAL 없음, integrity ok). 로컬 `%USERPROFILE%\TableMateBackups\`. 컨테이너 임시 사본 삭제.
+- 미실행: 변수 변경·서버 배포·Pages 게시·SQL·운영 DB 수정·main 병합.
+- 검수 요청 사항: P-3 하네스가 `index.ts`와 같은 연결 방식인지, 백업 일관성 논리(단독 잠금 모드 + 유휴 + 해시 안정).
+- 승인 대기: R-9(--skip-deploys)·R-7(railway up)·R-8(TEST 웹) 실행.
+
+### 2026-12-15 KST · Claude Code · 조사(10-2 서버·인증·DB 종합 검증, 읽기 전용)
+- 브랜치/HEAD/dirty: feature/seat-management · `16b47f4` · 기존 미커밋 보존.
+- 한 일: 승인된 R-1~R-5 읽기 전용 조회(Railway status·deployments·변수 이름·logs·metrics·volume, Pages 설정·배포 목록, Supabase pg_catalog·집계·advisors·logs, health). 신규 `docs/verification/10-2/README.md`. `decisions.md` 10-2 확정 절, `AGENTS.md` 6절 D-2 안내 1줄, 체크리스트·PROJECT_STATUS 요약.
+- 핵심 결과: 접속 주소 = Railway 내부 프록시(주소당 60 공유), Supabase 설치본 = 저장소 001~007(기록 0건), 007 재적용 불필요, 12-11 이후 서버 오류 0, Railway `main` 연결.
+- 실행한 테스트: 없음(CI PASS 인용). 미실행: 백업·다운로드·SSH·SQL·변수 변경·배포·계정 생성·커밋.
+- 검수 요청 사항: 2.1절 프록시 판정(로그 대조 방법), 2.2절 연결 수 추정, 2.7절 rollback 호환 판단(P-3 로컬 재현 전).
+- 승인 대기: D-9 커밋, R-9, 10-3(R-6·R-7·R-8).
+
+### 2026-12-15 KST · Claude Code · 조사·계획(10-1 최종 배포 준비 및 잔여 작업 분류)
+- 브랜치/HEAD/dirty: feature/seat-management · `16b47f4` · 기존 미커밋(12-11 배포 기록, `.agents/`, 007 SQL, 8-2 webm) 보존.
+- 한 일: 운영 정책 변경 반영(`AGENTS.md` 운영 방향, `decisions.md` 12-15 절, 체크리스트 FT-OPS-012 CANCELLED·10-1 절, PROJECT_STATUS, 이 문서 3절, web 문서 3개 맨 위 안내). 신규 `docs/verification/10-1/README.md`(A~E 분류, 환경 조사, 백업·롤백, 007 읽기 전용 점검, 10-2~10-6 계획, 승인·결정 목록).
+- 실행한 테스트: 없음(문서 작업, HEAD CI PASS 기록 인용).
+- 미실행: 원격 조회(Railway·Cloudflare·Supabase), 배포, SQL, 커밋·push, VERIFIED 전환, 10-2 이후 작업.
+- 검수 요청 사항: 분류표 3절 근거, 2.1절 구버전 혼용 판단(`f6f34f4` `restorePreActions`), 연결 제한(`TRUSTED_PROXY_IPS` 미설정) 위험 판단.
+- 승인 대기: 10-1 결과, D-2 테스트 환경 구분, D-3 7-6, 10-2 착수.
 
 ### 2026-12-15 KST · Claude Code · 수정(9-1 Linux CI 테스트 경로 대소문자)
 - 원인: 최초 push `567cbfe`의 GitHub Actions Check project 실패: `apps/mobile/test/presence-client.test.cjs:135`가 `../src/services/roomClient.ts`를 읽었으나 실제 파일은 `RoomClient.ts`다. 대소문자를 구분하지 않는 Windows 로컬(모바일 354/354)에서는 통과했고 Linux CI에서 ENOENT로 모바일 테스트 1건이 실패했다. Verify server image는 성공.
