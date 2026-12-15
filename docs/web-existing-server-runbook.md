@@ -1,5 +1,11 @@
 # 기존 Railway·Supabase 재사용 배포 계획
 
+> **2026-12-15 운영 정책 변경:** 9-2 철회·FT-OPS-012 CANCELLED로 아래 12-11 기록의 "관리자 승인 계정 접근 검증 선행" 조건은 효력이 없다(기록은 보존). 기존 익명·이메일 인증 유지, 링크 직접 전달 지인 운영. [결정](decisions.md#2026-12-15--9-2-관리자-승인-기반-폐쇄형-서비스-철회와-운영-정책-사용자-결정) · [10-1](verification/10-1/README.md)
+
+## 2026-12-11 · 운영 백업 경로 확인
+
+이번 배포에는 두 웹 주소와 공유 서버를 같은 `f6f34f4`로 갱신하는 승인이 적용됐다. 방·연결 0 확인 후 동일 Railway 서비스와 기존 Volume에 임시 유지보수 배포를 올려 게임 프로세스를 정상 종료했다. 해당 인스턴스에서 두 DB를 한 시점에 보존하고 journal/WAL/SHM 부재, SHA-256, 두 DB의 무결성을 확인했다. 두 사본을 내려받아 다시 검증한 뒤 후보 서버를 배포했다. 서버·웹의 정확한 복구 기준과 Supabase 상태는 [실행 기록](web-deployment.md#2026-12-11--testproduction-동시-배포-성공)을 따른다. 향후 Production 웹 변경은 해당 작업의 승인 범위를 확인한다.
+
 2026-11-18 KST. 저장소 C:/Users/jwseo/Desktop/boardgame, 현재 개발 branch codex/consolidate-friends-table. 작업 시작 HEAD 50ea5cd, 미커밋 변경 없음. 이전 29085e1의 세션 교체 수정은 유지한다. 이번 변경을 검증 후 로컬 커밋하며 최종 후보 SHA는 git log -1로 확인한다. (2026-11-22: 검증 없이 문서·CI 정리만 커밋했다. 아래 검증 결과 참조. 철회된 별도 Staging 계획은 [철회 안내](web-staging-runbook.md)에 있으며 이 문서가 현재 계획이다.)
 
 ## 확정 범위 및 승인 경계
@@ -129,3 +135,13 @@ railway up --project '<EXISTING_PROJECT_ID>' --environment '<EXISTING_ENVIRONMEN
 이번 전체 로컬 검증 결과는 완료 후 아래에 기록한다. 로컬 테스트는 외부 Supabase를 모사하며 실제 운영 JWT/Volume/배포 SHA 확인을 대체하지 않는다. 실제 배포 전 필수 조건이 미확인이면 상태는 승인 대기/차단으로 남긴다.
 
 - 2026-11-22 KST: **로컬 검증 미실행.** typecheck, 서버·모바일 테스트, Pages 빌드, `git diff --check` 외 검사를 이 계획 기준으로 실행하지 않았다. 원격 배포·운영 설정·DB 변경 없음.
+
+
+## 2026-12-11 · 공유 서버와 고정 주소
+
+이번 테스트는 기존 Production Railway·Supabase를 공유한다. Pages `friends-table-staging` 프로젝트의 `test` 브랜치만 수동 배포 대상으로 사용한다. 소스는 `feature/seat-management`의 `f6f34f4`다. 공식 TEST는 [test.friends-table-staging.pages.dev](https://test.friends-table-staging.pages.dev), 공식 PRODUCTION은 [friends-table-staging.pages.dev](https://friends-table-staging.pages.dev)이다. 자동 배포를 끈 상태에서 Git push와 배포를 분리한다.
+
+관리자 승인 계정으로만 서버와 보호 API에 접근할 수 있음을 먼저 검증한다. 기존 Production 웹 호환성, 진행 중인 게임 유무, 동일 시점 SQLite 두 파일 백업, journal/WAL 상태, 무결성 및 복원·롤백 가능성을 확인한 뒤 Railway를 배포한다. Railway 검증을 통과하면 TEST만 게시한다. [배포 기록](web-deployment.md#2026-12-11--고정-주소-및-테스트-배포-보류)
+
+
+**2026-12-11 재개 승인:** 이번 TEST에서는 기존 익명·이메일 인증과 방 초대 방식을 유지하고 지인 사전 승인 조건을 적용하지 않는다. 기존 Production 웹의 새 게임 시작 호환성 및 운영 인증 검증은 선행 조건으로 유지한다. [재개 점검 결과](web-deployment.md#재개-승인-후-판정--blocked)

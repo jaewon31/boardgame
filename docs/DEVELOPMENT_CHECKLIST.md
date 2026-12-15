@@ -1,5 +1,9 @@
 # Table Mate 공통 개발 체크리스트 (Claude Code · Codex)
 
+## 2026-12-11 · 운영 TEST 및 PRODUCTION 배포
+
+FT-OPS-014 운영 백업 세트 및 로컬 무결성 검증 완료. 운영 복원은 미실행. TEST에서 실서버 로그인·좌석 승인·게임 정산·재접속·방장 위임을 확인했다. FT-OPS-012 및 7-6, FT-BUG-036 P2 BACKLOG 유지. 물리 기기와 지인 플레이는 [실기기 체크리스트](web-device-checklist.md)에서 진행한다. [배포 기록](web-deployment.md#2026-12-11--testproduction-동시-배포-성공)
+
 작성: 2026-11-23 17:45 KST · Claude Code · 기준 브랜치 `fix/multiplayer-stability` / HEAD `8b34827` (작성 시 dirty: `docs/ai/HANDOFF.md` 수정, `supabase/migrations/007_friend_stats_permission.sql` 미추적 — 이 문서 작업과 무관, 보존)
 
 이 문서는 Claude Code와 Codex가 함께 쓰는 **작업 항목 상태의 단일 기준**이다. 작업 ID·상태·담당·완료 조건·검증 결과는 여기서만 확정한다. 다른 문서와의 역할 구분:
@@ -1559,3 +1563,8 @@ FT-UI-033 로컬 검증 완료. 7단계 FT-TEST-013에서 운영 Supabase 연동
 ### 2026-12-07 · 6-6 및 6단계 전체 디자인 완료
 
 2026-12-07 사용자 최종 승인: A2 디자인과 실제 화면 적용을 확정하고 6단계 전체 디자인 작업을 완료 처리했다. FT-UI-034 VERIFIED(승인·로컬 검증 범위). 설치형 PWA 아이콘 갱신 및 네이티브 실기기 검증은 FT-TEST-013에 미실행 상태로 유지한다. 브랜드 33개 해시·웹 미러8개 및 참조 점검 통과, 미사용 Expo 기본 에셋6개 제거. 타입·모바일186·디자인48·무광85·웹39파일·30개 화면 검증 근거는 [보고서](brand-a2-implementation.md). 로컬 커밋 및 자동 배포 차단 확인 후 feature 브랜치 백업 승인. main 병합·배포·서버·DB 변경 금지.
+
+
+## 2026-12-11 · 고정 TEST 배포 점검
+
+FT-OPS-012 접근 제한 확인을 선행 조건으로 두고 테스트 배포를 보류했다. FT-OPS-014는 로컬 VERIFIED이며 운영 백업·복원은 미실행이다. FT-BUG-036은 P2 BACKLOG를 유지한다. [배포 기록](web-deployment.md#2026-12-11--고정-주소-및-테스트-배포-보류)

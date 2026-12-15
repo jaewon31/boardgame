@@ -1,5 +1,9 @@
 # Table Mate 현재 개발·배포 상태
 
+## 2026-12-11 · TEST·PRODUCTION 동시 배포 SUCCESS
+
+[TEST](https://test.friends-table-staging.pages.dev)와 [PRODUCTION](https://friends-table-staging.pages.dev), 공유 Railway를 `f6f34f4`로 배포했다. 기존 Supabase 및 Railway Volume 재사용. TEST의 로그인·착석 승인·한 핸드 정산·재접속·방장 위임을 확인했다. 설치형 PWA 갱신과 다기기·지인 검증은 남았다. FT-OPS-012와 7-6, FT-BUG-036(P2)은 BACKLOG다. [배포 기록](web-deployment.md#2026-12-11--testproduction-동시-배포-성공)
+
 갱신 2026-12-11 KST · 7-3-7 + 7-4 로컬 마감.
 
 > **2026-12-15 · 9-1 친구 접속 상태·직접 게임 초대 — 완료(조건부, 로컬 검증 범위 · 배포 없음).** Codex R5 최종 독립 검증 PASS를 사용자가 승인했다. FT-FEAT-016·017 **VERIFIED(로컬 범위)**. 서버 826/826 · 모바일 354/354 · Chrome E2E 21/21 · presence 집중 80/80 · 인증·세션 인계 집중 81/81 · R5 서버 5/5·모바일 8/8 · Codex R5 독립 서버 15/15·모바일 11/11 · TypeScript·export·release·diff-check PASS · 4인 게임 E2E R3 PASS 참조. 최종 친구 RPC 스냅숏 이후의 미관측 외부 DB 변경, 서버 단일 처리가 보장되는 중복 응답 경합은 사용자 승인 정책. 실제 Supabase RPC·iOS·Android 실기기·설치형 PWA·백그라운드·스크린리더는 10단계 필수 검증으로 유지. 9-1 변경을 `feature/seat-management`에 커밋·push했고 main 병합·Pages·Railway 배포·운영 Supabase 변경은 없다. 9-2는 별도 승인 전 미착수. [최종 마감](verification/9-1/r5/README.md#7-최종-마감-2026-12-15)
@@ -274,3 +278,11 @@ FT-UI-033은 `33721c2` 기준으로 구현했고 사용자가 최종 승인했�
 FT-UI-029는 `7a32d13` 기준으로 구현했고 사용자가 최종 승인했다. 전체·게임 토글은 실제 재생과 연결되며 기존 gain과 미리 듣기 기능을 내부에서 유지했다. 배경 음악·UI 효과음은 8단계 연결 예정이다. [검증 기록](testing.md#6-5-5-ft-ui-029-사운드-설정)을 참고한다.
 
 실기기 청취 및 설치형 PWA 종료·재시작 후 설정 복원은 FT-TEST-013에 남긴다.
+
+
+## 2026-12-11 · 테스트 배포 BLOCKED
+
+공식 TEST는 [test.friends-table-staging.pages.dev](https://test.friends-table-staging.pages.dev)(Pages 브랜치 `test`, 현재 404), 공식 PRODUCTION은 [friends-table-staging.pages.dev](https://friends-table-staging.pages.dev)(현재 200)이다. 기존 Preview는 공식 사용을 종료한다. FT-OPS-012 접근 제한이 배포 선행 조건이며 FT-BUG-036은 P2 BACKLOG다. [배포 기록](web-deployment.md#2026-12-11--고정-주소-및-테스트-배포-보류)
+
+
+**재개 승인 후:** 지인 사전 승인은 이번 TEST의 선행 조건에서 제외했다. 기존 Production 웹의 게임 시작 호환성과 운영 Supabase DNS가 차단 사유다. 신규 배포 없음. [배포 기록](web-deployment.md#재개-승인-후-판정--blocked)

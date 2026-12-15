@@ -1,5 +1,9 @@
 # AI 작업 인계 (Claude Code ↔ Codex)
 
+## 2026-12-11 · TEST·PRODUCTION 동시 배포 완료
+
+공식 웹 두 주소 및 공유 Railway가 `f6f34f4`로 갱신됐다. 기존 Volume의 SQLite 두 파일에 대해 FT-OPS-014 동일 세트 백업과 사본 검증을 완료했다. TEST 실서버에서 로그인·착석·정산·재접속·방장 위임을 통과했다. 이번 배포에는 지인 사전 승인 기능이 없다. [배포 ID와 검증 기록](../web-deployment.md#2026-12-11--testproduction-동시-배포-성공)
+
 다음 작업자(현재 **Codex**)가 이 문서와 `git status`만으로 바로 이어갈 수 있게 정리한 단일 인계 기록이다. 공통 규칙은 [AGENTS.md](../../AGENTS.md), 작업 항목 상태는 [체크리스트](../DEVELOPMENT_CHECKLIST.md)가 기준이다. 상세 정책·근거는 여기에 복제하지 않고 원본 문서로 연결한다. 2026-12-03 이전의 긴 인계 기록(1~5단계, 6-1~6-4 경과, 멀티플레이 안정화 표, 과거 브랜치·백업 정보)은 커밋 `bfbb8c6`의 이 파일에 그대로 있다(`git show bfbb8c6:docs/ai/HANDOFF.md`).
 
 **최신 인계 (2026-12-14) · 8-2 최종 마감(FT-ANIM-001·005~009·013·014 VERIFIED · 로컬 범위 · `feature/seat-management` 커밋·push).** 사용자 승인, Codex R3 최종 PASS. main 병합·배포 없음. 다음 9단계는 별도 승인 전 미착수. 실기기·실제 청취·Safari/PWA/native·장기 성능은 10단계. [Codex R3](../verification/8-2/codex-r3/README.md) · [8-2 R3](../verification/8-2/r3/README.md)
@@ -470,3 +474,11 @@
 - 미실행·실패·미검증: 실기기·PWA·운영 Railway·실제 인증·DNS/TLS·soak, 서버 CPU 차이(7-4), CPU×4 응답 p95, 계측 오버헤드 분리
 - 검수 요청 사항: 없음
 - 승인 대기: 7-3 착수
+
+
+## 2026-12-11 · 고정 테스트 주소 배포 보류
+
+`feature/seat-management`의 로컬·GitHub HEAD는 `f6f34f4`로 일치한다. 관리자 승인 계정으로 제한하는 운영 요건(FT-OPS-012)을 충족한다는 근거가 없어 Railway·Pages 배포를 보류했다. 고정 주소 정책과 실제 운영 관찰은 [배포 기록](../web-deployment.md#2026-12-11--고정-주소-및-테스트-배포-보류)에 남겼다.
+
+
+**재개 승인 후 판정:** 이번 TEST의 지인 사전 승인 예외를 반영했다. 기존 Production 웹의 게임 시작이 후보 서버에서 거절되는 것을 로컬 재현했고 운영 Supabase DNS도 확인에 실패해 배포를 보류했다. [배포 기록](../web-deployment.md#재개-승인-후-판정--blocked)
