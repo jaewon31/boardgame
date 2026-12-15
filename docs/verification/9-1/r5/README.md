@@ -149,3 +149,8 @@ R4 FAIL의 원인 구분:
 - 사용자 승인 정책으로 기록: 최종 친구 관계 RPC 스냅숏 이후 발생한 미관측 외부 DB 변경, 서버 단일 처리가 보장되는 중복 응답 경합(2절).
 - 10단계 필수: 실제 Supabase RPC, iOS·Android 실기기, 설치형 PWA, 백그라운드, 스크린리더.
 - 마감 작업에서 제품 코드 수정과 전체 테스트 재실행은 하지 않았다. 9-1 변경만 `feature/seat-management`에 커밋·push했다. main 병합, Pages·Railway 배포, 운영 Supabase·DB 변경은 없다. 9-2 미착수.
+
+### 7.1 CI 실패 수정 (2026-12-15)
+
+- 원인: 최초 push `567cbfe`의 GitHub Actions Check project 실패: `apps/mobile/test/presence-client.test.cjs:135`가 `../src/services/roomClient.ts`를 읽었으나 실제 파일은 `RoomClient.ts`다. 대소문자를 구분하지 않는 Windows 로컬(모바일 354/354)에서는 통과했고 Linux CI에서 ENOENT로 모바일 테스트 1건이 실패했다. Verify server image는 성공.
+- 수정: 테스트 경로만 `RoomClient.ts`로 수정(제품 코드 무변경). 9-1 추가·변경 테스트 11개 파일과 E2E 스크립트의 경로 리터럴 56개를 대소문자 정확 일치로 검사해 불일치 0(수정 전 파일은 1건 검출). 관련 모바일 테스트 46/46, `git diff --check` 통과. 커밋 `fix(test): correct RoomClient filename casing for Linux CI`. FT-FEAT-016·017 VERIFIED(로컬 범위) 유지.

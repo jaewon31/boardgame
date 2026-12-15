@@ -132,7 +132,7 @@ test('UI: status shown with a text label (not colour alone); only online friends
   assert.match(app, /room\.enter\(\{type:'joinInvite',nickname:account\.profile\.display_name,inviteId:target\.inviteId\}\)/);
   assert.match(app, /if\(room\.room\) \{ Alert\.alert\('게임 초대','이미 다른 방에 있어요\.'\); return; \}/);
   assert.doesNotMatch(app, /answer\.code/);
-  assert.match(src('../src/services/roomClient.ts'), /ENTRY_TYPES = new Set\(\['create', 'join', 'joinInvite', 'currentRoom', 'resume'\]\)/);
+  assert.match(src('../src/services/RoomClient.ts'), /ENTRY_TYPES = new Set\(\['create', 'join', 'joinInvite', 'currentRoom', 'resume'\]\)/);
   assert.match(src('components/SideMenu.tsx'), /초대 링크 공유/, 'link sharing kept');
   assert.match(src('screens/LobbyScreen.tsx'), /방 코드 복사/, 'code copy kept');
 });

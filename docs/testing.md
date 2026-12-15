@@ -2014,6 +2014,8 @@ Codex 최종 집중 재검증 **CONDITIONAL PASS**(R2-01·02 PASS) → 사용자
 | TypeScript · web export · release check · `git diff --check` | PASS | [R5](verification/9-1/r5/README.md) |
 | 4인 게임 E2E | R3 PASS 참조(게임 경로 무변경) | [R3](verification/9-1/r3/README.md) |
 
+CI 실패 수정(2026-12-15): 최초 push `567cbfe`의 GitHub Actions Check project 실패: `apps/mobile/test/presence-client.test.cjs:135`가 `../src/services/roomClient.ts`를 읽었으나 실제 파일은 `RoomClient.ts`다. 대소문자를 구분하지 않는 Windows 로컬(모바일 354/354)에서는 통과했고 Linux CI에서 ENOENT로 모바일 테스트 1건이 실패했다. Verify server image는 성공. 테스트 경로만 `RoomClient.ts`로 수정(제품 코드 무변경). 9-1 추가·변경 테스트 11개 파일과 E2E 스크립트의 경로 리터럴 56개를 대소문자 정확 일치로 검사해 불일치 0(수정 전 파일은 1건 검출). 관련 모바일 테스트 46/46, `git diff --check` 통과. 커밋 `fix(test): correct RoomClient filename casing for Linux CI`. [7.1](verification/9-1/r5/README.md#71-ci-실패-수정-2026-12-15)
+
 마감 시 전체 테스트는 재실행하지 않았다(사용자 지시). 실제 Supabase RPC·iOS·Android 실기기·설치형 PWA·백그라운드·스크린리더는 10단계 필수 검증.
 
 ### 9-1 R5 (2026-12-14)
